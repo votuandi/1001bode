@@ -1,0 +1,6 @@
+interface:
+  display_name: "Run next 1001 bộ đề story"
+  short_description: "Implement one task and prepare a reviewed PR for merge"
+  default_prompt: "Use $run-story-next to resume or start the next eligible 1001 bộ đề task through a story-worker subagent, review it, and report a PR ready for my merge."
+policy:
+  allow_implicit_invocation: false

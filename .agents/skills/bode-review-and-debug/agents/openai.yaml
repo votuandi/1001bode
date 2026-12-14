@@ -1,0 +1,4 @@
+interface:
+  display_name: "1001 bộ đề: review và gỡ lỗi"
+  short_description: "Review diff theo AC, tìm nguyên nhân gốc, kiểm hồi quy"
+  default_prompt: "Use $bode-review-and-debug to review this diff or trace this bug to its root cause."

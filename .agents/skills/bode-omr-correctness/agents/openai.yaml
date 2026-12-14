@@ -1,0 +1,4 @@
+interface:
+  display_name: "1001 bộ đề: phiếu và chấm ảnh"
+  short_description: "SheetLayout, QR, OMR trong isolate, bộ ảnh hồi quy và gate"
+  default_prompt: "Use $bode-omr-correctness to implement or review this grading change against SheetLayout and the OMR fixtures."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "1001 bộ đề: trộn đề"
+  short_description: "Trộn câu và đáp án có seed, bảng đáp án, property test, khoá bộ đề"
+  default_prompt: "Use $bode-shuffle-correctness to implement or review the shuffler against the story AC and its invariants."

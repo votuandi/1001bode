@@ -1,6 +1,6 @@
 # User story
 
-Mỗi story có mã `BD-xx`, nằm trong tệp `BD-xx.md`. Chỉ đọc story đang làm; thứ tự làm nằm ở `docs/backlog.md`.
+Mỗi story có mã `US-xx`, nằm trong tệp `US-xx.md`. Chỉ đọc story đang làm; thứ tự làm nằm ở `docs/backlog.md`.
 
 Mỗi story có, một dòng thông tin (loại · ưu tiên · ước lượng · phụ thuộc), rồi đến mô tả, user journey và AC.
 

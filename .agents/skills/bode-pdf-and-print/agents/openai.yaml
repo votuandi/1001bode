@@ -1,0 +1,4 @@
+interface:
+  display_name: "1001 bộ đề: PDF và in"
+  short_description: "Dựng PDF đề và phiếu, font có dấu, golden, chia sẻ và in"
+  default_prompt: "Use $bode-pdf-and-print to build or review the PDF for this story."

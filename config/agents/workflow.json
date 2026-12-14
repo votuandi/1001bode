@@ -1,0 +1,351 @@
+{
+  "repository": "votuandi/1001bode",
+  "base_branch": "main",
+  "state_branch": "automation/bode-state",
+  "state_path": ".automation/state.json",
+  "backlog_path": "docs/backlog.md",
+  "branch_prefix": "agent/",
+  "release_scope": "MVP",
+  "max_review_rounds": 3,
+  "lease_seconds": 1800,
+  "snapshot_max_age_seconds": 300,
+  "required_ci_checks": [
+    "verify"
+  ],
+  "successful_ci_conclusions": [
+    "success"
+  ],
+  "merge_method": "squash",
+  "app_ci_checks": [
+    "app-checks"
+  ],
+  "evidence_policy": {
+    "version": 2,
+    "scopes": {
+      "logic": {
+        "checks": [
+          "analyze",
+          "format",
+          "unit",
+          "invariants",
+          "android-device",
+          "ios-device"
+        ]
+      },
+      "omr": {
+        "checks": [
+          "analyze",
+          "format",
+          "unit",
+          "omr-fixtures",
+          "android-build",
+          "android-device",
+          "ios-device"
+        ]
+      },
+      "pdf": {
+        "checks": [
+          "analyze",
+          "format",
+          "unit",
+          "pdf-golden",
+          "android-device",
+          "ios-device"
+        ]
+      },
+      "shared_ui": {
+        "checks": [
+          "analyze",
+          "format",
+          "unit",
+          "widget",
+          "android-build",
+          "android-integration",
+          "ios-runtime",
+          "android-device",
+          "ios-device"
+        ]
+      },
+      "android_native": {
+        "checks": [
+          "analyze",
+          "format",
+          "unit",
+          "android-build",
+          "android-integration",
+          "android-device",
+          "ios-device"
+        ]
+      },
+      "ios_native": {
+        "checks": [
+          "analyze",
+          "format",
+          "unit",
+          "ios-build",
+          "android-device",
+          "ios-device",
+          "ios-native-runtime"
+        ]
+      },
+      "device_sensitive": {
+        "checks": [
+          "analyze",
+          "format",
+          "unit",
+          "android-build",
+          "android-integration",
+          "ios-build",
+          "android-device",
+          "ios-device",
+          "ios-native-runtime"
+        ]
+      },
+      "account_release": {
+        "checks": [
+          "account-authorization"
+        ]
+      },
+      "tooling": {
+        "checks": [
+          "agent-tests"
+        ]
+      }
+    },
+    "checks": {
+      "analyze": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "format": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "unit": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "invariants": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "omr-fixtures": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "pdf-golden": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "widget": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "agent-tests": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "account-authorization": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "android-build": {
+        "gate": "development",
+        "platform": "android",
+        "native": true
+      },
+      "android-integration": {
+        "gate": "release",
+        "platform": "android",
+        "native": true,
+        "defer_scopes": [
+          "logic",
+          "omr",
+          "pdf",
+          "shared_ui",
+          "android_native",
+          "ios_native",
+          "device_sensitive",
+          "account_release",
+          "tooling"
+        ],
+        "na_scopes": [],
+        "runtime_required": true
+      },
+      "ios-build": {
+        "gate": "development",
+        "platform": "ios",
+        "native": true
+      },
+      "ios-runtime": {
+        "gate": "release",
+        "platform": "ios",
+        "native": true,
+        "defer_scopes": [
+          "shared_ui",
+          "tooling",
+          "logic",
+          "omr",
+          "pdf",
+          "android_native"
+        ],
+        "na_scopes": [],
+        "runtime_required": true
+      },
+      "ios-native-runtime": {
+        "gate": "development",
+        "platform": "ios",
+        "native": true,
+        "runtime_required": true
+      },
+      "android-device": {
+        "gate": "release",
+        "platform": "android",
+        "physical": true,
+        "defer_scopes": [
+          "logic",
+          "omr",
+          "pdf",
+          "shared_ui",
+          "android_native",
+          "ios_native",
+          "device_sensitive",
+          "account_release",
+          "tooling"
+        ],
+        "na_scopes": [],
+        "native": true,
+        "runtime_required": true
+      },
+      "ios-device": {
+        "gate": "release",
+        "platform": "ios",
+        "physical": true,
+        "defer_scopes": [
+          "logic",
+          "omr",
+          "pdf",
+          "shared_ui",
+          "android_native",
+          "ios_native",
+          "device_sensitive",
+          "account_release",
+          "tooling"
+        ],
+        "na_scopes": [],
+        "native": true,
+        "runtime_required": true
+      }
+    },
+    "paths": [
+      {
+        "scope": "tooling",
+        "patterns": [
+          "AGENTS.md",
+          "CLAUDE.md",
+          "GEMINI.md",
+          "README.md",
+          "docs/*",
+          "design/*",
+          ".agents/*",
+          ".claude/*",
+          ".codex/*",
+          "config/agents/*",
+          "scripts/agents/*",
+          ".github/*",
+          ".gitignore",
+          ".ignore",
+          ".gitattributes",
+          ".mcp.json"
+        ]
+      },
+      {
+        "scope": "logic",
+        "patterns": [
+          "packages/shuffler/*",
+          "lib/domain/*",
+          "lib/data/*",
+          "lib/core/*",
+          "test/*",
+          "tool/*.dart",
+          "spec/*"
+        ]
+      },
+      {
+        "scope": "omr",
+        "patterns": [
+          "packages/omr/*",
+          "test/fixtures/omr/*",
+          "tool/omr/*",
+          "lib/core/sheet_layout/*"
+        ]
+      },
+      {
+        "scope": "pdf",
+        "patterns": [
+          "lib/core/pdf/*",
+          "lib/core/sheet_layout/*",
+          "lib/features/export/*",
+          "test/golden/*",
+          "assets/fonts/*"
+        ]
+      },
+      {
+        "scope": "shared_ui",
+        "patterns": [
+          "lib/main.dart",
+          "lib/app/*",
+          "lib/features/*",
+          "lib/ui/*",
+          "lib/l10n/*",
+          "l10n.yaml",
+          "assets/*",
+          "analysis_options.yaml",
+          "integration_test/*",
+          "tests/maestro/*"
+        ]
+      },
+      {
+        "scope": "android_native",
+        "patterns": [
+          "android/*",
+          "pubspec.yaml",
+          "pubspec.lock",
+          ".fvmrc",
+          "packages/*/pubspec.yaml"
+        ]
+      },
+      {
+        "scope": "ios_native",
+        "patterns": [
+          "ios/*",
+          "*.swift",
+          "*.entitlements",
+          "pubspec.yaml",
+          "pubspec.lock",
+          ".fvmrc",
+          "packages/*/pubspec.yaml"
+        ]
+      },
+      {
+        "scope": "device_sensitive",
+        "patterns": [
+          "lib/core/camera/*",
+          "lib/core/vision/*",
+          "lib/core/purchases/*",
+          "lib/core/share/*",
+          "lib/core/backup/*"
+        ]
+      },
+      {
+        "scope": "account_release",
+        "patterns": [
+          "fastlane/*",
+          "store/*",
+          "codemagic.yaml"
+        ]
+      }
+    ]
+  },
+  "default_flatform": "android"
+}

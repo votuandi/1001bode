@@ -2,6 +2,13 @@
 .env.*
 !.env.example
 .claude/settings.local.json
+.agents/mcp-state.local.json
+.agents/evidence/
+.agents/workflow-cache/
+.agents/cache/
+.agents/logs/
+.agents/workflow-owner.local.json
+research/
 .DS_Store
 **/__pycache__/
 *.pyc

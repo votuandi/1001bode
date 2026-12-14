@@ -1,0 +1,4 @@
+interface:
+  display_name: "1001 bộ đề: gói Pro"
+  short_description: "Gói Pro trọn đời, lớp quyền, giới hạn bản miễn phí, khôi phục"
+  default_prompt: "Use $bode-purchase-validation to implement or review the US-43 entitlement and purchase work."

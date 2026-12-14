@@ -1,0 +1,4 @@
+interface:
+  display_name: "1001 bộ đề: soát giao diện"
+  short_description: "Dựng hoặc soát màn hình theo mockup, token và Material 3"
+  default_prompt: "Use $bode-ui-review to build or review this screen against its mockup and tokens."
