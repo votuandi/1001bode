@@ -1,0 +1,441 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-14T09:16:12Z"
+ },
+ "title": "1001 bộ đề – UI mockup",
+ "launch": {
+  "view": "canvas",
+  "page": "nen-tang"
+ },
+ "pages": [
+  {
+   "id": "nen-tang",
+   "name": "Nền tảng & component"
+  },
+  {
+   "id": "soan-de",
+   "name": "Soạn & trộn đề"
+  },
+  {
+   "id": "cham-bai",
+   "name": "Chấm bài"
+  },
+  {
+   "id": "cai-dat",
+   "name": "Cài đặt & khác"
+  },
+  {
+   "id": "kho-tag",
+   "name": "Kho câu hỏi & tag"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1200,
+   "h": 1560,
+   "title": "Hệ thống thiết kế",
+   "page": "nen-tang"
+  },
+  "Buttons.dc.html": {
+   "x": 1280,
+   "y": 0,
+   "w": 1200,
+   "h": 1420,
+   "title": "Nút bấm",
+   "page": "nen-tang"
+  },
+  "Inputs.dc.html": {
+   "x": 2560,
+   "y": 0,
+   "w": 1200,
+   "h": 1540,
+   "title": "Form & ô nhập",
+   "page": "nen-tang"
+  },
+  "Feedback.dc.html": {
+   "x": 0,
+   "y": 1700,
+   "w": 1200,
+   "h": 1600,
+   "title": "Trạng thái & phản hồi",
+   "page": "nen-tang"
+  },
+  "Navigation.dc.html": {
+   "x": 1280,
+   "y": 1700,
+   "w": 1200,
+   "h": 1120,
+   "title": "Điều hướng",
+   "page": "nen-tang"
+  },
+  "Dialogs.dc.html": {
+   "x": 2560,
+   "y": 1700,
+   "w": 1200,
+   "h": 1300,
+   "title": "Dialog xác nhận",
+   "page": "nen-tang"
+  },
+  "Sheets.dc.html": {
+   "x": 3840,
+   "y": 1700,
+   "w": 1200,
+   "h": 920,
+   "title": "Bảng trượt & menu",
+   "page": "nen-tang"
+  },
+  "S01-BoDeTrong.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "S01 · Bộ đề – trống",
+   "page": "soan-de"
+  },
+  "S02-DanhSachBoDe.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "S02 · Danh sách bộ đề",
+   "page": "soan-de"
+  },
+  "S03-FormBoDe.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "S03 · Tạo bộ đề",
+   "page": "soan-de"
+  },
+  "S04-SoanCauHoi.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "S04 · Soạn câu hỏi",
+   "page": "soan-de"
+  },
+  "S05-DanhSachCauHoi.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "S05 · Danh sách câu hỏi",
+   "page": "soan-de"
+  },
+  "S06-DanNhieuCau.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "S06 · Dán nhiều câu",
+   "page": "soan-de"
+  },
+  "S07-XemTruocDan.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "S07 · Xem trước khi thêm",
+   "page": "soan-de"
+  },
+  "S08-TronDe.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "S08 · Trộn đề",
+   "page": "soan-de"
+  },
+  "S09-DanhSachMaDe.dc.html": {
+   "x": 470,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "S09 · Danh sách mã đề",
+   "page": "soan-de"
+  },
+  "S10-XemTruocMaDe.dc.html": {
+   "x": 940,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "S10 · Xem trước mã đề",
+   "page": "soan-de"
+  },
+  "S11-BangDapAn.dc.html": {
+   "x": 1410,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "S11 · Bảng đáp án",
+   "page": "soan-de"
+  },
+  "S12-XuatPDF.dc.html": {
+   "x": 1880,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "S12 · Xuất PDF",
+   "page": "soan-de"
+  },
+  "S13-XuatXong.dc.html": {
+   "x": 2350,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "S13 · Xuất xong",
+   "page": "soan-de"
+  },
+  "C01-ChonBoDe.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C01 · Chọn bộ đề để chấm",
+   "page": "cham-bai"
+  },
+  "C02-CameraTimPhieu.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C02 · Camera tìm phiếu",
+   "page": "cham-bai"
+  },
+  "C03-CameraKetQua.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C03 · Kết quả tức thì",
+   "page": "cham-bai"
+  },
+  "C04-KetQua.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C04 · Danh sách kết quả",
+   "page": "cham-bai"
+  },
+  "C05-SuaTay.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C05 · Xem lại & sửa tay",
+   "page": "cham-bai"
+  },
+  "O01-Onboarding.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "O01 · Giới thiệu",
+   "page": "cai-dat"
+  },
+  "T01-CaiDat.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1260,
+   "title": "T01 · Cài đặt",
+   "page": "cai-dat"
+  },
+  "T02-ThongTinDe.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "T02 · Thông tin in trên đề",
+   "page": "cai-dat"
+  },
+  "T03-SaoLuu.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "T03 · Sao lưu & khôi phục",
+   "page": "cai-dat"
+  },
+  "T04-Pro.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "T04 · Nâng cấp Pro",
+   "page": "cai-dat"
+  },
+  "Tags.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1200,
+   "h": 1900,
+   "title": "Component kho câu hỏi & tag",
+   "page": "kho-tag"
+  },
+  "K01-KhoCauHoi.dc.html": {
+   "x": 1280,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "K01 · Kho câu hỏi",
+   "page": "kho-tag"
+  },
+  "K02-LocVaNhom.dc.html": {
+   "x": 1750,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "K02 · Lọc, sắp xếp, nhóm",
+   "page": "kho-tag"
+  },
+  "K03-SoanCauHoiKho.dc.html": {
+   "x": 2220,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "K03 · Soạn câu hỏi trong kho",
+   "page": "kho-tag"
+  },
+  "K04-ChonTag.dc.html": {
+   "x": 2690,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "K04 · Bộ chọn tag",
+   "page": "kho-tag"
+  },
+  "K05-ThemTuKho.dc.html": {
+   "x": 3160,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "K05 · Thêm câu từ kho vào đề",
+   "page": "kho-tag"
+  },
+  "K06-LuuVaoKho.dc.html": {
+   "x": 1280,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "K06 · Lưu câu từ đề vào kho",
+   "page": "kho-tag"
+  },
+  "K07-QuanLyTag.dc.html": {
+   "x": 1750,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "K07 · Nhóm tag và tag",
+   "page": "kho-tag"
+  },
+  "K08-SuaNhomTag.dc.html": {
+   "x": 2220,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "K08 · Sửa nhóm tag",
+   "page": "kho-tag"
+  },
+  "K09-BoDeTheoTag.dc.html": {
+   "x": 2690,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "K09 · Bộ đề nhóm theo tag",
+   "page": "kho-tag"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Buttons.dc.html",
+  "Inputs.dc.html",
+  "Feedback.dc.html",
+  "Navigation.dc.html",
+  "Dialogs.dc.html",
+  "Sheets.dc.html",
+  "S01-BoDeTrong.dc.html",
+  "S02-DanhSachBoDe.dc.html",
+  "S03-FormBoDe.dc.html",
+  "S04-SoanCauHoi.dc.html",
+  "S05-DanhSachCauHoi.dc.html",
+  "S06-DanNhieuCau.dc.html",
+  "S07-XemTruocDan.dc.html",
+  "S08-TronDe.dc.html",
+  "S09-DanhSachMaDe.dc.html",
+  "S10-XemTruocMaDe.dc.html",
+  "S11-BangDapAn.dc.html",
+  "S12-XuatPDF.dc.html",
+  "S13-XuatXong.dc.html",
+  "C01-ChonBoDe.dc.html",
+  "C02-CameraTimPhieu.dc.html",
+  "C03-CameraKetQua.dc.html",
+  "C04-KetQua.dc.html",
+  "C05-SuaTay.dc.html",
+  "O01-Onboarding.dc.html",
+  "T01-CaiDat.dc.html",
+  "T02-ThongTinDe.dc.html",
+  "T03-SaoLuu.dc.html",
+  "T04-Pro.dc.html",
+  "Tags.dc.html",
+  "K01-KhoCauHoi.dc.html",
+  "K02-LocVaNhom.dc.html",
+  "K03-SoanCauHoiKho.dc.html",
+  "K04-ChonTag.dc.html",
+  "K05-ThemTuKho.dc.html",
+  "K06-LuuVaoKho.dc.html",
+  "K07-QuanLyTag.dc.html",
+  "K08-SuaNhomTag.dc.html",
+  "K09-BoDeTheoTag.dc.html"
+ ],
+ "notes": {
+  "t-kho": {
+   "x": 0,
+   "y": -300,
+   "text": "Kho câu hỏi, nhóm tag và tag",
+   "kind": "title1",
+   "maxW": 3550,
+   "page": "kho-tag"
+  },
+  "t-nen": {
+   "x": 0,
+   "y": -300,
+   "text": "Nền tảng & component",
+   "kind": "title1",
+   "maxW": 5040,
+   "page": "nen-tang"
+  },
+  "t-soan": {
+   "x": 0,
+   "y": -300,
+   "text": "Soạn đề → trộn mã đề → xuất PDF",
+   "kind": "title1",
+   "maxW": 3220,
+   "page": "soan-de"
+  },
+  "t-cham": {
+   "x": 0,
+   "y": -300,
+   "text": "Chấm bài bằng camera",
+   "kind": "title1",
+   "maxW": 2310,
+   "page": "cham-bai"
+  },
+  "t-khac": {
+   "x": 0,
+   "y": -300,
+   "text": "Giới thiệu, cài đặt, sao lưu, Pro",
+   "kind": "title1",
+   "maxW": 2310,
+   "page": "cai-dat"
+  }
+ },
+ "designSystems": []
+}
