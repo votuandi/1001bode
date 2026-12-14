@@ -2,12 +2,78 @@
 
 App di động cho iOS và Android giúp giáo viên soạn đề trắc nghiệm, trộn thành nhiều mã đề, in đề kèm phiếu trả lời có mã QR, rồi chấm cả lớp bằng camera điện thoại. Kho câu hỏi và tag giúp dùng lại câu hỏi cho nhiều đề.
 
-Repo hiện chứa kế hoạch, backlog, user story, thiết kế và bộ công cụ agent cho Codex, Claude Code và Google Antigravity. Mã app Flutter được dựng từ US-01.
+Repo chứa mã nguồn ứng dụng Flutter, hai package Dart thuần (`packages/shuffler`, `packages/omr`), kế hoạch, backlog, user story, thiết kế và bộ công cụ agent cho Codex, Claude Code và Google Antigravity.
+
+## Cài đặt, chạy, test và build
+
+### Yêu cầu
+
+- [FVM](https://fvm.app/) (khuyên dùng; phiên bản Flutter được ghim trong `.fvmrc`). Nếu không dùng FVM, cài đúng phiên bản Flutter trong `.fvmrc`.
+- Android SDK (hỗ trợ từ Android 7.0 / API 24 trở lên) cho Android.
+- macOS, Xcode và CocoaPods cho iOS (tối thiểu iOS 15.0).
+
+### Cài đặt
+
+```bash
+fvm install
+fvm flutter pub get
+(cd packages/shuffler && fvm dart pub get)
+(cd packages/omr && fvm dart pub get)
+```
+
+### Chạy ứng dụng
+
+```bash
+# Sinh mã l10n nếu có thay đổi trong lib/l10n/*.arb
+fvm flutter gen-l10n
+
+# Chạy trên máy ảo hoặc thiết bị Android/iOS đã kết nối
+fvm flutter run
+```
+
+### Kiểm thử (Test) và kiểm tra tĩnh
+
+```bash
+# Kiểm tra format
+fvm dart format --output=none --set-exit-if-changed lib test integration_test packages
+
+# Phân tích tĩnh (lint)
+fvm flutter analyze --no-pub
+(cd packages/shuffler && fvm dart analyze)
+(cd packages/omr && fvm dart analyze)
+
+# Unit và widget test của app
+fvm flutter test --reporter=failures-only
+
+# Unit test của hai package Dart thuần (không cần máy ảo)
+(cd packages/shuffler && fvm dart test --reporter=failures-only)
+(cd packages/omr && fvm dart test --reporter=failures-only)
+
+# Integration test trên máy ảo/thiết bị Android
+python3 scripts/agents/android.py doctor
+python3 scripts/agents/android.py integration
+```
+
+### Build
+
+```bash
+# Build Android APK (debug / release)
+fvm flutter build apk --debug
+fvm flutter build apk --release
+
+# Build iOS (chạy trên macOS có Xcode)
+fvm flutter build ios --debug --no-codesign
+```
 
 ## Cấu trúc
 
 | Đường dẫn | Nội dung |
 | --- | --- |
+| `lib/` | Mã ứng dụng Flutter (`app/`, `core/`, `data/`, `domain/`, `features/`, `l10n/`, `ui/`) |
+| `packages/shuffler/`, `packages/omr/` | Hai package Dart thuần cho trộn đề và OMR, test không cần thiết bị |
+| `test/`, `integration_test/` | Unit/widget test, bộ ảnh hồi quy OMR (`test/fixtures/omr/`) và integration test |
+| `.fvmrc`, `l10n.yaml`, `analysis_options.yaml` | Ghim Flutter SDK, cấu hình l10n tiếng Việt và lint chặt |
+| `.github/workflows/app-checks.yml` | CI chạy format, analyze, test và build APK (đính kèm artifact) mỗi PR |
 | `AGENTS.md`, `CLAUDE.md` | Hợp đồng cho agent: stack, quy tắc, đọc gì khi nào |
 | `docs/backlog.md` | Danh sách story theo thứ tự làm, chia theo mốc |
 | `docs/stories/US-XX.md` | 52 story, mỗi story một tệp, có mô tả, user journey, AC và mockup |

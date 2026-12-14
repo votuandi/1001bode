@@ -9,6 +9,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 ### M1 · Spike rủi ro (tuần 1–2, 38 giờ)
 
 - [ ] [US-01](stories/US-01.md) Khởi tạo project Flutter và CI build (4 giờ, Must)
+  - Đã dựng khung Flutter (FVM 3.50.3, `vn.bode1001.bode1001`, Android API 24+, iOS 15.0+, l10n tiếng Việt, `packages/shuffler`, `packages/omr`, CI kèm artifact APK); còn chờ kiểm trên máy Android/iPhone thật và xác nhận bundle/application id.
 - [ ] [US-02](stories/US-02.md) Spike: chạy opencv_dart trên Android và iPhone (8 giờ, Must)
 - [ ] [US-03](stories/US-03.md) SheetLayout v1: đặc tả toạ độ phiếu (6 giờ, Must)
 - [ ] [US-04](stories/US-04.md) Sinh PDF phiếu trả lời mẫu (6 giờ, Must)
