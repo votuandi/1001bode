@@ -1,0 +1,11 @@
+{
+  "@@locale": "vi",
+  "appTitle": "1001 bộ đề",
+  "@appTitle": {
+    "description": "Tên ứng dụng hiển thị trên màn hình chào và thanh tiêu đề"
+  },
+  "welcomeSubtitle": "Soạn đề, trộn mã đề và chấm phiếu bằng camera",
+  "@welcomeSubtitle": {
+    "description": "Mô tả ngắn trên màn hình chào khởi tạo"
+  }
+}

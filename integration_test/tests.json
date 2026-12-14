@@ -1,0 +1,6 @@
+{
+  "smoke_test.dart": [
+    "lib/app/",
+    "lib/l10n/"
+  ]
+}
