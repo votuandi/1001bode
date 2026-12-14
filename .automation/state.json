@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 38,
+  "generation": 39,
   "active": {
     "run_id": "c4d9550a-951f-499a-bec6-bf0dc4341c2c",
     "task": {
@@ -14,21 +14,21 @@
     },
     "base_sha": "1c1b337a7a7664a19ee1ae80ec0a9abc1605452c",
     "branch": "agent/us-02-c4fcf0555c",
-    "phase": "scope",
+    "phase": "paused",
     "pr_number": null,
     "head_sha": null,
     "evidence_version": 2,
-    "pending": [],
+    "pending": [
+      "bd-worker-us-02 dừng 2 lần liên tiếp với mã no_result (chưa ghi worker-result.md, chưa checkpoint lên review)"
+    ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "7c1bf344-15bf-438d-b77a-dca9259168ef",
-      "expires_at": 1797272112.5843298
-    },
-    "updated_at": 1797270312.5843291,
-    "unresolved_failures": []
+    "lease": null,
+    "updated_at": 1797270325.7503421,
+    "unresolved_failures": [],
+    "next_action": "Kiểm tra pane Herdr w4:p3 (bd-worker-us-02) để xem lý do dừng sau khi tạo patch.json/verification.json, sau đó chạy lại /run-story-auto để tiếp tục từ nhánh agent/us-02-c4fcf0555c (commit 7e60666)."
   },
   "history": [
     {
