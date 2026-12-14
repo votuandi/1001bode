@@ -39,6 +39,20 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.3
+  opencv_dart: ^2.3.3
+  image_picker: ^1.2.4
+  omr:
+    path: packages/omr
+
+hooks:
+  user_defines:
+    dartcv4:
+      include_modules:
+        - imgcodecs
+        - imgproc
+        - calib3d
+        - objdetect
+        - aruco
 
 dev_dependencies:
   flutter_test:

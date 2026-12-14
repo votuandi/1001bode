@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/scan/opencv_check_screen.dart';
 import '../l10n/app_localizations.dart';
+import 'theme.dart';
 
 class BodeApp extends StatelessWidget {
   const BodeApp({super.key});
@@ -10,7 +13,7 @@ class BodeApp extends StatelessWidget {
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(useMaterial3: true),
+      theme: buildBodeTheme(),
       locale: const Locale('vi'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -28,7 +31,31 @@ class _WelcomeScreen extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
+      appBar: AppBar(
+        title: Text(l10n.appTitle),
+        actions: [
+          if (kDebugMode)
+            PopupMenuButton<String>(
+              tooltip: l10n.devMenuTooltip,
+              icon: const Icon(Icons.developer_mode),
+              onSelected: (value) {
+                if (value == 'opencv_check') {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const OpenCvCheckScreen(),
+                    ),
+                  );
+                }
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem<String>(
+                  value: 'opencv_check',
+                  child: Text(l10n.opencvCheckTitle),
+                ),
+              ],
+            ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: Padding(

@@ -11,6 +11,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 - [ ] [US-01](stories/US-01.md) Khởi tạo project Flutter và CI build (4 giờ, Must)
   - Đã dựng khung Flutter (FVM 3.50.3, `vn.bode1001.bode1001`, Android API 24+, iOS 15.0+, l10n tiếng Việt, `packages/shuffler`, `packages/omr`, CI kèm artifact APK); còn chờ kiểm trên máy Android/iPhone thật và xác nhận bundle/application id.
 - [ ] [US-02](stories/US-02.md) Spike: chạy opencv_dart trên Android và iPhone (8 giờ, Must)
+  - Đã chốt dùng `opencv_dart` 2.3.3 (`dartcv4` 2.3.3) với 5 module tối giản (`imgcodecs`, `imgproc`, `calib3d`, `objdetect`, `aruco`), dựng màn hình dev "OpenCV check" chạy trong isolate (`Isolate.run`), đo APK tăng +8.6 MB (`armeabi-v7a`) / +13.5 MB (`arm64-v8a`), ảnh 12 MP mất 79–87 ms trên Linux x64, ghi chi tiết tại `docs/spikes/opencv.md`; còn chờ đo và kiểm trên máy Android giá rẻ thật và iPhone thật.
 - [ ] [US-03](stories/US-03.md) SheetLayout v1: đặc tả toạ độ phiếu (6 giờ, Must)
 - [ ] [US-04](stories/US-04.md) Sinh PDF phiếu trả lời mẫu (6 giờ, Must)
 - [ ] [US-05](stories/US-05.md) Prototype OMR trên ảnh tĩnh (10 giờ, Must)

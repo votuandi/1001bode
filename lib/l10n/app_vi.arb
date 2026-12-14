@@ -7,5 +7,60 @@
   "welcomeSubtitle": "Soạn đề, trộn mã đề và chấm phiếu bằng camera",
   "@welcomeSubtitle": {
     "description": "Mô tả ngắn trên màn hình chào khởi tạo"
+  },
+  "devMenuTooltip": "Menu dev",
+  "@devMenuTooltip": {
+    "description": "Chú thích nút mở menu dev ở bản debug"
+  },
+  "opencvCheckTitle": "OpenCV check",
+  "@opencvCheckTitle": {
+    "description": "Tiêu đề màn hình dev kiểm tra phát hiện marker ArUco"
+  },
+  "opencvPickImage": "Chọn ảnh",
+  "@opencvPickImage": {
+    "description": "Nhãn nút chọn ảnh từ thư viện để kiểm tra ArUco"
+  },
+  "opencvEmptyHint": "Chọn một ảnh chụp phiếu có 4 marker ArUco để kiểm tra nhận dạng.",
+  "@opencvEmptyHint": {
+    "description": "Gợi ý khi chưa chọn ảnh trên màn hình OpenCV check"
+  },
+  "opencvProcessing": "Đang xử lý ảnh trong isolate…",
+  "@opencvProcessing": {
+    "description": "Thông báo trạng thái đang chạy OpenCV trong isolate"
+  },
+  "opencvNoMarkersFound": "Không tìm thấy marker",
+  "@opencvNoMarkersFound": {
+    "description": "Thông báo khi ảnh không chứa marker ArUco nào"
+  },
+  "opencvProcessError": "Không thể xử lý ảnh đã chọn. Hãy thử ảnh khác.",
+  "@opencvProcessError": {
+    "description": "Thông báo lỗi khi giải mã hoặc xử lý ảnh thất bại"
+  },
+  "opencvMarkersDetected": "Phát hiện {count} marker: {ids}",
+  "@opencvMarkersDetected": {
+    "description": "Tóm tắt số lượng và danh sách ID marker phát hiện được",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "ids": {
+        "type": "String"
+      }
+    }
+  },
+  "opencvStatsSummary": "Thời gian xử lý: {elapsedMs} ms · Kích thước: {width} × {height} px",
+  "@opencvStatsSummary": {
+    "description": "Dòng thống kê thời gian xử lý và kích thước ảnh dưới ảnh kết quả",
+    "placeholders": {
+      "elapsedMs": {
+        "type": "int"
+      },
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
   }
 }

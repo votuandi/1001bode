@@ -2,5 +2,10 @@
   "smoke_test.dart": [
     "lib/app/",
     "lib/l10n/"
+  ],
+  "opencv_check_test.dart": [
+    "lib/core/vision/",
+    "lib/features/scan/",
+    "packages/omr/"
   ]
 }
