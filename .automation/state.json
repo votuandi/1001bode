@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 48,
+  "generation": 49,
   "active": {
     "run_id": "c4d9550a-951f-499a-bec6-bf0dc4341c2c",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "1c1b337a7a7664a19ee1ae80ec0a9abc1605452c",
     "branch": "agent/us-02-c4fcf0555c",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 2,
     "head_sha": "6ed9dbf26955e66083ac87a8fcca022b20857a12",
     "evidence_version": 2,
@@ -25,11 +25,17 @@
     "session_ref": "",
     "lease": {
       "owner": "83e8bfac-3f21-4b22-973c-8309dbdf454c",
-      "expires_at": 1797348901.982543
+      "expires_at": 1797348928.3413427
     },
-    "updated_at": 1797347101.9825428,
+    "updated_at": 1797347128.3413422,
     "unresolved_failures": [],
-    "next_action": "Review vòng 2 ở 6ed9dbf (rebase lên main có cache CI, thêm commit tách khuyến nghị cache CI); chờ CI app-checks."
+    "next_action": "Review vòng 2 ở 6ed9dbf (rebase lên main có cache CI, thêm commit tách khuyến nghị cache CI); chờ CI app-checks.",
+    "review": {
+      "head_sha": "6ed9dbf26955e66083ac87a8fcca022b20857a12",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
+    }
   },
   "history": [
     {
