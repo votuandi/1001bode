@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 61,
-  "active": null,
+  "generation": 62,
+  "active": {
+    "run_id": "5d7ff8df-4711-4968-a0bc-aa9979cdb0e7",
+    "task": {
+      "id": "us-03-242ecebb5c",
+      "title": "[US-03](stories/US-03.md) SheetLayout v1: đặc tả toạ độ phiếu (6 giờ, Must)",
+      "section": "M1 · Spike rủi ro (tuần 1–2, 38 giờ)",
+      "release": "MVP",
+      "line": 15,
+      "done": false
+    },
+    "base_sha": "8fd81eb957df11525e20b9f96354a009014e859d",
+    "branch": "agent/us-03-242ecebb5c",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "next",
+    "session_ref": "",
+    "lease": {
+      "owner": "b0c10a0b-2755-4c81-b8ad-a8b03b642097",
+      "expires_at": 1797357448.6005054
+    },
+    "updated_at": 1797355648.6005054
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
