@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 44,
+  "generation": 45,
   "active": {
     "run_id": "c4d9550a-951f-499a-bec6-bf0dc4341c2c",
     "task": {
@@ -14,22 +14,21 @@
     },
     "base_sha": "1c1b337a7a7664a19ee1ae80ec0a9abc1605452c",
     "branch": "agent/us-02-c4fcf0555c",
-    "phase": "ci",
+    "phase": "blocked",
     "pr_number": 2,
     "head_sha": "7e606662804610948af1ff44ab921e496518ac96",
     "evidence_version": 2,
-    "pending": [],
+    "pending": [
+      "CI app-checks hết timeout 30 phút: build hook dartcv4 biên dịch OpenCV từ nguồn hai lần (flutter test ~16 phút, dart test packages/omr ~14+ phút), không có cache. Không phải lỗi mã; rerun không giúp."
+    ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "ed40f853-8012-4b52-b673-e2eea0563276",
-      "expires_at": 1797347600.641169
-    },
-    "updated_at": 1797345800.6411679,
+    "lease": null,
+    "updated_at": 1797345860.3365796,
     "unresolved_failures": [],
-    "next_action": "Kiểm tra pane Herdr w4:p3 (bd-worker-us-02) để xem lý do dừng sau khi tạo patch.json/verification.json, sau đó chạy lại /run-story-auto để tiếp tục từ nhánh agent/us-02-c4fcf0555c (commit 7e60666).",
+    "next_action": "Mở PR workflow CI riêng: actions/cache cho .dart_tool/hooks_runner/shared/dartcv4 và packages/omr/.dart_tool/hooks_runner/shared/dartcv4 (khoá theo pubspec.lock), nâng timeout-minutes lên 60 hoặc tách job. Merge vào main, rebase agent/us-02-c4fcf0555c, chạy lại CI, rồi /run-story-auto. Review vòng 1 đã passed ở 7e60666.",
     "plan": {
       "policy_version": 2,
       "changed_files": [
