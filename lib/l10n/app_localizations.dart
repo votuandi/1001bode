@@ -102,6 +102,60 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Soạn đề, trộn mã đề và chấm phiếu bằng camera'**
   String get welcomeSubtitle;
+
+  /// Chú thích nút mở menu dev ở bản debug
+  ///
+  /// In vi, this message translates to:
+  /// **'Menu dev'**
+  String get devMenuTooltip;
+
+  /// Tiêu đề màn hình dev kiểm tra phát hiện marker ArUco
+  ///
+  /// In vi, this message translates to:
+  /// **'OpenCV check'**
+  String get opencvCheckTitle;
+
+  /// Nhãn nút chọn ảnh từ thư viện để kiểm tra ArUco
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ảnh'**
+  String get opencvPickImage;
+
+  /// Gợi ý khi chưa chọn ảnh trên màn hình OpenCV check
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn một ảnh chụp phiếu có 4 marker ArUco để kiểm tra nhận dạng.'**
+  String get opencvEmptyHint;
+
+  /// Thông báo trạng thái đang chạy OpenCV trong isolate
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xử lý ảnh trong isolate…'**
+  String get opencvProcessing;
+
+  /// Thông báo khi ảnh không chứa marker ArUco nào
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy marker'**
+  String get opencvNoMarkersFound;
+
+  /// Thông báo lỗi khi giải mã hoặc xử lý ảnh thất bại
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thể xử lý ảnh đã chọn. Hãy thử ảnh khác.'**
+  String get opencvProcessError;
+
+  /// Tóm tắt số lượng và danh sách ID marker phát hiện được
+  ///
+  /// In vi, this message translates to:
+  /// **'Phát hiện {count} marker: {ids}'**
+  String opencvMarkersDetected(int count, String ids);
+
+  /// Dòng thống kê thời gian xử lý và kích thước ảnh dưới ảnh kết quả
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian xử lý: {elapsedMs} ms · Kích thước: {width} × {height} px'**
+  String opencvStatsSummary(int elapsedMs, int width, int height);
 }
 
 class _AppLocalizationsDelegate

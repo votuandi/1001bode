@@ -1,39 +1,17 @@
-<!--
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
+# omr
 
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/tools/pub/writing-package-pages).
+Package Dart thuần cho nhận dạng ảnh phiếu trả lời (OMR) và đọc QR của **1001 bộ đề**, dùng `dartcv4` (OpenCV 4.13.0 qua `dart:ffi`), không phụ thuộc Flutter UI.
 
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/tools/pub/create-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/to/develop-packages).
--->
+## Tính năng hiện có (US-02)
 
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
+- `detectArucoMarkers(Uint8List imageBytes)`: giải mã ảnh xám và phát hiện marker ArUco (`DICT_4X4_50`), trả về danh sách ID, toạ độ 4 góc, kích thước ảnh và thời gian xử lý (ms).
+- `generateSyntheticArucoSheet(...)` và `generateBlankImage(...)`: sinh ảnh tổng hợp cho unit test và benchmark (không dùng để tuyên bố đạt Gate 1/Gate 2).
 
-## Features
+## Chạy test
 
-TODO: List what your package can do. Maybe include images, gifs, or videos.
+Cần `cmake` trên `PATH` (trên Linux có thể thêm thư mục `cmake` của Android SDK vào `PATH`):
 
-## Getting started
-
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
-
-## Usage
-
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder.
-
-```dart
-const like = 'sample';
+```bash
+cd packages/omr
+fvm dart test
 ```
-
-## Additional information
-
-TODO: Tell users more about the package: where to find more information, how to
-contribute to the package, how to file issues, what response they can expect
-from the package authors, and more.
