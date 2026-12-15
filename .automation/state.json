@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 50,
+  "generation": 51,
   "active": {
     "run_id": "c4d9550a-951f-499a-bec6-bf0dc4341c2c",
     "task": {
@@ -14,22 +14,21 @@
     },
     "base_sha": "1c1b337a7a7664a19ee1ae80ec0a9abc1605452c",
     "branch": "agent/us-02-c4fcf0555c",
-    "phase": "ci",
+    "phase": "blocked",
     "pr_number": 2,
     "head_sha": "6ed9dbf26955e66083ac87a8fcca022b20857a12",
     "evidence_version": 2,
-    "pending": [],
+    "pending": [
+      "CI app-checks run 49570190531 ở 6ed9dbf: test đều đạt; bước Android debug build thất bại vì runner hết đĩa (No space left on device) khi hook dartcv4 dựng OpenCV cho mọi ABI; lưu cache cũng thất bại vì hết đĩa. Không phải lỗi mã; chạy lại sẽ lặp lỗi."
+    ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "83e8bfac-3f21-4b22-973c-8309dbdf454c",
-      "expires_at": 1797353173.2627327
-    },
-    "updated_at": 1797351373.2627327,
+    "lease": null,
+    "updated_at": 1797351377.0604157,
     "unresolved_failures": [],
-    "next_action": "Review vòng 2 ở 6ed9dbf (rebase lên main có cache CI, thêm commit tách khuyến nghị cache CI); chờ CI app-checks.",
+    "next_action": "PR CI riêng: giải phóng đĩa đầu job app-checks (xoá dotnet, ghc, CodeQL, docker prune; giữ Android SDK; df -h trước/sau), build debug CI chỉ android-arm64, xoá thư mục build trung gian của hook trước khi lưu cache. Merge vào main, rebase nhánh, chạy lại CI; review vòng 2 đã passed ở 6ed9dbf. Khi có commit mới: sửa docs/spikes/opencv.md:63 ghi đã xử lý ở PR #3 và nguyên nhân hết đĩa.",
     "review": {
       "head_sha": "6ed9dbf26955e66083ac87a8fcca022b20857a12",
       "status": "passed",
