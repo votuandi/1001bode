@@ -17,7 +17,10 @@ permissions:
 jobs:
   app-checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Cold cache: the dartcv4 build hook compiles OpenCV from source for the
+    # host (flutter test, packages/omr) and for each Android ABI; ~50 min.
+    # Warm cache: a few minutes. See docs/spikes/opencv.md.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
         with:
@@ -44,6 +47,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Restore OpenCV build cache (dartcv4 hook)
+        id: hook-cache
+        if: steps.app.outputs.present == 'true'
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            .dart_tool/hooks_runner/shared/dartcv4/build
+            packages/*/.dart_tool/hooks_runner/shared/dartcv4/build
+          key: dartcv4-${{ runner.os }}-${{ hashFiles('pubspec.lock', 'pubspec.yaml', 'packages/*/pubspec.lock', 'packages/*/pubspec.yaml') }}
       - name: Dependencies (locked)
         if: steps.app.outputs.present == 'true'
         run: |
@@ -79,6 +91,16 @@ jobs:
       - name: Android debug build
         if: steps.app.outputs.present == 'true'
         run: flutter build apk --debug
+      # Save even when a check fails, so the next run skips the OpenCV
+      # compile; not on cancel/timeout, where the build may be half done.
+      - name: Save OpenCV build cache (dartcv4 hook)
+        if: ${{ !cancelled() && steps.app.outputs.present == 'true' && steps.hook-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            .dart_tool/hooks_runner/shared/dartcv4/build
+            packages/*/.dart_tool/hooks_runner/shared/dartcv4/build
+          key: ${{ steps.hook-cache.outputs.cache-primary-key }}
       - name: Upload Android debug APK
         if: steps.app.outputs.present == 'true'
         uses: actions/upload-artifact@v4
