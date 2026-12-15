@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 51,
+  "generation": 52,
   "active": {
     "run_id": "c4d9550a-951f-499a-bec6-bf0dc4341c2c",
     "task": {
@@ -25,8 +25,11 @@
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": null,
-    "updated_at": 1797351377.0604157,
+    "lease": {
+      "owner": "83e8bfac-3f21-4b22-973c-8309dbdf454c",
+      "expires_at": 1797354734.1968994
+    },
+    "updated_at": 1797352934.1968994,
     "unresolved_failures": [],
     "next_action": "PR CI riêng: giải phóng đĩa đầu job app-checks (xoá dotnet, ghc, CodeQL, docker prune; giữ Android SDK; df -h trước/sau), build debug CI chỉ android-arm64, xoá thư mục build trung gian của hook trước khi lưu cache. Merge vào main, rebase nhánh, chạy lại CI; review vòng 2 đã passed ở 6ed9dbf. Khi có commit mới: sửa docs/spikes/opencv.md:63 ghi đã xử lý ở PR #3 và nguyên nhân hết đĩa.",
     "review": {
