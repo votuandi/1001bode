@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 42,
+  "generation": 43,
   "active": {
     "run_id": "c4d9550a-951f-499a-bec6-bf0dc4341c2c",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "1c1b337a7a7664a19ee1ae80ec0a9abc1605452c",
     "branch": "agent/us-02-c4fcf0555c",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 2,
     "head_sha": "7e606662804610948af1ff44ab921e496518ac96",
     "evidence_version": 2,
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "ed40f853-8012-4b52-b673-e2eea0563276",
-      "expires_at": 1797347534.1087577
+      "expires_at": 1797347571.2133563
     },
-    "updated_at": 1797345734.108756,
+    "updated_at": 1797345771.2133546,
     "unresolved_failures": [],
     "next_action": "Kiểm tra pane Herdr w4:p3 (bd-worker-us-02) để xem lý do dừng sau khi tạo patch.json/verification.json, sau đó chạy lại /run-story-auto để tiếp tục từ nhánh agent/us-02-c4fcf0555c (commit 7e60666).",
     "plan": {
@@ -466,6 +466,12 @@
           "build_kind": "development"
         }
       ]
+    },
+    "review": {
+      "head_sha": "7e606662804610948af1ff44ab921e496518ac96",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
     }
   },
   "history": [
