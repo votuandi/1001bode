@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 55,
+  "generation": 56,
   "active": {
     "run_id": "c4d9550a-951f-499a-bec6-bf0dc4341c2c",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "1c1b337a7a7664a19ee1ae80ec0a9abc1605452c",
     "branch": "agent/us-02-c4fcf0555c",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 2,
     "head_sha": "0eb0d1830fef57ba952ef9b26206db16a5170180",
     "evidence_version": 2,
@@ -25,11 +25,11 @@
     "session_ref": "",
     "lease": {
       "owner": "83e8bfac-3f21-4b22-973c-8309dbdf454c",
-      "expires_at": 1797355079.8250773
+      "expires_at": 1797355102.6169064
     },
-    "updated_at": 1797353279.8250754,
+    "updated_at": 1797353302.616906,
     "unresolved_failures": [],
-    "next_action": "PR CI riêng: giải phóng đĩa đầu job app-checks (xoá dotnet, ghc, CodeQL, docker prune; giữ Android SDK; df -h trước/sau), build debug CI chỉ android-arm64, xoá thư mục build trung gian của hook trước khi lưu cache. Merge vào main, rebase nhánh, chạy lại CI; review vòng 2 đã passed ở 6ed9dbf. Khi có commit mới: sửa docs/spikes/opencv.md:63 ghi đã xử lý ở PR #3 và nguyên nhân hết đĩa.",
+    "next_action": "Chờ CI app-checks PR #2 ở 0eb0d18, rồi gate và merge.",
     "plan": {
       "policy_version": 2,
       "changed_files": [
@@ -466,6 +466,12 @@
           "build_kind": "development"
         }
       ]
+    },
+    "review": {
+      "head_sha": "0eb0d1830fef57ba952ef9b26206db16a5170180",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
     }
   },
   "history": [
