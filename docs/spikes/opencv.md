@@ -60,7 +60,7 @@ Lý do:
    - *Cách sửa:* thêm thư mục `cmake` của Android SDK vào `PATH` (hoặc cài gói `cmake` hệ thống). Trên GitHub Actions `ubuntu-latest`, `cmake` đã có sẵn trên `PATH`.
 3. **Biên dịch OpenCV 4.13.0 từ mã nguồn lần đầu tốn thời gian (`DARTCV_BUILD_OPENCV_FROM_SOURCE=ON`):**
    - *Hiện tượng:* lần build đầu tải và biên dịch OpenCV 4.13.0 + `opencv_contrib` qua CMake (trên Linux x64 GCC 15 mất ~11 phút, trong đó `agast_score.cpp` do `calib3d` kéo theo `features2d` tốn ~2 phút; trên Android NDK Clang + Ninja nhanh hơn). Các lần build/test sau tái sử dụng cache trong `.dart_tool/hooks_runner/shared/dartcv4/build/` gần như tức thì.
-   - *Khuyến nghị CI (PR riêng cho workflow):* thêm `actions/cache@v4` cho `.dart_tool/hooks_runner/shared/dartcv4` và `packages/omr/.dart_tool/hooks_runner/shared/dartcv4` (theo khoá `pubspec.lock`, `packages/omr/pubspec.lock`) và nâng `timeout-minutes: 60` trong `.github/workflows/app-checks.yml` cho lần build cold cache đầu tiên.
+   - *CI đã xử lý (PR riêng cho workflow, không nằm trong PR story):* PR #3 thêm `actions/cache` cho bản build OpenCV của hook `dartcv4` (`.dart_tool/hooks_runner/shared/dartcv4`, cả ở gốc và `packages/omr`) và nâng `timeout-minutes` của `app-checks` lên 75 phút cho lần build cold cache. Sau đó CI vẫn đỏ vì runner hết đĩa ở bước "Android debug build" (đĩa trống ~15 GB không đủ cho OpenCV dựng cho nhiều ABI, bước lưu cache cũng thất bại); PR #4 thêm bước giải phóng đĩa đầu job (~34 GB trống) và cho build debug CI chỉ `android-arm64`.
 4. **Quyền đọc thư viện ảnh trên iOS cho `image_picker`:**
    - *Cách sửa:* bổ sung `NSPhotoLibraryUsageDescription` vào `ios/Runner/Info.plist` để tránh crash khi chạm "Chọn ảnh" trên iPhone thật.
 
