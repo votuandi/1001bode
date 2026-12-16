@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:bode1001/core/pdf/answer_sheet_pdf.dart';
 import 'package:bode1001/core/sheet_layout/sheet_layout.dart';
 import 'package:bode1001/features/pdf/sample_sheet_screen.dart';
@@ -13,7 +15,6 @@ import 'common/app.dart';
 
 /// Độ phân giải raster: 300 dpi, 1 mm ≈ 11,8 px.
 const _dpi = 300.0;
-const _pxPerMm = _dpi / 25.4;
 
 /// Sai số cho phép của toạ độ trên ảnh raster (AC4 cho phép 1 mm khi in).
 const _toleranceMm = 0.3;
@@ -48,9 +49,18 @@ void main() {
     final pages = await Printing.raster(pdf, dpi: _dpi).toList();
     expect(pages, hasLength(1));
     final page = pages.single;
-    expect(page.width / _pxPerMm, closeTo(layout.pageWidth, _toleranceMm));
-    expect(page.height / _pxPerMm, closeTo(layout.pageHeight, _toleranceMm));
-    final png = await page.toPng();
+    // PdfRenderer của Android làm tròn khổ trang xuống số pt nguyên (841,89 →
+    // 841), nên ảnh thấp hơn ~0,3 mm. Khổ PDF đã kiểm bằng MediaBox trên máy
+    // dev; ở đây đo vị trí theo tỉ lệ thật của ảnh từng trục.
+    final pxPerMm = _dpi / 25.4;
+    expect(page.width / pxPerMm, closeTo(layout.pageWidth, 0.5));
+    expect(page.height / pxPerMm, closeTo(layout.pageHeight, 0.5));
+    final sx = page.width / layout.pageWidth;
+    final sy = page.height / layout.pageHeight;
+    // Ảnh raster có nền trong suốt; đặt lên giấy trắng như khi in.
+    final gray = _onWhitePaper(page);
+    final (encoded, png) = cv.imencode('.png', gray);
+    expect(encoded, isTrue);
 
     // Marker: OpenCV nhận đủ 4 ID, góc khớp SheetLayout.
     final detection = detectArucoMarkers(png);
@@ -66,19 +76,18 @@ void main() {
       ];
       for (var i = 0; i < 4; i++) {
         expect(
-          corners[i].x / _pxPerMm,
+          corners[i].x / sx,
           closeTo(expected[i].$1, _toleranceMm),
           reason: 'marker ${spec.id} góc $i x',
         );
         expect(
-          corners[i].y / _pxPerMm,
+          corners[i].y / sy,
           closeTo(expected[i].$2, _toleranceMm),
           reason: 'marker ${spec.id} góc $i y',
         );
       }
     }
 
-    final gray = cv.imdecode(png, cv.IMREAD_GRAYSCALE);
     try {
       // QR: OpenCV đọc lại đúng chuỗi, checksum hợp lệ.
       final detector = cv.QRCodeDetector.empty();
@@ -90,7 +99,7 @@ void main() {
       expect(
         (xs.reduce((a, b) => a > b ? a : b) -
                 xs.reduce((a, b) => a < b ? a : b)) /
-            _pxPerMm,
+            sx,
         greaterThanOrEqualTo(20),
       );
       points.dispose();
@@ -99,13 +108,13 @@ void main() {
 
       // Ô trả lời chưa tô: phần trong ô (có chữ A–D xám) vẫn sáng.
       for (final bubble in layout.answerBubbles) {
-        final r = bubble.radius * 0.6 * _pxPerMm;
+        final r = bubble.radius * 0.6;
         final roi = gray.region(
           cv.Rect(
-            (bubble.center.x * _pxPerMm - r).round(),
-            (bubble.center.y * _pxPerMm - r).round(),
-            (2 * r).round(),
-            (2 * r).round(),
+            ((bubble.center.x - r) * sx).round(),
+            ((bubble.center.y - r) * sy).round(),
+            (2 * r * sx).round(),
+            (2 * r * sy).round(),
           ),
         );
         final mean = cv.mean(roi).val1;
@@ -138,4 +147,17 @@ void main() {
     );
     expect(share.onPressed, isNotNull);
   });
+}
+
+/// Đổi ảnh RGBA nền trong suốt sang ảnh xám trên nền trắng.
+cv.Mat _onWhitePaper(PdfRaster page) {
+  final rgba = page.pixels;
+  final out = Uint8List(page.width * page.height);
+  for (var i = 0, j = 0; i < out.length; i++, j += 4) {
+    final luma =
+        (rgba[j] * 299 + rgba[j + 1] * 587 + rgba[j + 2] * 114) ~/ 1000;
+    final alpha = rgba[j + 3];
+    out[i] = (luma * alpha + 255 * (255 - alpha)) ~/ 255;
+  }
+  return cv.Mat.fromList(page.height, page.width, cv.MatType.CV_8UC1, out);
 }
