@@ -2,7 +2,7 @@
 
 Thư mục này chứa ảnh phiếu trả lời chụp thật và tệp kết quả mong đợi dùng cho kiểm chứng hồi quy OMR (`packages/omr`), Gate 1 (US-06) và Gate 2 (US-31).
 
-Trạng thái: **chưa có ảnh**. Chủ dự án chụp 30 ảnh theo [kịch bản chụp](#kịch-bản-chụp) bên dưới. Gate 1 chưa đo.
+Trạng thái: **chưa có ảnh**. Chủ dự án chụp 30 ảnh theo [kịch bản chụp](#kịch-bản-chụp) bên dưới. Gate 1 chưa đo, hoãn đến trước phát hành theo quyết định của chủ dự án (xem `docs/gates.md`).
 
 ## Quy tắc
 
