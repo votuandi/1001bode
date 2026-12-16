@@ -6,9 +6,9 @@ import 'common/app.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('App launches and displays Vietnamese title', (tester) async {
+  testWidgets('App launches on the Bộ đề tab in Vietnamese', (tester) async {
     await pumpBodeApp(tester);
 
-    expect(find.text('1001 bộ đề'), findsWidgets);
+    expect(find.text('Bộ đề'), findsWidgets);
   });
 }

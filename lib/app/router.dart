@@ -1,0 +1,95 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../features/dev/component_gallery_screen.dart';
+import '../features/exam_set/exam_sets_home_screen.dart';
+import '../features/grading/grading_home_screen.dart';
+import '../features/pdf/sample_sheet_screen.dart';
+import '../features/scan/opencv_check_screen.dart';
+import '../features/scan/static_scan_screen.dart';
+import '../features/settings/settings_home_screen.dart';
+import '../features/sheet_layout_preview/sheet_layout_preview_screen.dart';
+import 'app_shell.dart';
+
+/// Route paths. Each tab is a branch of a [StatefulShellRoute] so it keeps its
+/// own navigation stack and widget state while the user switches tabs.
+abstract final class AppRoutes {
+  static const examSets = '/exam-sets';
+  static const grading = '/grading';
+  static const settings = '/settings';
+
+  /// Dev screens live under the first tab (debug builds only reach them).
+  static const devGallery = '$examSets/dev/gallery';
+  static const devOpenCvCheck = '$examSets/dev/opencv-check';
+  static const devSheetLayout = '$examSets/dev/sheet-layout';
+  static const devSampleSheet = '$examSets/dev/sample-sheet';
+  static const devStaticScan = '$examSets/dev/static-scan';
+}
+
+GoRouter createAppRouter() {
+  return GoRouter(
+    initialLocation: AppRoutes.examSets,
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            AppShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.examSets,
+                builder: (context, state) => const ExamSetsHomeScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'dev/gallery',
+                    builder: (context, state) => const ComponentGalleryScreen(),
+                  ),
+                  GoRoute(
+                    path: 'dev/opencv-check',
+                    builder: (context, state) => const OpenCvCheckScreen(),
+                  ),
+                  GoRoute(
+                    path: 'dev/sheet-layout',
+                    builder: (context, state) =>
+                        const SheetLayoutPreviewScreen(),
+                  ),
+                  GoRoute(
+                    path: 'dev/sample-sheet',
+                    builder: (context, state) => const SampleSheetScreen(),
+                  ),
+                  GoRoute(
+                    path: 'dev/static-scan',
+                    builder: (context, state) => const StaticScanScreen(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.grading,
+                builder: (context, state) => const GradingHomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.settings,
+                builder: (context, state) => const SettingsHomeScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
+/// One router per [ProviderScope]; created once, never inside `build`.
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final router = createAppRouter();
+  ref.onDispose(router.dispose);
+  return router;
+});
