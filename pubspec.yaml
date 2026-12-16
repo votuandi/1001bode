@@ -85,15 +85,20 @@ flutter:
     - assets/fonts/BeVietnamPro-SemiBold.ttf
     - assets/fonts/BeVietnamPro-OFL.txt
 
-  # Cùng tệp font dùng làm font giao diện (US-07). Chỉ có 400 và 600; các
-  # weight 500/700 trong tokens.json dùng tệp gần nhất.
+  # Font giao diện (US-07): đủ 4 weight 400/500/600/700 của tokens.json.
+  # Medium và Bold lấy từ github.com/bettergui/BeVietnamPro (fonts/ttf,
+  # v1.002, OFL 1.1, giống google/fonts ofl/bevietnampro).
   fonts:
     - family: BeVietnamPro
       fonts:
         - asset: assets/fonts/BeVietnamPro-Regular.ttf
           weight: 400
+        - asset: assets/fonts/BeVietnamPro-Medium.ttf
+          weight: 500
         - asset: assets/fonts/BeVietnamPro-SemiBold.ttf
           weight: 600
+        - asset: assets/fonts/BeVietnamPro-Bold.ttf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:

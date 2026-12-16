@@ -104,4 +104,35 @@ void main() {
       Brightness.dark,
     );
   });
+
+  test(
+    'every font weight in tokens.json has a bundled Be Vietnam Pro file',
+    () {
+      final pubspec = File('pubspec.yaml').readAsLinesSync();
+      final family = pubspec.indexWhere(
+        (l) => l.trim() == '- family: $bodeFontFamily',
+      );
+      expect(family, isNonNegative);
+      final bundled = <int, String>{};
+      String? asset;
+      for (final line in pubspec.skip(family + 1)) {
+        final t = line.trim();
+        if (t.startsWith('- family:') || !line.startsWith('    ')) break;
+        if (t.startsWith('- asset:')) asset = t.substring(8).trim();
+        if (t.startsWith('weight:'))
+          bundled[int.parse(t.substring(7).trim())] = asset!;
+      }
+      final weights =
+          ((tokens['font'] as Map<String, dynamic>)['weights'] as List<dynamic>)
+              .cast<int>();
+      for (final weight in weights) {
+        expect(bundled, contains(weight), reason: 'weight $weight');
+        expect(
+          File(bundled[weight]!).existsSync(),
+          isTrue,
+          reason: bundled[weight],
+        );
+      }
+    },
+  );
 }

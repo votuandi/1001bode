@@ -57,7 +57,7 @@ bool _fontsLoaded = false;
 Future<void> loadAppFonts() async {
   if (_fontsLoaded) return;
   final loader = FontLoader('BeVietnamPro');
-  for (final file in ['Regular', 'SemiBold']) {
+  for (final file in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
     final bytes = File('assets/fonts/BeVietnamPro-$file.ttf').readAsBytesSync();
     loader.addFont(Future.value(ByteData.sublistView(bytes)));
   }
