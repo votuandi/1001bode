@@ -181,8 +181,11 @@ class AppDatabase extends _$AppDatabase {
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
-    // v1 is the first schema; later versions add steps here with
-    // `stepByStep` from `dart run drift_dev make-migrations`.
+    // v1 is the first schema. For v2: bump schemaVersion, add the step here,
+    // then freeze the new schema and regenerate the test helpers:
+    //   dart run drift_dev schema dump lib/data/database.dart test/data/drift_schemas/
+    //   dart run drift_dev schema generate test/data/drift_schemas/ test/data/migrations/generated/
+    // and add a v1 → v2 case to test/data/migration_test.dart.
     onUpgrade: (m, from, to) async {},
     beforeOpen: (details) async {
       // SQLite leaves foreign keys off per connection; cascades need them.

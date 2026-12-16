@@ -20,16 +20,13 @@ void main() {
       expect(db.schemaVersion, 1);
     });
 
-    test(
-      'an empty database migrates to exactly the frozen v1 schema',
-      () async {
-        final db = AppDatabase(NativeDatabase.memory());
-        addTearDown(db.close);
-        // Opens the empty database (runs onCreate), then compares every table,
-        // index and constraint with drift_schemas/app_database/drift_schema_v1.json.
-        await verifier.migrateAndValidate(db, 1);
-      },
-    );
+    test('an empty database migrates to exactly the frozen v1 schema', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      // Opens the empty database (runs onCreate), then compares every table,
+      // index and constraint with test/data/drift_schemas/drift_schema_v1.json.
+      await verifier.migrateAndValidate(db, 1);
+    });
 
     test('the code schema matches what onCreate built', () async {
       final db = AppDatabase(NativeDatabase.memory());
