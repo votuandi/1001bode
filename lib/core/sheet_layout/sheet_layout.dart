@@ -8,6 +8,7 @@ export 'package:omr/omr.dart'
     show
         AnswerBlock,
         AnswerBubble,
+        ArucoDict4x4,
         Bubble,
         DigitBubble,
         DigitGrid,
@@ -19,5 +20,10 @@ export 'package:omr/omr.dart'
         SheetLayout,
         SheetLayoutErrorKind,
         SheetLayoutException,
+        SheetQrErrorKind,
+        SheetQrPayload,
+        SheetQrPayloadException,
         SheetV1,
-        layoutFor;
+        layoutFor,
+        sheetQrChecksum,
+        verifySheetQrChecksum;

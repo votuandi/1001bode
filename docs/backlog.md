@@ -15,6 +15,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 - [ ] [US-03](stories/US-03.md) SheetLayout v1: đặc tả toạ độ phiếu (6 giờ, Must)
   - Ghi chú (agent/us-03): mã nằm ở `packages/omr/lib/src/sheet_layout/` (hằng số trong `sheet_constants.dart`), app re-export qua `lib/core/sheet_layout/`. Toạ độ v1 chốt bằng snapshot `packages/omr/test/goldens/`. Màn hình dev "Xem layout phiếu" trong menu dev. Chờ review, chưa kiểm trên máy thật.
 - [ ] [US-04](stories/US-04.md) Sinh PDF phiếu trả lời mẫu (6 giờ, Must)
+  - Ghi chú (agent/us-04): PDF dựng trong `lib/core/pdf/` từ `SheetLayout` (thao tác vẽ thuần ở `answer_sheet_ops.dart`, golden `test/golden/answer_sheet_v1_q40.json`); font Be Vietnam Pro (OFL) ở `assets/fonts/`. Nội dung QR và checksum CRC-16/CCITT-FALSE dùng chung ở `packages/omr` (`SheetQrPayload`). Màn hình dev "In phiếu mẫu". Raster trên máy ảo: marker lệch ≤ 0,3 mm, OpenCV đọc lại đúng QR. Chưa in thử và đo trên giấy thật (AC4), chưa quét QR bằng camera.
 - [ ] [US-05](stories/US-05.md) Prototype OMR trên ảnh tĩnh (10 giờ, Must)
 - [ ] [US-06](stories/US-06.md) Bộ ảnh test OMR, script hồi quy, Gate 1 (4 giờ, Must)
   - Gate 1: ≥ 98% ô đọc đúng trên 30 phiếu thật. Chưa đạt thì không mở M2.

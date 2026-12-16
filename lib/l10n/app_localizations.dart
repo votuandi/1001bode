@@ -192,6 +192,108 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Phiên bản {version} · {blocks} khối trả lời · {bubbles} ô tròn'**
   String sheetLayoutSummary(int version, int blocks, int bubbles);
+
+  /// Tiêu đề màn hình dev tạo PDF phiếu trả lời mẫu và mục trong menu dev
+  ///
+  /// In vi, this message translates to:
+  /// **'In phiếu mẫu'**
+  String get sampleSheetTitle;
+
+  /// Nhãn ô nhập short_id 6 ký tự
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã bộ đề (short_id)'**
+  String get sampleSheetShortIdLabel;
+
+  /// Nhãn ô nhập mã đề trên màn hình in phiếu mẫu
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề'**
+  String get sampleSheetVariantCodeLabel;
+
+  /// Lỗi khi short_id không hợp lệ
+  ///
+  /// In vi, this message translates to:
+  /// **'Gồm đúng 6 ký tự A–Z hoặc 0–9'**
+  String get sampleSheetShortIdError;
+
+  /// Lỗi khi mã đề không hợp lệ
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề gồm 1 đến {max} chữ số'**
+  String sampleSheetVariantCodeError(int max);
+
+  /// Nút tạo PDF phiếu mẫu
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo PDF'**
+  String get sampleSheetGenerate;
+
+  /// Nút mở bảng chia sẻ hệ thống cho PDF
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ'**
+  String get sampleSheetShare;
+
+  /// Trạng thái đang dựng PDF
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tạo PDF…'**
+  String get sampleSheetGenerating;
+
+  /// Lỗi khi dựng PDF thất bại
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tạo được PDF. Hãy thử lại.'**
+  String get sampleSheetGenerateError;
+
+  /// Gợi ý khi chưa tạo PDF
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số câu, mã đề và mã bộ đề rồi chạm “Tạo PDF”.'**
+  String get sampleSheetEmptyHint;
+
+  /// Tiêu đề in trên phiếu trả lời (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'PHIẾU TRẢ LỜI TRẮC NGHIỆM'**
+  String get sheetPdfTitle;
+
+  /// Nhãn dòng họ tên trên phiếu trả lời (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'Họ và tên:'**
+  String get sheetPdfName;
+
+  /// Nhãn dòng lớp trên phiếu trả lời (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp:'**
+  String get sheetPdfClass;
+
+  /// Tiêu đề lưới SBD trên phiếu trả lời (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'Số báo danh'**
+  String get sheetPdfStudentId;
+
+  /// Tiêu đề lưới mã đề và ô mã đề trên phiếu trả lời (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề'**
+  String get sheetPdfVariantCode;
+
+  /// Hướng dẫn tô in trên phiếu trả lời (PDF), mỗi dòng một ý
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng bút chì 2B hoặc bút bi đen tô kín ô tròn.\nKhông gạch chéo, không tô ra ngoài ô; tẩy sạch nếu đổi ý.\nKhông viết, gấp hay làm bẩn 4 ô vuông đen ở góc phiếu.'**
+  String get sheetPdfInstructions;
+
+  /// Tên tệp PDF phiếu mẫu khi chia sẻ
+  ///
+  /// In vi, this message translates to:
+  /// **'phieu-tra-loi-{shortId}-{variantCode}.pdf'**
+  String sheetPdfFileName(String shortId, String variantCode);
 }
 
 class _AppLocalizationsDelegate

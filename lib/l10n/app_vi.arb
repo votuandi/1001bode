@@ -112,5 +112,86 @@
         "type": "int"
       }
     }
+  },
+  "sampleSheetTitle": "In phiếu mẫu",
+  "@sampleSheetTitle": {
+    "description": "Tiêu đề màn hình dev tạo PDF phiếu trả lời mẫu và mục trong menu dev"
+  },
+  "sampleSheetShortIdLabel": "Mã bộ đề (short_id)",
+  "@sampleSheetShortIdLabel": {
+    "description": "Nhãn ô nhập short_id 6 ký tự"
+  },
+  "sampleSheetVariantCodeLabel": "Mã đề",
+  "@sampleSheetVariantCodeLabel": {
+    "description": "Nhãn ô nhập mã đề trên màn hình in phiếu mẫu"
+  },
+  "sampleSheetShortIdError": "Gồm đúng 6 ký tự A–Z hoặc 0–9",
+  "@sampleSheetShortIdError": {
+    "description": "Lỗi khi short_id không hợp lệ"
+  },
+  "sampleSheetVariantCodeError": "Mã đề gồm 1 đến {max} chữ số",
+  "@sampleSheetVariantCodeError": {
+    "description": "Lỗi khi mã đề không hợp lệ",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "sampleSheetGenerate": "Tạo PDF",
+  "@sampleSheetGenerate": {
+    "description": "Nút tạo PDF phiếu mẫu"
+  },
+  "sampleSheetShare": "Chia sẻ",
+  "@sampleSheetShare": {
+    "description": "Nút mở bảng chia sẻ hệ thống cho PDF"
+  },
+  "sampleSheetGenerating": "Đang tạo PDF…",
+  "@sampleSheetGenerating": {
+    "description": "Trạng thái đang dựng PDF"
+  },
+  "sampleSheetGenerateError": "Không tạo được PDF. Hãy thử lại.",
+  "@sampleSheetGenerateError": {
+    "description": "Lỗi khi dựng PDF thất bại"
+  },
+  "sampleSheetEmptyHint": "Nhập số câu, mã đề và mã bộ đề rồi chạm “Tạo PDF”.",
+  "@sampleSheetEmptyHint": {
+    "description": "Gợi ý khi chưa tạo PDF"
+  },
+  "sheetPdfTitle": "PHIẾU TRẢ LỜI TRẮC NGHIỆM",
+  "@sheetPdfTitle": {
+    "description": "Tiêu đề in trên phiếu trả lời (PDF)"
+  },
+  "sheetPdfName": "Họ và tên:",
+  "@sheetPdfName": {
+    "description": "Nhãn dòng họ tên trên phiếu trả lời (PDF)"
+  },
+  "sheetPdfClass": "Lớp:",
+  "@sheetPdfClass": {
+    "description": "Nhãn dòng lớp trên phiếu trả lời (PDF)"
+  },
+  "sheetPdfStudentId": "Số báo danh",
+  "@sheetPdfStudentId": {
+    "description": "Tiêu đề lưới SBD trên phiếu trả lời (PDF)"
+  },
+  "sheetPdfVariantCode": "Mã đề",
+  "@sheetPdfVariantCode": {
+    "description": "Tiêu đề lưới mã đề và ô mã đề trên phiếu trả lời (PDF)"
+  },
+  "sheetPdfInstructions": "Dùng bút chì 2B hoặc bút bi đen tô kín ô tròn.\nKhông gạch chéo, không tô ra ngoài ô; tẩy sạch nếu đổi ý.\nKhông viết, gấp hay làm bẩn 4 ô vuông đen ở góc phiếu.",
+  "@sheetPdfInstructions": {
+    "description": "Hướng dẫn tô in trên phiếu trả lời (PDF), mỗi dòng một ý"
+  },
+  "sheetPdfFileName": "phieu-tra-loi-{shortId}-{variantCode}.pdf",
+  "@sheetPdfFileName": {
+    "description": "Tên tệp PDF phiếu mẫu khi chia sẻ",
+    "placeholders": {
+      "shortId": {
+        "type": "String"
+      },
+      "variantCode": {
+        "type": "String"
+      }
+    }
   }
 }

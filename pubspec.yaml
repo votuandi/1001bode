@@ -43,6 +43,8 @@ dependencies:
   image_picker: ^1.2.4
   omr:
     path: packages/omr
+  pdf: ^3.13.1
+  printing: ^5.15.1
 
 hooks:
   user_defines:
@@ -74,6 +76,13 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+
+  # Be Vietnam Pro (SIL OFL 1.1), nhúng vào PDF; giấy phép đăng ký qua
+  # LicenseRegistry (lib/app/licenses.dart).
+  assets:
+    - assets/fonts/BeVietnamPro-Regular.ttf
+    - assets/fonts/BeVietnamPro-SemiBold.ttf
+    - assets/fonts/BeVietnamPro-OFL.txt
 
   # To add assets to your application, add an assets section, like this:
   # assets:
