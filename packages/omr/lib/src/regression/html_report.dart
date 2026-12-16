@@ -1,0 +1,122 @@
+/// Báo cáo HTML một tệp của bộ ảnh hồi quy: mỗi ảnh chưa đúng hoàn toàn có
+/// ảnh đã nắn với ô sai khoanh đỏ. Báo cáo chứa ảnh phiếu: chỉ để trên máy
+/// dev, không đính kèm ra ngoài.
+library;
+
+import 'dart:convert';
+
+import 'evaluate.dart';
+import 'report.dart';
+
+String renderHtmlReport(
+  RegressionReport report,
+  Map<String, List<int>> overlays,
+) {
+  final s = report.summary;
+  final e = const HtmlEscape();
+  String rate(double? r) => r == null ? '—' : formatPercent(r);
+  final b = StringBuffer()
+    ..writeln('<!DOCTYPE html>')
+    ..writeln('<html lang="vi"><head><meta charset="utf-8">')
+    ..writeln('<title>Bộ ảnh hồi quy OMR</title>')
+    ..writeln(
+      '<style>body{font-family:sans-serif;margin:24px;max-width:1100px}'
+      'table{border-collapse:collapse}td,th{border:1px solid #ccc;'
+      'padding:4px 8px;text-align:left}.bad{color:#b00020}'
+      'img{max-width:100%;border:1px solid #999}</style>',
+    )
+    ..writeln('</head><body>')
+    ..writeln('<h1>Bộ ảnh hồi quy OMR</h1>')
+    ..writeln('<table>')
+    ..writeln(
+      '<tr><th>Số ảnh</th><td>${s.photos} (thật ${s.realPhotos}, '
+      'tổng hợp ${s.syntheticPhotos}, không chấm được '
+      '${s.unreadablePhotos})</td></tr>',
+    )
+    ..writeln(
+      '<tr><th>Ô đọc đúng</th><td>${rate(s.bubbleRate)} '
+      '(${s.correctBubbles}/${s.bubbles}; sát ngưỡng ${s.uncertainBubbles}, '
+      'sai ${s.wrongBubbles})</td></tr>',
+    )
+    ..writeln(
+      '<tr><th>Phiếu đúng hoàn toàn</th><td>${rate(s.fullyCorrectRate)} '
+      '(${s.fullyCorrectPhotos}/${s.photos})</td></tr>',
+    )
+    ..writeln('<tr><th>Câu cần xem lại</th><td>${s.reviewQuestions}</td></tr>')
+    ..writeln(
+      '<tr><th>Lỗi im lặng</th><td class="${s.silentErrors > 0 ? 'bad' : ''}">'
+      '${s.silentErrors}</td></tr>',
+    );
+  for (final g in report.gates) {
+    b.writeln(
+      '<tr><th>${e.convert(g.spec.id)}</th><td>${g.status.name} — '
+      '${e.convert(g.reason)}</td></tr>',
+    );
+  }
+  b.writeln('</table>');
+
+  final c = report.comparison;
+  if (c != null) {
+    b
+      ..writeln('<h2>So với lần trước</h2><table>')
+      ..writeln(
+        '<tr><th>Ô đọc đúng</th><td>${rate(c.previous.bubbleRate)} → '
+        '${rate(s.bubbleRate)}</td></tr>',
+      )
+      ..writeln(
+        '<tr><th>Lỗi im lặng</th><td>${c.previous.silentErrors} → '
+        '${s.silentErrors}</td></tr>',
+      );
+    for (final entry in c.changedPhotos.entries) {
+      b.writeln(
+        '<tr><th>${e.convert(entry.key)}</th><td>${entry.value.$1} → '
+        '${entry.value.$2} ô đúng</td></tr>',
+      );
+    }
+    b.writeln('</table>');
+  }
+
+  b.writeln('<h2>Ảnh chưa đúng hoàn toàn</h2>');
+  for (final p in report.photos) {
+    if (p.fullyCorrect) continue;
+    final f = p.fixture;
+    b
+      ..writeln('<h3>${e.convert(f.name)}</h3>')
+      ..writeln(
+        '<p>${e.convert(f.source.name)} · '
+        '${e.convert(f.conditions.entries.map((c) => '${c.key}=${c.value}').join(', '))}'
+        '${f.sheet.id == null ? '' : ' · phiếu ${e.convert(f.sheet.id!)}'}</p>',
+      );
+    if (p.scanError != null) {
+      b.writeln('<p class="bad">Không chấm được: ${p.scanError!.code}</p>');
+      continue;
+    }
+    b.writeln('<p>SBD: ${p.studentId.name} · mã đề: ${p.variantCode.name}</p>');
+    b.writeln(
+      '<table><tr><th>Câu</th><th>Mong đợi</th><th>Đọc</th><th>Kết luận</th>'
+      '<th>Ghi chú</th></tr>',
+    );
+    for (final q in p.questions) {
+      if (q.outcome == QuestionOutcome.correct) continue;
+      final cls = q.outcome == QuestionOutcome.silentError ? 'bad' : '';
+      b.writeln(
+        '<tr class="$cls"><td>${q.question}</td>'
+        '<td>${e.convert(q.expected.code.isEmpty ? '(trống)' : q.expected.code)}</td>'
+        '<td>${e.convert(q.read.isEmpty ? '(trống)' : q.read)}</td>'
+        '<td>${q.outcome.name}</td>'
+        '<td>${e.convert(f.sheet.notes[q.question] ?? '')}</td></tr>',
+      );
+    }
+    b.writeln('</table>');
+    final img = overlays[f.name];
+    if (img != null) {
+      b.writeln(
+        '<p>Đỏ: ô đọc sai. Cam: ô sát ngưỡng.</p>'
+        '<img alt="${e.convert(f.name)}" '
+        'src="data:image/jpeg;base64,${base64Encode(img)}">',
+      );
+    }
+  }
+  b.writeln('</body></html>');
+  return b.toString();
+}
