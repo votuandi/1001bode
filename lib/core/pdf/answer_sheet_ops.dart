@@ -1,0 +1,277 @@
+import '../sheet_layout/sheet_layout.dart';
+import 'sheet_pdf_style.dart';
+
+/// Chữ in trên phiếu, lấy từ l10n.
+class AnswerSheetTexts {
+  const AnswerSheetTexts({
+    required this.title,
+    required this.name,
+    required this.className,
+    required this.studentId,
+    required this.variantCode,
+    required this.instructions,
+  });
+
+  final String title;
+  final String name;
+  final String className;
+  final String studentId;
+  final String variantCode;
+
+  /// Hướng dẫn tô, mỗi dòng một ý.
+  final String instructions;
+}
+
+enum SheetTextAlign { left, center }
+
+enum SheetTextWeight { regular, bold }
+
+enum SheetTextVAlign { top, center, bottom }
+
+/// Một thao tác vẽ trên phiếu, toạ độ mm từ góc trên trái.
+sealed class SheetOp {
+  const SheetOp();
+}
+
+/// Tô đen các ô vuông (marker ArUco) trong một lần tô.
+final class FillRectsOp extends SheetOp {
+  const FillRectsOp(this.name, this.rects);
+  final String name;
+  final List<MmRect> rects;
+}
+
+final class StrokeRectOp extends SheetOp {
+  const StrokeRectOp(this.name, this.rect);
+  final String name;
+  final MmRect rect;
+}
+
+final class StrokeCircleOp extends SheetOp {
+  const StrokeCircleOp(this.name, this.center, this.radius);
+  final String name;
+  final MmPoint center;
+  final double radius;
+}
+
+/// Đường kẻ ngang để viết tay (dọc theo cạnh dưới của [rect]).
+final class UnderlineOp extends SheetOp {
+  const UnderlineOp(this.name, this.rect);
+  final String name;
+  final MmRect rect;
+}
+
+final class TextOp extends SheetOp {
+  const TextOp(
+    this.name,
+    this.rect,
+    this.text, {
+    required this.size,
+    this.weight = SheetTextWeight.regular,
+    this.align = SheetTextAlign.center,
+    this.vAlign = SheetTextVAlign.center,
+    this.gray = 0,
+  });
+
+  final String name;
+  final MmRect rect;
+  final String text;
+
+  /// Cỡ chữ (pt).
+  final double size;
+  final SheetTextWeight weight;
+  final SheetTextAlign align;
+  final SheetTextVAlign vAlign;
+
+  /// Mức xám, 0 là đen.
+  final double gray;
+}
+
+/// QR chiếm trọn [rect] (không thêm lề trong).
+final class QrOp extends SheetOp {
+  const QrOp(this.rect, this.data);
+  final MmRect rect;
+  final String data;
+}
+
+/// Danh sách thao tác vẽ phiếu cho [layout] và [payload].
+///
+/// Mọi toạ độ lấy từ [layout]; tệp này không chứa số đo (test kiểm chỉ có
+/// 0, 1, 2). Ném [ArgumentError] khi QR không khớp layout.
+List<SheetOp> answerSheetOps({
+  required SheetLayout layout,
+  required SheetQrPayload payload,
+  required AnswerSheetTexts texts,
+}) {
+  if (payload.version != layout.version) {
+    throw ArgumentError.value(payload.version, 'payload.version');
+  }
+  if (payload.questionCount != layout.questionCount) {
+    throw ArgumentError.value(payload.questionCount, 'payload.questionCount');
+  }
+
+  final ops = <SheetOp>[];
+
+  for (final marker in layout.markers) {
+    ops.add(FillRectsOp('marker.${marker.id}', _markerCells(marker)));
+  }
+
+  ops.add(QrOp(layout.qr, payload.encode()));
+
+  final label = layout.variantCodeLabel;
+  ops
+    ..add(StrokeRectOp('variantCodeLabel', label))
+    ..add(
+      TextOp(
+        'variantCodeLabel.caption',
+        label,
+        texts.variantCode,
+        size: SheetPdfStyle.variantCaptionSize,
+        vAlign: SheetTextVAlign.top,
+        gray: SheetPdfStyle.secondaryGray,
+      ),
+    )
+    ..add(
+      TextOp(
+        'variantCodeLabel.code',
+        label,
+        payload.variantCode,
+        size: SheetPdfStyle.variantCodeSize,
+        vAlign: SheetTextVAlign.bottom,
+        weight: SheetTextWeight.bold,
+      ),
+    );
+
+  for (final (name, rect, text) in [
+    ('nameField', layout.nameField, texts.name),
+    ('classField', layout.classField, texts.className),
+  ]) {
+    ops
+      ..add(UnderlineOp(name, rect))
+      ..add(
+        TextOp(
+          '$name.label',
+          rect,
+          text,
+          size: SheetPdfStyle.fieldSize,
+          align: SheetTextAlign.left,
+        ),
+      );
+  }
+
+  final instructions = layout.instructions;
+  ops
+    ..add(
+      TextOp(
+        'instructions.title',
+        instructions,
+        texts.title,
+        size: SheetPdfStyle.titleSize,
+        weight: SheetTextWeight.bold,
+        align: SheetTextAlign.left,
+        vAlign: SheetTextVAlign.top,
+      ),
+    )
+    ..add(
+      TextOp(
+        'instructions.body',
+        instructions,
+        texts.instructions,
+        size: SheetPdfStyle.instructionSize,
+        align: SheetTextAlign.left,
+        vAlign: SheetTextVAlign.bottom,
+      ),
+    );
+
+  for (final (grid, title) in [
+    (layout.studentIdGrid, texts.studentId),
+    (layout.variantCodeGrid, texts.variantCode),
+  ]) {
+    ops.add(
+      TextOp(
+        '${grid.name}.title',
+        grid.title,
+        title,
+        size: SheetPdfStyle.labelSize,
+        weight: SheetTextWeight.bold,
+      ),
+    );
+    for (final (i, box) in grid.writeInBoxes.indexed) {
+      ops.add(StrokeRectOp('${grid.name}.writeIn$i', box));
+    }
+    for (final (digit, rect) in grid.rowLabels.indexed) {
+      ops.add(
+        TextOp(
+          '${grid.name}.rowLabel$digit',
+          rect,
+          '$digit',
+          size: SheetPdfStyle.labelSize,
+          gray: SheetPdfStyle.secondaryGray,
+        ),
+      );
+    }
+    for (final bubble in grid.bubbles) {
+      ops.add(StrokeCircleOp(bubble.name, bubble.center, bubble.radius));
+    }
+  }
+
+  for (final block in layout.answerBlocks) {
+    for (final (choice, rect) in block.choiceLabels.indexed) {
+      final letter = AnswerBubble.choiceLetters[choice];
+      ops.add(
+        TextOp(
+          'block${block.index}.choice$letter',
+          rect,
+          letter,
+          size: SheetPdfStyle.labelSize,
+          weight: SheetTextWeight.bold,
+        ),
+      );
+    }
+    for (final (i, rect) in block.questionLabels.indexed) {
+      final question = block.firstQuestion + i;
+      ops.add(
+        TextOp(
+          'answer.q$question.label',
+          rect,
+          '$question',
+          size: SheetPdfStyle.labelSize,
+          weight: SheetTextWeight.bold,
+        ),
+      );
+    }
+    for (final bubble in block.bubbles) {
+      ops
+        ..add(StrokeCircleOp(bubble.name, bubble.center, bubble.radius))
+        ..add(
+          TextOp(
+            '${bubble.name}.letter',
+            bubble.bounds,
+            bubble.choiceLetter,
+            size: SheetPdfStyle.bubbleLetterSize,
+            gray: SheetPdfStyle.bubbleLetterGray,
+          ),
+        );
+    }
+  }
+
+  return ops;
+}
+
+/// Ô đen của marker, mỗi ô cạnh `rect.width / gridSize`.
+List<MmRect> _markerCells(MarkerSpec marker) {
+  final grid = ArucoDict4x4.cells(marker.id);
+  final n = ArucoDict4x4.gridSize;
+  final cellW = marker.rect.width / n;
+  final cellH = marker.rect.height / n;
+  return [
+    for (var r = 0; r < n; r++)
+      for (var c = 0; c < n; c++)
+        if (grid[r][c])
+          MmRect(
+            left: marker.rect.left + c * cellW,
+            top: marker.rect.top + r * cellH,
+            width: cellW,
+            height: cellH,
+          ),
+  ];
+}

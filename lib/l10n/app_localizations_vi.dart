@@ -73,4 +73,61 @@ class AppLocalizationsVi extends AppLocalizations {
   String sheetLayoutSummary(int version, int blocks, int bubbles) {
     return 'Phiên bản $version · $blocks khối trả lời · $bubbles ô tròn';
   }
+
+  @override
+  String get sampleSheetTitle => 'In phiếu mẫu';
+
+  @override
+  String get sampleSheetShortIdLabel => 'Mã bộ đề (short_id)';
+
+  @override
+  String get sampleSheetVariantCodeLabel => 'Mã đề';
+
+  @override
+  String get sampleSheetShortIdError => 'Gồm đúng 6 ký tự A–Z hoặc 0–9';
+
+  @override
+  String sampleSheetVariantCodeError(int max) {
+    return 'Mã đề gồm 1 đến $max chữ số';
+  }
+
+  @override
+  String get sampleSheetGenerate => 'Tạo PDF';
+
+  @override
+  String get sampleSheetShare => 'Chia sẻ';
+
+  @override
+  String get sampleSheetGenerating => 'Đang tạo PDF…';
+
+  @override
+  String get sampleSheetGenerateError => 'Không tạo được PDF. Hãy thử lại.';
+
+  @override
+  String get sampleSheetEmptyHint =>
+      'Nhập số câu, mã đề và mã bộ đề rồi chạm “Tạo PDF”.';
+
+  @override
+  String get sheetPdfTitle => 'PHIẾU TRẢ LỜI TRẮC NGHIỆM';
+
+  @override
+  String get sheetPdfName => 'Họ và tên:';
+
+  @override
+  String get sheetPdfClass => 'Lớp:';
+
+  @override
+  String get sheetPdfStudentId => 'Số báo danh';
+
+  @override
+  String get sheetPdfVariantCode => 'Mã đề';
+
+  @override
+  String get sheetPdfInstructions =>
+      'Dùng bút chì 2B hoặc bút bi đen tô kín ô tròn.\nKhông gạch chéo, không tô ra ngoài ô; tẩy sạch nếu đổi ý.\nKhông viết, gấp hay làm bẩn 4 ô vuông đen ở góc phiếu.';
+
+  @override
+  String sheetPdfFileName(String shortId, String variantCode) {
+    return 'phieu-tra-loi-$shortId-$variantCode.pdf';
+  }
 }
