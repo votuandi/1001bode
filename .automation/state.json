@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 125,
+  "generation": 126,
   "active": {
     "run_id": "4f3e3d1f-1669-4919-aa6e-a89e5df46709",
     "task": {
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "a5104e9a-6755-41aa-b52c-832f7210a240",
-      "expires_at": 1797428955.5594783
+      "expires_at": 1797429093.283751
     },
-    "updated_at": 1797427155.559477,
+    "updated_at": 1797427293.28375,
     "unresolved_failures": [],
     "next_action": "Independent review of PR 8 at head 5fc36ad; Gate 1 (30 real photos, regress.dart --require-gate gate1) stays a release blocker.",
     "plan": {
