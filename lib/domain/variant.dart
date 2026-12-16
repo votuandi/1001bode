@@ -1,0 +1,52 @@
+import 'question.dart';
+
+/// A shuffled variant ("mã đề"). Everything needed to print and grade it is
+/// stored here; nothing is recomputed from [seed] (AGENTS.md rule 4).
+class Variant {
+  const Variant({
+    required this.id,
+    required this.examSetId,
+    required this.code,
+    required this.seed,
+    required this.questionOrder,
+    required this.optionOrders,
+    required this.answerKey,
+    required this.contentHash,
+  });
+
+  final String id;
+  final String examSetId;
+
+  /// Printed code, e.g. 101.
+  final int code;
+  final int seed;
+
+  /// Original [Question.position]s, in printed order.
+  final List<int> questionOrder;
+
+  /// Per printed question: original option indexes in printed order.
+  final List<List<int>> optionOrders;
+
+  /// Per printed question: printed index (0–3) of the correct option.
+  final List<int> answerKey;
+  final String contentHash;
+}
+
+/// Input for a variant to store.
+class VariantDraft {
+  const VariantDraft({
+    required this.code,
+    required this.seed,
+    required this.questionOrder,
+    required this.optionOrders,
+    required this.answerKey,
+    required this.contentHash,
+  });
+
+  final int code;
+  final int seed;
+  final List<int> questionOrder;
+  final List<List<int>> optionOrders;
+  final List<int> answerKey;
+  final String contentHash;
+}

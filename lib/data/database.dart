@@ -1,0 +1,199 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../domain/exam_set.dart';
+import '../domain/question.dart';
+import '../domain/submission.dart';
+import '../domain/variant.dart';
+
+part 'database.g.dart';
+
+// Tables follow "Mô hình dữ liệu" in docs/01-ke-hoach-san-pham.md. Rows map
+// straight onto the immutable classes in lib/domain/, so nothing outside
+// lib/data/ sees a Drift type.
+
+@UseRowClass(ExamSet)
+@TableIndex(name: 'exam_set_created_at', columns: {#createdAt})
+class ExamSets extends Table {
+  @override
+  String get tableName => 'exam_set';
+
+  TextColumn get id => text()();
+  TextColumn get shortId => text().withLength(min: 6, max: 6).unique()();
+  TextColumn get title => text()();
+  TextColumn get subject => text().nullable()();
+  IntColumn get grade => integer().nullable()();
+  IntColumn get durationMin => integer().nullable()();
+  RealColumn get maxScore => real().withDefault(const Constant(10))();
+  RealColumn get roundingStep => real().withDefault(const Constant(0.25))();
+  TextColumn get status => textEnum<ExamSetStatus>()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@UseRowClass(Question)
+@TableIndex(name: 'question_exam_set', columns: {#examSetId, #position})
+class Questions extends Table {
+  @override
+  String get tableName => 'question';
+
+  TextColumn get id => text()();
+  TextColumn get examSetId =>
+      text().references(ExamSets, #id, onDelete: KeyAction.cascade)();
+  IntColumn get position => integer()();
+  TextColumn get type => textEnum<QuestionType>()();
+  TextColumn get content => text()();
+  TextColumn get imagePath => text().nullable()();
+  BoolColumn get lockOptionOrder =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get groupId => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@UseRowClass(AnswerOption)
+class AnswerOptions extends Table {
+  @override
+  String get tableName => 'option';
+
+  TextColumn get id => text()();
+  TextColumn get questionId =>
+      text().references(Questions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get originalIndex => integer().check(
+    const CustomExpression<bool>('original_index BETWEEN 0 AND 3'),
+  )();
+  TextColumn get content => text()();
+  TextColumn get imagePath => text().nullable()();
+  BoolColumn get isCorrect => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+    {questionId, originalIndex},
+  ];
+}
+
+@UseRowClass(Variant)
+class Variants extends Table {
+  @override
+  String get tableName => 'variant';
+
+  TextColumn get id => text()();
+  TextColumn get examSetId =>
+      text().references(ExamSets, #id, onDelete: KeyAction.cascade)();
+  IntColumn get code => integer()();
+  IntColumn get seed => integer()();
+  TextColumn get questionOrder => text().map(const IntListConverter())();
+  TextColumn get optionOrders => text().map(const IntMatrixConverter())();
+  TextColumn get answerKey => text().map(const IntListConverter())();
+  TextColumn get contentHash => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+    {examSetId, code},
+  ];
+}
+
+@UseRowClass(Submission)
+@TableIndex(name: 'submission_variant', columns: {#variantId})
+class Submissions extends Table {
+  @override
+  String get tableName => 'submission';
+
+  TextColumn get id => text()();
+  TextColumn get variantId =>
+      text().references(Variants, #id, onDelete: KeyAction.cascade)();
+  TextColumn get studentCode => text().nullable()();
+  TextColumn get rawMarks => text().map(const DoubleMatrixConverter())();
+  RealColumn get score => real().nullable()();
+  IntColumn get correctCount => integer().nullable()();
+  TextColumn get status => textEnum<SubmissionStatus>()();
+  TextColumn get imagePath => text().nullable()();
+  DateTimeColumn get scannedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// JSON array of ints, e.g. an answer key `[2,1,1,0,3]`.
+class IntListConverter extends TypeConverter<List<int>, String> {
+  const IntListConverter();
+
+  @override
+  List<int> fromSql(String fromDb) =>
+      (jsonDecode(fromDb) as List<dynamic>).cast<int>().toList();
+
+  @override
+  String toSql(List<int> value) => jsonEncode(value);
+}
+
+/// JSON array of int arrays, e.g. per-question option orders.
+class IntMatrixConverter extends TypeConverter<List<List<int>>, String> {
+  const IntMatrixConverter();
+
+  @override
+  List<List<int>> fromSql(String fromDb) => [
+    for (final row in jsonDecode(fromDb) as List<dynamic>)
+      (row as List<dynamic>).cast<int>().toList(),
+  ];
+
+  @override
+  String toSql(List<List<int>> value) => jsonEncode(value);
+}
+
+/// JSON array of number arrays, e.g. per-bubble fill darkness.
+class DoubleMatrixConverter extends TypeConverter<List<List<double>>, String> {
+  const DoubleMatrixConverter();
+
+  @override
+  List<List<double>> fromSql(String fromDb) => [
+    for (final row in jsonDecode(fromDb) as List<dynamic>)
+      [for (final v in row as List<dynamic>) (v as num).toDouble()],
+  ];
+
+  @override
+  String toSql(List<List<double>> value) => jsonEncode(value);
+}
+
+@DriftDatabase(
+  tables: [ExamSets, Questions, AnswerOptions, Variants, Submissions],
+)
+class AppDatabase extends _$AppDatabase {
+  /// Opens [executor], or the app's database file when omitted.
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
+
+  static const fileName = 'bode1001';
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    // v1 is the first schema; later versions add steps here with
+    // `stepByStep` from `dart run drift_dev make-migrations`.
+    onUpgrade: (m, from, to) async {},
+    beforeOpen: (details) async {
+      // SQLite leaves foreign keys off per connection; cascades need them.
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
+
+  static QueryExecutor _openConnection() => driftDatabase(
+    name: fileName,
+    native: const DriftNativeOptions(
+      databaseDirectory: getApplicationSupportDirectory,
+    ),
+  );
+}
