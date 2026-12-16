@@ -31,11 +31,15 @@ PhotoFixture _fixture(
   Map<int, String> answers, {
   FixtureSource source = FixtureSource.real,
   String name = 'a.jpg',
+  String? studentId = '0123',
 }) => PhotoFixture(
   name: name,
   source: source,
   conditions: const {},
-  sheet: ExpectedSheet.fromJson(_sheetJson(answers: answers), file: 't'),
+  sheet: ExpectedSheet.fromJson(
+    _sheetJson(answers: answers, studentId: studentId),
+    file: 't',
+  ),
 );
 
 /// Kết quả chấm giả: [read] là câu → (trạng thái, các ô tô rõ, các ô sát
@@ -265,6 +269,40 @@ void main() {
       expect(e.variantCode, FieldOutcome.silentError);
       expect(e.studentId, FieldOutcome.silentError);
       expect(e.silentErrors, 2);
+    });
+
+    test('SBD đã tô mà đọc ra trống là lỗi im lặng', () {
+      // Bộ chấm không bật "cần xem lại" cho SBD trống, nên phiếu có tô SBD
+      // (chì quá nhạt) mà đọc trống là mất SBD không cảnh báo.
+      final e = evaluatePhoto(
+        _fixture({}),
+        _fakeScan(
+          {},
+          studentId: const DigitFieldReading(
+            status: DigitFieldStatus.empty,
+            value: null,
+            columns: [],
+          ),
+        ),
+      );
+      expect(e.studentId, FieldOutcome.silentError);
+      expect(e.silentErrors, 1);
+    });
+
+    test('SBD không tô và đọc trống là đúng', () {
+      final e = evaluatePhoto(
+        _fixture({}, studentId: null),
+        _fakeScan(
+          {},
+          studentId: const DigitFieldReading(
+            status: DigitFieldStatus.empty,
+            value: null,
+            columns: [],
+          ),
+        ),
+      );
+      expect(e.studentId, FieldOutcome.correct);
+      expect(e.silentErrors, 0);
     });
 
     test('mã đề lấy từ lưới tô tay là cần xem lại', () {

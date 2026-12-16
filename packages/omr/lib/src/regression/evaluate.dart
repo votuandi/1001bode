@@ -227,8 +227,10 @@ PhotoEvaluation _evaluateSuccess(PhotoFixture fixture, ScanSuccess r) {
   final expectedSid = sheet.studentId;
   final studentId = switch (r.studentId.status) {
     DigitFieldStatus.needsReview => FieldOutcome.review,
+    // Bộ chấm không báo "cần xem lại" khi SBD trống, nên SBD đã tô mà đọc
+    // ra trống là mất SBD không cảnh báo: lỗi im lặng.
     DigitFieldStatus.empty =>
-      expectedSid == null ? FieldOutcome.correct : FieldOutcome.review,
+      expectedSid == null ? FieldOutcome.correct : FieldOutcome.silentError,
     DigitFieldStatus.complete =>
       r.studentId.value == expectedSid
           ? FieldOutcome.correct
