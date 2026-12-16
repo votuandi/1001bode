@@ -702,6 +702,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Dùng thử bộ đề mẫu'**
   String get galleryEmptySecondary;
+
+  /// Tên ô nhập bắt buộc mà trình đọc màn hình đọc (thay cho dấu *)
+  ///
+  /// In vi, this message translates to:
+  /// **'{label}, bắt buộc'**
+  String fieldRequiredSemantics(String label);
 }
 
 class _AppLocalizationsDelegate

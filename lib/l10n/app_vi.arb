@@ -503,5 +503,14 @@
   "galleryEmptySecondary": "Dùng thử bộ đề mẫu",
   "@galleryEmptySecondary": {
     "description": "Nút phụ của trạng thái rỗng mẫu (DS-04)"
+  },
+  "fieldRequiredSemantics": "{label}, bắt buộc",
+  "@fieldRequiredSemantics": {
+    "description": "Tên ô nhập bắt buộc mà trình đọc màn hình đọc (thay cho dấu *)",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
   }
 }

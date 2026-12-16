@@ -355,4 +355,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get galleryEmptySecondary => 'Dùng thử bộ đề mẫu';
+
+  @override
+  String fieldRequiredSemantics(String label) {
+    return '$label, bắt buộc';
+  }
 }
