@@ -21,12 +21,13 @@ class GateSpec {
   final int minRealPhotos;
   final bool requireZeroSilentErrors;
 
-  /// Gate 1 (US-06): ≥ 98% ô đọc đúng trên ≥ 30 phiếu thật.
+  /// Gate 1 (US-06): ≥ 98% ô đọc đúng trên ≥ 30 phiếu thật và 0 lỗi im lặng
+  /// (quy tắc "không có lỗi im lặng" áp cho mọi gate).
   static const gate1 = GateSpec(
     id: 'gate1',
     minBubbleRate: 0.98,
     minRealPhotos: 30,
-    requireZeroSilentErrors: false,
+    requireZeroSilentErrors: true,
   );
 
   /// Gate 2 (US-31): ≥ 99,5% ô đọc đúng và 0 lỗi im lặng.

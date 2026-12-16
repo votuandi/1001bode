@@ -379,13 +379,17 @@ void main() {
       expect(v.reason, contains('97,99%'));
     });
 
-    test('Gate 2 cần 0 lỗi im lặng', () {
+    test('Gate 1 và Gate 2 cần 0 lỗi im lặng', () {
       expect(
         judgeGate(GateSpec.gate2, summary(silent: 1)).status,
         GateStatus.failed,
       );
       expect(
         judgeGate(GateSpec.gate1, summary(silent: 1)).status,
+        GateStatus.failed,
+      );
+      expect(
+        judgeGate(GateSpec.gate1, summary(silent: 0)).status,
         GateStatus.passed,
       );
     });
@@ -502,6 +506,16 @@ void main() {
       final r = run();
       expect(r.exitCode, RegressExit.badFixtures);
       expect(r.problems, hasLength(2));
+    });
+
+    test('hai ảnh cùng tên gốc: báo lỗi, không bỏ ảnh nào, thoát 2', () {
+      writePhoto('syn-1', photoJson(truth));
+      File('${dir.path}/syn-1.jpg').copySync('${dir.path}/syn-1.png');
+      final r = run();
+      expect(r.exitCode, RegressExit.badFixtures);
+      expect(r.problems, hasLength(1));
+      expect(r.problems.single, contains('syn-1.jpg'));
+      expect(r.problems.single, contains('syn-1.png'));
     });
 
     test('thư mục rỗng: thoát 0, báo chưa có ảnh', () {

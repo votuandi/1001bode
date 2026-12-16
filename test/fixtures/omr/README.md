@@ -8,7 +8,7 @@ Trạng thái: **chưa có ảnh**. Chủ dự án chụp 30 ảnh theo [kịch 
 
 - Chỉ lưu ảnh chụp phiếu thật không chứa thông tin cá nhân học sinh (không tên thật, không số điện thoại). Dùng SBD giả như trong kế hoạch.
 - Không dùng ảnh tổng hợp để tuyên bố đạt Gate 1 hoặc Gate 2. Ảnh tổng hợp không được đặt ở thư mục này; test của script tự sinh ảnh tổng hợp trong thư mục tạm.
-- Ngưỡng Gate 1 (US-06): ≥ 98% ô đọc đúng trên ≥ 30 phiếu thật.
+- Ngưỡng Gate 1 (US-06): ≥ 98% ô đọc đúng trên ≥ 30 phiếu thật và 0 lỗi im lặng.
 - Ngưỡng Gate 2 (US-31): ≥ 99,5% ô đọc đúng và 0 lỗi im lặng.
 - Thêm ảnh là thay đổi có review. Không xoá ảnh khó để tăng tỉ lệ. Ảnh không chấm được vẫn giữ và tính mọi ô của nó là đọc sai.
 
@@ -38,7 +38,7 @@ Mã thoát: 0 đạt; 1 có lỗi im lặng, tỉ lệ dưới ngưỡng, giảm
 - **Ô đọc đúng**: mỗi câu có 4 ô. Ô mong đợi tô phải được đọc là tô rõ, ô mong đợi trống phải được đọc là trống rõ. Ô sát ngưỡng ("cần xem lại") không tính là đúng. Ảnh không chấm được (mã lỗi) tính mọi ô là không đúng. Câu cố ý mơ hồ (`?`) không tính ô.
 - **Phiếu đúng hoàn toàn**: mọi câu, SBD và mã đề đọc đúng, không có gì cần xem lại.
 - **Câu cần xem lại**: câu rõ ràng mà bộ chấm báo "cần xem lại". Không phải lỗi im lặng.
-- **Lỗi im lặng**: bộ chấm ra kết quả chắc chắn khác mong đợi mà không cảnh báo: đọc sai đáp án, tô thành trống, một ô thành nhiều ô, SBD đủ chữ số nhưng sai, mã đề từ QR sai, hoặc chọn đáp án cho câu cố ý mơ hồ.
+- **Lỗi im lặng**: bộ chấm ra kết quả chắc chắn khác mong đợi mà không cảnh báo: đọc sai đáp án, tô thành trống, một ô thành nhiều ô, SBD đủ chữ số nhưng sai, SBD đã tô mà đọc ra trống, mã đề từ QR sai, hoặc chọn đáp án cho câu cố ý mơ hồ.
 - Gate chỉ kết luận khi bộ ảnh có ≥ 30 ảnh `"source": "real"` và không có ảnh tổng hợp. Phần trăm cắt ở 2 chữ số thập phân, không làm tròn lên.
 
 ## Định dạng

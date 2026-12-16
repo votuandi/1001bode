@@ -312,6 +312,7 @@ PhotoFixture _loadFixture(Directory dir, File image, File json) {
     ..sort((a, b) => a.path.compareTo(b.path));
   final images = <String, File>{};
   final jsons = <String, File>{};
+  final duplicates = <String, List<String>>{};
   for (final f in files) {
     final name = _base(f.path);
     final dot = name.lastIndexOf('.');
@@ -319,12 +320,22 @@ PhotoFixture _loadFixture(Directory dir, File image, File json) {
     final stem = name.substring(0, dot);
     final ext = name.substring(dot).toLowerCase();
     if (_imageExtensions.contains(ext)) {
-      images[stem] = f;
+      final other = images[stem];
+      if (other != null) {
+        // Hai ảnh cùng tên gốc (a.jpg, a.png) dùng chung một JSON: báo lỗi
+        // thay vì lặng lẽ bỏ một ảnh.
+        (duplicates[stem] ??= [_base(other.path)]).add(name);
+      } else {
+        images[stem] = f;
+      }
     } else if (ext == '.json') {
       jsons[stem] = f;
     }
   }
   final problems = <String>[
+    for (final MapEntry(key: stem, value: names) in duplicates.entries)
+      '${names.join(', ')}: nhiều ảnh cùng tên gốc $stem, '
+          'đổi tên để mỗi ảnh có một $stem.json riêng',
     for (final stem in images.keys)
       if (!jsons.containsKey(stem))
         '${_base(images[stem]!.path)}: thiếu $stem.json',
