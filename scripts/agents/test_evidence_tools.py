@@ -193,6 +193,18 @@ class EvidenceToolsTests(unittest.TestCase):
         merged, _ = evidence_tools.replan_verification(previous, seeded, {"ios-device", "android-device"})
         self.assertEqual({c["id"]: c["status"] for c in merged["checks"]}, {"ios-device": "failed", "android-device": "deferred"})
 
+    def test_replan_keeps_owner_deferral_but_plan_never_seeds_it(self):
+        self.commit("packages/omr/lib/src/demo.dart")
+        seeded = self.plan()["verification"]
+        self.assertNotIn("omr-fixtures", {c["id"] for c in seeded["checks"]})
+        head = seeded["head_sha"]
+        owner = {"id": "omr-fixtures", "status": "deferred", "defer_reason": "owner_decision", "tested_head_sha": head}
+        stale = {"id": "unit", "status": "deferred", "tested_head_sha": head}
+        merged, _ = evidence_tools.replan_verification({"head_sha": head, "checks": [owner, stale]}, seeded,
+                                                       {"omr-fixtures", "unit", "android-device", "ios-device"})
+        status = {c["id"]: c["status"] for c in merged["checks"]}
+        self.assertEqual(status, {"omr-fixtures": "deferred", "android-device": "deferred", "ios-device": "deferred"})
+
     def test_replan_other_head_drops_old_results(self):
         self.commit("packages/shuffler/lib/src/demo.dart")
         seeded = self.plan()["verification"]
