@@ -97,12 +97,6 @@ abstract class AppLocalizations {
   /// **'1001 bộ đề'**
   String get appTitle;
 
-  /// Mô tả ngắn trên màn hình chào khởi tạo
-  ///
-  /// In vi, this message translates to:
-  /// **'Soạn đề, trộn mã đề và chấm phiếu bằng camera'**
-  String get welcomeSubtitle;
-
   /// Chú thích nút mở menu dev ở bản debug
   ///
   /// In vi, this message translates to:
@@ -450,6 +444,270 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Cần xem lại'**
   String get staticScanReview;
+
+  /// Nhãn tab Bộ đề ở thanh điều hướng dưới và tiêu đề màn gốc
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề'**
+  String get tabExamSets;
+
+  /// Nhãn tab Chấm bài ở thanh điều hướng dưới và tiêu đề màn gốc
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm bài'**
+  String get tabGrading;
+
+  /// Nhãn tab Cài đặt ở thanh điều hướng dưới và tiêu đề màn gốc
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt'**
+  String get tabSettings;
+
+  /// Tiêu đề trạng thái rỗng tab Bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bộ đề nào'**
+  String get examSetsEmptyTitle;
+
+  /// Mô tả trạng thái rỗng tab Bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo bộ đề đầu tiên để soạn câu hỏi, trộn mã đề và in phiếu trả lời.'**
+  String get examSetsEmptyMessage;
+
+  /// Tiêu đề màn hình tạm của tính năng chưa làm
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp có'**
+  String get comingSoonTitle;
+
+  /// Mô tả màn hình tạm tab Chấm bài
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm phiếu trả lời bằng camera sẽ có ở bản cập nhật tới.'**
+  String get gradingComingSoonMessage;
+
+  /// Mô tả màn hình tạm tab Cài đặt
+  ///
+  /// In vi, this message translates to:
+  /// **'Các tuỳ chọn cài đặt sẽ có ở bản cập nhật tới.'**
+  String get settingsComingSoonMessage;
+
+  /// Nút huỷ trong hộp thoại
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ'**
+  String get actionCancel;
+
+  /// Nút hoàn tác trên snackbar
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tác'**
+  String get actionUndo;
+
+  /// Tiêu đề màn hình dev xem component dùng chung và mục trong menu dev
+  ///
+  /// In vi, this message translates to:
+  /// **'Component gallery'**
+  String get componentGalleryTitle;
+
+  /// Công tắc xem component trên nền tối trong component gallery
+  ///
+  /// In vi, this message translates to:
+  /// **'Nền tối'**
+  String get galleryDark;
+
+  /// Tiêu đề nhóm nút trong component gallery
+  ///
+  /// In vi, this message translates to:
+  /// **'Nút bấm'**
+  String get galleryButtons;
+
+  /// Tiêu đề nhóm thẻ trong component gallery
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ'**
+  String get galleryCards;
+
+  /// Tiêu đề nhóm ô nhập trong component gallery
+  ///
+  /// In vi, this message translates to:
+  /// **'Ô nhập'**
+  String get galleryInputs;
+
+  /// Tiêu đề nhóm hộp thoại, snackbar trong component gallery
+  ///
+  /// In vi, this message translates to:
+  /// **'Hộp thoại và snackbar'**
+  String get galleryFeedback;
+
+  /// Tiêu đề nhóm trạng thái rỗng trong component gallery
+  ///
+  /// In vi, this message translates to:
+  /// **'Trạng thái rỗng'**
+  String get galleryEmptyState;
+
+  /// Nút chính mẫu (DS-02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu và soạn câu hỏi'**
+  String get galleryPrimaryButton;
+
+  /// Nút nổi bật vàng mẫu (DS-02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo 4 mã đề'**
+  String get galleryAccentButton;
+
+  /// Nút viền mẫu (DS-02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm câu'**
+  String get gallerySecondaryButton;
+
+  /// Nút chữ mẫu (DS-02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua'**
+  String get galleryTextButton;
+
+  /// Nút nguy hiểm mẫu (DS-02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bộ đề'**
+  String get galleryDangerButton;
+
+  /// Nút đang xử lý mẫu (DS-02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tạo…'**
+  String get galleryLoadingButton;
+
+  /// Nút tắt mẫu (DS-02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm mã đề'**
+  String get galleryDisabledButton;
+
+  /// Tiêu đề thẻ bộ đề mẫu (DS-04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra 15 phút – Chương 1'**
+  String get galleryCardTitle;
+
+  /// Phụ đề thẻ bộ đề mẫu (DS-04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Toán · 10A1 · 20/20 câu'**
+  String get galleryCardSubtitle;
+
+  /// Dòng phụ thẻ bộ đề mẫu (DS-04)
+  ///
+  /// In vi, this message translates to:
+  /// **'38 bài đã chấm · sửa 2 giờ trước'**
+  String get galleryCardMeta;
+
+  /// Nhãn ô nhập mẫu (DS-03)
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên bài kiểm tra'**
+  String get galleryFieldLabel;
+
+  /// Gợi ý ô nhập mẫu (DS-03)
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Kiểm tra 15 phút'**
+  String get galleryFieldHint;
+
+  /// Lỗi ô nhập mẫu (DS-03)
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập tên bài kiểm tra'**
+  String get galleryFieldError;
+
+  /// Dòng trợ giúp ô nhập mẫu (DS-03)
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ 1 đến 60 câu'**
+  String get galleryFieldHelper;
+
+  /// Nhãn ô nhập số mẫu (DS-03)
+  ///
+  /// In vi, this message translates to:
+  /// **'Số câu'**
+  String get galleryFieldCountLabel;
+
+  /// Nút mở hộp thoại mẫu trong gallery
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở hộp thoại xác nhận'**
+  String get galleryOpenDialog;
+
+  /// Nút hiện snackbar mẫu trong gallery
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện thông báo có Hoàn tác'**
+  String get galleryShowSnackBar;
+
+  /// Tiêu đề hộp thoại mẫu (DS-06)
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bộ đề?'**
+  String get galleryDialogTitle;
+
+  /// Nội dung hộp thoại mẫu (DS-06)
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá “Kiểm tra 15 phút – Chương 1” cùng 4 mã đề và 38 bài đã chấm. Bạn có 5 giây để hoàn tác.'**
+  String get galleryDialogMessage;
+
+  /// Nút xác nhận xoá trong hộp thoại mẫu (DS-06)
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá'**
+  String get galleryDialogConfirm;
+
+  /// Kết quả khi xác nhận hộp thoại mẫu
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn Xoá'**
+  String get galleryDialogConfirmed;
+
+  /// Kết quả khi huỷ hộp thoại mẫu
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn Huỷ'**
+  String get galleryDialogCancelled;
+
+  /// Nội dung snackbar mẫu (DS-04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá câu 12'**
+  String get gallerySnackBarMessage;
+
+  /// Kết quả khi bấm Hoàn tác trên snackbar mẫu
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hoàn tác'**
+  String get gallerySnackBarUndone;
+
+  /// Nút chính của trạng thái rỗng mẫu (DS-04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo bộ đề đầu tiên'**
+  String get galleryEmptyAction;
+
+  /// Nút phụ của trạng thái rỗng mẫu (DS-04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng thử bộ đề mẫu'**
+  String get galleryEmptySecondary;
+
+  /// Tên ô nhập bắt buộc mà trình đọc màn hình đọc (thay cho dấu *)
+  ///
+  /// In vi, this message translates to:
+  /// **'{label}, bắt buộc'**
+  String fieldRequiredSemantics(String label);
 }
 
 class _AppLocalizationsDelegate

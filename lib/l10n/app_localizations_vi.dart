@@ -13,9 +13,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get appTitle => '1001 bộ đề';
 
   @override
-  String get welcomeSubtitle => 'Soạn đề, trộn mã đề và chấm phiếu bằng camera';
-
-  @override
   String get devMenuTooltip => 'Menu dev';
 
   @override
@@ -225,4 +222,142 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get staticScanReview => 'Cần xem lại';
+
+  @override
+  String get tabExamSets => 'Bộ đề';
+
+  @override
+  String get tabGrading => 'Chấm bài';
+
+  @override
+  String get tabSettings => 'Cài đặt';
+
+  @override
+  String get examSetsEmptyTitle => 'Chưa có bộ đề nào';
+
+  @override
+  String get examSetsEmptyMessage =>
+      'Tạo bộ đề đầu tiên để soạn câu hỏi, trộn mã đề và in phiếu trả lời.';
+
+  @override
+  String get comingSoonTitle => 'Sắp có';
+
+  @override
+  String get gradingComingSoonMessage =>
+      'Chấm phiếu trả lời bằng camera sẽ có ở bản cập nhật tới.';
+
+  @override
+  String get settingsComingSoonMessage =>
+      'Các tuỳ chọn cài đặt sẽ có ở bản cập nhật tới.';
+
+  @override
+  String get actionCancel => 'Huỷ';
+
+  @override
+  String get actionUndo => 'Hoàn tác';
+
+  @override
+  String get componentGalleryTitle => 'Component gallery';
+
+  @override
+  String get galleryDark => 'Nền tối';
+
+  @override
+  String get galleryButtons => 'Nút bấm';
+
+  @override
+  String get galleryCards => 'Thẻ';
+
+  @override
+  String get galleryInputs => 'Ô nhập';
+
+  @override
+  String get galleryFeedback => 'Hộp thoại và snackbar';
+
+  @override
+  String get galleryEmptyState => 'Trạng thái rỗng';
+
+  @override
+  String get galleryPrimaryButton => 'Lưu và soạn câu hỏi';
+
+  @override
+  String get galleryAccentButton => 'Tạo 4 mã đề';
+
+  @override
+  String get gallerySecondaryButton => 'Thêm câu';
+
+  @override
+  String get galleryTextButton => 'Bỏ qua';
+
+  @override
+  String get galleryDangerButton => 'Xoá bộ đề';
+
+  @override
+  String get galleryLoadingButton => 'Đang tạo…';
+
+  @override
+  String get galleryDisabledButton => 'Thêm mã đề';
+
+  @override
+  String get galleryCardTitle => 'Kiểm tra 15 phút – Chương 1';
+
+  @override
+  String get galleryCardSubtitle => 'Toán · 10A1 · 20/20 câu';
+
+  @override
+  String get galleryCardMeta => '38 bài đã chấm · sửa 2 giờ trước';
+
+  @override
+  String get galleryFieldLabel => 'Tên bài kiểm tra';
+
+  @override
+  String get galleryFieldHint => 'Ví dụ: Kiểm tra 15 phút';
+
+  @override
+  String get galleryFieldError => 'Vui lòng nhập tên bài kiểm tra';
+
+  @override
+  String get galleryFieldHelper => 'Từ 1 đến 60 câu';
+
+  @override
+  String get galleryFieldCountLabel => 'Số câu';
+
+  @override
+  String get galleryOpenDialog => 'Mở hộp thoại xác nhận';
+
+  @override
+  String get galleryShowSnackBar => 'Hiện thông báo có Hoàn tác';
+
+  @override
+  String get galleryDialogTitle => 'Xoá bộ đề?';
+
+  @override
+  String get galleryDialogMessage =>
+      'Xoá “Kiểm tra 15 phút – Chương 1” cùng 4 mã đề và 38 bài đã chấm. Bạn có 5 giây để hoàn tác.';
+
+  @override
+  String get galleryDialogConfirm => 'Xoá';
+
+  @override
+  String get galleryDialogConfirmed => 'Đã chọn Xoá';
+
+  @override
+  String get galleryDialogCancelled => 'Đã chọn Huỷ';
+
+  @override
+  String get gallerySnackBarMessage => 'Đã xoá câu 12';
+
+  @override
+  String get gallerySnackBarUndone => 'Đã hoàn tác';
+
+  @override
+  String get galleryEmptyAction => 'Tạo bộ đề đầu tiên';
+
+  @override
+  String get galleryEmptySecondary => 'Dùng thử bộ đề mẫu';
+
+  @override
+  String fieldRequiredSemantics(String label) {
+    return '$label, bắt buộc';
+  }
 }

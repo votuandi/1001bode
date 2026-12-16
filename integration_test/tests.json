@@ -20,5 +20,14 @@
     "lib/features/scan/",
     "lib/core/pdf/",
     "packages/omr/"
+  ],
+  "app_shell_test.dart": [
+    "lib/app/",
+    "lib/features/dev/",
+    "lib/features/exam_set/",
+    "lib/features/grading/",
+    "lib/features/settings/",
+    "lib/l10n/",
+    "lib/ui/"
   ]
 }
