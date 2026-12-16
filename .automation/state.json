@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 134,
-  "active": null,
+  "generation": 135,
+  "active": {
+    "run_id": "46bcdd91-458b-4aef-a57e-4b4def6a8658",
+    "task": {
+      "id": "us-07-bd101565a9",
+      "title": "[US-07](stories/US-07.md) Khung điều hướng và design system (3 giờ, Must)",
+      "section": "M2 · Khung app và soạn đề (tuần 3, 22 giờ)",
+      "release": "MVP",
+      "line": 28,
+      "done": false
+    },
+    "base_sha": "c5ff2a383237a88ac463eb635ed6339062cb6d82",
+    "branch": "agent/us-07-bd101565a9",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "a5104e9a-6755-41aa-b52c-832f7210a240",
+      "expires_at": 1797429983.9361172
+    },
+    "updated_at": 1797428183.9361172
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
