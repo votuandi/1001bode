@@ -119,8 +119,9 @@ void main() {
         final t = line.trim();
         if (t.startsWith('- family:') || !line.startsWith('    ')) break;
         if (t.startsWith('- asset:')) asset = t.substring(8).trim();
-        if (t.startsWith('weight:'))
+        if (t.startsWith('weight:')) {
           bundled[int.parse(t.substring(7).trim())] = asset!;
+        }
       }
       final weights =
           ((tokens['font'] as Map<String, dynamic>)['weights'] as List<dynamic>)
