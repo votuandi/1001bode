@@ -14,5 +14,11 @@
     "lib/features/pdf/",
     "packages/omr/lib/src/aruco_marker_bits.dart",
     "packages/omr/lib/src/sheet_qr_payload.dart"
+  ],
+  "static_scan_test.dart": [
+    "lib/core/vision/",
+    "lib/features/scan/",
+    "lib/core/pdf/",
+    "packages/omr/"
   ]
 }

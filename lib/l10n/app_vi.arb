@@ -193,5 +193,147 @@
         "type": "String"
       }
     }
+  },
+  "staticScanTitle": "Chấm ảnh tĩnh",
+  "@staticScanTitle": {
+    "description": "Tiêu đề màn hình dev chấm phiếu từ ảnh thư viện và mục trong menu dev"
+  },
+  "staticScanPickImage": "Chọn ảnh phiếu",
+  "@staticScanPickImage": {
+    "description": "Nút chọn ảnh phiếu từ thư viện để chấm"
+  },
+  "staticScanEmptyHint": "Chọn ảnh chụp phiếu trả lời đã tô để xem kết quả đọc từng câu.",
+  "@staticScanEmptyHint": {
+    "description": "Trạng thái rỗng màn hình chấm ảnh tĩnh"
+  },
+  "staticScanProcessing": "Đang chấm ảnh…",
+  "@staticScanProcessing": {
+    "description": "Trạng thái đang chấm ảnh trong isolate"
+  },
+  "staticScanCrashed": "Không chấm được ảnh này. Hãy thử ảnh khác.",
+  "@staticScanCrashed": {
+    "description": "Lỗi không mong đợi khi chấm ảnh"
+  },
+  "staticScanErrorCode": "Mã lỗi: {code}",
+  "@staticScanErrorCode": {
+    "description": "Dòng hiện mã lỗi kỹ thuật của bộ chấm",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "staticScanMarkerNotFound": "Không thấy đủ 4 ô vuông đen ở góc phiếu (thiếu góc {corners}). Chụp lại để cả 4 góc nằm trong ảnh.",
+  "@staticScanMarkerNotFound": {
+    "description": "Lỗi MARKER_NOT_FOUND",
+    "placeholders": {
+      "corners": {
+        "type": "String"
+      }
+    }
+  },
+  "staticScanQrInvalid": "Không đọc được mã QR của phiếu, hoặc QR không thuộc ứng dụng. Phiếu không được chấm.",
+  "@staticScanQrInvalid": {
+    "description": "Lỗi QR_INVALID"
+  },
+  "staticScanLayoutUnknown": "Phiếu dùng mẫu không được hỗ trợ.",
+  "@staticScanLayoutUnknown": {
+    "description": "Lỗi LAYOUT_UNKNOWN"
+  },
+  "staticScanImageTooBlurry": "Ảnh bị mờ. Giữ chắc máy, lấy nét rồi chụp lại.",
+  "@staticScanImageTooBlurry": {
+    "description": "Lỗi IMAGE_TOO_BLURRY"
+  },
+  "staticScanImageUnreadable": "Không mở được tệp ảnh.",
+  "@staticScanImageUnreadable": {
+    "description": "Lỗi IMAGE_UNREADABLE"
+  },
+  "staticScanCornerTopLeft": "trên trái",
+  "@staticScanCornerTopLeft": {
+    "description": "Tên góc phiếu trong lỗi thiếu marker"
+  },
+  "staticScanCornerTopRight": "trên phải",
+  "@staticScanCornerTopRight": {
+    "description": "Tên góc phiếu trong lỗi thiếu marker"
+  },
+  "staticScanCornerBottomRight": "dưới phải",
+  "@staticScanCornerBottomRight": {
+    "description": "Tên góc phiếu trong lỗi thiếu marker"
+  },
+  "staticScanCornerBottomLeft": "dưới trái",
+  "@staticScanCornerBottomLeft": {
+    "description": "Tên góc phiếu trong lỗi thiếu marker"
+  },
+  "staticScanVariantFromQr": "Mã đề: {code} (từ QR)",
+  "@staticScanVariantFromQr": {
+    "description": "Mã đề đọc từ QR",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "staticScanVariantFromGrid": "Mã đề: {code} (từ lưới tô tay, QR không đọc được)",
+  "@staticScanVariantFromGrid": {
+    "description": "Mã đề đọc từ lưới dự phòng",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "staticScanStudentId": "SBD: {value}",
+  "@staticScanStudentId": {
+    "description": "SBD đọc được",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "staticScanStudentIdEmpty": "SBD: chưa tô",
+  "@staticScanStudentIdEmpty": {
+    "description": "SBD không tô"
+  },
+  "staticScanStudentIdReview": "SBD: cần xem lại",
+  "@staticScanStudentIdReview": {
+    "description": "SBD thiếu chữ số hoặc mơ hồ"
+  },
+  "staticScanElapsed": "Thời gian xử lý: {elapsedMs} ms · Ngưỡng tô: {threshold}",
+  "@staticScanElapsed": {
+    "description": "Thời gian chấm và ngưỡng Otsu của phiếu",
+    "placeholders": {
+      "elapsedMs": {
+        "type": "int"
+      },
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
+  "staticScanNeedsReview": "Có mục cần xem lại",
+  "@staticScanNeedsReview": {
+    "description": "Nhãn khi phiếu có câu hoặc SBD cần xem lại"
+  },
+  "staticScanQuestion": "Câu {number}",
+  "@staticScanQuestion": {
+    "description": "Nhãn câu trong danh sách kết quả",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "staticScanBlank": "Trống",
+  "@staticScanBlank": {
+    "description": "Câu không tô"
+  },
+  "staticScanMultiple": "Tô nhiều",
+  "@staticScanMultiple": {
+    "description": "Câu tô từ hai ô trở lên"
+  },
+  "staticScanReview": "Cần xem lại",
+  "@staticScanReview": {
+    "description": "Câu có ô sát ngưỡng"
   }
 }

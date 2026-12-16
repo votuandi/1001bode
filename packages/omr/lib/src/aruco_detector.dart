@@ -70,44 +70,61 @@ ArucoDetectionResult detectArucoMarkers(
       throw const ArucoDetectionException('Failed to decode image bytes.');
     }
 
-    final dictionary = cv.ArucoDictionary.predefined(dictionaryType);
-    final parameters = cv.ArucoDetectorParameters.empty();
-    final detector = cv.ArucoDetector.create(dictionary, parameters);
-    try {
-      final (cornersVec, idsVec, rejectedVec) = detector.detectMarkers(mat);
-      try {
-        final markers = <DetectedMarker>[];
-        for (var i = 0; i < idsVec.length; i++) {
-          final id = idsVec[i];
-          final ptsVec = cornersVec[i];
-          final corners = <MarkerPoint>[
-            for (var j = 0; j < ptsVec.length; j++)
-              MarkerPoint(ptsVec[j].x, ptsVec[j].y),
-          ];
-          markers.add(DetectedMarker(id: id, corners: corners));
-        }
-
-        stopwatch.stop();
-        return ArucoDetectionResult(
-          markers: markers,
-          imageWidth: mat.cols,
-          imageHeight: mat.rows,
-          elapsedMs: stopwatch.elapsedMilliseconds,
-        );
-      } finally {
-        cornersVec.dispose();
-        idsVec.dispose();
-        rejectedVec.dispose();
-      }
-    } on cv.CvException catch (e) {
-      throw ArucoDetectionException(e.msg);
-    } finally {
-      detector.dispose();
-      parameters.dispose();
-      dictionary.dispose();
-    }
+    final markers = detectArucoMarkersInMat(
+      mat,
+      dictionaryType: dictionaryType,
+    );
+    stopwatch.stop();
+    return ArucoDetectionResult(
+      markers: markers,
+      imageWidth: mat.cols,
+      imageHeight: mat.rows,
+      elapsedMs: stopwatch.elapsedMilliseconds,
+    );
   } finally {
     mat.dispose();
+  }
+}
+
+/// Detects ArUco markers in an already decoded grayscale [mat].
+///
+/// Throws [ArucoDetectionException] when OpenCV fails.
+List<DetectedMarker> detectArucoMarkersInMat(
+  cv.Mat mat, {
+  cv.PredefinedDictionaryType dictionaryType =
+      cv.PredefinedDictionaryType.DICT_4X4_50,
+}) {
+  final dictionary = cv.ArucoDictionary.predefined(dictionaryType);
+  final parameters = cv.ArucoDetectorParameters.empty();
+  final detector = cv.ArucoDetector.create(dictionary, parameters);
+  try {
+    final (cornersVec, idsVec, rejectedVec) = detector.detectMarkers(mat);
+    try {
+      final markers = <DetectedMarker>[];
+      for (var i = 0; i < idsVec.length; i++) {
+        final pts = cornersVec[i];
+        markers.add(
+          DetectedMarker(
+            id: idsVec[i],
+            corners: [
+              for (var j = 0; j < pts.length; j++)
+                MarkerPoint(pts[j].x, pts[j].y),
+            ],
+          ),
+        );
+      }
+      return markers;
+    } finally {
+      cornersVec.dispose();
+      idsVec.dispose();
+      rejectedVec.dispose();
+    }
+  } on cv.CvException catch (e) {
+    throw ArucoDetectionException(e.msg);
+  } finally {
+    detector.dispose();
+    parameters.dispose();
+    dictionary.dispose();
   }
 }
 

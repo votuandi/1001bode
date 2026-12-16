@@ -294,6 +294,162 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'phieu-tra-loi-{shortId}-{variantCode}.pdf'**
   String sheetPdfFileName(String shortId, String variantCode);
+
+  /// Tiêu đề màn hình dev chấm phiếu từ ảnh thư viện và mục trong menu dev
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm ảnh tĩnh'**
+  String get staticScanTitle;
+
+  /// Nút chọn ảnh phiếu từ thư viện để chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ảnh phiếu'**
+  String get staticScanPickImage;
+
+  /// Trạng thái rỗng màn hình chấm ảnh tĩnh
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ảnh chụp phiếu trả lời đã tô để xem kết quả đọc từng câu.'**
+  String get staticScanEmptyHint;
+
+  /// Trạng thái đang chấm ảnh trong isolate
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chấm ảnh…'**
+  String get staticScanProcessing;
+
+  /// Lỗi không mong đợi khi chấm ảnh
+  ///
+  /// In vi, this message translates to:
+  /// **'Không chấm được ảnh này. Hãy thử ảnh khác.'**
+  String get staticScanCrashed;
+
+  /// Dòng hiện mã lỗi kỹ thuật của bộ chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã lỗi: {code}'**
+  String staticScanErrorCode(String code);
+
+  /// Lỗi MARKER_NOT_FOUND
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thấy đủ 4 ô vuông đen ở góc phiếu (thiếu góc {corners}). Chụp lại để cả 4 góc nằm trong ảnh.'**
+  String staticScanMarkerNotFound(String corners);
+
+  /// Lỗi QR_INVALID
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được mã QR của phiếu, hoặc QR không thuộc ứng dụng. Phiếu không được chấm.'**
+  String get staticScanQrInvalid;
+
+  /// Lỗi LAYOUT_UNKNOWN
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu dùng mẫu không được hỗ trợ.'**
+  String get staticScanLayoutUnknown;
+
+  /// Lỗi IMAGE_TOO_BLURRY
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh bị mờ. Giữ chắc máy, lấy nét rồi chụp lại.'**
+  String get staticScanImageTooBlurry;
+
+  /// Lỗi IMAGE_UNREADABLE
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được tệp ảnh.'**
+  String get staticScanImageUnreadable;
+
+  /// Tên góc phiếu trong lỗi thiếu marker
+  ///
+  /// In vi, this message translates to:
+  /// **'trên trái'**
+  String get staticScanCornerTopLeft;
+
+  /// Tên góc phiếu trong lỗi thiếu marker
+  ///
+  /// In vi, this message translates to:
+  /// **'trên phải'**
+  String get staticScanCornerTopRight;
+
+  /// Tên góc phiếu trong lỗi thiếu marker
+  ///
+  /// In vi, this message translates to:
+  /// **'dưới phải'**
+  String get staticScanCornerBottomRight;
+
+  /// Tên góc phiếu trong lỗi thiếu marker
+  ///
+  /// In vi, this message translates to:
+  /// **'dưới trái'**
+  String get staticScanCornerBottomLeft;
+
+  /// Mã đề đọc từ QR
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề: {code} (từ QR)'**
+  String staticScanVariantFromQr(String code);
+
+  /// Mã đề đọc từ lưới dự phòng
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề: {code} (từ lưới tô tay, QR không đọc được)'**
+  String staticScanVariantFromGrid(String code);
+
+  /// SBD đọc được
+  ///
+  /// In vi, this message translates to:
+  /// **'SBD: {value}'**
+  String staticScanStudentId(String value);
+
+  /// SBD không tô
+  ///
+  /// In vi, this message translates to:
+  /// **'SBD: chưa tô'**
+  String get staticScanStudentIdEmpty;
+
+  /// SBD thiếu chữ số hoặc mơ hồ
+  ///
+  /// In vi, this message translates to:
+  /// **'SBD: cần xem lại'**
+  String get staticScanStudentIdReview;
+
+  /// Thời gian chấm và ngưỡng Otsu của phiếu
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian xử lý: {elapsedMs} ms · Ngưỡng tô: {threshold}'**
+  String staticScanElapsed(int elapsedMs, String threshold);
+
+  /// Nhãn khi phiếu có câu hoặc SBD cần xem lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Có mục cần xem lại'**
+  String get staticScanNeedsReview;
+
+  /// Nhãn câu trong danh sách kết quả
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}'**
+  String staticScanQuestion(int number);
+
+  /// Câu không tô
+  ///
+  /// In vi, this message translates to:
+  /// **'Trống'**
+  String get staticScanBlank;
+
+  /// Câu tô từ hai ô trở lên
+  ///
+  /// In vi, this message translates to:
+  /// **'Tô nhiều'**
+  String get staticScanMultiple;
+
+  /// Câu có ô sát ngưỡng
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần xem lại'**
+  String get staticScanReview;
 }
 
 class _AppLocalizationsDelegate
