@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 103,
+  "generation": 104,
   "active": {
     "run_id": "bc74cb17-e765-4b46-9664-c5f1b83d3032",
     "task": {
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "a5104e9a-6755-41aa-b52c-832f7210a240",
-      "expires_at": 1797421179.3878844
+      "expires_at": 1797421226.9393373
     },
-    "updated_at": 1797419379.3878837,
+    "updated_at": 1797419426.9393365,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
@@ -102,7 +102,9 @@
           "type": "android-build",
           "gate": "development",
           "platform": "android",
-          "ac_ids": []
+          "ac_ids": [
+            "US-05-AC2"
+          ]
         },
         {
           "id": "android-device",
@@ -148,7 +150,9 @@
           "type": "invariants",
           "gate": "development",
           "platform": "host",
-          "ac_ids": []
+          "ac_ids": [
+            "US-05-AC3"
+          ]
         },
         {
           "id": "ios-build",
@@ -408,7 +412,7 @@
           "tested_head_sha": "3c0e4743f7031c187ec8de46b1d839ca1a650904",
           "platform": "host",
           "command": "cd packages/shuffler && fvm dart test",
-          "summary": "exit 0 in 1s; 1 log lines",
+          "summary": "Regression guard for packages/shuffler; does not prove this AC. Ran `cd packages/shuffler && dart test` (no property-tagged tests exist before US-16).",
           "timestamp": 1797419069.816099,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
@@ -423,7 +427,7 @@
           "tested_head_sha": "3c0e4743f7031c187ec8de46b1d839ca1a650904",
           "platform": "android",
           "command": "python3 scripts/agents/android.py build",
-          "summary": "exit 0 in 47s; 1 log lines",
+          "summary": "Debug APK build installed on emulator-5554; it is the build the android-integration run used (static_scan_test: PDF from US-04 rotated 180° read correctly, US-05-AC2). Build itself is not AC proof.",
           "timestamp": 1797419169.0282316,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "emulator-5554",
