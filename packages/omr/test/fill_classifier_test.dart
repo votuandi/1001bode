@@ -134,4 +134,56 @@ void main() {
       expect(r.value, '12');
     });
   });
+
+  group('vết rõ hơn mức ô trống không bị bỏ qua (review round 1)', () {
+    final blanks = [for (var i = 0; i < 200; i++) 0.05 + (i % 3) * 0.01];
+
+    test('nét X mảnh / chì rất nhạt cạnh các ô tô đậm → cần xem lại', () {
+      final t = fillThresholdOtsu([
+        ...blanks,
+        for (var i = 0; i < 20; i++) 0.80 + (i % 3) * 0.01,
+        0.23,
+        0.27,
+        0.29,
+      ]);
+      expect(t.hasMarks, isTrue);
+      expect(classifyFill(0.23, t), FillClass.uncertain);
+      expect(
+        readMarkGroup([0.06, 0.25, 0.06, 0.05], t).status,
+        MarkStatus.needsReview,
+      );
+      // Ô đậm + vết thứ hai nhạt: không chấm ô đậm, giáo viên xem lại.
+      final r = readMarkGroup([0.82, 0.06, 0.27, 0.05], t);
+      expect(r.status, MarkStatus.needsReview);
+      expect(r.index, isNull);
+    });
+
+    test('cả phiếu tô rất nhạt (fill 0,19, ô trống 0,05) → cần xem lại', () {
+      final t = fillThresholdOtsu([
+        ...blanks,
+        for (var i = 0; i < 26; i++) 0.19,
+      ]);
+      expect(classifyFill(0.19, t), FillClass.uncertain);
+      expect(
+        readMarkGroup([0.05, 0.19, 0.06, 0.05], t).status,
+        MarkStatus.needsReview,
+      );
+      final id = readDigitField([
+        for (var c = 0; c < 2; c++)
+          [for (var d = 0; d < 10; d++) d == c ? 0.19 : 0.05],
+      ], t);
+      expect(id.status, DigitFieldStatus.needsReview);
+    });
+
+    test('ô trống dao động nhẹ vẫn là trống', () {
+      final t = fillThresholdOtsu([
+        ...blanks,
+        for (var i = 0; i < 20; i++) 0.8,
+      ]);
+      expect(
+        readMarkGroup([0.05, 0.07, 0.06, 0.05], t).status,
+        MarkStatus.blank,
+      );
+    });
+  });
 }

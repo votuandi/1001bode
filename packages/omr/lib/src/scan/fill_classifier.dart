@@ -6,6 +6,8 @@
 /// khác nhau rất nhiều.
 library;
 
+import 'dart:math' as math;
+
 /// Tham số của bộ phân loại. Không có tham số nào là ngưỡng tô: ngưỡng tô
 /// luôn đến từ Otsu trên phiếu đang chấm.
 abstract final class FillTuning {
@@ -21,6 +23,14 @@ abstract final class FillTuning {
   /// coi một ô là đã tô.
   static const double blankSheetMaxFill = 0.25;
 
+  /// Mức ô trống của phiếu là trung vị fill (đa số ô trên phiếu là trống:
+  /// mỗi câu tô tối đa 1/4 ô, mỗi cột chữ số 1/10). Ô tối hơn mức này quá
+  /// [blankNoiseSigmas] lần độ lệch chuẩn ước lượng (MAD × 1,4826) và ít nhất
+  /// [minMarkDelta] thì không được coi là trống: chưa chắc là tô thì ra "cần
+  /// xem lại". Không tham số nào ở đây quyết định một ô là đã tô.
+  static const double blankNoiseSigmas = 5;
+  static const double minMarkDelta = 0.08;
+
   /// Vùng "sát ngưỡng": ô nằm trong khoảng từ giữa (trung bình nhóm trống,
   /// ngưỡng) tới giữa (ngưỡng, trung bình nhóm tô) là không chắc. Tỉ lệ 0,5 là
   /// điểm giữa mỗi bên.
@@ -34,6 +44,8 @@ class FillThreshold {
     required this.lowMean,
     required this.highMean,
     required this.hasMarks,
+    required this.blankLevel,
+    required this.blankSpread,
   });
 
   /// Ngưỡng Otsu; ô có fill ≥ ngưỡng thuộc nhóm tô.
@@ -49,10 +61,29 @@ class FillThreshold {
   /// ảnh không đủ tương phản để biết).
   final bool hasMarks;
 
-  /// Dưới mức này chắc chắn là trống.
-  double get emptyBelow => hasMarks
-      ? lowMean + (threshold - lowMean) * FillTuning.reviewBandFraction
-      : FillTuning.blankSheetMaxFill;
+  /// Mức fill điển hình của ô trống trên phiếu này (trung vị).
+  final double blankLevel;
+
+  /// Độ lệch chuẩn ước lượng của fill ô trống (MAD × 1,4826).
+  final double blankSpread;
+
+  /// Trên mức này, ô rõ ràng tối hơn ô trống của phiếu.
+  double get markEvidenceFrom =>
+      blankLevel +
+      math.max(
+        FillTuning.blankNoiseSigmas * blankSpread,
+        FillTuning.minMarkDelta,
+      );
+
+  /// Dưới mức này chắc chắn là trống. Không bao giờ cao hơn
+  /// [markEvidenceFrom]: vết rõ hơn mức ô trống (nét X mảnh, chì rất nhạt)
+  /// không bị coi là trống.
+  double get emptyBelow => math.min(
+    hasMarks
+        ? lowMean + (threshold - lowMean) * FillTuning.reviewBandFraction
+        : FillTuning.blankSheetMaxFill,
+    markEvidenceFrom,
+  );
 
   /// Từ mức này trở lên chắc chắn là tô. Vô cực khi phiếu không có nhóm tô.
   double get filledFrom => hasMarks
@@ -64,6 +95,8 @@ class FillThreshold {
     'lowMean': lowMean,
     'highMean': highMean,
     'hasMarks': hasMarks,
+    'blankLevel': blankLevel,
+    'blankSpread': blankSpread,
   };
 
   @override
@@ -118,6 +151,11 @@ FillThreshold fillThresholdOtsu(List<double> fills) {
     }
   }
 
+  final sorted = [for (final f in fills) f.clamp(0.0, 1.0)]..sort();
+  final blankLevel = _median(sorted);
+  final deviations = [for (final f in sorted) (f - blankLevel).abs()]..sort();
+  final blankSpread = _median(deviations) * 1.4826;
+
   final mean = totalSum / total;
   if (bestK < 0) {
     // Mọi ô cùng một bin.
@@ -126,6 +164,8 @@ FillThreshold fillThresholdOtsu(List<double> fills) {
       lowMean: mean,
       highMean: mean,
       hasMarks: false,
+      blankLevel: blankLevel,
+      blankSpread: blankSpread,
     );
   }
 
@@ -144,7 +184,14 @@ FillThreshold fillThresholdOtsu(List<double> fills) {
     lowMean: lowMean,
     highMean: highMean,
     hasMarks: highMean - lowMean >= FillTuning.minClassSeparation,
+    blankLevel: blankLevel,
+    blankSpread: blankSpread,
   );
+}
+
+double _median(List<double> sorted) {
+  final n = sorted.length;
+  return n.isOdd ? sorted[n ~/ 2] : (sorted[n ~/ 2 - 1] + sorted[n ~/ 2]) / 2;
 }
 
 enum FillClass { empty, uncertain, filled }

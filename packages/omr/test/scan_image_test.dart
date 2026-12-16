@@ -384,6 +384,68 @@ void main() {
     });
   });
 
+  group('vết rõ hơn mức ô trống không bị bỏ qua (review round 1)', () {
+    void cross(cv.Mat page, Bubble b) {
+      const ppm = 8.0;
+      final r = b.radius * 0.8;
+      for (final (dx, dy) in [(1.0, 1.0), (1.0, -1.0)]) {
+        final p1 = cv.Point(
+          ((b.center.x - r * dx) * ppm).round(),
+          ((b.center.y - r * dy) * ppm).round(),
+        );
+        final p2 = cv.Point(
+          ((b.center.x + r * dx) * ppm).round(),
+          ((b.center.y + r * dy) * ppm).round(),
+        );
+        // Bút bi mảnh ~0,4 mm.
+        cv.line(page, p1, p2, cv.Scalar.all(40), thickness: 3);
+        p1.dispose();
+        p2.dispose();
+      }
+    }
+
+    test('đánh X bằng bút mảnh cạnh các ô tô đậm → cần xem lại, không trống '
+        'và không chấm ô đậm cùng câu', () {
+      final answers = {for (var q = 1; q <= 18; q++) q: q % 4};
+      final r = _expectSuccess(
+        scanImage(
+          _photo(
+            marks: SheetMarks(answers: answers, studentId: '123456'),
+            edit: (page) {
+              cross(page, _layout.bubblesForQuestion(19)[2]);
+              // Câu 5 đã tô đậm ô B (5 % 4 = 1), thêm X ở ô D.
+              cross(page, _layout.bubblesForQuestion(5)[3]);
+            },
+          ),
+        ),
+      );
+      expect(r.questions[18].status, MarkStatus.needsReview);
+      expect(r.questions[4].status, MarkStatus.needsReview);
+      expect(r.questions[4].choice, isNull);
+      expect(r.questions[19].status, MarkStatus.blank);
+      expect(r.needsReview, isTrue);
+    });
+
+    test('cả phiếu tô rất nhạt (xám 210) → cần xem lại, không ra 0 điểm im '
+        'lặng', () {
+      final answers = _answers(11);
+      final r = _expectSuccess(
+        scanImage(
+          _photo(
+            marks: SheetMarks(answers: answers, gray: 210, studentId: '123456'),
+          ),
+        ),
+      );
+      for (final q in r.questions) {
+        if (answers.containsKey(q.question)) {
+          expect(q.status, MarkStatus.needsReview, reason: 'câu ${q.question}');
+        }
+      }
+      expect(r.studentId.status, DigitFieldStatus.needsReview);
+      expect(r.needsReview, isTrue);
+    });
+  });
+
   test('US-05-AC5 (máy dev): ảnh 12 MP xử lý ≤ 1,5 giây', () {
     final answers = _answers(9);
     final bytes = _photo(

@@ -44,6 +44,8 @@ ScanSuccess _success({
     lowMean: 0.08,
     highMean: 0.82,
     hasMarks: true,
+    blankLevel: 0.06,
+    blankSpread: 0.01,
   );
   QuestionReading q(int n, MarkStatus s, int? c, List<double> fills) =>
       QuestionReading(question: n, status: s, choice: c, fills: fills);
