@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 111,
+  "generation": 112,
   "active": {
     "run_id": "bc74cb17-e765-4b46-9664-c5f1b83d3032",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "584efa4ae8367a9a865defbc8a674475453d9c6e",
     "branch": "agent/us-05-cd08cfccf1",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 7,
     "head_sha": "2407ce7b46b6b6aac374c88a6d0f3be9e0f5a09d",
     "evidence_version": 2,
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "a5104e9a-6755-41aa-b52c-832f7210a240",
-      "expires_at": 1797422405.062478
+      "expires_at": 1797422412.2239316
     },
-    "updated_at": 1797420605.0624776,
+    "updated_at": 1797420612.223931,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
@@ -474,6 +474,12 @@
           "device_kind": "emulator"
         }
       ]
+    },
+    "review": {
+      "head_sha": "2407ce7b46b6b6aac374c88a6d0f3be9e0f5a09d",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
     }
   },
   "history": [
