@@ -4,10 +4,6 @@
   "@appTitle": {
     "description": "Tên ứng dụng hiển thị trên màn hình chào và thanh tiêu đề"
   },
-  "welcomeSubtitle": "Soạn đề, trộn mã đề và chấm phiếu bằng camera",
-  "@welcomeSubtitle": {
-    "description": "Mô tả ngắn trên màn hình chào khởi tạo"
-  },
   "devMenuTooltip": "Menu dev",
   "@devMenuTooltip": {
     "description": "Chú thích nút mở menu dev ở bản debug"
@@ -335,5 +331,177 @@
   "staticScanReview": "Cần xem lại",
   "@staticScanReview": {
     "description": "Câu có ô sát ngưỡng"
+  },
+  "tabExamSets": "Bộ đề",
+  "@tabExamSets": {
+    "description": "Nhãn tab Bộ đề ở thanh điều hướng dưới và tiêu đề màn gốc"
+  },
+  "tabGrading": "Chấm bài",
+  "@tabGrading": {
+    "description": "Nhãn tab Chấm bài ở thanh điều hướng dưới và tiêu đề màn gốc"
+  },
+  "tabSettings": "Cài đặt",
+  "@tabSettings": {
+    "description": "Nhãn tab Cài đặt ở thanh điều hướng dưới và tiêu đề màn gốc"
+  },
+  "examSetsEmptyTitle": "Chưa có bộ đề nào",
+  "@examSetsEmptyTitle": {
+    "description": "Tiêu đề trạng thái rỗng tab Bộ đề"
+  },
+  "examSetsEmptyMessage": "Tạo bộ đề đầu tiên để soạn câu hỏi, trộn mã đề và in phiếu trả lời.",
+  "@examSetsEmptyMessage": {
+    "description": "Mô tả trạng thái rỗng tab Bộ đề"
+  },
+  "comingSoonTitle": "Sắp có",
+  "@comingSoonTitle": {
+    "description": "Tiêu đề màn hình tạm của tính năng chưa làm"
+  },
+  "gradingComingSoonMessage": "Chấm phiếu trả lời bằng camera sẽ có ở bản cập nhật tới.",
+  "@gradingComingSoonMessage": {
+    "description": "Mô tả màn hình tạm tab Chấm bài"
+  },
+  "settingsComingSoonMessage": "Các tuỳ chọn cài đặt sẽ có ở bản cập nhật tới.",
+  "@settingsComingSoonMessage": {
+    "description": "Mô tả màn hình tạm tab Cài đặt"
+  },
+  "actionCancel": "Huỷ",
+  "@actionCancel": {
+    "description": "Nút huỷ trong hộp thoại"
+  },
+  "actionUndo": "Hoàn tác",
+  "@actionUndo": {
+    "description": "Nút hoàn tác trên snackbar"
+  },
+  "componentGalleryTitle": "Component gallery",
+  "@componentGalleryTitle": {
+    "description": "Tiêu đề màn hình dev xem component dùng chung và mục trong menu dev"
+  },
+  "galleryDark": "Nền tối",
+  "@galleryDark": {
+    "description": "Công tắc xem component trên nền tối trong component gallery"
+  },
+  "galleryButtons": "Nút bấm",
+  "@galleryButtons": {
+    "description": "Tiêu đề nhóm nút trong component gallery"
+  },
+  "galleryCards": "Thẻ",
+  "@galleryCards": {
+    "description": "Tiêu đề nhóm thẻ trong component gallery"
+  },
+  "galleryInputs": "Ô nhập",
+  "@galleryInputs": {
+    "description": "Tiêu đề nhóm ô nhập trong component gallery"
+  },
+  "galleryFeedback": "Hộp thoại và snackbar",
+  "@galleryFeedback": {
+    "description": "Tiêu đề nhóm hộp thoại, snackbar trong component gallery"
+  },
+  "galleryEmptyState": "Trạng thái rỗng",
+  "@galleryEmptyState": {
+    "description": "Tiêu đề nhóm trạng thái rỗng trong component gallery"
+  },
+  "galleryPrimaryButton": "Lưu và soạn câu hỏi",
+  "@galleryPrimaryButton": {
+    "description": "Nút chính mẫu (DS-02)"
+  },
+  "galleryAccentButton": "Tạo 4 mã đề",
+  "@galleryAccentButton": {
+    "description": "Nút nổi bật vàng mẫu (DS-02)"
+  },
+  "gallerySecondaryButton": "Thêm câu",
+  "@gallerySecondaryButton": {
+    "description": "Nút viền mẫu (DS-02)"
+  },
+  "galleryTextButton": "Bỏ qua",
+  "@galleryTextButton": {
+    "description": "Nút chữ mẫu (DS-02)"
+  },
+  "galleryDangerButton": "Xoá bộ đề",
+  "@galleryDangerButton": {
+    "description": "Nút nguy hiểm mẫu (DS-02)"
+  },
+  "galleryLoadingButton": "Đang tạo…",
+  "@galleryLoadingButton": {
+    "description": "Nút đang xử lý mẫu (DS-02)"
+  },
+  "galleryDisabledButton": "Thêm mã đề",
+  "@galleryDisabledButton": {
+    "description": "Nút tắt mẫu (DS-02)"
+  },
+  "galleryCardTitle": "Kiểm tra 15 phút – Chương 1",
+  "@galleryCardTitle": {
+    "description": "Tiêu đề thẻ bộ đề mẫu (DS-04)"
+  },
+  "galleryCardSubtitle": "Toán · 10A1 · 20/20 câu",
+  "@galleryCardSubtitle": {
+    "description": "Phụ đề thẻ bộ đề mẫu (DS-04)"
+  },
+  "galleryCardMeta": "38 bài đã chấm · sửa 2 giờ trước",
+  "@galleryCardMeta": {
+    "description": "Dòng phụ thẻ bộ đề mẫu (DS-04)"
+  },
+  "galleryFieldLabel": "Tên bài kiểm tra",
+  "@galleryFieldLabel": {
+    "description": "Nhãn ô nhập mẫu (DS-03)"
+  },
+  "galleryFieldHint": "Ví dụ: Kiểm tra 15 phút",
+  "@galleryFieldHint": {
+    "description": "Gợi ý ô nhập mẫu (DS-03)"
+  },
+  "galleryFieldError": "Vui lòng nhập tên bài kiểm tra",
+  "@galleryFieldError": {
+    "description": "Lỗi ô nhập mẫu (DS-03)"
+  },
+  "galleryFieldHelper": "Từ 1 đến 60 câu",
+  "@galleryFieldHelper": {
+    "description": "Dòng trợ giúp ô nhập mẫu (DS-03)"
+  },
+  "galleryFieldCountLabel": "Số câu",
+  "@galleryFieldCountLabel": {
+    "description": "Nhãn ô nhập số mẫu (DS-03)"
+  },
+  "galleryOpenDialog": "Mở hộp thoại xác nhận",
+  "@galleryOpenDialog": {
+    "description": "Nút mở hộp thoại mẫu trong gallery"
+  },
+  "galleryShowSnackBar": "Hiện thông báo có Hoàn tác",
+  "@galleryShowSnackBar": {
+    "description": "Nút hiện snackbar mẫu trong gallery"
+  },
+  "galleryDialogTitle": "Xoá bộ đề?",
+  "@galleryDialogTitle": {
+    "description": "Tiêu đề hộp thoại mẫu (DS-06)"
+  },
+  "galleryDialogMessage": "Xoá “Kiểm tra 15 phút – Chương 1” cùng 4 mã đề và 38 bài đã chấm. Bạn có 5 giây để hoàn tác.",
+  "@galleryDialogMessage": {
+    "description": "Nội dung hộp thoại mẫu (DS-06)"
+  },
+  "galleryDialogConfirm": "Xoá",
+  "@galleryDialogConfirm": {
+    "description": "Nút xác nhận xoá trong hộp thoại mẫu (DS-06)"
+  },
+  "galleryDialogConfirmed": "Đã chọn Xoá",
+  "@galleryDialogConfirmed": {
+    "description": "Kết quả khi xác nhận hộp thoại mẫu"
+  },
+  "galleryDialogCancelled": "Đã chọn Huỷ",
+  "@galleryDialogCancelled": {
+    "description": "Kết quả khi huỷ hộp thoại mẫu"
+  },
+  "gallerySnackBarMessage": "Đã xoá câu 12",
+  "@gallerySnackBarMessage": {
+    "description": "Nội dung snackbar mẫu (DS-04)"
+  },
+  "gallerySnackBarUndone": "Đã hoàn tác",
+  "@gallerySnackBarUndone": {
+    "description": "Kết quả khi bấm Hoàn tác trên snackbar mẫu"
+  },
+  "galleryEmptyAction": "Tạo bộ đề đầu tiên",
+  "@galleryEmptyAction": {
+    "description": "Nút chính của trạng thái rỗng mẫu (DS-04)"
+  },
+  "galleryEmptySecondary": "Dùng thử bộ đề mẫu",
+  "@galleryEmptySecondary": {
+    "description": "Nút phụ của trạng thái rỗng mẫu (DS-04)"
   }
 }
