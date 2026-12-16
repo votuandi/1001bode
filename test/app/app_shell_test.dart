@@ -5,9 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/layout_checks.dart';
+import '../support/test_database.dart';
 
 Future<void> _pumpApp(WidgetTester tester) async {
-  await tester.pumpWidget(const ProviderScope(child: BodeApp()));
+  await tester.pumpWidget(
+    ProviderScope(overrides: testDatabaseOverrides(), child: const BodeApp()),
+  );
   await tester.pumpAndSettle();
 }
 

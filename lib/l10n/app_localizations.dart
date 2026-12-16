@@ -708,6 +708,60 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{label}, bắt buộc'**
   String fieldRequiredSemantics(String label);
+
+  /// Mục menu dev: thêm 2 bộ đề mẫu vào CSDL (US-08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo dữ liệu mẫu'**
+  String get devCreateSampleData;
+
+  /// Thông báo sau khi tạo dữ liệu mẫu
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạo 2 bộ đề mẫu'**
+  String get devSampleDataCreated;
+
+  /// Mục menu dev: xoá mọi dữ liệu trên máy (US-08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá toàn bộ dữ liệu'**
+  String get devDeleteAllData;
+
+  /// Tiêu đề hộp thoại xác nhận xoá toàn bộ dữ liệu
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá toàn bộ dữ liệu?'**
+  String get devDeleteAllTitle;
+
+  /// Nội dung hộp thoại xác nhận xoá toàn bộ dữ liệu
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi bộ đề, câu hỏi, mã đề và bài đã chấm trên máy sẽ bị xoá. Không thể hoàn tác.'**
+  String get devDeleteAllMessage;
+
+  /// Nút xác nhận xoá toàn bộ dữ liệu
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá hết'**
+  String get devDeleteAllConfirm;
+
+  /// Thông báo sau khi xoá toàn bộ dữ liệu
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá toàn bộ dữ liệu'**
+  String get devAllDataDeleted;
+
+  /// Tiêu đề trạng thái lỗi khi không đọc được bộ đề từ CSDL
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được danh sách bộ đề'**
+  String get examSetsLoadError;
+
+  /// Hướng dẫn khi không đọc được bộ đề từ CSDL
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy đóng hẳn ứng dụng rồi mở lại. Dữ liệu trên máy không bị xoá.'**
+  String get examSetsLoadErrorMessage;
 }
 
 class _AppLocalizationsDelegate

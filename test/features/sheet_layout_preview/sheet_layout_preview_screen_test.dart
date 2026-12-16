@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/test_database.dart';
+
 Widget _app() => MaterialApp(
   theme: buildBodeTheme(),
   locale: const Locale('vi'),
@@ -81,7 +83,9 @@ void main() {
   });
 
   testWidgets('menu dev có mục "Xem layout phiếu" mở màn hình', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: BodeApp()));
+    await tester.pumpWidget(
+      ProviderScope(overrides: testDatabaseOverrides(), child: const BodeApp()),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.developer_mode));
