@@ -15,6 +15,8 @@ Mỗi lần đo ghi một dòng:
 
 Lệnh: `fvm dart run tool/omr_eval.dart --require-gate gate1` (số liệu lấy từ bảng tóm tắt hoặc `build/omr_eval/report.json`).
 
+Cùng script, gọi trực tiếp trong package (bước `omr-fixtures` của bằng chứng và CI): `fvm dart run packages/omr/tool/regress.dart --fixtures test/fixtures/omr --report .agents/evidence/omr-report.json --require-gate gate1`. Kịch bản chụp 30 ảnh và kế hoạch tô 10 phiếu: `test/fixtures/omr/README.md`, `test/fixtures/omr/sheets/PLAN.md`.
+
 ## Gate 2 (US-31): ≥ 99,5% ô đọc đúng và 0 lỗi im lặng
 
 Trạng thái: chưa đến lượt (US-31).
