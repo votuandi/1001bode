@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 130,
+  "generation": 131,
   "active": {
     "run_id": "4f3e3d1f-1669-4919-aa6e-a89e5df46709",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "d44ae8d0c92b4b431a629f1d9bcd2ed7f3a90226",
     "branch": "agent/us-06-7b9afa4a24",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 8,
     "head_sha": "e97826b542aa775684ddf2e8f826efa0c5195c2c",
     "evidence_version": 2,
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "a5104e9a-6755-41aa-b52c-832f7210a240",
-      "expires_at": 1797429467.3562603
+      "expires_at": 1797429473.8940053
     },
-    "updated_at": 1797427667.3562586,
+    "updated_at": 1797427673.8940039,
     "unresolved_failures": [],
     "next_action": "Re-review PR 8 at new head; confirm app-checks CI; Gate 1 (30 real photos) stays a release blocker.",
     "summary": "Review round 1 fixed: filled SBD read empty = silent error; Gate 1 requires 0 silent errors (GateSpec, docs/gates.md, README); duplicate image stems fail loudly; docs/gates.md says CI runs regress.dart without --require-gate. Gate 1 deferred (owner decision), AC1/AC3/AC4 release debt.",
@@ -321,6 +321,12 @@
           "artifacts": []
         }
       ]
+    },
+    "review": {
+      "head_sha": "e97826b542aa775684ddf2e8f826efa0c5195c2c",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
     }
   },
   "history": [
