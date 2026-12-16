@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 120,
+  "generation": 121,
   "active": {
     "run_id": "4f3e3d1f-1669-4919-aa6e-a89e5df46709",
     "task": {
@@ -14,24 +14,20 @@
     },
     "base_sha": "d44ae8d0c92b4b431a629f1d9bcd2ed7f3a90226",
     "branch": "agent/us-06-7b9afa4a24",
-    "phase": "review",
+    "phase": "blocked",
     "pr_number": 8,
     "head_sha": "0d5c13f1e553f72c7dba422b6a0c8fd4a28633a8",
     "evidence_version": 2,
     "pending": [
-      "omr-fixtures (US-06-AC3): not run; test/fixtures/omr has no real photos yet and a run on the empty set proves nothing. Needs the owner's 30 photos per test/fixtures/omr/README.md, then: fvm dart run packages/omr/tool/regress.dart --fixtures test/fixtures/omr --report .agents/evidence/omr-report.json --require-gate gate1",
-      "US-06-AC1: 30 real photos + 30 JSON (names listed in test/fixtures/omr/README.md, sheet plans in test/fixtures/omr/sheets/) — owner to shoot",
-      "US-06-AC3/AC4: Gate 1 not measured; record the real numbers in docs/gates.md after the photos land"
+      "omr-fixtures: test/fixtures/omr/ has no real photos (30 JPEGs per test/fixtures/omr/README.md and sheets/PLAN.md)",
+      "US-06-AC1, AC3, AC4 wait on the owner's photos; docs/gates.md Gate 1 still 'chưa đo'"
     ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "a5104e9a-6755-41aa-b52c-832f7210a240",
-      "expires_at": 1797425670.3330443
-    },
-    "updated_at": 1797423870.3330433,
+    "lease": null,
+    "updated_at": 1797423878.6699817,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
@@ -304,7 +300,8 @@
           "device_kind": "emulator"
         }
       ]
-    }
+    },
+    "next_action": "Owner prints 10 GATE01 sheets, fills per PLAN.md, shoots 30 JPEGs into test/fixtures/omr/, runs `fvm dart run tool/omr_eval.dart --write-stubs`, pushes to agent/us-06-7b9afa4a24; then rerun /run-story-auto to resume PR 8 (worker runs regress.dart --require-gate gate1 as omr-fixtures, records numbers, review, CI, merge)."
   },
   "history": [
     {
