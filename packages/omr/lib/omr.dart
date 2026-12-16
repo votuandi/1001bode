@@ -2,6 +2,8 @@
 library;
 
 export 'src/aruco_detector.dart';
+export 'src/aruco_marker_bits.dart';
 export 'src/omr_base.dart';
 export 'src/sheet_layout/sheet_constants.dart';
 export 'src/sheet_layout/sheet_layout.dart';
+export 'src/sheet_qr_payload.dart';
