@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 123,
+  "generation": 124,
   "active": {
     "run_id": "4f3e3d1f-1669-4919-aa6e-a89e5df46709",
     "task": {
@@ -14,24 +14,22 @@
     },
     "base_sha": "d44ae8d0c92b4b431a629f1d9bcd2ed7f3a90226",
     "branch": "agent/us-06-7b9afa4a24",
-    "phase": "blocked",
+    "phase": "review",
     "pr_number": 8,
-    "head_sha": "0d5c13f1e553f72c7dba422b6a0c8fd4a28633a8",
+    "head_sha": "5fc36ad711320c7270422d33a43ccf639dc72893",
     "evidence_version": 2,
-    "pending": [
-      "omr-fixtures: test/fixtures/omr/ has no real photos (30 JPEGs per test/fixtures/omr/README.md and sheets/PLAN.md)",
-      "US-06-AC1, AC3, AC4 wait on the owner's photos; docs/gates.md Gate 1 still 'chưa đo'"
-    ],
+    "pending": [],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
     "lease": {
       "owner": "a5104e9a-6755-41aa-b52c-832f7210a240",
-      "expires_at": 1797428822.2694778
+      "expires_at": 1797428923.3293643
     },
-    "updated_at": 1797427022.269477,
+    "updated_at": 1797427123.3293626,
     "unresolved_failures": [],
+    "next_action": "Independent review of PR 8 at head 5fc36ad; Gate 1 (30 real photos, regress.dart --require-gate gate1) stays a release blocker.",
     "plan": {
       "policy_version": 2,
       "changed_files": [
@@ -172,16 +170,16 @@
       ]
     },
     "verification": {
-      "head_sha": "0d5c13f1e553f72c7dba422b6a0c8fd4a28633a8",
+      "head_sha": "5fc36ad711320c7270422d33a43ccf639dc72893",
       "checks": [
         {
           "id": "android-device",
           "status": "deferred",
-          "tested_head_sha": "0d5c13f1e553f72c7dba422b6a0c8fd4a28633a8",
+          "tested_head_sha": "5fc36ad711320c7270422d33a43ccf639dc72893",
           "platform": "android",
           "command": "not run (deferred)",
           "summary": "Deferred to release: android-device on a physical device.",
-          "timestamp": 1797423673.0426764,
+          "timestamp": 1797426934.7488832,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -194,11 +192,11 @@
         {
           "id": "ios-device",
           "status": "deferred",
-          "tested_head_sha": "0d5c13f1e553f72c7dba422b6a0c8fd4a28633a8",
+          "tested_head_sha": "5fc36ad711320c7270422d33a43ccf639dc72893",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-device on a physical device.",
-          "timestamp": 1797423673.042684,
+          "timestamp": 1797426934.748891,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -212,99 +210,118 @@
         {
           "id": "analyze",
           "status": "passed",
-          "tested_head_sha": "0d5c13f1e553f72c7dba422b6a0c8fd4a28633a8",
+          "tested_head_sha": "5fc36ad711320c7270422d33a43ccf639dc72893",
           "platform": "host",
           "command": "fvm flutter analyze --no-pub && (cd packages/shuffler && fvm dart analyze) && (cd packages/omr && fvm dart analyze)",
           "summary": "exit 0 in 8s; 6 log lines",
-          "timestamp": 1797423697.471312,
+          "timestamp": 1797426954.392843,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@0d5c13f1e553",
+          "build": "source@5fc36ad71132",
           "artifacts": [
-            ".agents/evidence/logs/analyze-0d5c13f1-1797423689.log"
+            ".agents/evidence/logs/analyze-5fc36ad7-1797426946.log"
           ]
         },
         {
           "id": "format",
           "status": "passed",
-          "tested_head_sha": "0d5c13f1e553f72c7dba422b6a0c8fd4a28633a8",
+          "tested_head_sha": "5fc36ad711320c7270422d33a43ccf639dc72893",
           "platform": "host",
           "command": "fvm dart format --output=none --set-exit-if-changed lib test packages integration_test tool",
           "summary": "exit 0 in 1s; 1 log lines",
-          "timestamp": 1797423698.337195,
+          "timestamp": 1797426955.2472386,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@0d5c13f1e553",
+          "build": "source@5fc36ad71132",
           "artifacts": [
-            ".agents/evidence/logs/format-0d5c13f1-1797423697.log"
+            ".agents/evidence/logs/format-5fc36ad7-1797426954.log"
           ]
         },
         {
           "id": "invariants",
           "status": "passed",
-          "tested_head_sha": "0d5c13f1e553f72c7dba422b6a0c8fd4a28633a8",
+          "tested_head_sha": "5fc36ad711320c7270422d33a43ccf639dc72893",
           "platform": "host",
           "command": "cd packages/shuffler && fvm dart test --reporter=failures-only",
           "summary": "exit 0 in 1s; 1 log lines",
-          "timestamp": 1797423705.4363418,
+          "timestamp": 1797426956.5133276,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@0d5c13f1e553",
+          "build": "source@5fc36ad71132",
           "artifacts": [
-            ".agents/evidence/logs/invariants-0d5c13f1-1797423704.log"
-          ]
-        },
-        {
-          "id": "unit",
-          "status": "passed",
-          "tested_head_sha": "0d5c13f1e553f72c7dba422b6a0c8fd4a28633a8",
-          "platform": "host",
-          "command": "fvm flutter test --reporter=failures-only && (cd packages/shuffler && fvm dart test --reporter=failures-only) && (cd packages/omr && fvm dart test --reporter=failures-only)",
-          "summary": "exit 0 in 21s; 10 log lines",
-          "timestamp": 1797423726.393846,
-          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
-          "device": "host",
-          "build": "source@0d5c13f1e553",
-          "artifacts": [
-            ".agents/evidence/logs/unit-0d5c13f1-1797423705.log"
+            ".agents/evidence/logs/invariants-5fc36ad7-1797426955.log"
           ]
         },
         {
           "id": "agent-tests",
           "status": "passed",
-          "tested_head_sha": "0d5c13f1e553f72c7dba422b6a0c8fd4a28633a8",
+          "tested_head_sha": "5fc36ad711320c7270422d33a43ccf639dc72893",
           "platform": "host",
-          "command": "cd /tmp/claude-1000/s/612629702322/scratchpad/wt-us06 && python3 scripts/agents/verify.py && python3 scripts/agents/test_setup.py && python3 scripts/agents/test_workflow.py && python3 scripts/agents/test_evidence_tools.py && python3 scripts/agents/test_android.py",
-          "summary": "exit 0 in 6s; 75 log lines",
-          "timestamp": 1797423738.486189,
+          "command": "python3 scripts/agents/verify.py && python3 scripts/agents/test_setup.py && python3 scripts/agents/test_workflow.py && python3 scripts/agents/test_evidence_tools.py && python3 scripts/agents/test_android.py",
+          "summary": "exit 0 in 6s; 79 log lines",
+          "timestamp": 1797426964.3037906,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@0d5c13f1e553",
+          "build": "source@5fc36ad71132",
           "artifacts": [
-            ".agents/evidence/logs/agent-tests-0d5c13f1-1797423732.log"
+            ".agents/evidence/logs/agent-tests-5fc36ad7-1797426958.log"
+          ]
+        },
+        {
+          "id": "unit",
+          "status": "passed",
+          "tested_head_sha": "5fc36ad711320c7270422d33a43ccf639dc72893",
+          "platform": "host",
+          "command": "fvm flutter test --reporter=failures-only && (cd packages/shuffler && fvm dart test --reporter=failures-only) && (cd packages/omr && fvm dart test --reporter=failures-only)",
+          "summary": "exit 0 in 51s; 10 log lines",
+          "timestamp": 1797427018.9726017,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "host",
+          "build": "source@5fc36ad71132",
+          "artifacts": [
+            ".agents/evidence/logs/unit-5fc36ad7-1797426967.log"
           ]
         },
         {
           "id": "android-build",
           "status": "passed",
-          "tested_head_sha": "0d5c13f1e553f72c7dba422b6a0c8fd4a28633a8",
+          "tested_head_sha": "5fc36ad711320c7270422d33a43ccf639dc72893",
           "platform": "android",
           "command": "python3 scripts/agents/android.py build",
-          "summary": "exit 0 in 28s; 1 log lines",
-          "timestamp": 1797423809.9759338,
+          "summary": "exit 0 in 18s; 1 log lines",
+          "timestamp": 1797427086.2138116,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "emulator-5554",
-          "build": "0d5c13f debug APK",
+          "build": "5fc36ad debug APK",
           "artifacts": [
-            ".agents/evidence/logs/android-build-0d5c13f1-1797423782.log",
+            ".agents/evidence/logs/android-build-5fc36ad7-1797427067.log",
             ".agents/evidence/android-build.json"
           ],
           "build_kind": "development",
           "device_kind": "emulator"
+        },
+        {
+          "id": "omr-fixtures",
+          "status": "deferred",
+          "defer_reason": "owner_decision",
+          "decision_ref": "docs/gates.md",
+          "reason": "Owner decision 2026-12-16: no real photos yet; Gate 1 measured before release on 30 real photos (docs/gates.md). Not run on the empty set.",
+          "method": "fvm dart run packages/omr/tool/regress.dart --fixtures test/fixtures/omr --report .agents/evidence/omr-report.json --require-gate gate1 on 30 real photos",
+          "completion_condition": "≥98% bubbles, 0 silent errors on 30 real photos",
+          "deadline": "before_release",
+          "tested_head_sha": "5fc36ad711320c7270422d33a43ccf639dc72893",
+          "platform": "host",
+          "command": "not run (deferred): fvm dart run packages/omr/tool/regress.dart --fixtures test/fixtures/omr --report .agents/evidence/omr-report.json --require-gate gate1 on 30 real photos",
+          "summary": "Deferred by owner decision: Gate 1 (US-06-AC3) not measured; release debt.",
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "host",
+          "build": "source@5fc36ad71132",
+          "timestamp": 1797427100.8354023,
+          "artifacts": []
         }
       ]
     },
-    "next_action": "Owner prints 10 GATE01 sheets, fills per PLAN.md, shoots 30 JPEGs into test/fixtures/omr/, runs `fvm dart run tool/omr_eval.dart --write-stubs`, pushes to agent/us-06-7b9afa4a24; then rerun /run-story-auto to resume PR 8 (worker runs regress.dart --require-gate gate1 as omr-fixtures, records numbers, review, CI, merge)."
+    "summary": "Rebased on 50db8b5; Gate 1 deferred to before release by owner decision 2026-12-16 (docs/gates.md); omr-fixtures deferred owner_decision. US-06-AC1/AC3/AC4 are release debt (30 real photos)."
   },
   "history": [
     {
