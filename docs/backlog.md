@@ -26,6 +26,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 ### M2 · Khung app và soạn đề (tuần 3, 22 giờ)
 
 - [ ] [US-07](stories/US-07.md) Khung điều hướng và design system (3 giờ, Must)
+  - Ghi chú (agent/us-07): go_router `StatefulShellRoute.indexedStack` 3 tab (Bộ đề, Chấm bài, Cài đặt; DS-05 vẽ 4 tab, Kho câu hỏi thêm ở US-48). Theme sáng/tối theo hệ thống từ `tokens.json` (`BodeColorTokens`, `BodeSpacing`), bảng màu tối là đề xuất của agent, chủ dự án cần duyệt bằng mắt. Component chung ở `lib/ui/`, trang "Component gallery" trong menu dev (bản debug). Widget test kiểm chữ không bị cắt ở 2.0× (Android) và 3.1× (iOS) trên màn 320 dp, vùng chạm theo guideline 48 dp/44 pt. Chưa kiểm trên máy thật.
 - [ ] [US-08](stories/US-08.md) CSDL Drift: schema và repository (3 giờ, Must)
 - [ ] [US-45](stories/US-45.md) Schema kho câu hỏi, nhóm tag và tag (3 giờ, Must)
 - [ ] [US-09](stories/US-09.md) Danh sách bộ đề (2 giờ, Must)
