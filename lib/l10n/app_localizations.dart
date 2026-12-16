@@ -156,6 +156,42 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thời gian xử lý: {elapsedMs} ms · Kích thước: {width} × {height} px'**
   String opencvStatsSummary(int elapsedMs, int width, int height);
+
+  /// Tiêu đề màn hình dev vẽ SheetLayout và mục trong menu dev
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem layout phiếu'**
+  String get sheetLayoutPreviewTitle;
+
+  /// Nhãn ô nhập số câu trên màn hình xem layout phiếu
+  ///
+  /// In vi, this message translates to:
+  /// **'Số câu'**
+  String get sheetLayoutQuestionCountLabel;
+
+  /// Lỗi khi nhập số câu vượt giới hạn một phiếu
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa {max} câu mỗi phiếu'**
+  String sheetLayoutTooManyQuestions(int max);
+
+  /// Lỗi khi nhập số câu nhỏ hơn giới hạn dưới hoặc không phải số
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu cần ít nhất {min} câu'**
+  String sheetLayoutTooFewQuestions(int min);
+
+  /// Lỗi khi phiên bản layout phiếu không được hỗ trợ
+  ///
+  /// In vi, this message translates to:
+  /// **'Không hỗ trợ phiên bản phiếu {version}'**
+  String sheetLayoutUnsupportedVersion(int version);
+
+  /// Tóm tắt layout đang xem
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên bản {version} · {blocks} khối trả lời · {bubbles} ô tròn'**
+  String sheetLayoutSummary(int version, int blocks, int bubbles);
 }
 
 class _AppLocalizationsDelegate

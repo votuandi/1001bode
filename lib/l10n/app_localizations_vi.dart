@@ -47,4 +47,30 @@ class AppLocalizationsVi extends AppLocalizations {
   String opencvStatsSummary(int elapsedMs, int width, int height) {
     return 'Thời gian xử lý: $elapsedMs ms · Kích thước: $width × $height px';
   }
+
+  @override
+  String get sheetLayoutPreviewTitle => 'Xem layout phiếu';
+
+  @override
+  String get sheetLayoutQuestionCountLabel => 'Số câu';
+
+  @override
+  String sheetLayoutTooManyQuestions(int max) {
+    return 'Tối đa $max câu mỗi phiếu';
+  }
+
+  @override
+  String sheetLayoutTooFewQuestions(int min) {
+    return 'Phiếu cần ít nhất $min câu';
+  }
+
+  @override
+  String sheetLayoutUnsupportedVersion(int version) {
+    return 'Không hỗ trợ phiên bản phiếu $version';
+  }
+
+  @override
+  String sheetLayoutSummary(int version, int blocks, int bubbles) {
+    return 'Phiên bản $version · $blocks khối trả lời · $bubbles ô tròn';
+  }
 }

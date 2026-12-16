@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/scan/opencv_check_screen.dart';
+import '../features/sheet_layout_preview/sheet_layout_preview_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'theme.dart';
 
@@ -45,12 +46,22 @@ class _WelcomeScreen extends StatelessWidget {
                       builder: (_) => const OpenCvCheckScreen(),
                     ),
                   );
+                } else if (value == 'sheet_layout') {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const SheetLayoutPreviewScreen(),
+                    ),
+                  );
                 }
               },
               itemBuilder: (context) => [
                 PopupMenuItem<String>(
                   value: 'opencv_check',
                   child: Text(l10n.opencvCheckTitle),
+                ),
+                PopupMenuItem<String>(
+                  value: 'sheet_layout',
+                  child: Text(l10n.sheetLayoutPreviewTitle),
                 ),
               ],
             ),

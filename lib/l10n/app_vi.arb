@@ -62,5 +62,55 @@
         "type": "int"
       }
     }
+  },
+  "sheetLayoutPreviewTitle": "Xem layout phiếu",
+  "@sheetLayoutPreviewTitle": {
+    "description": "Tiêu đề màn hình dev vẽ SheetLayout và mục trong menu dev"
+  },
+  "sheetLayoutQuestionCountLabel": "Số câu",
+  "@sheetLayoutQuestionCountLabel": {
+    "description": "Nhãn ô nhập số câu trên màn hình xem layout phiếu"
+  },
+  "sheetLayoutTooManyQuestions": "Tối đa {max} câu mỗi phiếu",
+  "@sheetLayoutTooManyQuestions": {
+    "description": "Lỗi khi nhập số câu vượt giới hạn một phiếu",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetLayoutTooFewQuestions": "Phiếu cần ít nhất {min} câu",
+  "@sheetLayoutTooFewQuestions": {
+    "description": "Lỗi khi nhập số câu nhỏ hơn giới hạn dưới hoặc không phải số",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetLayoutUnsupportedVersion": "Không hỗ trợ phiên bản phiếu {version}",
+  "@sheetLayoutUnsupportedVersion": {
+    "description": "Lỗi khi phiên bản layout phiếu không được hỗ trợ",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetLayoutSummary": "Phiên bản {version} · {blocks} khối trả lời · {bubbles} ô tròn",
+  "@sheetLayoutSummary": {
+    "description": "Tóm tắt layout đang xem",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      },
+      "blocks": {
+        "type": "int"
+      },
+      "bubbles": {
+        "type": "int"
+      }
+    }
   }
 }

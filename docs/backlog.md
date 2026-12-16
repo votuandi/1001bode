@@ -13,6 +13,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 - [ ] [US-02](stories/US-02.md) Spike: chạy opencv_dart trên Android và iPhone (8 giờ, Must)
   - Đã chốt dùng `opencv_dart` 2.3.3 (`dartcv4` 2.3.3) với 5 module tối giản (`imgcodecs`, `imgproc`, `calib3d`, `objdetect`, `aruco`), dựng màn hình dev "OpenCV check" chạy trong isolate (`Isolate.run`), đo APK tăng +8.6 MB (`armeabi-v7a`) / +13.5 MB (`arm64-v8a`), ảnh 12 MP mất 79–87 ms trên Linux x64, ghi chi tiết tại `docs/spikes/opencv.md`; còn chờ đo và kiểm trên máy Android giá rẻ thật và iPhone thật.
 - [ ] [US-03](stories/US-03.md) SheetLayout v1: đặc tả toạ độ phiếu (6 giờ, Must)
+  - Ghi chú (agent/us-03): mã nằm ở `packages/omr/lib/src/sheet_layout/` (hằng số trong `sheet_constants.dart`), app re-export qua `lib/core/sheet_layout/`. Toạ độ v1 chốt bằng snapshot `packages/omr/test/goldens/`. Màn hình dev "Xem layout phiếu" trong menu dev. Chờ review, chưa kiểm trên máy thật.
 - [ ] [US-04](stories/US-04.md) Sinh PDF phiếu trả lời mẫu (6 giờ, Must)
 - [ ] [US-05](stories/US-05.md) Prototype OMR trên ảnh tĩnh (10 giờ, Must)
 - [ ] [US-06](stories/US-06.md) Bộ ảnh test OMR, script hồi quy, Gate 1 (4 giờ, Must)
