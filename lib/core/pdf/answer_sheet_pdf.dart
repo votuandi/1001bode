@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -44,6 +45,7 @@ Future<Uint8List> buildAnswerSheetPdf({
   required SheetQrPayload payload,
   required AnswerSheetTexts texts,
   required AnswerSheetFonts fonts,
+  @visibleForTesting bool compress = true,
 }) {
   final ops = answerSheetOps(layout: layout, payload: payload, texts: texts);
   final width = _pt(layout.pageWidth);
@@ -52,6 +54,7 @@ Future<Uint8List> buildAnswerSheetPdf({
   final doc = pw.Document(
     theme: pw.ThemeData.withFont(base: fonts.regular, bold: fonts.bold),
     title: payload.encode(),
+    compress: compress,
   );
   doc.addPage(
     pw.Page(
@@ -111,10 +114,11 @@ pw.Widget _text(TextOp op, AnswerSheetFonts fonts) {
     SheetTextAlign.left => -1.0,
     SheetTextAlign.center => 0.0,
   };
+  // `pw.Alignment` của package pdf có trục y hướng lên: 1 là mép trên.
   final y = switch (op.vAlign) {
-    SheetTextVAlign.top => -1.0,
+    SheetTextVAlign.top => 1.0,
     SheetTextVAlign.center => 0.0,
-    SheetTextVAlign.bottom => 1.0,
+    SheetTextVAlign.bottom => -1.0,
   };
   return _box(
     op.rect,

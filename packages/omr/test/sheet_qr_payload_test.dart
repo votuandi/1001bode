@@ -178,6 +178,26 @@ void main() {
       );
     });
 
+    test('số vượt int64 bị từ chối bằng SheetQrPayloadException', () {
+      const huge = '99999999999999999999999';
+      final badVersion = '1001|v$huge|ABC123|101|40';
+      final badCount = '1001|v1|ABC123|101|$huge';
+      expect(
+        () =>
+            SheetQrPayload.decode('$badVersion|${sheetQrChecksum(badVersion)}'),
+        fails(SheetQrErrorKind.unsupportedVersion),
+      );
+      expect(
+        () => SheetQrPayload.decode('$badCount|${sheetQrChecksum(badCount)}'),
+        fails(SheetQrErrorKind.invalidQuestionCount),
+      );
+      expect(verifySheetQrChecksum('$badVersion|0000'), isFalse);
+      expect(
+        verifySheetQrChecksum('$badCount|${sheetQrChecksum(badCount)}'),
+        isFalse,
+      );
+    });
+
     test('số câu không phải số nguyên chuẩn bị từ chối', () {
       for (final n in ['040', '+40', '4 0', '']) {
         final body = '1001|v1|ABC123|101|$n';

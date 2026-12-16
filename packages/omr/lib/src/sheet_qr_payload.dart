@@ -113,7 +113,7 @@ class SheetQrPayload {
     final versionMatch = _versionPattern.firstMatch(parts[1]);
     final version = versionMatch == null
         ? null
-        : int.parse(versionMatch.group(1)!);
+        : int.tryParse(versionMatch.group(1)!);
     if (version == null || !SheetLayout.supportedVersions.contains(version)) {
       throw SheetQrPayloadException(
         SheetQrErrorKind.unsupportedVersion,
@@ -124,7 +124,10 @@ class SheetQrPayload {
     if (parts.last != sheetQrChecksum(body)) {
       throw SheetQrPayloadException(SheetQrErrorKind.checksumMismatch, text);
     }
-    if (!_questionCountPattern.hasMatch(parts[4])) {
+    final questionCount = _questionCountPattern.hasMatch(parts[4])
+        ? int.tryParse(parts[4])
+        : null;
+    if (questionCount == null) {
       throw SheetQrPayloadException(
         SheetQrErrorKind.invalidQuestionCount,
         parts[4],
@@ -134,7 +137,7 @@ class SheetQrPayload {
       version: version,
       shortId: parts[2],
       variantCode: parts[3],
-      questionCount: int.parse(parts[4]),
+      questionCount: questionCount,
     );
   }
 

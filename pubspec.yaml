@@ -77,10 +77,12 @@ flutter:
   generate: true
   uses-material-design: true
 
-  # Be Vietnam Pro (SIL OFL 1.1, xem BeVietnamPro-OFL.txt), nhúng vào PDF.
+  # Be Vietnam Pro (SIL OFL 1.1), nhúng vào PDF; giấy phép đăng ký qua
+  # LicenseRegistry (lib/app/licenses.dart).
   assets:
     - assets/fonts/BeVietnamPro-Regular.ttf
     - assets/fonts/BeVietnamPro-SemiBold.ttf
+    - assets/fonts/BeVietnamPro-OFL.txt
 
   # To add assets to your application, add an assets section, like this:
   # assets:

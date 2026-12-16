@@ -3,12 +3,14 @@ import 'dart:typed_data';
 
 import 'package:bode1001/core/pdf/answer_sheet_ops.dart';
 import 'package:bode1001/core/pdf/answer_sheet_pdf.dart';
+import 'package:bode1001/core/pdf/sheet_pdf_style.dart';
 import 'package:bode1001/core/sheet_layout/sheet_layout.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'answer_sheet_test_support.dart';
+import 'pdf_text_runs.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -97,6 +99,68 @@ void main() {
       expect(text, contains('BeVietnamPro'));
       expect(text, isNot(contains('Helvetica')));
     });
+  });
+
+  group('bố cục chữ đọc từ PDF đã dựng', () {
+    for (final n in [10, 40, 60]) {
+      test(
+        '$n câu: tiêu đề trên hướng dẫn, chữ "Mã đề" trên số mã đề',
+        () async {
+          final layout = layoutFor(questionCount: n);
+          final pdf = await buildAnswerSheetPdf(
+            layout: layout,
+            payload: SheetQrPayload(
+              shortId: 'ABC123',
+              variantCode: '101',
+              questionCount: n,
+            ),
+            texts: viTexts(),
+            fonts: fonts,
+            compress: false,
+          );
+          final runs = readTextRuns(pdf, layout.pageHeight);
+
+          bool inside(PdfTextRun r, MmRect rect) =>
+              r.xMm >= rect.left - 0.01 &&
+              r.xMm <= rect.right + 0.01 &&
+              r.baselineMm >= rect.top &&
+              r.baselineMm <= rect.bottom;
+          List<PdfTextRun> select(MmRect rect, double size) =>
+              runs.where((r) => r.size == size && inside(r, rect)).toList();
+
+          final title = select(layout.instructions, SheetPdfStyle.titleSize);
+          final body = select(
+            layout.instructions,
+            SheetPdfStyle.instructionSize,
+          );
+          expect(title, isNotEmpty);
+          expect(body, isNotEmpty);
+          final titleBottom = title
+              .map((r) => r.baselineMm)
+              .reduce((a, b) => a > b ? a : b);
+          final bodyTop = body
+              .map((r) => r.baselineMm)
+              .reduce((a, b) => a < b ? a : b);
+          expect(titleBottom, lessThan(bodyTop), reason: 'tiêu đề phải ở trên');
+          // Tiêu đề sát mép trên vùng hướng dẫn (dòng đầu tiên).
+          expect(
+            titleBottom - layout.instructions.top,
+            lessThan(SheetPdfStyle.titleSize * 1.5 / PdfPageFormat.mm),
+          );
+
+          final label = layout.variantCodeLabel;
+          final caption = select(label, SheetPdfStyle.variantCaptionSize);
+          final code = select(label, SheetPdfStyle.variantCodeSize);
+          expect(caption, isNotEmpty);
+          expect(code, hasLength(1));
+          for (final c in caption) {
+            expect(c.baselineMm, lessThan(code.single.baselineMm));
+            expect(c.baselineMm, lessThan(label.center.y));
+          }
+          expect(code.single.baselineMm, greaterThan(label.center.y));
+        },
+      );
+    }
   });
 
   group('US-04-AC4: đúng khổ A4 để in 100%', () {
