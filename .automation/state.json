@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 153,
-  "active": null,
+  "generation": 154,
+  "active": {
+    "run_id": "9202055f-fe0a-412c-ad27-edc2132595fc",
+    "task": {
+      "id": "us-08-2d18902507",
+      "title": "[US-08](stories/US-08.md) CSDL Drift: schema và repository (3 giờ, Must)",
+      "section": "M2 · Khung app và soạn đề (tuần 3, 22 giờ)",
+      "release": "MVP",
+      "line": 30,
+      "done": false
+    },
+    "base_sha": "1b7f7d7d745635f167c70bbe24bf1596db213a88",
+    "branch": "agent/us-08-2d18902507",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "a5104e9a-6755-41aa-b52c-832f7210a240",
+      "expires_at": 1797435309.7841427
+    },
+    "updated_at": 1797433509.7841427
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
