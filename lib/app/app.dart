@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/pdf/sample_sheet_screen.dart';
 import '../features/scan/opencv_check_screen.dart';
+import '../features/scan/static_scan_screen.dart';
 import '../features/sheet_layout_preview/sheet_layout_preview_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'theme.dart';
@@ -59,6 +60,12 @@ class _WelcomeScreen extends StatelessWidget {
                       builder: (_) => const SampleSheetScreen(),
                     ),
                   );
+                } else if (value == 'static_scan') {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const StaticScanScreen(),
+                    ),
+                  );
                 }
               },
               itemBuilder: (context) => [
@@ -73,6 +80,10 @@ class _WelcomeScreen extends StatelessWidget {
                 PopupMenuItem<String>(
                   value: 'sample_sheet',
                   child: Text(l10n.sampleSheetTitle),
+                ),
+                PopupMenuItem<String>(
+                  value: 'static_scan',
+                  child: Text(l10n.staticScanTitle),
                 ),
               ],
             ),

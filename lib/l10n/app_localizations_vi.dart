@@ -130,4 +130,99 @@ class AppLocalizationsVi extends AppLocalizations {
   String sheetPdfFileName(String shortId, String variantCode) {
     return 'phieu-tra-loi-$shortId-$variantCode.pdf';
   }
+
+  @override
+  String get staticScanTitle => 'Chấm ảnh tĩnh';
+
+  @override
+  String get staticScanPickImage => 'Chọn ảnh phiếu';
+
+  @override
+  String get staticScanEmptyHint =>
+      'Chọn ảnh chụp phiếu trả lời đã tô để xem kết quả đọc từng câu.';
+
+  @override
+  String get staticScanProcessing => 'Đang chấm ảnh…';
+
+  @override
+  String get staticScanCrashed => 'Không chấm được ảnh này. Hãy thử ảnh khác.';
+
+  @override
+  String staticScanErrorCode(String code) {
+    return 'Mã lỗi: $code';
+  }
+
+  @override
+  String staticScanMarkerNotFound(String corners) {
+    return 'Không thấy đủ 4 ô vuông đen ở góc phiếu (thiếu góc $corners). Chụp lại để cả 4 góc nằm trong ảnh.';
+  }
+
+  @override
+  String get staticScanQrInvalid =>
+      'Không đọc được mã QR của phiếu, hoặc QR không thuộc ứng dụng. Phiếu không được chấm.';
+
+  @override
+  String get staticScanLayoutUnknown => 'Phiếu dùng mẫu không được hỗ trợ.';
+
+  @override
+  String get staticScanImageTooBlurry =>
+      'Ảnh bị mờ. Giữ chắc máy, lấy nét rồi chụp lại.';
+
+  @override
+  String get staticScanImageUnreadable => 'Không mở được tệp ảnh.';
+
+  @override
+  String get staticScanCornerTopLeft => 'trên trái';
+
+  @override
+  String get staticScanCornerTopRight => 'trên phải';
+
+  @override
+  String get staticScanCornerBottomRight => 'dưới phải';
+
+  @override
+  String get staticScanCornerBottomLeft => 'dưới trái';
+
+  @override
+  String staticScanVariantFromQr(String code) {
+    return 'Mã đề: $code (từ QR)';
+  }
+
+  @override
+  String staticScanVariantFromGrid(String code) {
+    return 'Mã đề: $code (từ lưới tô tay, QR không đọc được)';
+  }
+
+  @override
+  String staticScanStudentId(String value) {
+    return 'SBD: $value';
+  }
+
+  @override
+  String get staticScanStudentIdEmpty => 'SBD: chưa tô';
+
+  @override
+  String get staticScanStudentIdReview => 'SBD: cần xem lại';
+
+  @override
+  String staticScanElapsed(int elapsedMs, String threshold) {
+    return 'Thời gian xử lý: $elapsedMs ms · Ngưỡng tô: $threshold';
+  }
+
+  @override
+  String get staticScanNeedsReview => 'Có mục cần xem lại';
+
+  @override
+  String staticScanQuestion(int number) {
+    return 'Câu $number';
+  }
+
+  @override
+  String get staticScanBlank => 'Trống';
+
+  @override
+  String get staticScanMultiple => 'Tô nhiều';
+
+  @override
+  String get staticScanReview => 'Cần xem lại';
 }
