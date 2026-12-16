@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/pdf/sample_sheet_screen.dart';
 import '../features/scan/opencv_check_screen.dart';
 import '../features/sheet_layout_preview/sheet_layout_preview_screen.dart';
 import '../l10n/app_localizations.dart';
@@ -52,6 +53,12 @@ class _WelcomeScreen extends StatelessWidget {
                       builder: (_) => const SheetLayoutPreviewScreen(),
                     ),
                   );
+                } else if (value == 'sample_sheet') {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const SampleSheetScreen(),
+                    ),
+                  );
                 }
               },
               itemBuilder: (context) => [
@@ -62,6 +69,10 @@ class _WelcomeScreen extends StatelessWidget {
                 PopupMenuItem<String>(
                   value: 'sheet_layout',
                   child: Text(l10n.sheetLayoutPreviewTitle),
+                ),
+                PopupMenuItem<String>(
+                  value: 'sample_sheet',
+                  child: Text(l10n.sampleSheetTitle),
                 ),
               ],
             ),

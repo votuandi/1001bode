@@ -7,5 +7,12 @@
     "lib/core/vision/",
     "lib/features/scan/",
     "packages/omr/"
+  ],
+  "answer_sheet_pdf_test.dart": [
+    "assets/fonts/",
+    "lib/core/pdf/",
+    "lib/features/pdf/",
+    "packages/omr/lib/src/aruco_marker_bits.dart",
+    "packages/omr/lib/src/sheet_qr_payload.dart"
   ]
 }

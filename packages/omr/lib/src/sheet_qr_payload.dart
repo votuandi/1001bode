@@ -74,10 +74,10 @@ class SheetQrPayload {
         '$version',
       );
     }
-    if (!_shortIdPattern.hasMatch(shortId)) {
+    if (!isValidShortId(shortId)) {
       throw SheetQrPayloadException(SheetQrErrorKind.invalidShortId, shortId);
     }
-    if (!_variantCodePattern.hasMatch(variantCode)) {
+    if (!isValidVariantCode(variantCode)) {
       throw SheetQrPayloadException(
         SheetQrErrorKind.invalidVariantCode,
         variantCode,
@@ -146,6 +146,14 @@ class SheetQrPayload {
   static final _variantCodePattern = RegExp(
     '^[0-9]{1,${SheetV1.variantCodeColumns}}\$',
   );
+
+  /// 6 ký tự A–Z hoặc 0–9.
+  static bool isValidShortId(String value) => _shortIdPattern.hasMatch(value);
+
+  /// 1 đến [SheetV1.variantCodeColumns] chữ số.
+  static bool isValidVariantCode(String value) =>
+      _variantCodePattern.hasMatch(value);
+
   static final _versionPattern = RegExp(r'^v([1-9][0-9]*)$');
   static final _questionCountPattern = RegExp(r'^[1-9][0-9]*$');
 

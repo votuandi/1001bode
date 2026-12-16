@@ -106,6 +106,15 @@ void main() {
     });
   });
 
+  test('kiểm từng trường cho form nhập', () {
+    expect(SheetQrPayload.isValidShortId('ABC123'), isTrue);
+    expect(SheetQrPayload.isValidShortId('ABC12'), isFalse);
+    expect(SheetQrPayload.isValidShortId('abc123'), isFalse);
+    expect(SheetQrPayload.isValidVariantCode('101'), isTrue);
+    expect(SheetQrPayload.isValidVariantCode(''), isFalse);
+    expect(SheetQrPayload.isValidVariantCode('1011'), isFalse);
+  });
+
   group('SheetQrPayload.decode', () {
     final valid = SheetQrPayload(
       shortId: 'ABC123',
