@@ -22,4 +22,5 @@ hooks:
 
 dev_dependencies:
   lints: ^6.0.0
+  qr: ^3.0.3
   test: ^1.25.6
