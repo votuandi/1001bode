@@ -97,6 +97,10 @@ Statuses are distinct:
   plus `reason`, `method`, `completion_condition`, and `deadline: before_release`.
   It permits development merge only, never release. No failed check may become a
   deferral; the helper retains failure memory even across head changes.
+  A development check may be deferred only where its spec has `owner_deferral`
+  (today `omr-fixtures`, Gate 1, US-06 only): `defer_reason: owner_decision`,
+  `decision_ref` equal to the spec's (`docs/gates.md`) and every plan AC from a
+  named story. It stays release debt.
 - `not_applicable`: only when the configured check explicitly permits the scopes;
   requires `ac_rationale` and nonempty `diff_paths` from this diff. The default
   policy intentionally grants no blanket N/A exemption. Missing environment is

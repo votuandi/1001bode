@@ -84,5 +84,6 @@ Mặc định `flatform=android`. Kiểm tra trên máy chủ (analyze, format, 
 ## Gate và dữ liệu chưa xác minh
 
 - Gate 1 (US-06) và Gate 2 (US-31) là điều kiện mở mốc sau. Không mở story của M2 khi Gate 1 chưa đạt; không phát hành khi Gate 2 chưa đạt.
+- Ngoại lệ đã chốt: chủ dự án quyết định ngày 2026-12-16 hoãn đo Gate 1 đến trước phát hành và mở M2 (`docs/gates.md`). Gate 1 vẫn chặn phát hành; agent không tự hoãn thêm gate hay kiểm tra nào khác.
 - Ảnh phiếu trong `test/fixtures/omr/` phải là ảnh chụp thật do chủ dự án cung cấp hoặc chụp theo kịch bản trong US-06; không dùng ảnh tổng hợp để tuyên bố đạt gate.
 - Giá gói Pro (`[GIÁ BÁN]`) và mã sản phẩm mua trong app là giá trị giữ chỗ. Không phát hành khi còn giữ chỗ.

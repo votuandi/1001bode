@@ -91,7 +91,67 @@ def evidence(scope='logic', path='packages/shuffler/lib/src/shuffle.dart', defer
             'definition_of_done': False, 'pending': []}
 
 
+OMR_PATH = 'packages/omr/lib/src/regression/runner.dart'
+
+
+def owner_deferred(story='US-06', **override):
+    """omr-fixtures deferred by the owner's Gate 1 decision (docs/gates.md)."""
+    value = evidence('omr', OMR_PATH, deferred=True)
+    value['plan']['ac_ids'] = [f'{story}-AC1']
+    for m in value['plan']['checks']:
+        m['ac_ids'] = [f'{story}-AC1']
+    check = next(c for c in value['verification']['checks'] if c['id'] == 'omr-fixtures')
+    check.update(status='deferred', defer_reason='owner_decision', decision_ref='docs/gates.md',
+                 reason='No real sheet photos yet; owner deferred Gate 1 to before release',
+                 method='Shoot 30 real photos per test/fixtures/omr/README.md and run the gate',
+                 completion_condition='omr-fixtures passed on 30 real photos at >= 98%', deadline='before_release')
+    check.update(override)
+    return value
+
+
 class WorkflowTests(unittest.TestCase):
+
+    def test_owner_decision_defers_omr_fixtures_for_development_only(self):
+        value = owner_deferred()
+        self.assertEqual(evidence_gate(value, CONFIG, self.now)['reasons'], [])
+        release = evidence_gate(value, CONFIG, self.now, release=True)
+        self.assertIn('omr-fixtures: deferred release validation', release['reasons'])
+
+    def test_owner_deferral_needs_reason_decision_and_named_story(self):
+        refused = [owner_deferred(defer_reason=None), owner_deferred(defer_reason='release_validation'),
+                   owner_deferred(decision_ref=None), owner_deferred(decision_ref='docs/backlog.md'),
+                   owner_deferred(story='US-31'), owner_deferred(reason=''), owner_deferred(method=' '),
+                   owner_deferred(completion_condition=None), owner_deferred(deadline='later')]
+        value = owner_deferred()
+        value['plan']['ac_ids'].append('US-31-AC1')
+        value['plan']['checks'][0]['ac_ids'].append('US-31-AC1')
+        refused.append(value)
+        for value in refused:
+            self.assertFalse(evidence_gate(value, CONFIG, self.now)['ready'])
+        other = evidence('omr', OMR_PATH, deferred=True)
+        unit = next(c for c in other['verification']['checks'] if c['id'] == 'unit')
+        unit.update(status='deferred', defer_reason='owner_decision', decision_ref='docs/gates.md',
+                    reason='r', method='m', completion_condition='c', deadline='before_release')
+        self.assertIn('unit: deferral forbidden', evidence_gate(other, CONFIG, self.now)['reasons'])
+
+    def test_failed_omr_fixtures_cannot_become_owner_deferral(self):
+        self.claim_ready()
+        failed = owner_deferred(status='failed')
+        self.flow.checkpoint('owner1', failed)
+        self.assertIn('omr-fixtures', self.api.state['active']['unresolved_failures'])
+        with self.assertRaisesRegex(WorkflowError, 'passing rerun'):
+            self.flow.checkpoint('owner1', owner_deferred())
+
+    def test_owner_deferred_omr_fixtures_merges_but_stays_release_debt(self):
+        self.claim_ready()
+        self.api.snapshot['changed_files'] = [OMR_PATH]
+        self.flow.checkpoint('owner1', owner_deferred())
+        self.assertTrue(self.flow.gate()['ready'])
+        self.assertEqual(self.flow.merge('owner1')['status'], 'merged')
+        task_id = next(iter(self.api.state['tasks']))
+        self.api.state['scope_tasks'] = {'MVP': [task_id]}
+        reasons = release_gate(self.api.state, CONFIG, self.now)['reasons']
+        self.assertIn(f'{task_id}: omr-fixtures: deferred release validation', reasons)
 
     def test_platform_selection_and_missing_ios_host(self):
         for target, other in [('android', 'ios'), ('ios', 'android'), ('both', 'ios')]:

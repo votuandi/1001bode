@@ -131,7 +131,13 @@
       },
       "omr-fixtures": {
         "gate": "development",
-        "platform": "host"
+        "platform": "host",
+        "owner_deferral": {
+          "decision_ref": "docs/gates.md",
+          "stories": [
+            "US-06"
+          ]
+        }
       },
       "pdf-golden": {
         "gate": "development",

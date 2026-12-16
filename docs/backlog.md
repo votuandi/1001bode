@@ -19,6 +19,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 - [ ] [US-05](stories/US-05.md) Prototype OMR trên ảnh tĩnh (10 giờ, Must)
   - Ghi chú (agent/us-05): `scanImage(bytes) → ScanResult` ở `packages/omr/lib/src/scan/` (16 góc marker theo ID → homography → 8 px/mm; độ nét đo trên marker; QR, dự phòng lưới mã đề; cân bằng sáng bằng chia ảnh nền; ngưỡng Otsu theo phiếu; vùng sát ngưỡng ra "cần xem lại"). Mã lỗi `MARKER_NOT_FOUND`, `QR_INVALID`, `LAYOUT_UNKNOWN`, `IMAGE_TOO_BLURRY`, thêm `IMAGE_UNREADABLE`. Màn hình dev "Chấm ảnh tĩnh". Đã kiểm trên ảnh tổng hợp (nghiêng ≤ 30°, xoay 90/180/270°, 12 MP ~120 ms trên máy dev) và PDF US-04 raster trên máy ảo. Chưa kiểm AC1 trên 10 ảnh chụp thật và AC5 trên máy Android tầm trung; ngưỡng độ nét hiệu chỉnh lại trên ảnh thật ở US-06.
 - [ ] [US-06](stories/US-06.md) Bộ ảnh test OMR, script hồi quy, Gate 1 (4 giờ, Must)
+  - Quyết định chủ dự án (2026-12-16): Gate 1 chưa đo, hoãn đến trước phát hành vì 30 ảnh thật sẽ chụp sau trên điện thoại mới. US-06 được merge khi kiểm tra `omr-fixtures` ghi `deferred` (`defer_reason: owner_decision`, xem `docs/gates.md`); M2 được mở. Gate 1 vẫn bắt buộc trước phát hành, ngưỡng không đổi; không tick US-06 khi Gate 1 chưa đạt.
   - Gate 1: ≥ 98% ô đọc đúng trên 30 phiếu thật. Chưa đạt thì không mở M2.
 
 ### M2 · Khung app và soạn đề (tuần 3, 22 giờ)
@@ -70,6 +71,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 - [ ] [US-34](stories/US-34.md) Màn hình Cài đặt hoàn chỉnh (2 giờ, Should)
 - [ ] [US-35](stories/US-35.md) Báo lỗi crash và nhật ký (2 giờ, Should)
 - [ ] [US-36](stories/US-36.md) Chuẩn bị phát hành lên store (8 giờ, Must)
+  - Trước phát hành: đo Gate 1 (hoãn từ US-06 theo quyết định chủ dự án 2026-12-16, `docs/gates.md`) trên 30 ảnh thật; chưa đạt thì không phát hành.
 - [ ] [US-37](stories/US-37.md) Beta với giáo viên và xử lý phản hồi (16 giờ, Must)
 
 ## Phase 2 · sau MVP (93 giờ)
