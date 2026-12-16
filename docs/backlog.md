@@ -21,6 +21,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 - [ ] [US-06](stories/US-06.md) Bộ ảnh test OMR, script hồi quy, Gate 1 (4 giờ, Must)
   - Quyết định chủ dự án (2026-12-16): Gate 1 chưa đo, hoãn đến trước phát hành vì 30 ảnh thật sẽ chụp sau trên điện thoại mới. US-06 được merge khi kiểm tra `omr-fixtures` ghi `deferred` (`defer_reason: owner_decision`, xem `docs/gates.md`); M2 được mở. Gate 1 vẫn bắt buộc trước phát hành, ngưỡng không đổi; không tick US-06 khi Gate 1 chưa đạt.
   - Gate 1: ≥ 98% ô đọc đúng trên 30 phiếu thật. Chưa đạt thì không mở M2.
+  - Ghi chú (agent/us-06): script hồi quy xong, **chờ 30 ảnh chụp thật của chủ dự án**. `packages/omr/lib/regression.dart` (so từng ô và từng câu, lỗi im lặng gồm cả SBD và mã đề từ QR, gate không bao giờ đạt khi có ảnh tổng hợp hoặc dưới 30 ảnh thật), CLI `packages/omr/tool/regress.dart` và lối tắt `tool/omr_eval.dart`; báo cáo JSON + HTML (ô sai khoanh đỏ trên ảnh đã nắn), so với lần chạy trước; CI chạy trên `test/fixtures/omr/`. Thư mục ảnh là `test/fixtures/omr/` theo `rules.md` thay cho `test_assets/omr/` trong mô tả story. Kịch bản chụp, 10 phiếu giấy (`sheets/`, `sheets/PLAN.md`) và 30 tên ảnh ở `test/fixtures/omr/README.md`; Chủ dự án quyết định ngày 2026-12-16 hoãn Gate 1 đến trước phát hành (`docs/gates.md`), M2 mở; `omr-fixtures` ghi hoãn, là nợ phát hành. AC1, AC3, AC4 chưa đạt, chờ 30 ảnh thật.
 
 ### M2 · Khung app và soạn đề (tuần 3, 22 giờ)
 

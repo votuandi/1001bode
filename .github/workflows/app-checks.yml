@@ -98,6 +98,11 @@ jobs:
           for pkg in packages/*/; do
             [ -d "$pkg/test" ] && (cd "$pkg" && dart test --reporter=failures-only)
           done
+      # US-06: chấm bộ ảnh hồi quy; thoát khác 0 khi có lỗi im lặng hoặc tỉ lệ
+      # ô đọc đúng dưới 98%. Gate 1 không kết luận ở đây (cần 30 ảnh thật).
+      - name: OMR regression set
+        if: steps.app.outputs.present == 'true'
+        run: cd packages/omr && dart run tool/regress.dart --fixtures ../../test/fixtures/omr --report ../../build/omr_eval/report.json
       # One ABI on CI: the dartcv4 hook compiles OpenCV once per ABI, so a
       # fat APK costs four builds of disk and time. Release builds stay fat.
       - name: Android debug build
