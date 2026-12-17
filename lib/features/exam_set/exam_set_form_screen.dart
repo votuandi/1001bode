@@ -290,6 +290,8 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
           child: SegmentedButton<ScoreRounding>(
             key: const Key('examSetRounding'),
             showSelectedIcon: false,
+            // Stacked when three segments cannot fit their labels on one row.
+            direction: _narrow(context) ? Axis.vertical : Axis.horizontal,
             segments: [
               ButtonSegment(
                 value: ScoreRounding.quarter,
@@ -312,6 +314,12 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
       ],
     );
   }
+
+  /// Narrow screen or large system text: side-by-side fields stack.
+  static bool _narrow(BuildContext context) =>
+      MediaQuery.sizeOf(context).width /
+          MediaQuery.textScalerOf(context).scale(1) <
+      340;
 
   /// "0,5 điểm mỗi câu" once both numbers are valid.
   String? _pointsPerQuestion(AppLocalizations l10n) {
@@ -392,7 +400,15 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
             key: const Key('examSetSubjectField'),
             initialValue: _subject,
             isExpanded: true,
+            // Items grow with large system text instead of being cut.
+            itemHeight: null,
             hint: Text(l10n.examSetFieldSubjectHint),
+            // The button lays out every item to size itself; only the chosen
+            // one is drawn there, so long names never force a fixed height.
+            selectedItemBuilder: (context) => [
+              for (final subject in _subjects(l10n))
+                subject == _subject ? Text(subject) : const SizedBox.shrink(),
+            ],
             decoration: InputDecoration(
               error: error == null ? null : FieldError(error),
             ),
@@ -421,6 +437,8 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
             key: const Key('examSetGradeField'),
             initialValue: _grade,
             isExpanded: true,
+            // Items grow with large system text instead of being cut.
+            itemHeight: null,
             items: [
               DropdownMenuItem(value: null, child: Text(l10n.examSetGradeNone)),
               for (final grade in gradeOptions)

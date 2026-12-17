@@ -41,5 +41,11 @@
     "lib/domain/",
     "lib/features/exam_set/",
     "lib/ui/"
+  ],
+  "exam_set_form_test.dart": [
+    "lib/data/",
+    "lib/domain/",
+    "lib/features/exam_set/",
+    "lib/ui/"
   ]
 }

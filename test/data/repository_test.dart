@@ -521,18 +521,21 @@ void main() {
     test('trimming deletes the extra questions at the end only', () async {
       final set = await examSets.createExamSet(title: 'Đề', questionCount: 5);
       for (var i = 1; i <= 5; i++) {
-        await examSets.addQuestion(set.id, content: 'Câu $i', options: _options);
+        await examSets.addQuestion(
+          set.id,
+          content: 'Câu $i',
+          options: _options,
+        );
       }
       await examSets.saveExamSetInfo(
         set.copyWith(questionCount: 3),
         trimQuestions: true,
       );
       final left = await examSets.watchQuestions(set.id).first;
-      expect([for (final q in left) q.question.content], [
-        'Câu 1',
-        'Câu 2',
-        'Câu 3',
-      ]);
+      expect(
+        [for (final q in left) q.question.content],
+        ['Câu 1', 'Câu 2', 'Câu 3'],
+      );
       expect(await _count(db, 'option'), 12);
     });
 
@@ -561,70 +564,77 @@ void main() {
       expect(await _count(db, 'question'), 2);
     });
 
-    test('rescoring recomputes every graded sheet with the new scale', () async {
-      final set = await seedFull('Đề');
-      final locked = set.copyWith(
-        status: ExamSetStatus.locked,
-        questionCount: 2,
-      );
-      await examSets.updateExamSet(locked);
-      // Each sheet has 1 of 2 correct: 5 of 10 before.
-      await examSets.saveExamSetInfo(
-        locked.copyWith(maxScore: 5),
-        rescore: true,
-      );
-      final scores = await db
-          .customSelect('SELECT score, correct_count FROM submission')
-          .map((r) => (r.read<double?>('score'), r.read<int?>('correct_count')))
-          .get();
-      expect(scores, [(2.5, 1), (2.5, 1)]);
-    });
+    test(
+      'rescoring recomputes every graded sheet with the new scale',
+      () async {
+        final set = await seedFull('Đề');
+        final locked = set.copyWith(
+          status: ExamSetStatus.locked,
+          questionCount: 2,
+        );
+        await examSets.updateExamSet(locked);
+        // Each sheet has 1 of 2 correct: 5 of 10 before.
+        await examSets.saveExamSetInfo(
+          locked.copyWith(maxScore: 5),
+          rescore: true,
+        );
+        final scores = await db
+            .customSelect('SELECT score, correct_count FROM submission')
+            .map(
+              (r) => (r.read<double?>('score'), r.read<int?>('correct_count')),
+            )
+            .get();
+        expect(scores, [(2.5, 1), (2.5, 1)]);
+      },
+    );
 
-    test('rescoring rounds by the chosen step and skips ungraded sheets',
-        () async {
-      final set = await examSets.createExamSet(title: 'Đề', questionCount: 3);
-      final [variant] = await variants.addVariants(set.id, [
-        const VariantDraft(
-          code: 101,
-          seed: 1,
-          questionOrder: [0, 1, 2],
-          optionOrders: [
-            [0, 1, 2, 3],
-            [0, 1, 2, 3],
-            [0, 1, 2, 3],
-          ],
-          answerKey: [0, 0, 0],
-          contentHash: 'h',
-        ),
-      ]);
-      await submissions.addSubmission(
-        SubmissionDraft(
-          variantId: variant.id,
-          rawMarks: const [],
-          score: 3.25,
-          correctCount: 1,
-          status: SubmissionStatus.auto,
-          scannedAt: DateTime.utc(2026),
-        ),
-      );
-      await submissions.addSubmission(
-        SubmissionDraft(
-          variantId: variant.id,
-          rawMarks: const [],
-          status: SubmissionStatus.needsReview,
-          scannedAt: DateTime.utc(2026),
-        ),
-      );
-      await examSets.saveExamSetInfo(
-        set.copyWith(roundingStep: 0.1),
-        rescore: true,
-      );
-      final scores = await db
-          .customSelect('SELECT score FROM submission ORDER BY score DESC')
-          .map((r) => r.read<double?>('score'))
-          .get();
-      // 1 × 10 / 3 = 3.33… → 3.3 with step 0.1.
-      expect(scores, [3.3, null]);
-    });
+    test(
+      'rescoring rounds by the chosen step and skips ungraded sheets',
+      () async {
+        final set = await examSets.createExamSet(title: 'Đề', questionCount: 3);
+        final [variant] = await variants.addVariants(set.id, [
+          const VariantDraft(
+            code: 101,
+            seed: 1,
+            questionOrder: [0, 1, 2],
+            optionOrders: [
+              [0, 1, 2, 3],
+              [0, 1, 2, 3],
+              [0, 1, 2, 3],
+            ],
+            answerKey: [0, 0, 0],
+            contentHash: 'h',
+          ),
+        ]);
+        await submissions.addSubmission(
+          SubmissionDraft(
+            variantId: variant.id,
+            rawMarks: const [],
+            score: 3.25,
+            correctCount: 1,
+            status: SubmissionStatus.auto,
+            scannedAt: DateTime.utc(2026),
+          ),
+        );
+        await submissions.addSubmission(
+          SubmissionDraft(
+            variantId: variant.id,
+            rawMarks: const [],
+            status: SubmissionStatus.needsReview,
+            scannedAt: DateTime.utc(2026),
+          ),
+        );
+        await examSets.saveExamSetInfo(
+          set.copyWith(roundingStep: 0.1),
+          rescore: true,
+        );
+        final scores = await db
+            .customSelect('SELECT score FROM submission ORDER BY score DESC')
+            .map((r) => r.read<double?>('score'))
+            .get();
+        // 1 × 10 / 3 = 3.33… → 3.3 with step 0.1.
+        expect(scores, [3.3, null]);
+      },
+    );
   });
 }
