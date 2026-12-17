@@ -21,12 +21,13 @@ Future<void> _pickAction(
   String title,
   String action,
 ) async {
-  await tester.tap(
-    find.descendant(
-      of: _card(title),
-      matching: find.byTooltip('Thêm thao tác'),
-    ),
+  final more = find.descendant(
+    of: _card(title),
+    matching: find.byTooltip('Thêm thao tác'),
   );
+  await tester.ensureVisible(more);
+  await tester.pumpAndSettle();
+  await tester.tap(more);
   await tester.pumpAndSettle();
   await tester.tap(find.text(action));
   await tester.pumpAndSettle();

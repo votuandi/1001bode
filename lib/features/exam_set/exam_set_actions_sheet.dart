@@ -13,6 +13,8 @@ Future<ExamSetAction?> showExamSetActionsSheet(
   required String title,
 }) => showModalBottomSheet<ExamSetAction>(
   context: context,
+  // Above the bottom navigation and any snackbar, like the dialogs.
+  useRootNavigator: true,
   showDragHandle: true,
   useSafeArea: true,
   builder: (context) {

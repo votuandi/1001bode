@@ -313,6 +313,10 @@ void main() {
       'variant': 2,
       'submission': 3,
     });
+    // The snackbar is still up: the action sheet opens above it.
+    expect(find.text('Đã tạo bản sao'), findsOneWidget);
+    await _pickAction(tester, copy, 'Xoá bộ đề');
+    expect(find.text('Xoá bộ đề?'), findsOneWidget);
   });
 
   testWidgets('US-09-AC2 delete asks first, then undo restores the set with '
