@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 164,
-  "active": null,
+  "generation": 165,
+  "active": {
+    "run_id": "524d7784-9c04-404d-87d1-ef23fbb506d1",
+    "task": {
+      "id": "us-45-a1ec14ddda",
+      "title": "[US-45](stories/US-45.md) Schema kho câu hỏi, nhóm tag và tag (3 giờ, Must)",
+      "section": "M2 · Khung app và soạn đề (tuần 3, 22 giờ)",
+      "release": "MVP",
+      "line": 32,
+      "done": false
+    },
+    "base_sha": "cbc602c10eabfa15193ae57739d299af1a6a05a0",
+    "branch": "agent/us-45-a1ec14ddda",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "fc705b42-847c-4874-ae6a-5145e1e4303e",
+      "expires_at": 1797500519.5221329
+    },
+    "updated_at": 1797498719.5221329
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
