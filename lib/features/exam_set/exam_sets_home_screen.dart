@@ -195,6 +195,8 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
     );
     if (!mounted) return;
     switch (action) {
+      case ExamSetAction.edit:
+        await context.push(AppRoutes.examSetEdit(summary.examSet.id));
       case ExamSetAction.duplicate:
         await _duplicate(summary.examSet);
       case ExamSetAction.delete:

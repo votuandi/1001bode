@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/dev/component_gallery_screen.dart';
+import '../features/exam_set/exam_set_form_screen.dart';
 import '../features/exam_set/exam_set_placeholder_screen.dart';
 import '../features/exam_set/exam_sets_home_screen.dart';
 import '../features/grading/grading_home_screen.dart';
@@ -24,6 +25,9 @@ abstract final class AppRoutes {
 
   /// Questions of one exam set (US-13).
   static String examSetQuestions(String id) => '$examSets/$id';
+
+  /// Edit form of one exam set (US-10).
+  static String examSetEdit(String id) => '$examSets/$id/edit';
 
   /// Dev screens live under the first tab (debug builds only reach them).
   static const devGallery = '$examSets/dev/gallery';
@@ -49,8 +53,7 @@ GoRouter createAppRouter() {
                 routes: [
                   GoRoute(
                     path: 'new',
-                    builder: (context, state) =>
-                        const ExamSetPlaceholderScreen.newSet(),
+                    builder: (context, state) => const ExamSetFormScreen(),
                   ),
                   GoRoute(
                     path: 'dev/gallery',
@@ -77,6 +80,14 @@ GoRouter createAppRouter() {
                     path: ':examSetId',
                     builder: (context, state) =>
                         const ExamSetPlaceholderScreen.questions(),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        builder: (context, state) => ExamSetFormScreen(
+                          examSetId: state.pathParameters['examSetId'],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

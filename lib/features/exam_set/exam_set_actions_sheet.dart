@@ -4,10 +4,10 @@ import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 
 /// What the teacher picked in the exam-set action sheet (DS-07).
-enum ExamSetAction { duplicate, delete }
+enum ExamSetAction { edit, duplicate, delete }
 
-/// Bottom sheet opened from ⋮ on an exam-set card. Later stories add "Sửa
-/// thông tin", "Gắn tag", "Xuất PDF" and "Chấm bài".
+/// Bottom sheet opened from ⋮ on an exam-set card. Later stories add "Gắn
+/// tag", "Xuất PDF" and "Chấm bài".
 Future<ExamSetAction?> showExamSetActionsSheet(
   BuildContext context, {
   required String title,
@@ -36,6 +36,11 @@ Future<ExamSetAction?> showExamSetActionsSheet(
                 spacing.xs,
               ),
               child: Text(title, style: theme.textTheme.titleMedium),
+            ),
+            ListTile(
+              leading: const Icon(Icons.edit_outlined),
+              title: Text(l10n.examSetActionEdit),
+              onTap: () => Navigator.of(context).pop(ExamSetAction.edit),
             ),
             ListTile(
               leading: const Icon(Icons.content_copy_outlined),

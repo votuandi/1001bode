@@ -528,10 +528,222 @@ class AppLocalizationsVi extends AppLocalizations {
   String get examSetQuestionsTitle => 'Câu hỏi';
 
   @override
-  String get examSetFormComingSoon =>
-      'Form tạo bộ đề sẽ có ở bản cập nhật tới.';
-
-  @override
   String get examSetQuestionsComingSoon =>
       'Danh sách câu hỏi của bộ đề sẽ có ở bản cập nhật tới.';
+
+  @override
+  String get actionSave => 'Lưu';
+
+  @override
+  String get actionDecrease => 'Giảm';
+
+  @override
+  String get actionIncrease => 'Tăng';
+
+  @override
+  String get actionAgree => 'Đồng ý';
+
+  @override
+  String get examSetActionEdit => 'Sửa thông tin';
+
+  @override
+  String get examSetEditTitle => 'Sửa thông tin bộ đề';
+
+  @override
+  String get examSetFieldTitle => 'Tên bài kiểm tra';
+
+  @override
+  String get examSetFieldTitleHint => 'Ví dụ: Kiểm tra 15 phút – Chương 1';
+
+  @override
+  String get examSetFieldSubject => 'Môn';
+
+  @override
+  String get examSetFieldSubjectHint => 'Chọn môn';
+
+  @override
+  String get examSetFieldGrade => 'Lớp';
+
+  @override
+  String get examSetGradeNone => 'Không chọn';
+
+  @override
+  String get examSetFieldDuration => 'Thời gian (phút)';
+
+  @override
+  String get examSetFieldQuestionCount => 'Số câu';
+
+  @override
+  String get examSetFieldMaxScore => 'Điểm tối đa';
+
+  @override
+  String get examSetFieldRounding => 'Làm tròn điểm';
+
+  @override
+  String get examSetRoundingQuarter => '0,25';
+
+  @override
+  String get examSetRoundingTenth => '0,1';
+
+  @override
+  String get examSetRoundingNone => 'Không';
+
+  @override
+  String get examSetRoundingNoneLong => 'không làm tròn';
+
+  @override
+  String get examSetQuestionCountHint => '1 – 60 câu';
+
+  @override
+  String examSetPointsPerQuestion(String points) {
+    return '$points điểm mỗi câu';
+  }
+
+  @override
+  String get examSetQuestionCountLocked =>
+      'Bộ đề đã trộn, không đổi được số câu';
+
+  @override
+  String get examSetTitleRequired => 'Vui lòng nhập tên bài kiểm tra';
+
+  @override
+  String get examSetSubjectRequired => 'Vui lòng chọn môn';
+
+  @override
+  String get examSetQuestionCountRequired => 'Vui lòng nhập số câu';
+
+  @override
+  String get examSetQuestionCountTooFew => 'Ít nhất 1 câu';
+
+  @override
+  String get examSetQuestionCountTooMany => 'Tối đa 60 câu';
+
+  @override
+  String get examSetMaxScoreRequired => 'Vui lòng nhập điểm tối đa';
+
+  @override
+  String get examSetMaxScoreRange =>
+      'Điểm tối đa phải lớn hơn 0 và không quá 100';
+
+  @override
+  String get examSetDurationRange => 'Thời gian từ 1 đến 300 phút';
+
+  @override
+  String get examSetSaveAndWrite => 'Lưu và soạn câu hỏi';
+
+  @override
+  String get examSetSaved => 'Đã lưu thông tin bộ đề';
+
+  @override
+  String get examSetSaveFailed => 'Không lưu được bộ đề. Hãy thử lại.';
+
+  @override
+  String get examSetLoadFailed => 'Không mở được bộ đề';
+
+  @override
+  String get examSetLoadFailedMessage =>
+      'Bộ đề có thể đã bị xoá. Quay lại danh sách để xem.';
+
+  @override
+  String get discardChangesTitle => 'Bỏ thay đổi?';
+
+  @override
+  String get discardChangesMessage =>
+      'Bạn chưa lưu thông tin bộ đề. Nếu thoát bây giờ, các thay đổi sẽ mất.';
+
+  @override
+  String get discardChangesStay => 'Ở lại';
+
+  @override
+  String get discardChangesConfirm => 'Bỏ thay đổi';
+
+  @override
+  String examSetTrimTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Xoá $count câu ở cuối?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String examSetTrimMessage(int written, int keep, int first) {
+    return 'Bộ đề đã soạn $written câu. Giảm còn $keep câu sẽ xoá các câu từ câu $first đến câu $written.';
+  }
+
+  @override
+  String get examSetTrimConfirm => 'Xoá câu thừa';
+
+  @override
+  String examSetRescoreTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tính lại điểm $count bài?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String examSetRescoreMaxScore(String from, String to) {
+    return 'Điểm tối đa đổi từ $from thành $to. Điểm của mọi bài đã chấm sẽ được tính lại theo thang mới.';
+  }
+
+  @override
+  String examSetRescoreRounding(String from, String to) {
+    return 'Làm tròn điểm đổi từ $from thành $to. Điểm của mọi bài đã chấm sẽ được tính lại.';
+  }
+
+  @override
+  String examSetRescoreBoth(
+    String from,
+    String to,
+    String roundFrom,
+    String roundTo,
+  ) {
+    return 'Điểm tối đa đổi từ $from thành $to, làm tròn điểm đổi từ $roundFrom thành $roundTo. Điểm của mọi bài đã chấm sẽ được tính lại theo thang mới.';
+  }
+
+  @override
+  String get subjectMath => 'Toán';
+
+  @override
+  String get subjectLiterature => 'Ngữ văn';
+
+  @override
+  String get subjectEnglish => 'Tiếng Anh';
+
+  @override
+  String get subjectPhysics => 'Vật lý';
+
+  @override
+  String get subjectChemistry => 'Hoá học';
+
+  @override
+  String get subjectBiology => 'Sinh học';
+
+  @override
+  String get subjectScience => 'Khoa học tự nhiên';
+
+  @override
+  String get subjectHistory => 'Lịch sử';
+
+  @override
+  String get subjectGeography => 'Địa lý';
+
+  @override
+  String get subjectHistoryGeography => 'Lịch sử và Địa lý';
+
+  @override
+  String get subjectCivics => 'Giáo dục công dân';
+
+  @override
+  String get subjectEconomicsLaw => 'Giáo dục kinh tế và pháp luật';
+
+  @override
+  String get subjectInformatics => 'Tin học';
+
+  @override
+  String get subjectTechnology => 'Công nghệ';
 }
