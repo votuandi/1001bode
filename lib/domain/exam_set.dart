@@ -15,6 +15,8 @@ class ExamSet {
     required this.roundingStep,
     required this.status,
     required this.createdAt,
+    this.questionCount,
+    required this.updatedAt,
   });
 
   /// UUID.
@@ -31,6 +33,12 @@ class ExamSet {
   final ExamSetStatus status;
   final DateTime createdAt;
 
+  /// Planned number of questions ("Số câu"); null until the form sets it.
+  final int? questionCount;
+
+  /// Last change to the set or to one of its questions.
+  final DateTime updatedAt;
+
   ExamSet copyWith({
     String? title,
     String? subject,
@@ -39,6 +47,7 @@ class ExamSet {
     double? maxScore,
     double? roundingStep,
     ExamSetStatus? status,
+    int? questionCount,
   }) => ExamSet(
     id: id,
     shortId: shortId,
@@ -50,5 +59,28 @@ class ExamSet {
     roundingStep: roundingStep ?? this.roundingStep,
     status: status ?? this.status,
     createdAt: createdAt,
+    questionCount: questionCount ?? this.questionCount,
+    updatedAt: updatedAt,
   );
+}
+
+/// One row of the exam-set list (S02): the set and what the card shows.
+class ExamSetSummary {
+  const ExamSetSummary({
+    required this.examSet,
+    required this.questionTotal,
+    required this.variantTotal,
+    required this.submissionTotal,
+  });
+
+  final ExamSet examSet;
+
+  /// Questions written so far.
+  final int questionTotal;
+
+  /// Stored variants ("mã đề"); more than zero once shuffled.
+  final int variantTotal;
+
+  /// Graded answer sheets over all variants.
+  final int submissionTotal;
 }

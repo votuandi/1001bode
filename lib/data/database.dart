@@ -20,6 +20,7 @@ part 'database.g.dart';
 
 @UseRowClass(ExamSet)
 @TableIndex(name: 'exam_set_created_at', columns: {#createdAt})
+@TableIndex(name: 'exam_set_updated_at', columns: {#updatedAt})
 class ExamSets extends Table {
   @override
   String get tableName => 'exam_set';
@@ -34,6 +35,12 @@ class ExamSets extends Table {
   RealColumn get roundingStep => real().withDefault(const Constant(0.25))();
   TextColumn get status => textEnum<ExamSetStatus>()();
   DateTimeColumn get createdAt => dateTime()();
+
+  /// v3 (US-09): planned number of questions ("Số câu", set in US-10).
+  IntColumn get questionCount => integer().nullable()();
+
+  /// v3 (US-09): last change to the set or its questions; the list sorts by it.
+  DateTimeColumn get updatedAt => dateTime()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -302,7 +309,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -316,6 +323,9 @@ class AppDatabase extends _$AppDatabase {
     //   dart run drift_dev schema generate test/data/drift_schemas/ test/data/migrations/generated/
     // and add a case to test/data/migration_test.dart.
     onUpgrade: (m, from, to) async {
+      // Table rebuilds below must not cascade; SQLite ignores this pragma
+      // inside a transaction, and foreign keys are already off then.
+      await customStatement('PRAGMA foreign_keys = OFF');
       if (from < 2) {
         // US-45: question bank and tags.
         await m.addColumn(questions, questions.sourceBankId);
@@ -330,6 +340,21 @@ class AppDatabase extends _$AppDatabase {
         await m.createIndex(bankQuestionTagTag);
         await m.createIndex(examSetTagTag);
         await seedDefaultTagGroups(this);
+      }
+      if (from < 3) {
+        // US-09: planned question count and last-edited time. SQLite cannot
+        // add a NOT NULL column without a constant default, so the table is
+        // rebuilt; existing sets start with updated_at = created_at. Foreign
+        // keys are off during migrations (turned on in beforeOpen), so the
+        // rebuild does not cascade into questions or variants.
+        await m.alterTable(
+          TableMigration(
+            examSets,
+            newColumns: [examSets.questionCount, examSets.updatedAt],
+            columnTransformer: {examSets.updatedAt: examSets.createdAt},
+          ),
+        );
+        await m.createIndex(examSetUpdatedAt);
       }
     },
     beforeOpen: (details) async {
