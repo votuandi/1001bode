@@ -48,5 +48,22 @@ class SelectionTests(unittest.TestCase):
             self.assertIn(file.name, test_map, f"{file.name} needs an entry in tests.json")
 
 
+class BuildTargetTests(unittest.TestCase):
+    def test_device_abi_maps_to_flutter_target_platform(self):
+        self.assertEqual(android.target_platform("x86_64\n"), "android-x64")
+        self.assertEqual(android.target_platform("arm64-v8a"), "android-arm64")
+        self.assertEqual(android.target_platform("armeabi-v7a"), "android-arm")
+
+    def test_unknown_abi_builds_every_abi(self):
+        for abi in ("", None, "mips"):
+            self.assertIsNone(android.target_platform(abi))
+            self.assertNotIn("--target-platform", android.build_command(None))
+
+    def test_build_command_limits_to_one_platform(self):
+        cmd = android.build_command("android-x64")
+        self.assertEqual(cmd[-2:], ["--target-platform", "android-x64"])
+        self.assertIn("--debug", cmd)
+
+
 if __name__ == "__main__":
     unittest.main()

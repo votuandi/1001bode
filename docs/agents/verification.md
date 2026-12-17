@@ -55,7 +55,7 @@ Bảng trên là mặc định đề xuất. AC của story quyết định cu�
 | Lệnh | Việc |
 | --- | --- |
 | `android.py doctor` | Kiểm fvm/flutter, `adb`, máy ảo `BODE1001_SERIAL` (mặc định `emulator-5554`), app đã scaffold. Chạy trước build. |
-| `android.py build` | `flutter pub get`, `flutter build apk --debug`, cài lên máy ảo. Bỏ qua khi dấu vân tay của `pubspec.yaml`, `pubspec.lock`, `.fvmrc`, `android/` không đổi và app đã cài. `--force` để build lại. |
+| `android.py build` | `flutter pub get`, `flutter build apk --debug --target-platform` theo ABI của thiết bị (`ro.product.cpu.abi`, máy ảo x86_64 là `android-x64`; ABI lạ thì build mọi ABI), cài lên máy ảo. APK đủ mọi ABI khoảng 240 MB, dễ làm đầy máy ảo. Bỏ qua khi dấu vân tay của `pubspec.yaml`, `pubspec.lock`, `.fvmrc`, `android/` và ABI không đổi, app đã cài. `--force` để build lại. |
 | `android.py integration` | Chọn test theo diff so với `origin/main` qua `integration_test/tests.json`, luôn kèm `smoke_test.dart`; chạy từng test bằng `flutter test integration_test/<tệp> -d <serial>`. Báo cáo ở `.agents/evidence/integration/report.json`. `--all` chạy bộ đầy đủ; truyền tên test để chạy riêng. |
 
 ```
