@@ -4,7 +4,9 @@ import '../domain/exam_set.dart';
 import 'database.dart';
 import 'repositories/dev_data_repository.dart';
 import 'repositories/exam_set_repository.dart';
+import 'repositories/question_bank_repository.dart';
 import 'repositories/submission_repository.dart';
+import 'repositories/tag_repository.dart';
 import 'repositories/variant_repository.dart';
 
 /// The one database connection of the app. Tests override it with an
@@ -25,6 +27,14 @@ final variantRepositoryProvider = Provider<VariantRepository>(
 
 final submissionRepositoryProvider = Provider<SubmissionRepository>(
   (ref) => SubmissionRepository(ref.watch(appDatabaseProvider)),
+);
+
+final questionBankRepositoryProvider = Provider<QuestionBankRepository>(
+  (ref) => QuestionBankRepository(ref.watch(appDatabaseProvider)),
+);
+
+final tagRepositoryProvider = Provider<TagRepository>(
+  (ref) => TagRepository(ref.watch(appDatabaseProvider)),
 );
 
 final devDataRepositoryProvider = Provider<DevDataRepository>(

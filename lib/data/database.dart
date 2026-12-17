@@ -6,8 +6,11 @@ import 'package:path_provider/path_provider.dart';
 
 import '../domain/exam_set.dart';
 import '../domain/question.dart';
+import '../domain/question_bank.dart';
 import '../domain/submission.dart';
+import '../domain/tag.dart';
 import '../domain/variant.dart';
+import 'default_tag_groups.dart';
 
 part 'database.g.dart';
 
@@ -52,6 +55,9 @@ class Questions extends Table {
   BoolColumn get lockOptionOrder =>
       boolean().withDefault(const Constant(false))();
   TextColumn get groupId => text().nullable()();
+
+  /// v2: bank question this was copied from; no foreign key (a copy).
+  TextColumn get sourceBankId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -126,6 +132,114 @@ class Submissions extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+// v2 (US-45): question bank and tags. Bank tables mirror question/option.
+
+@UseRowClass(BankQuestion)
+@TableIndex(name: 'bank_question_content_hash', columns: {#contentHash})
+class BankQuestions extends Table {
+  @override
+  String get tableName => 'bank_question';
+
+  TextColumn get id => text()();
+  TextColumn get type => textEnum<QuestionType>()();
+  TextColumn get content => text()();
+  TextColumn get imagePath => text().nullable()();
+  BoolColumn get lockOptionOrder =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get contentHash => text()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@UseRowClass(BankOption)
+class BankOptions extends Table {
+  @override
+  String get tableName => 'bank_option';
+
+  TextColumn get id => text()();
+  TextColumn get bankQuestionId =>
+      text().references(BankQuestions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get originalIndex => integer().check(
+    const CustomExpression<bool>('original_index BETWEEN 0 AND 3'),
+  )();
+  TextColumn get content => text()();
+  TextColumn get imagePath => text().nullable()();
+  BoolColumn get isCorrect => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+    {bankQuestionId, originalIndex},
+  ];
+}
+
+@UseRowClass(TagGroup)
+class TagGroups extends Table {
+  @override
+  String get tableName => 'tag_group';
+
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get color => textEnum<TagColor>()();
+  BoolColumn get singleSelect => boolean()();
+  BoolColumn get forQuestions => boolean()();
+  BoolColumn get forExamSets => boolean()();
+  IntColumn get position => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@UseRowClass(Tag)
+@TableIndex(name: 'tag_group_position', columns: {#groupId, #position})
+class Tags extends Table {
+  @override
+  String get tableName => 'tag';
+
+  TextColumn get id => text()();
+  TextColumn get groupId =>
+      text().references(TagGroups, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+  IntColumn get position => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Link rows only: deleting a tag or a question removes the link, never the
+/// other side.
+@TableIndex(name: 'bank_question_tag_tag', columns: {#tagId, #bankQuestionId})
+class BankQuestionTags extends Table {
+  @override
+  String get tableName => 'bank_question_tag';
+
+  TextColumn get bankQuestionId =>
+      text().references(BankQuestions, #id, onDelete: KeyAction.cascade)();
+  TextColumn get tagId =>
+      text().references(Tags, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {bankQuestionId, tagId};
+}
+
+@TableIndex(name: 'exam_set_tag_tag', columns: {#tagId, #examSetId})
+class ExamSetTags extends Table {
+  @override
+  String get tableName => 'exam_set_tag';
+
+  TextColumn get examSetId =>
+      text().references(ExamSets, #id, onDelete: KeyAction.cascade)();
+  TextColumn get tagId =>
+      text().references(Tags, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {examSetId, tagId};
+}
+
 /// JSON array of ints, e.g. an answer key `[2,1,1,0,3]`.
 class IntListConverter extends TypeConverter<List<int>, String> {
   const IntListConverter();
@@ -167,7 +281,19 @@ class DoubleMatrixConverter extends TypeConverter<List<List<double>>, String> {
 }
 
 @DriftDatabase(
-  tables: [ExamSets, Questions, AnswerOptions, Variants, Submissions],
+  tables: [
+    ExamSets,
+    Questions,
+    AnswerOptions,
+    Variants,
+    Submissions,
+    BankQuestions,
+    BankOptions,
+    TagGroups,
+    Tags,
+    BankQuestionTags,
+    ExamSetTags,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   /// Opens [executor], or the app's database file when omitted.
@@ -176,17 +302,36 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) => m.createAll(),
-    // v1 is the first schema. For v2: bump schemaVersion, add the step here,
+    onCreate: (m) async {
+      await m.createAll();
+      await seedDefaultTagGroups(this);
+    },
+    // Each new version: bump schemaVersion, add an `if (from < n)` step,
     // then freeze the new schema and regenerate the test helpers:
     //   dart run drift_dev schema dump lib/data/database.dart test/data/drift_schemas/
     //   dart run drift_dev schema generate test/data/drift_schemas/ test/data/migrations/generated/
-    // and add a v1 → v2 case to test/data/migration_test.dart.
-    onUpgrade: (m, from, to) async {},
+    // and add a case to test/data/migration_test.dart.
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        // US-45: question bank and tags.
+        await m.addColumn(questions, questions.sourceBankId);
+        await m.createTable(bankQuestions);
+        await m.createTable(bankOptions);
+        await m.createTable(tagGroups);
+        await m.createTable(tags);
+        await m.createTable(bankQuestionTags);
+        await m.createTable(examSetTags);
+        await m.createIndex(bankQuestionContentHash);
+        await m.createIndex(tagGroupPosition);
+        await m.createIndex(bankQuestionTagTag);
+        await m.createIndex(examSetTagTag);
+        await seedDefaultTagGroups(this);
+      }
+    },
     beforeOpen: (details) async {
       // SQLite leaves foreign keys off per connection; cascades need them.
       await customStatement('PRAGMA foreign_keys = ON');

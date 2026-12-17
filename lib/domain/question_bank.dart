@@ -1,0 +1,80 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+
+import 'question.dart';
+
+/// A question kept in the question bank ("kho câu hỏi"), outside any exam set.
+///
+/// Adding it to an exam set copies it into a [Question] whose
+/// [Question.sourceBankId] points back here; later edits to the bank question
+/// never touch that copy (see US-45).
+class BankQuestion {
+  const BankQuestion({
+    required this.id,
+    required this.type,
+    required this.content,
+    this.imagePath,
+    required this.lockOptionOrder,
+    required this.contentHash,
+    required this.createdAt,
+  });
+
+  final String id;
+  final QuestionType type;
+  final String content;
+  final String? imagePath;
+  final bool lockOptionOrder;
+
+  /// [questionContentHash] of the content and options; equal for duplicates.
+  final String contentHash;
+  final DateTime createdAt;
+}
+
+/// One answer choice of a [BankQuestion].
+class BankOption {
+  const BankOption({
+    required this.id,
+    required this.bankQuestionId,
+    required this.originalIndex,
+    required this.content,
+    this.imagePath,
+    required this.isCorrect,
+  });
+
+  final String id;
+  final String bankQuestionId;
+
+  /// 0–3: A–D as authored.
+  final int originalIndex;
+  final String content;
+  final String? imagePath;
+  final bool isCorrect;
+}
+
+/// A bank question with its options ordered A–D and its tag ids.
+class BankQuestionWithOptions {
+  const BankQuestionWithOptions(this.question, this.options, this.tagIds);
+
+  final BankQuestion question;
+  final List<BankOption> options;
+  final Set<String> tagIds;
+}
+
+/// Hash of a question's normalized content and answers, used to spot
+/// duplicates in the bank.
+///
+/// Text is trimmed, inner whitespace collapsed and lower-cased; options are
+/// compared as a set (order does not matter) together with which one is
+/// correct. Images are not part of the hash.
+String questionContentHash(String content, List<OptionDraft> options) {
+  final answers = [
+    for (final o in options)
+      '${o.isCorrect ? '*' : '-'}${_normalize(o.content)}',
+  ]..sort();
+  final payload = jsonEncode([_normalize(content), answers]);
+  return sha256.convert(utf8.encode(payload)).toString();
+}
+
+String _normalize(String text) =>
+    text.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();

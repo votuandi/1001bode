@@ -12,6 +12,7 @@ class Question {
     this.imagePath,
     required this.lockOptionOrder,
     this.groupId,
+    this.sourceBankId,
   });
 
   final String id;
@@ -26,6 +27,10 @@ class Question {
   /// Keep A–D in place when shuffling (e.g. "Cả A, B, C đều đúng").
   final bool lockOptionOrder;
   final String? groupId;
+
+  /// Bank question this was copied from, if any. A plain id, not a foreign
+  /// key: the copy stays as it is when the bank question changes or goes.
+  final String? sourceBankId;
 }
 
 /// One answer choice of a [Question].

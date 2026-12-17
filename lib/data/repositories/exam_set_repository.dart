@@ -116,6 +116,7 @@ class ExamSetRepository {
     bool lockOptionOrder = false,
     String? groupId,
     QuestionType type = QuestionType.mcq4,
+    String? sourceBankId,
   }) => _db.transaction(() async {
     final maxPosition = _db.questions.position.max();
     final last =
@@ -133,6 +134,7 @@ class ExamSetRepository {
       imagePath: imagePath,
       lockOptionOrder: lockOptionOrder,
       groupId: groupId,
+      sourceBankId: sourceBankId,
     );
     await _db.into(_db.questions).insert(_questionCompanion(question));
     await _insertOptions(question.id, options);
@@ -237,5 +239,6 @@ class ExamSetRepository {
         imagePath: Value(q.imagePath),
         lockOptionOrder: Value(q.lockOptionOrder),
         groupId: Value(q.groupId),
+        sourceBankId: Value(q.sourceBankId),
       );
 }
