@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 201,
+  "generation": 202,
   "active": {
     "run_id": "d7b8e233-9e9c-4e64-b2c5-c90e0b02abf4",
     "task": {
@@ -14,22 +14,19 @@
     },
     "base_sha": "5152f415702b6d58391f50d2822d22621289e99d",
     "branch": "agent/us-10-fbf03d2f75",
-    "phase": "review",
+    "phase": "blocked",
     "pr_number": 14,
     "head_sha": "9ebccc0c9adf296d3549d75c0a1c9469ef794dc4",
     "evidence_version": 2,
     "pending": [
-      "android-build: WSL (NAT) không tới được adb server của Windows tại 127.0.0.1:5037 nên không cài được APK lên emulator-5554; cần chủ dự án chạy adb server Windows nghe mọi giao diện (adb.exe -a) hoặc bật networkingMode=mirrored trong .wslconfig, hoặc chạy android.py build từ Windows"
+      "android-build"
     ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "fc705b42-847c-4874-ae6a-5145e1e4303e",
-      "expires_at": 1797513237.8563728
-    },
-    "updated_at": 1797511437.8563716,
+    "lease": null,
+    "updated_at": 1797511469.1051285,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
@@ -361,7 +358,8 @@
           ]
         }
       ]
-    }
+    },
+    "next_action": "Chủ dự án chọn cách nối WSL tới adb của Windows: (a) networkingMode=mirrored trong .wslconfig rồi wsl --shutdown; (b) cho phép chạy adb.exe -a nodaemon server và đặt ADB_SERVER_SOCKET=tcp:<IP host>:5037; (c) chạy android.py build từ Windows. Sau đó gọi lại run-story-auto để worker chạy android-build và android-integration trên PR #14."
   },
   "history": [
     {
