@@ -1,0 +1,23 @@
+import 'package:bode1001/data/database.dart';
+import 'package:bode1001/data/providers.dart';
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/misc.dart';
+
+/// Fresh in-memory database. Streams close synchronously so widget tests do
+/// not end with pending timers.
+AppDatabase openTestDatabase([QueryExecutor? executor]) => AppDatabase(
+  DatabaseConnection(
+    executor ?? NativeDatabase.memory(),
+    closeStreamsSynchronously: true,
+  ),
+);
+
+/// Provider overrides that give the app a fresh in-memory database.
+List<Override> testDatabaseOverrides() => [
+  appDatabaseProvider.overrideWith((ref) {
+    final db = openTestDatabase();
+    ref.onDispose(db.close);
+    return db;
+  }),
+];

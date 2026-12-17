@@ -512,5 +512,41 @@
         "type": "String"
       }
     }
+  },
+  "devCreateSampleData": "Tạo dữ liệu mẫu",
+  "@devCreateSampleData": {
+    "description": "Mục menu dev: thêm 2 bộ đề mẫu vào CSDL (US-08)"
+  },
+  "devSampleDataCreated": "Đã tạo 2 bộ đề mẫu",
+  "@devSampleDataCreated": {
+    "description": "Thông báo sau khi tạo dữ liệu mẫu"
+  },
+  "devDeleteAllData": "Xoá toàn bộ dữ liệu",
+  "@devDeleteAllData": {
+    "description": "Mục menu dev: xoá mọi dữ liệu trên máy (US-08)"
+  },
+  "devDeleteAllTitle": "Xoá toàn bộ dữ liệu?",
+  "@devDeleteAllTitle": {
+    "description": "Tiêu đề hộp thoại xác nhận xoá toàn bộ dữ liệu"
+  },
+  "devDeleteAllMessage": "Mọi bộ đề, câu hỏi, mã đề và bài đã chấm trên máy sẽ bị xoá. Không thể hoàn tác.",
+  "@devDeleteAllMessage": {
+    "description": "Nội dung hộp thoại xác nhận xoá toàn bộ dữ liệu"
+  },
+  "devDeleteAllConfirm": "Xoá hết",
+  "@devDeleteAllConfirm": {
+    "description": "Nút xác nhận xoá toàn bộ dữ liệu"
+  },
+  "devAllDataDeleted": "Đã xoá toàn bộ dữ liệu",
+  "@devAllDataDeleted": {
+    "description": "Thông báo sau khi xoá toàn bộ dữ liệu"
+  },
+  "examSetsLoadError": "Không đọc được danh sách bộ đề",
+  "@examSetsLoadError": {
+    "description": "Tiêu đề trạng thái lỗi khi không đọc được bộ đề từ CSDL"
+  },
+  "examSetsLoadErrorMessage": "Hãy đóng hẳn ứng dụng rồi mở lại. Dữ liệu trên máy không bị xoá.",
+  "@examSetsLoadErrorMessage": {
+    "description": "Hướng dẫn khi không đọc được bộ đề từ CSDL"
   }
 }

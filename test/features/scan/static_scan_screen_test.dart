@@ -14,6 +14,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omr/omr.dart';
 
+import '../../support/test_database.dart';
+
 final Uint8List _png = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
 );
@@ -117,7 +119,9 @@ Future<void> _pick(WidgetTester tester) async {
 
 void main() {
   testWidgets('menu dev mở màn hình "Chấm ảnh tĩnh"', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: BodeApp()));
+    await tester.pumpWidget(
+      ProviderScope(overrides: testDatabaseOverrides(), child: const BodeApp()),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Menu dev'));
     await tester.pumpAndSettle();

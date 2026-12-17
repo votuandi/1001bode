@@ -360,4 +360,33 @@ class AppLocalizationsVi extends AppLocalizations {
   String fieldRequiredSemantics(String label) {
     return '$label, bắt buộc';
   }
+
+  @override
+  String get devCreateSampleData => 'Tạo dữ liệu mẫu';
+
+  @override
+  String get devSampleDataCreated => 'Đã tạo 2 bộ đề mẫu';
+
+  @override
+  String get devDeleteAllData => 'Xoá toàn bộ dữ liệu';
+
+  @override
+  String get devDeleteAllTitle => 'Xoá toàn bộ dữ liệu?';
+
+  @override
+  String get devDeleteAllMessage =>
+      'Mọi bộ đề, câu hỏi, mã đề và bài đã chấm trên máy sẽ bị xoá. Không thể hoàn tác.';
+
+  @override
+  String get devDeleteAllConfirm => 'Xoá hết';
+
+  @override
+  String get devAllDataDeleted => 'Đã xoá toàn bộ dữ liệu';
+
+  @override
+  String get examSetsLoadError => 'Không đọc được danh sách bộ đề';
+
+  @override
+  String get examSetsLoadErrorMessage =>
+      'Hãy đóng hẳn ứng dụng rồi mở lại. Dữ liệu trên máy không bị xoá.';
 }

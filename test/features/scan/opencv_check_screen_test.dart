@@ -13,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omr/omr.dart';
 
+import '../../support/test_database.dart';
+
 // 1x1 transparent PNG bytes so Image.memory decodes cleanly in widget tests.
 final Uint8List _validPngBytes = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
@@ -41,7 +43,9 @@ void main() {
   testWidgets('Debug dev menu navigates to OpenCV check screen', (
     tester,
   ) async {
-    await tester.pumpWidget(const ProviderScope(child: BodeApp()));
+    await tester.pumpWidget(
+      ProviderScope(overrides: testDatabaseOverrides(), child: const BodeApp()),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Menu dev'));

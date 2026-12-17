@@ -29,5 +29,11 @@
     "lib/features/settings/",
     "lib/l10n/",
     "lib/ui/"
+  ],
+  "exam_set_data_test.dart": [
+    "lib/data/",
+    "lib/domain/",
+    "lib/features/dev/",
+    "lib/features/exam_set/"
   ]
 }
