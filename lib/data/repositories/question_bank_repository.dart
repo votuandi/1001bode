@@ -119,8 +119,9 @@ class QuestionBankRepository {
             contentHash: Value(questionContentHash(question.content, options)),
           ),
         );
-    if (updated == 0)
+    if (updated == 0) {
       throw StateError('Bank question ${question.id} not found');
+    }
     await (_db.delete(
       _db.bankOptions,
     )..where((t) => t.bankQuestionId.equals(question.id))).go();
