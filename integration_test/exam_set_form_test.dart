@@ -16,8 +16,27 @@ ExamSetRepository _repo(WidgetTester tester) =>
 Finder _field(String key) =>
     find.descendant(of: find.byKey(Key(key)), matching: find.byType(TextField));
 
+/// Scrolls the form until the field is built and on screen. The form is a
+/// lazy list, so with the soft keyboard up a field far from the current
+/// position may not exist yet; start from the top and scroll down to it.
+Future<void> _reveal(WidgetTester tester, Finder finder) async {
+  if (finder.evaluate().isEmpty) {
+    final scrollable = find
+        .descendant(
+          of: find.byKey(const Key('examSetForm')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    tester.state<ScrollableState>(scrollable).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(finder, 200, scrollable: scrollable);
+  }
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _enter(WidgetTester tester, String key, String text) async {
-  await tester.ensureVisible(_field(key));
+  await _reveal(tester, _field(key));
   await tester.enterText(_field(key), text);
   await tester.pumpAndSettle();
 }
@@ -102,6 +121,11 @@ void main() {
     await tester.tap(find.byTooltip('Menu dev'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tạo dữ liệu mẫu'));
+    await tester.pumpAndSettle();
+    // The "sample data created" snackbar floats above the soft keyboard and
+    // would cover the save bar while it lasts; a user would wait it out.
+    ScaffoldMessenger.of(tester.element(find.byType(ExamSetCard).first))
+        .removeCurrentSnackBar();
     await tester.pumpAndSettle();
     const locked = 'Giữa kỳ I – Vật lý 11';
     await _edit(tester, locked);

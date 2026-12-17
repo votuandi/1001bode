@@ -65,12 +65,13 @@ class _Harness {
   }
 
   /// Locked set of 2 questions, max 10, with 3 sheets of 1 correct (5 điểm).
-  Future<ExamSet> locked() async {
+  /// [plannedCount] is the stored planned count, which may be missing.
+  Future<ExamSet> locked({int? plannedCount = 2}) async {
     final set = await examSets.createExamSet(
       title: 'Đề đã trộn',
       subject: 'Toán',
       grade: 10,
-      questionCount: 2,
+      questionCount: plannedCount,
     );
     await examSets.addQuestion(set.id, content: 'Câu 1', options: _options);
     await examSets.addQuestion(set.id, content: 'Câu 2', options: _options);
@@ -361,6 +362,25 @@ void main() {
     await tester.tap(find.text('Đồng ý'));
     await settle(tester);
     expect(await h.scores(), [2.5, 2.5, 2.5]);
+  });
+
+  testWidgets('locked set without a planned count still saves and rescores '
+      '(no silent no-op on the hidden count check)', (tester) async {
+    setPhone(tester);
+    final h = _Harness();
+    final set = await h.locked(plannedCount: null);
+    await h.pump(tester);
+    await _openEdit(tester, 'Đề đã trộn');
+
+    await _enter(tester, 'examSetMaxScoreField', '5');
+    await _save(tester);
+    expect(find.text('Tính lại điểm 3 bài?'), findsOneWidget);
+    await tester.tap(find.text('Đồng ý'));
+    await settle(tester);
+    expect(await h.scores(), [2.5, 2.5, 2.5]);
+    final saved = await h.set(set.id);
+    expect(saved.maxScore, 5);
+    expect(saved.questionCount, isNull);
   });
 
   testWidgets('locked set: changing only the rounding asks to rescore too', (

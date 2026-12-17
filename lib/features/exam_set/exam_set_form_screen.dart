@@ -172,7 +172,9 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
   bool get _valid =>
       _title.text.trim().isNotEmpty &&
       _subject != null &&
-      validateQuestionCount(_questionCount.text) == null &&
+      // A locked set cannot change its count (the field is disabled and shows
+      // no error), so its value must not block saving.
+      (_locked || validateQuestionCount(_questionCount.text) == null) &&
       validateMaxScore(_maxScore.text) == null &&
       validateDuration(_duration.text) == null;
 
@@ -507,7 +509,7 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
     setState(() => _submitted = true);
     if (!_valid) return;
 
-    final questionCount = parseWhole(_questionCount.text)!;
+    final questionCount = _locked ? null : parseWhole(_questionCount.text)!;
     final maxScore = parseDecimal(_maxScore.text)!;
     final duration = parseWhole(_duration.text);
     final title = _title.text.trim();
@@ -519,7 +521,7 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
     if (original != null) {
       final before = original.examSet;
       final written = original.questionTotal;
-      if (!_locked && questionCount < written) {
+      if (questionCount != null && questionCount < written) {
         trim = await showConfirmDialog(
           context,
           title: l10n.examSetTrimTitle(written - questionCount),
