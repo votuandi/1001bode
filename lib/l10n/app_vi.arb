@@ -548,5 +548,243 @@
   "examSetsLoadErrorMessage": "Hãy đóng hẳn ứng dụng rồi mở lại. Dữ liệu trên máy không bị xoá.",
   "@examSetsLoadErrorMessage": {
     "description": "Hướng dẫn khi không đọc được bộ đề từ CSDL"
+  },
+  "examSetNew": "Bộ đề mới",
+  "@examSetNew": {
+    "description": "Nút nổi tạo bộ đề ở danh sách bộ đề (S02)"
+  },
+  "examSetCreateFirst": "Tạo bộ đề đầu tiên",
+  "@examSetCreateFirst": {
+    "description": "Nút ở trạng thái rỗng tab Bộ đề (S01)"
+  },
+  "examSetSearchHint": "Tìm theo tên, môn, lớp",
+  "@examSetSearchHint": {
+    "description": "Gợi ý trong ô tìm bộ đề"
+  },
+  "examSetFilterAll": "Tất cả {count}",
+  "@examSetFilterAll": {
+    "description": "Chip lọc mọi bộ đề, kèm số lượng",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examSetFilterDraft": "Nháp {count}",
+  "@examSetFilterDraft": {
+    "description": "Chip lọc bộ đề nháp, kèm số lượng",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examSetFilterShuffled": "Đã trộn {count}",
+  "@examSetFilterShuffled": {
+    "description": "Chip lọc bộ đề đã trộn, kèm số lượng",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examSetStatusDraft": "Nháp",
+  "@examSetStatusDraft": {
+    "description": "Nhãn trạng thái bộ đề chưa trộn"
+  },
+  "examSetStatusShuffled": "Đã trộn {count} mã",
+  "@examSetStatusShuffled": {
+    "description": "Nhãn trạng thái bộ đề đã trộn, kèm số mã đề",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examSetProgress": "{done}/{total} câu",
+  "@examSetProgress": {
+    "description": "Tiến độ soạn: số câu đã soạn trên số câu dự kiến",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examSetQuestionTotal": "{count} câu",
+  "@examSetQuestionTotal": {
+    "description": "Số câu đã soạn khi chưa đặt số câu dự kiến",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examSetGrade": "Lớp {grade}",
+  "@examSetGrade": {
+    "description": "Khối lớp của bộ đề trên thẻ",
+    "placeholders": {
+      "grade": {
+        "type": "int"
+      }
+    }
+  },
+  "examSetSubjectAndGrade": "{subject} · Lớp {grade}",
+  "@examSetSubjectAndGrade": {
+    "description": "Môn và khối lớp trên thẻ bộ đề",
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "grade": {
+        "type": "int"
+      }
+    }
+  },
+  "examSetEdited": "Sửa {when}",
+  "@examSetEdited": {
+    "description": "Dòng cuối thẻ bộ đề nháp: thời điểm sửa gần nhất",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "examSetGradedEdited": "{count, plural, =0{Chưa chấm bài nào · sửa {when}} other{{count} bài đã chấm · sửa {when}}}",
+  "@examSetGradedEdited": {
+    "description": "Dòng cuối thẻ bộ đề đã trộn: số bài đã chấm và thời điểm sửa",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "timeJustNow": "vừa xong",
+  "@timeJustNow": {
+    "description": "Thời điểm sửa: dưới một phút trước"
+  },
+  "timeMinutesAgo": "{count} phút trước",
+  "@timeMinutesAgo": {
+    "description": "Thời điểm sửa: số phút trước",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "{count} giờ trước",
+  "@timeHoursAgo": {
+    "description": "Thời điểm sửa: số giờ trước, trong cùng ngày",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeYesterday": "hôm qua",
+  "@timeYesterday": {
+    "description": "Thời điểm sửa: hôm qua"
+  },
+  "examSetMoreActions": "Thêm thao tác",
+  "@examSetMoreActions": {
+    "description": "Nhãn trợ năng của nút ⋮ trên thẻ bộ đề"
+  },
+  "examSetActionDuplicate": "Nhân bản",
+  "@examSetActionDuplicate": {
+    "description": "Mục nhân bản trong bảng thao tác bộ đề (DS-07)"
+  },
+  "examSetActionDelete": "Xoá bộ đề",
+  "@examSetActionDelete": {
+    "description": "Mục xoá trong bảng thao tác bộ đề (DS-07)"
+  },
+  "examSetCopyTitle": "{title} (bản sao)",
+  "@examSetCopyTitle": {
+    "description": "Tên bộ đề nhân bản",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "examSetDuplicated": "Đã tạo bản sao",
+  "@examSetDuplicated": {
+    "description": "Snackbar sau khi nhân bản bộ đề"
+  },
+  "examSetDeleteTitle": "Xoá bộ đề?",
+  "@examSetDeleteTitle": {
+    "description": "Tiêu đề hộp thoại xoá bộ đề (DS-06)"
+  },
+  "examSetDeleteMessage": "Xoá “{title}”. Bạn có 5 giây để hoàn tác.",
+  "@examSetDeleteMessage": {
+    "description": "Nội dung hộp thoại xoá bộ đề chưa trộn",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "examSetDeleteMessageVariants": "Xoá “{title}” cùng {variants} mã đề. Bạn có 5 giây để hoàn tác.",
+  "@examSetDeleteMessageVariants": {
+    "description": "Nội dung hộp thoại xoá bộ đề đã trộn, chưa chấm bài",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "variants": {
+        "type": "int"
+      }
+    }
+  },
+  "examSetDeleteMessageGraded": "Xoá “{title}” cùng {variants} mã đề và {graded} bài đã chấm. Bạn có 5 giây để hoàn tác.",
+  "@examSetDeleteMessageGraded": {
+    "description": "Nội dung hộp thoại xoá bộ đề đã trộn và đã chấm (DS-06)",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "variants": {
+        "type": "int"
+      },
+      "graded": {
+        "type": "int"
+      }
+    }
+  },
+  "examSetDeleteConfirm": "Xoá",
+  "@examSetDeleteConfirm": {
+    "description": "Nút xác nhận xoá bộ đề"
+  },
+  "examSetDeleted": "Đã xoá bộ đề",
+  "@examSetDeleted": {
+    "description": "Snackbar sau khi xoá bộ đề, kèm Hoàn tác"
+  },
+  "examSetActionFailed": "Không thực hiện được. Hãy thử lại.",
+  "@examSetActionFailed": {
+    "description": "Snackbar khi nhân bản, xoá hoặc hoàn tác bộ đề bị lỗi"
+  },
+  "examSetsNoMatchTitle": "Không tìm thấy bộ đề",
+  "@examSetsNoMatchTitle": {
+    "description": "Tiêu đề khi tìm hoặc lọc không ra bộ đề nào"
+  },
+  "examSetsNoMatchMessage": "Thử từ khoá khác hoặc chọn Tất cả.",
+  "@examSetsNoMatchMessage": {
+    "description": "Gợi ý khi tìm hoặc lọc không ra bộ đề nào"
+  },
+  "examSetQuestionsTitle": "Câu hỏi",
+  "@examSetQuestionsTitle": {
+    "description": "Tiêu đề màn danh sách câu hỏi của bộ đề"
+  },
+  "examSetFormComingSoon": "Form tạo bộ đề sẽ có ở bản cập nhật tới.",
+  "@examSetFormComingSoon": {
+    "description": "Màn tạm của form tạo bộ đề (US-10)"
+  },
+  "examSetQuestionsComingSoon": "Danh sách câu hỏi của bộ đề sẽ có ở bản cập nhật tới.",
+  "@examSetQuestionsComingSoon": {
+    "description": "Màn tạm của danh sách câu hỏi (US-13)"
   }
 }

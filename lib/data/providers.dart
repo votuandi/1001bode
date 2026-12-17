@@ -45,3 +45,12 @@ final devDataRepositoryProvider = Provider<DevDataRepository>(
 final examSetsProvider = StreamProvider<List<ExamSet>>(
   (ref) => ref.watch(examSetRepositoryProvider).watchExamSets(),
 );
+
+/// The exam-set list (S02): sets with their counts, last edited first;
+/// updates whenever a set, question, variant or graded sheet changes.
+final examSetSummariesProvider = StreamProvider<List<ExamSetSummary>>(
+  (ref) => ref.watch(examSetRepositoryProvider).watchExamSetSummaries(),
+);
+
+/// Current time; tests override it to fix "sửa 2 giờ trước" style labels.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);

@@ -389,4 +389,149 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get examSetsLoadErrorMessage =>
       'Hãy đóng hẳn ứng dụng rồi mở lại. Dữ liệu trên máy không bị xoá.';
+
+  @override
+  String get examSetNew => 'Bộ đề mới';
+
+  @override
+  String get examSetCreateFirst => 'Tạo bộ đề đầu tiên';
+
+  @override
+  String get examSetSearchHint => 'Tìm theo tên, môn, lớp';
+
+  @override
+  String examSetFilterAll(int count) {
+    return 'Tất cả $count';
+  }
+
+  @override
+  String examSetFilterDraft(int count) {
+    return 'Nháp $count';
+  }
+
+  @override
+  String examSetFilterShuffled(int count) {
+    return 'Đã trộn $count';
+  }
+
+  @override
+  String get examSetStatusDraft => 'Nháp';
+
+  @override
+  String examSetStatusShuffled(int count) {
+    return 'Đã trộn $count mã';
+  }
+
+  @override
+  String examSetProgress(int done, int total) {
+    return '$done/$total câu';
+  }
+
+  @override
+  String examSetQuestionTotal(int count) {
+    return '$count câu';
+  }
+
+  @override
+  String examSetGrade(int grade) {
+    return 'Lớp $grade';
+  }
+
+  @override
+  String examSetSubjectAndGrade(String subject, int grade) {
+    return '$subject · Lớp $grade';
+  }
+
+  @override
+  String examSetEdited(String when) {
+    return 'Sửa $when';
+  }
+
+  @override
+  String examSetGradedEdited(int count, String when) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bài đã chấm · sửa $when',
+      zero: 'Chưa chấm bài nào · sửa $when',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeJustNow => 'vừa xong';
+
+  @override
+  String timeMinutesAgo(int count) {
+    return '$count phút trước';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    return '$count giờ trước';
+  }
+
+  @override
+  String get timeYesterday => 'hôm qua';
+
+  @override
+  String get examSetMoreActions => 'Thêm thao tác';
+
+  @override
+  String get examSetActionDuplicate => 'Nhân bản';
+
+  @override
+  String get examSetActionDelete => 'Xoá bộ đề';
+
+  @override
+  String examSetCopyTitle(String title) {
+    return '$title (bản sao)';
+  }
+
+  @override
+  String get examSetDuplicated => 'Đã tạo bản sao';
+
+  @override
+  String get examSetDeleteTitle => 'Xoá bộ đề?';
+
+  @override
+  String examSetDeleteMessage(String title) {
+    return 'Xoá “$title”. Bạn có 5 giây để hoàn tác.';
+  }
+
+  @override
+  String examSetDeleteMessageVariants(String title, int variants) {
+    return 'Xoá “$title” cùng $variants mã đề. Bạn có 5 giây để hoàn tác.';
+  }
+
+  @override
+  String examSetDeleteMessageGraded(String title, int variants, int graded) {
+    return 'Xoá “$title” cùng $variants mã đề và $graded bài đã chấm. Bạn có 5 giây để hoàn tác.';
+  }
+
+  @override
+  String get examSetDeleteConfirm => 'Xoá';
+
+  @override
+  String get examSetDeleted => 'Đã xoá bộ đề';
+
+  @override
+  String get examSetActionFailed => 'Không thực hiện được. Hãy thử lại.';
+
+  @override
+  String get examSetsNoMatchTitle => 'Không tìm thấy bộ đề';
+
+  @override
+  String get examSetsNoMatchMessage => 'Thử từ khoá khác hoặc chọn Tất cả.';
+
+  @override
+  String get examSetQuestionsTitle => 'Câu hỏi';
+
+  @override
+  String get examSetFormComingSoon =>
+      'Form tạo bộ đề sẽ có ở bản cập nhật tới.';
+
+  @override
+  String get examSetQuestionsComingSoon =>
+      'Danh sách câu hỏi của bộ đề sẽ có ở bản cập nhật tới.';
 }
