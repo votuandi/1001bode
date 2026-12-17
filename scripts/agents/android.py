@@ -2,7 +2,8 @@
 """Android helpers for 1001 bộ đề agents (Flutter): one command, one line of output.
 
   doctor              check fvm/flutter, adb and the target emulator or device
-  build [--force]     debug APK installed on the device; skipped when native inputs are unchanged
+  build [--force]     debug APK for the device's ABI only, installed on the device;
+                      skipped when native inputs and the ABI are unchanged
   integration [--base REF | --all | TEST...]
                       run the integration_test files affected by the diff (plus smoke) on the device,
                       machine-readable report on disk, one summary line
@@ -118,6 +119,25 @@ def app_id():
     return None
 
 
+# Device ABI -> `flutter build apk --target-platform`. Building only the device's ABI keeps the
+# debug APK small (all ABIs with opencv native libs is ~240 MB, too big for a nearly full emulator).
+TARGET_PLATFORMS = {"x86_64": "android-x64", "arm64-v8a": "android-arm64", "armeabi-v7a": "android-arm"}
+
+
+def target_platform(abi):
+    """Flutter target platform for a device ABI; None (build every ABI) when unknown."""
+    return TARGET_PLATFORMS.get((abi or "").strip())
+
+
+def device_abi():
+    return sh(["adb", "-s", SERIAL, "shell", "getprop", "ro.product.cpu.abi"]).stdout.strip()
+
+
+def build_command(platform):
+    cmd = [*flutter(), "build", "apk", "--debug"]
+    return cmd + ["--target-platform", platform] if platform else cmd
+
+
 # ---------- commands ----------
 
 def doctor(_args):
@@ -143,13 +163,15 @@ def build(args):
     stamp = json.loads(BUILD_STAMP.read_text(encoding="utf-8")) if BUILD_STAMP.exists() else {}
     current = fingerprint()
     ident = app_id()
-    if not args.force and stamp.get("fingerprint") == current and stamp.get("serial") == SERIAL and installed(ident):
+    platform = target_platform(device_abi())
+    if (not args.force and stamp.get("fingerprint") == current and stamp.get("serial") == SERIAL
+            and stamp.get("target_platform") == platform and installed(ident)):
         print(f"SKIP: native inputs unchanged ({current[:12]}), {ident} installed on {SERIAL}")
         return 0
     LOGS.mkdir(parents=True, exist_ok=True)
     log = LOGS / "android-build.log"
     with log.open("w", encoding="utf-8") as handle:
-        steps = [[*flutter(), "pub", "get"], [*flutter(), "build", "apk", "--debug"],
+        steps = [[*flutter(), "pub", "get"], build_command(platform),
                  ["adb", "-s", SERIAL, "install", "-r", "build/app/outputs/flutter-apk/app-debug.apk"]]
         for step in steps:
             code = subprocess.run(step, cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT).returncode
@@ -157,8 +179,9 @@ def build(args):
                 print(f"FAIL: {' '.join(step)} exited {code}; log {log.relative_to(ROOT)}")
                 return code
     BUILD_STAMP.parent.mkdir(parents=True, exist_ok=True)
-    BUILD_STAMP.write_text(json.dumps({"fingerprint": current, "serial": SERIAL, "app_id": ident}) + "\n", encoding="utf-8")
-    print(f"OK: debug APK built and installed on {SERIAL} ({current[:12]})")
+    BUILD_STAMP.write_text(json.dumps({"fingerprint": current, "serial": SERIAL, "app_id": ident,
+                                       "target_platform": platform}) + "\n", encoding="utf-8")
+    print(f"OK: debug APK ({platform or 'all ABIs'}) built and installed on {SERIAL} ({current[:12]})")
     return 0
 
 
