@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 211,
+  "generation": 212,
   "active": {
     "run_id": "d7b8e233-9e9c-4e64-b2c5-c90e0b02abf4",
     "task": {
@@ -19,21 +19,18 @@
     "head_sha": "d32c02d8419a7fc212f38349c5ea654944482194",
     "evidence_version": 2,
     "pending": [
-      "android-build: adb install -r của android.py build thất bại INSTALL_FAILED_INSUFFICIENT_STORAGE (emulator-5554 /data 88%, còn 718M; APK debug 240MB). Cần chủ dự án giải phóng bộ nhớ máy ảo (gỡ app không dùng hoặc wipe/tăng dung lượng) rồi chạy lại android-build trên head d32c02d."
+      "android-build"
     ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "fc705b42-847c-4874-ae6a-5145e1e4303e",
-      "expires_at": 1797518068.4907353
-    },
-    "updated_at": 1797516268.4907346,
+    "lease": null,
+    "updated_at": 1797516315.3694777,
     "unresolved_failures": [
       "android-build"
     ],
-    "next_action": "Chủ dự án giải phóng bộ nhớ emulator-5554 (ví dụ gỡ com.venkheo.app, com.votuandi.lunacalendar, playwright driver, hoặc tăng /data), rồi gọi lại run-story-auto để worker chạy android-build trên PR #14.",
+    "next_action": "emulator-5554 thiếu chỗ cài APK debug 240MB (/data 88%, còn 718M). Chủ dự án chọn: gỡ app khác trong máy ảo (com.venkheo.app, com.votuandi.lunacalendar, playwright driver) hoặc cho phép đổi android.py build chỉ ABI x86_64 cho máy ảo (PR công cụ riêng). Sau đó worker chạy lại android-build và android-integration trên head d32c02d (form test và list test đã đạt khi chạy tay).",
     "plan": {
       "policy_version": 2,
       "changed_files": [
