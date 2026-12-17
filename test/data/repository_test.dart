@@ -131,7 +131,7 @@ void main() {
   }
 
   group('exam sets', () {
-    test('create, read back, update and list newest first', () async {
+    test('create, read back, update and list last edited first', () async {
       var now = DateTime.utc(2026, 1, 1);
       final repo = ExamSetRepository(db, clock: () => now);
       final first = await repo.createExamSet(
@@ -149,12 +149,13 @@ void main() {
       expect(first.maxScore, 10);
       expect(first.roundingStep, 0.25);
 
+      now = DateTime.utc(2026, 1, 3);
       await repo.updateExamSet(
         first.copyWith(title: 'Đề 1 (sửa)', status: ExamSetStatus.locked),
       );
       final listed = await repo.watchExamSets().first;
-      expect(listed.map((e) => e.title), ['Đề 2', 'Đề 1 (sửa)']);
-      final reread = listed.last;
+      expect(listed.map((e) => e.title), ['Đề 1 (sửa)', 'Đề 2']);
+      final reread = listed.first;
       expect(reread.id, first.id);
       expect(reread.shortId, first.shortId);
       expect(reread.subject, 'Toán');
@@ -162,6 +163,7 @@ void main() {
       expect(reread.durationMin, 45);
       expect(reread.status, ExamSetStatus.locked);
       expect(reread.createdAt.isAtSameMomentAs(first.createdAt), isTrue);
+      expect(reread.updatedAt.isAtSameMomentAs(now), isTrue);
     });
 
     test('the list stream emits again after each change', () async {
@@ -187,6 +189,7 @@ void main() {
         roundingStep: 0.25,
         status: ExamSetStatus.draft,
         createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
       );
       expect(() => examSets.updateExamSet(ghost), throwsStateError);
     });
@@ -408,6 +411,10 @@ void main() {
       await tags.deleteTag(tag.id);
       await tags.deleteGroup(group.id);
       await bank.deleteBankQuestion(bq.id);
+      // US-09: duplicate, delete and undo.
+      await examSets.duplicateExamSet(draft.id, title: 'Nháp (bản sao)');
+      final deleted = await examSets.deleteExamSet(set.id);
+      await examSets.restoreExamSet(deleted!);
       await examSets.deleteExamSet(set.id);
       await dev.deleteAllData();
 

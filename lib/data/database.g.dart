@@ -117,6 +117,28 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _questionCountMeta = const VerificationMeta(
+    'questionCount',
+  );
+  @override
+  late final GeneratedColumn<int> questionCount = GeneratedColumn<int>(
+    'question_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -129,6 +151,8 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
     roundingStep,
     status,
     createdAt,
+    questionCount,
+    updatedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -207,6 +231,23 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('question_count')) {
+      context.handle(
+        _questionCountMeta,
+        questionCount.isAcceptableOrUnknown(
+          data['question_count']!,
+          _questionCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
     return context;
   }
 
@@ -258,6 +299,14 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      questionCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}question_count'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
@@ -281,6 +330,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
   final Value<double> roundingStep;
   final Value<ExamSetStatus> status;
   final Value<DateTime> createdAt;
+  final Value<int?> questionCount;
+  final Value<DateTime> updatedAt;
   final Value<int> rowid;
   const ExamSetsCompanion({
     this.id = const Value.absent(),
@@ -293,6 +344,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     this.roundingStep = const Value.absent(),
     this.status = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.questionCount = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExamSetsCompanion.insert({
@@ -306,12 +359,15 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     this.roundingStep = const Value.absent(),
     required ExamSetStatus status,
     required DateTime createdAt,
+    this.questionCount = const Value.absent(),
+    required DateTime updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        shortId = Value(shortId),
        title = Value(title),
        status = Value(status),
-       createdAt = Value(createdAt);
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
   static Insertable<ExamSet> custom({
     Expression<String>? id,
     Expression<String>? shortId,
@@ -323,6 +379,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     Expression<double>? roundingStep,
     Expression<String>? status,
     Expression<DateTime>? createdAt,
+    Expression<int>? questionCount,
+    Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -336,6 +394,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
       if (roundingStep != null) 'rounding_step': roundingStep,
       if (status != null) 'status': status,
       if (createdAt != null) 'created_at': createdAt,
+      if (questionCount != null) 'question_count': questionCount,
+      if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -351,6 +411,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     Value<double>? roundingStep,
     Value<ExamSetStatus>? status,
     Value<DateTime>? createdAt,
+    Value<int?>? questionCount,
+    Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
     return ExamSetsCompanion(
@@ -364,6 +426,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
       roundingStep: roundingStep ?? this.roundingStep,
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
+      questionCount: questionCount ?? this.questionCount,
+      updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -403,6 +467,12 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (questionCount.present) {
+      map['question_count'] = Variable<int>(questionCount.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -422,6 +492,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
           ..write('roundingStep: $roundingStep, ')
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
+          ..write('questionCount: $questionCount, ')
+          ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3522,6 +3594,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'exam_set_created_at',
     'CREATE INDEX exam_set_created_at ON exam_set (created_at)',
   );
+  late final Index examSetUpdatedAt = Index(
+    'exam_set_updated_at',
+    'CREATE INDEX exam_set_updated_at ON exam_set (updated_at)',
+  );
   late final Index questionExamSet = Index(
     'question_exam_set',
     'CREATE INDEX question_exam_set ON question (exam_set_id, position)',
@@ -3563,6 +3639,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     bankQuestionTags,
     examSetTags,
     examSetCreatedAt,
+    examSetUpdatedAt,
     questionExamSet,
     submissionVariant,
     bankQuestionContentHash,
@@ -3656,6 +3733,8 @@ typedef $$ExamSetsTableCreateCompanionBuilder = ExamSetsCompanion Function({
   Value<double> roundingStep,
   required ExamSetStatus status,
   required DateTime createdAt,
+  Value<int?> questionCount,
+  required DateTime updatedAt,
   Value<int> rowid,
 });
 typedef $$ExamSetsTableUpdateCompanionBuilder = ExamSetsCompanion Function({
@@ -3669,6 +3748,8 @@ typedef $$ExamSetsTableUpdateCompanionBuilder = ExamSetsCompanion Function({
   Value<double> roundingStep,
   Value<ExamSetStatus> status,
   Value<DateTime> createdAt,
+  Value<int?> questionCount,
+  Value<DateTime> updatedAt,
   Value<int> rowid,
 });
 
@@ -3789,6 +3870,16 @@ class $$ExamSetsTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get questionCount => $composableBuilder(
+    column: $table.questionCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3926,6 +4017,16 @@ class $$ExamSetsTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get questionCount => $composableBuilder(
+    column: $table.questionCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ExamSetsTableAnnotationComposer
@@ -3970,6 +4071,14 @@ class $$ExamSetsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get questionCount => $composableBuilder(
+    column: $table.questionCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
   Expression<T> questionsRefs<T extends Object>(
     Expression<T> Function($$QuestionsTableAnnotationComposer a) f,
@@ -4089,6 +4198,8 @@ class $$ExamSetsTableTableManager
                 Value<double> roundingStep = const Value.absent(),
                 Value<ExamSetStatus> status = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<int?> questionCount = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExamSetsCompanion(
                 id: id,
@@ -4101,6 +4212,8 @@ class $$ExamSetsTableTableManager
                 roundingStep: roundingStep,
                 status: status,
                 createdAt: createdAt,
+                questionCount: questionCount,
+                updatedAt: updatedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4115,6 +4228,8 @@ class $$ExamSetsTableTableManager
                 Value<double> roundingStep = const Value.absent(),
                 required ExamSetStatus status,
                 required DateTime createdAt,
+                Value<int?> questionCount = const Value.absent(),
+                required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => ExamSetsCompanion.insert(
                 id: id,
@@ -4127,6 +4242,8 @@ class $$ExamSetsTableTableManager
                 roundingStep: roundingStep,
                 status: status,
                 createdAt: createdAt,
+                questionCount: questionCount,
+                updatedAt: updatedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

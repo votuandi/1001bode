@@ -17,18 +17,18 @@ void main() {
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
   group('US-08-AC3 migration from an empty database', () {
-    test('schemaVersion is 2', () {
+    test('schemaVersion is 3', () {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      expect(db.schemaVersion, 2);
+      expect(db.schemaVersion, 3);
     });
 
-    test('an empty database migrates to exactly the frozen v2 schema', () async {
+    test('an empty database migrates to exactly the frozen v3 schema', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       // Opens the empty database (runs onCreate), then compares every table,
-      // index and constraint with test/data/drift_schemas/drift_schema_v2.json.
-      await verifier.migrateAndValidate(db, 2);
+      // index and constraint with test/data/drift_schemas/drift_schema_v3.json.
+      await verifier.migrateAndValidate(db, 3);
     });
 
     test('the code schema matches what onCreate built', () async {
@@ -54,10 +54,10 @@ void main() {
     final version = await second
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.data.values.single, 2);
+    expect(version.data.values.single, 3);
   });
 
-  group('US-45-AC1 migration v1 → v2 on a database with data', () {
+  group('US-45-AC1 migration v1 → v3 on a database with data', () {
     Future<AppDatabase> migratedV1WithData() async {
       final schema = await verifier.schemaAt(1);
       final raw = schema.rawDatabase;
@@ -87,11 +87,11 @@ void main() {
         "'000001', '[[0.9,0.1,0.0,0.0]]', 10, 1, 'auto', 1765000000)",
       );
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 2);
+      await verifier.migrateAndValidate(db, 3);
       return db;
     }
 
-    test('the upgraded schema equals the frozen v2 schema', () async {
+    test('the upgraded schema equals the frozen v3 schema', () async {
       final db = await migratedV1WithData();
       addTearDown(db.close);
       await db.validateDatabaseSchema();
@@ -130,6 +130,81 @@ void main() {
         'Môn học',
         'Mức độ',
       ]);
+    });
+  });
+
+  group('US-09 migration v2 → v3 on a database with data', () {
+    Future<AppDatabase> migratedV2WithData() async {
+      final schema = await verifier.schemaAt(2);
+      final raw = schema.rawDatabase;
+      raw.execute(
+        "INSERT INTO exam_set (id, short_id, title, max_score, rounding_step, "
+        "status, created_at) VALUES ('e1', 'ABCDEF', 'Đề cũ', 10, 0.25, "
+        "'locked', 1765000000), ('e2', 'BCDEFG', 'Đề mới', 10, 0.25, "
+        "'draft', 1766000000)",
+      );
+      raw.execute(
+        "INSERT INTO question (id, exam_set_id, position, type, content, "
+        "lock_option_order) VALUES ('q1', 'e1', 0, 'mcq4', 'Câu cũ', 0)",
+      );
+      raw.execute(
+        'INSERT INTO variant (id, exam_set_id, code, seed, question_order, '
+        "option_orders, answer_key, content_hash) VALUES ('v1', 'e1', 101, 7, "
+        "'[0]', '[[2,0,1,3]]', '[0]', 'h')",
+      );
+      raw.execute(
+        'INSERT INTO submission (id, variant_id, student_code, raw_marks, '
+        "score, correct_count, status, scanned_at) VALUES ('s1', 'v1', "
+        "'000001', '[[0.9,0.1,0.0,0.0]]', 10, 1, 'auto', 1765000000)",
+      );
+      raw.execute(
+        'INSERT INTO tag_group (id, name, color, single_select, '
+        'for_questions, for_exam_sets, position) VALUES '
+        "('g1', 'Khối lớp', 'blue', 1, 1, 1, 0)",
+      );
+      raw.execute(
+        "INSERT INTO tag (id, group_id, name, position) VALUES "
+        "('t1', 'g1', 'Lớp 10', 0)",
+      );
+      raw.execute(
+        "INSERT INTO exam_set_tag (exam_set_id, tag_id) VALUES ('e1', 't1')",
+      );
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 3);
+      return db;
+    }
+
+    test('the upgraded schema equals the frozen v3 schema', () async {
+      final db = await migratedV2WithData();
+      addTearDown(db.close);
+      await db.validateDatabaseSchema();
+    });
+
+    test('rebuilding exam_set keeps every child row and sets updated_at to '
+        'created_at', () async {
+      final db = await migratedV2WithData();
+      addTearDown(db.close);
+      final sets = await ExamSetRepository(db).watchExamSets().first;
+      expect(sets.map((e) => e.id), ['e2', 'e1']);
+      final old = sets.last;
+      expect(old.updatedAt, old.createdAt);
+      expect(old.questionCount, isNull);
+      expect(
+        await ExamSetRepository(db).watchQuestions('e1').first,
+        hasLength(1),
+      );
+      expect(
+        await VariantRepository(db).watchVariants('e1').first,
+        hasLength(1),
+      );
+      expect(
+        await SubmissionRepository(db).watchForExamSet('e1').first,
+        hasLength(1),
+      );
+      final tags = await db
+          .customSelect("SELECT COUNT(*) AS c FROM exam_set_tag")
+          .getSingle();
+      expect(tags.read<int>('c'), 1);
     });
   });
 }

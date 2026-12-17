@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/dev/component_gallery_screen.dart';
+import '../features/exam_set/exam_set_placeholder_screen.dart';
 import '../features/exam_set/exam_sets_home_screen.dart';
 import '../features/grading/grading_home_screen.dart';
 import '../features/pdf/sample_sheet_screen.dart';
@@ -17,6 +18,12 @@ abstract final class AppRoutes {
   static const examSets = '/exam-sets';
   static const grading = '/grading';
   static const settings = '/settings';
+
+  /// New exam set form (US-10).
+  static const examSetNew = '$examSets/new';
+
+  /// Questions of one exam set (US-13).
+  static String examSetQuestions(String id) => '$examSets/$id';
 
   /// Dev screens live under the first tab (debug builds only reach them).
   static const devGallery = '$examSets/dev/gallery';
@@ -41,6 +48,11 @@ GoRouter createAppRouter() {
                 builder: (context, state) => const ExamSetsHomeScreen(),
                 routes: [
                   GoRoute(
+                    path: 'new',
+                    builder: (context, state) =>
+                        const ExamSetPlaceholderScreen.newSet(),
+                  ),
+                  GoRoute(
                     path: 'dev/gallery',
                     builder: (context, state) => const ComponentGalleryScreen(),
                   ),
@@ -60,6 +72,11 @@ GoRouter createAppRouter() {
                   GoRoute(
                     path: 'dev/static-scan',
                     builder: (context, state) => const StaticScanScreen(),
+                  ),
+                  GoRoute(
+                    path: ':examSetId',
+                    builder: (context, state) =>
+                        const ExamSetPlaceholderScreen.questions(),
                   ),
                 ],
               ),

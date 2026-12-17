@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 
 import '../../domain/exam_set.dart';
 import '../../domain/question.dart';
+import '../../domain/submission.dart';
+import '../../domain/variant.dart';
 import '../database.dart';
 import '../ids.dart';
 
@@ -16,13 +18,44 @@ class ExamSetRepository {
   final AppDatabase _db;
   final DateTime Function() _clock;
 
-  /// All exam sets, newest first.
+  /// All exam sets, most recently edited first.
   Stream<List<ExamSet>> watchExamSets() =>
       (_db.select(_db.examSets)..orderBy([
-            (t) => OrderingTerm.desc(t.createdAt),
+            (t) => OrderingTerm.desc(t.updatedAt),
             (t) => OrderingTerm.asc(t.title),
+            (t) => OrderingTerm.asc(t.id),
           ]))
           .watch();
+
+  /// The exam-set list (S02): every set, most recently edited first, with
+  /// its question, variant and graded-sheet counts. Emits again whenever any
+  /// of those tables changes, wherever the change was made.
+  Stream<List<ExamSetSummary>> watchExamSetSummaries() => _db
+      .customSelect(
+        'SELECT e.*, '
+        '(SELECT COUNT(*) FROM question q WHERE q.exam_set_id = e.id) '
+        'AS question_total, '
+        '(SELECT COUNT(*) FROM variant v WHERE v.exam_set_id = e.id) '
+        'AS variant_total, '
+        '(SELECT COUNT(*) FROM submission s JOIN variant v '
+        'ON s.variant_id = v.id WHERE v.exam_set_id = e.id) '
+        'AS submission_total '
+        'FROM exam_set e '
+        'ORDER BY e.updated_at DESC, e.title ASC, e.id ASC',
+        readsFrom: {_db.examSets, _db.questions, _db.variants, _db.submissions},
+      )
+      .watch()
+      .map(
+        (rows) => [
+          for (final row in rows)
+            ExamSetSummary(
+              examSet: _db.examSets.map(row.data),
+              questionTotal: row.read<int>('question_total'),
+              variantTotal: row.read<int>('variant_total'),
+              submissionTotal: row.read<int>('submission_total'),
+            ),
+        ],
+      );
 
   Stream<ExamSet?> watchExamSet(String id) => (_db.select(
     _db.examSets,
@@ -35,8 +68,10 @@ class ExamSetRepository {
     int? durationMin,
     double maxScore = 10,
     double roundingStep = 0.25,
+    int? questionCount,
   }) => _db.transaction(() async {
     final shortId = await _unusedShortId();
+    final now = _clock();
     final row = ExamSet(
       id: newId(),
       shortId: shortId,
@@ -47,7 +82,9 @@ class ExamSetRepository {
       maxScore: maxScore,
       roundingStep: roundingStep,
       status: ExamSetStatus.draft,
-      createdAt: _clock(),
+      createdAt: now,
+      questionCount: questionCount,
+      updatedAt: now,
     );
     await _db.into(_db.examSets).insert(_examSetCompanion(row));
     return row;
@@ -67,44 +104,180 @@ class ExamSetRepository {
             maxScore: Value(examSet.maxScore),
             roundingStep: Value(examSet.roundingStep),
             status: Value(examSet.status),
+            questionCount: Value(examSet.questionCount),
+            updatedAt: Value(_clock()),
           ),
         );
     if (updated == 0) throw StateError('Exam set ${examSet.id} not found');
   });
 
-  /// Deletes the exam set with its questions, options, variants and
-  /// submissions (foreign-key cascade).
-  Future<void> deleteExamSet(String id) => _db.transaction(() async {
+  /// Deletes the exam set with its questions, options, variants, submissions
+  /// and tag links (foreign-key cascade).
+  ///
+  /// Returns everything that was removed, so [restoreExamSet] can undo the
+  /// delete; null when no such set exists.
+  Future<DeletedExamSet?> deleteExamSet(String id) => _db.transaction(() async {
+    final examSet = await (_db.select(
+      _db.examSets,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (examSet == null) return null;
+    final questions = await (_db.select(
+      _db.questions,
+    )..where((t) => t.examSetId.equals(id))).get();
+    final questionIds = [for (final q in questions) q.id];
+    final options = await (_db.select(
+      _db.answerOptions,
+    )..where((t) => t.questionId.isIn(questionIds))).get();
+    final variants = await (_db.select(
+      _db.variants,
+    )..where((t) => t.examSetId.equals(id))).get();
+    final variantIds = [for (final v in variants) v.id];
+    final submissions = await (_db.select(
+      _db.submissions,
+    )..where((t) => t.variantId.isIn(variantIds))).get();
+    final tagIds =
+        await (_db.selectOnly(_db.examSetTags)
+              ..addColumns([_db.examSetTags.tagId])
+              ..where(_db.examSetTags.examSetId.equals(id)))
+            .map((row) => row.read(_db.examSetTags.tagId)!)
+            .get();
     await (_db.delete(_db.examSets)..where((t) => t.id.equals(id))).go();
+    return DeletedExamSet._(
+      examSet: examSet,
+      questions: questions,
+      options: options,
+      variants: variants,
+      submissions: submissions,
+      tagIds: tagIds,
+    );
   });
 
-  /// Questions of an exam set in [Question.position] order, with options A–D.
-  Stream<List<QuestionWithOptions>> watchQuestions(String examSetId) {
-    final query =
-        _db.select(_db.questions).join([
-            leftOuterJoin(
-              _db.answerOptions,
-              _db.answerOptions.questionId.equalsExp(_db.questions.id),
-            ),
-          ])
-          ..where(_db.questions.examSetId.equals(examSetId))
-          ..orderBy([
-            OrderingTerm.asc(_db.questions.position),
-            OrderingTerm.asc(_db.answerOptions.originalIndex),
-          ]);
-    return query.watch().map((rows) {
-      final byId = <String, QuestionWithOptions>{};
-      for (final row in rows) {
-        final question = row.readTable(_db.questions);
-        final entry = byId.putIfAbsent(
-          question.id,
-          () => QuestionWithOptions(question, []),
+  /// Puts back a set removed by [deleteExamSet] with the same ids: its
+  /// questions, options, variants, graded sheets and tag links. Tags deleted
+  /// in the meantime are skipped.
+  Future<void> restoreExamSet(DeletedExamSet deleted) =>
+      _db.transaction(() async {
+        await _db.into(_db.examSets).insert(_examSetCompanion(deleted.examSet));
+        for (final q in deleted.questions) {
+          await _db.into(_db.questions).insert(_questionCompanion(q));
+        }
+        for (final o in deleted.options) {
+          await _db.into(_db.answerOptions).insert(_optionCompanion(o));
+        }
+        for (final v in deleted.variants) {
+          await _db.into(_db.variants).insert(_variantCompanion(v));
+        }
+        for (final s in deleted.submissions) {
+          await _db.into(_db.submissions).insert(_submissionCompanion(s));
+        }
+        final liveTags =
+            await (_db.selectOnly(_db.tags)
+                  ..addColumns([_db.tags.id])
+                  ..where(_db.tags.id.isIn(deleted.tagIds)))
+                .map((row) => row.read(_db.tags.id)!)
+                .get();
+        for (final tagId in liveTags) {
+          await _db
+              .into(_db.examSetTags)
+              .insert(
+                ExamSetTagsCompanion.insert(
+                  examSetId: deleted.examSet.id,
+                  tagId: tagId,
+                ),
+              );
+        }
+      });
+
+  /// Copies an exam set as a new draft titled [title]: same settings, tags,
+  /// questions and options (new ids), but no variants and no graded sheets.
+  Future<ExamSet> duplicateExamSet(String id, {required String title}) =>
+      _db.transaction(() async {
+        final source = await (_db.select(
+          _db.examSets,
+        )..where((t) => t.id.equals(id))).getSingleOrNull();
+        if (source == null) throw StateError('Exam set $id not found');
+        final now = _clock();
+        final copy = ExamSet(
+          id: newId(),
+          shortId: await _unusedShortId(),
+          title: title,
+          subject: source.subject,
+          grade: source.grade,
+          durationMin: source.durationMin,
+          maxScore: source.maxScore,
+          roundingStep: source.roundingStep,
+          status: ExamSetStatus.draft,
+          createdAt: now,
+          questionCount: source.questionCount,
+          updatedAt: now,
         );
-        final option = row.readTableOrNull(_db.answerOptions);
-        if (option != null) entry.options.add(option);
-      }
-      return byId.values.toList();
-    });
+        await _db.into(_db.examSets).insert(_examSetCompanion(copy));
+        final questions = _groupOptions(await _questionsQuery(id).get());
+        for (final entry in questions) {
+          final q = entry.question;
+          final questionCopy = Question(
+            id: newId(),
+            examSetId: copy.id,
+            position: q.position,
+            type: q.type,
+            content: q.content,
+            imagePath: q.imagePath,
+            lockOptionOrder: q.lockOptionOrder,
+            groupId: q.groupId,
+            sourceBankId: q.sourceBankId,
+          );
+          await _db
+              .into(_db.questions)
+              .insert(_questionCompanion(questionCopy));
+          await _insertOptions(questionCopy.id, [
+            for (final o in entry.options)
+              OptionDraft(
+                content: o.content,
+                imagePath: o.imagePath,
+                isCorrect: o.isCorrect,
+              ),
+          ]);
+        }
+        await _db.customInsert(
+          'INSERT INTO exam_set_tag (exam_set_id, tag_id) '
+          'SELECT ?, tag_id FROM exam_set_tag WHERE exam_set_id = ?',
+          variables: [Variable.withString(copy.id), Variable.withString(id)],
+          updates: {_db.examSetTags},
+        );
+        return copy;
+      });
+
+  /// Questions of an exam set in [Question.position] order, with options A–D.
+  Stream<List<QuestionWithOptions>> watchQuestions(String examSetId) =>
+      _questionsQuery(examSetId).watch().map(_groupOptions);
+
+  JoinedSelectStatement<HasResultSet, dynamic> _questionsQuery(
+    String examSetId,
+  ) =>
+      _db.select(_db.questions).join([
+          leftOuterJoin(
+            _db.answerOptions,
+            _db.answerOptions.questionId.equalsExp(_db.questions.id),
+          ),
+        ])
+        ..where(_db.questions.examSetId.equals(examSetId))
+        ..orderBy([
+          OrderingTerm.asc(_db.questions.position),
+          OrderingTerm.asc(_db.answerOptions.originalIndex),
+        ]);
+
+  List<QuestionWithOptions> _groupOptions(List<TypedResult> rows) {
+    final byId = <String, QuestionWithOptions>{};
+    for (final row in rows) {
+      final question = row.readTable(_db.questions);
+      final entry = byId.putIfAbsent(
+        question.id,
+        () => QuestionWithOptions(question, []),
+      );
+      final option = row.readTableOrNull(_db.answerOptions);
+      if (option != null) entry.options.add(option);
+    }
+    return byId.values.toList();
   }
 
   /// Appends a question after the last one, with [options] as A, B, C, D.
@@ -138,6 +311,7 @@ class ExamSetRepository {
     );
     await _db.into(_db.questions).insert(_questionCompanion(question));
     await _insertOptions(question.id, options);
+    await _touch(examSetId);
     return question;
   });
 
@@ -163,6 +337,7 @@ class ExamSetRepository {
           _db.answerOptions,
         )..where((t) => t.questionId.equals(question.id))).go();
         await _insertOptions(question.id, options);
+        await _touch(question.examSetId);
       });
 
   /// Deletes a question (and its options) and closes the gap in positions.
@@ -181,7 +356,14 @@ class ExamSetRepository {
       ],
       updates: {_db.questions},
     );
+    await _touch(question.examSetId);
   });
+
+  /// Marks an exam set as edited now (the list sorts by this).
+  Future<void> _touch(String examSetId) async {
+    await (_db.update(_db.examSets)..where((t) => t.id.equals(examSetId)))
+        .write(ExamSetsCompanion(updatedAt: Value(_clock())));
+  }
 
   Future<void> _insertOptions(
     String questionId,
@@ -227,6 +409,8 @@ class ExamSetRepository {
         roundingStep: Value(e.roundingStep),
         status: e.status,
         createdAt: e.createdAt,
+        questionCount: Value(e.questionCount),
+        updatedAt: e.updatedAt,
       );
 
   static QuestionsCompanion _questionCompanion(Question q) =>
@@ -241,4 +425,59 @@ class ExamSetRepository {
         groupId: Value(q.groupId),
         sourceBankId: Value(q.sourceBankId),
       );
+
+  static AnswerOptionsCompanion _optionCompanion(AnswerOption o) =>
+      AnswerOptionsCompanion.insert(
+        id: o.id,
+        questionId: o.questionId,
+        originalIndex: o.originalIndex,
+        content: o.content,
+        imagePath: Value(o.imagePath),
+        isCorrect: Value(o.isCorrect),
+      );
+
+  static VariantsCompanion _variantCompanion(Variant v) =>
+      VariantsCompanion.insert(
+        id: v.id,
+        examSetId: v.examSetId,
+        code: v.code,
+        seed: v.seed,
+        questionOrder: v.questionOrder,
+        optionOrders: v.optionOrders,
+        answerKey: v.answerKey,
+        contentHash: v.contentHash,
+      );
+
+  static SubmissionsCompanion _submissionCompanion(Submission s) =>
+      SubmissionsCompanion.insert(
+        id: s.id,
+        variantId: s.variantId,
+        studentCode: Value(s.studentCode),
+        rawMarks: s.rawMarks,
+        score: Value(s.score),
+        correctCount: Value(s.correctCount),
+        status: s.status,
+        imagePath: Value(s.imagePath),
+        scannedAt: s.scannedAt,
+      );
+}
+
+/// Everything [ExamSetRepository.deleteExamSet] removed, kept in memory so
+/// the delete can be undone (US-09).
+class DeletedExamSet {
+  const DeletedExamSet._({
+    required this.examSet,
+    required this.questions,
+    required this.options,
+    required this.variants,
+    required this.submissions,
+    required this.tagIds,
+  });
+
+  final ExamSet examSet;
+  final List<Question> questions;
+  final List<AnswerOption> options;
+  final List<Variant> variants;
+  final List<Submission> submissions;
+  final List<String> tagIds;
 }

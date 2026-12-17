@@ -762,6 +762,216 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Hãy đóng hẳn ứng dụng rồi mở lại. Dữ liệu trên máy không bị xoá.'**
   String get examSetsLoadErrorMessage;
+
+  /// Nút nổi tạo bộ đề ở danh sách bộ đề (S02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề mới'**
+  String get examSetNew;
+
+  /// Nút ở trạng thái rỗng tab Bộ đề (S01)
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo bộ đề đầu tiên'**
+  String get examSetCreateFirst;
+
+  /// Gợi ý trong ô tìm bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm theo tên, môn, lớp'**
+  String get examSetSearchHint;
+
+  /// Chip lọc mọi bộ đề, kèm số lượng
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả {count}'**
+  String examSetFilterAll(int count);
+
+  /// Chip lọc bộ đề nháp, kèm số lượng
+  ///
+  /// In vi, this message translates to:
+  /// **'Nháp {count}'**
+  String examSetFilterDraft(int count);
+
+  /// Chip lọc bộ đề đã trộn, kèm số lượng
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã trộn {count}'**
+  String examSetFilterShuffled(int count);
+
+  /// Nhãn trạng thái bộ đề chưa trộn
+  ///
+  /// In vi, this message translates to:
+  /// **'Nháp'**
+  String get examSetStatusDraft;
+
+  /// Nhãn trạng thái bộ đề đã trộn, kèm số mã đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã trộn {count} mã'**
+  String examSetStatusShuffled(int count);
+
+  /// Tiến độ soạn: số câu đã soạn trên số câu dự kiến
+  ///
+  /// In vi, this message translates to:
+  /// **'{done}/{total} câu'**
+  String examSetProgress(int done, int total);
+
+  /// Số câu đã soạn khi chưa đặt số câu dự kiến
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} câu'**
+  String examSetQuestionTotal(int count);
+
+  /// Khối lớp của bộ đề trên thẻ
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp {grade}'**
+  String examSetGrade(int grade);
+
+  /// Môn và khối lớp trên thẻ bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'{subject} · Lớp {grade}'**
+  String examSetSubjectAndGrade(String subject, int grade);
+
+  /// Dòng cuối thẻ bộ đề nháp: thời điểm sửa gần nhất
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa {when}'**
+  String examSetEdited(String when);
+
+  /// Dòng cuối thẻ bộ đề đã trộn: số bài đã chấm và thời điểm sửa
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, =0{Chưa chấm bài nào · sửa {when}} other{{count} bài đã chấm · sửa {when}}}'**
+  String examSetGradedEdited(int count, String when);
+
+  /// Thời điểm sửa: dưới một phút trước
+  ///
+  /// In vi, this message translates to:
+  /// **'vừa xong'**
+  String get timeJustNow;
+
+  /// Thời điểm sửa: số phút trước
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} phút trước'**
+  String timeMinutesAgo(int count);
+
+  /// Thời điểm sửa: số giờ trước, trong cùng ngày
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} giờ trước'**
+  String timeHoursAgo(int count);
+
+  /// Thời điểm sửa: hôm qua
+  ///
+  /// In vi, this message translates to:
+  /// **'hôm qua'**
+  String get timeYesterday;
+
+  /// Nhãn trợ năng của nút ⋮ trên thẻ bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm thao tác'**
+  String get examSetMoreActions;
+
+  /// Mục nhân bản trong bảng thao tác bộ đề (DS-07)
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân bản'**
+  String get examSetActionDuplicate;
+
+  /// Mục xoá trong bảng thao tác bộ đề (DS-07)
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bộ đề'**
+  String get examSetActionDelete;
+
+  /// Tên bộ đề nhân bản
+  ///
+  /// In vi, this message translates to:
+  /// **'{title} (bản sao)'**
+  String examSetCopyTitle(String title);
+
+  /// Snackbar sau khi nhân bản bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạo bản sao'**
+  String get examSetDuplicated;
+
+  /// Tiêu đề hộp thoại xoá bộ đề (DS-06)
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bộ đề?'**
+  String get examSetDeleteTitle;
+
+  /// Nội dung hộp thoại xoá bộ đề chưa trộn
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá “{title}”. Bạn có 5 giây để hoàn tác.'**
+  String examSetDeleteMessage(String title);
+
+  /// Nội dung hộp thoại xoá bộ đề đã trộn, chưa chấm bài
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá “{title}” cùng {variants} mã đề. Bạn có 5 giây để hoàn tác.'**
+  String examSetDeleteMessageVariants(String title, int variants);
+
+  /// Nội dung hộp thoại xoá bộ đề đã trộn và đã chấm (DS-06)
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá “{title}” cùng {variants} mã đề và {graded} bài đã chấm. Bạn có 5 giây để hoàn tác.'**
+  String examSetDeleteMessageGraded(String title, int variants, int graded);
+
+  /// Nút xác nhận xoá bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá'**
+  String get examSetDeleteConfirm;
+
+  /// Snackbar sau khi xoá bộ đề, kèm Hoàn tác
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá bộ đề'**
+  String get examSetDeleted;
+
+  /// Snackbar khi nhân bản, xoá hoặc hoàn tác bộ đề bị lỗi
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thực hiện được. Hãy thử lại.'**
+  String get examSetActionFailed;
+
+  /// Tiêu đề khi tìm hoặc lọc không ra bộ đề nào
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy bộ đề'**
+  String get examSetsNoMatchTitle;
+
+  /// Gợi ý khi tìm hoặc lọc không ra bộ đề nào
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử từ khoá khác hoặc chọn Tất cả.'**
+  String get examSetsNoMatchMessage;
+
+  /// Tiêu đề màn danh sách câu hỏi của bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi'**
+  String get examSetQuestionsTitle;
+
+  /// Màn tạm của form tạo bộ đề (US-10)
+  ///
+  /// In vi, this message translates to:
+  /// **'Form tạo bộ đề sẽ có ở bản cập nhật tới.'**
+  String get examSetFormComingSoon;
+
+  /// Màn tạm của danh sách câu hỏi (US-13)
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách câu hỏi của bộ đề sẽ có ở bản cập nhật tới.'**
+  String get examSetQuestionsComingSoon;
 }
 
 class _AppLocalizationsDelegate
