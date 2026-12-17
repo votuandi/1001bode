@@ -1,7 +1,9 @@
 import 'package:bode1001/data/database.dart';
 import 'package:bode1001/data/repositories/dev_data_repository.dart';
 import 'package:bode1001/data/repositories/exam_set_repository.dart';
+import 'package:bode1001/data/repositories/question_bank_repository.dart';
 import 'package:bode1001/data/repositories/submission_repository.dart';
+import 'package:bode1001/data/repositories/tag_repository.dart';
 import 'package:bode1001/data/repositories/variant_repository.dart';
 import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/domain/question.dart';
@@ -387,6 +389,25 @@ void main() {
       await submissions.updateSubmission(s1);
       await submissions.deleteSubmission(s1.id);
       await variants.deleteVariant(v1.id);
+      // US-45: bank and tag writes.
+      final bank = QuestionBankRepository(db);
+      final tags = TagRepository(db);
+      final group = await tags.createGroup(name: 'Chương');
+      final tag = await tags.createTag(group.id, 'Chương 1');
+      await tags.renameTag(tag.id, 'Chương 2');
+      await tags.updateGroup(group.copyWith(singleSelect: true));
+      final bq = await bank.addBankQuestion(
+        content: 'Kho',
+        options: _options,
+        tagIds: {tag.id},
+      );
+      await bank.updateBankQuestion(bq, _options);
+      final draft = await examSets.createExamSet(title: 'Nháp');
+      await bank.copyToExamSet(bq.id, draft.id);
+      await tags.setExamSetTags(draft.id, {tag.id});
+      await tags.deleteTag(tag.id);
+      await tags.deleteGroup(group.id);
+      await bank.deleteBankQuestion(bq.id);
       await examSets.deleteExamSet(set.id);
       await dev.deleteAllData();
 

@@ -525,6 +525,17 @@ class $QuestionsTable extends Questions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _sourceBankIdMeta = const VerificationMeta(
+    'sourceBankId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceBankId = GeneratedColumn<String>(
+    'source_bank_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -535,6 +546,7 @@ class $QuestionsTable extends Questions
     imagePath,
     lockOptionOrder,
     groupId,
+    sourceBankId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -598,6 +610,15 @@ class $QuestionsTable extends Questions
         groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
       );
     }
+    if (data.containsKey('source_bank_id')) {
+      context.handle(
+        _sourceBankIdMeta,
+        sourceBankId.isAcceptableOrUnknown(
+          data['source_bank_id']!,
+          _sourceBankIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -641,6 +662,10 @@ class $QuestionsTable extends Questions
         DriftSqlType.string,
         data['${effectivePrefix}group_id'],
       ),
+      sourceBankId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_bank_id'],
+      ),
     );
   }
 
@@ -662,6 +687,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
   final Value<String?> imagePath;
   final Value<bool> lockOptionOrder;
   final Value<String?> groupId;
+  final Value<String?> sourceBankId;
   final Value<int> rowid;
   const QuestionsCompanion({
     this.id = const Value.absent(),
@@ -672,6 +698,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.imagePath = const Value.absent(),
     this.lockOptionOrder = const Value.absent(),
     this.groupId = const Value.absent(),
+    this.sourceBankId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   QuestionsCompanion.insert({
@@ -683,6 +710,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.imagePath = const Value.absent(),
     this.lockOptionOrder = const Value.absent(),
     this.groupId = const Value.absent(),
+    this.sourceBankId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        examSetId = Value(examSetId),
@@ -698,6 +726,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Expression<String>? imagePath,
     Expression<bool>? lockOptionOrder,
     Expression<String>? groupId,
+    Expression<String>? sourceBankId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -709,6 +738,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       if (imagePath != null) 'image_path': imagePath,
       if (lockOptionOrder != null) 'lock_option_order': lockOptionOrder,
       if (groupId != null) 'group_id': groupId,
+      if (sourceBankId != null) 'source_bank_id': sourceBankId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -722,6 +752,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Value<String?>? imagePath,
     Value<bool>? lockOptionOrder,
     Value<String?>? groupId,
+    Value<String?>? sourceBankId,
     Value<int>? rowid,
   }) {
     return QuestionsCompanion(
@@ -733,6 +764,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       imagePath: imagePath ?? this.imagePath,
       lockOptionOrder: lockOptionOrder ?? this.lockOptionOrder,
       groupId: groupId ?? this.groupId,
+      sourceBankId: sourceBankId ?? this.sourceBankId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -766,6 +798,9 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     if (groupId.present) {
       map['group_id'] = Variable<String>(groupId.value);
     }
+    if (sourceBankId.present) {
+      map['source_bank_id'] = Variable<String>(sourceBankId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -783,6 +818,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
           ..write('imagePath: $imagePath, ')
           ..write('lockOptionOrder: $lockOptionOrder, ')
           ..write('groupId: $groupId, ')
+          ..write('sourceBankId: $sourceBankId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1833,6 +1869,1639 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
   }
 }
 
+class $BankQuestionsTable extends BankQuestions
+    with TableInfo<$BankQuestionsTable, BankQuestion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BankQuestionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<QuestionType, String> type =
+      GeneratedColumn<String>(
+        'type',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<QuestionType>($BankQuestionsTable.$convertertype);
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
+  );
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+    'content',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _imagePathMeta = const VerificationMeta(
+    'imagePath',
+  );
+  @override
+  late final GeneratedColumn<String> imagePath = GeneratedColumn<String>(
+    'image_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lockOptionOrderMeta = const VerificationMeta(
+    'lockOptionOrder',
+  );
+  @override
+  late final GeneratedColumn<bool> lockOptionOrder = GeneratedColumn<bool>(
+    'lock_option_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("lock_option_order" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _contentHashMeta = const VerificationMeta(
+    'contentHash',
+  );
+  @override
+  late final GeneratedColumn<String> contentHash = GeneratedColumn<String>(
+    'content_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    type,
+    content,
+    imagePath,
+    lockOptionOrder,
+    contentHash,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'bank_question';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BankQuestion> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contentMeta);
+    }
+    if (data.containsKey('image_path')) {
+      context.handle(
+        _imagePathMeta,
+        imagePath.isAcceptableOrUnknown(data['image_path']!, _imagePathMeta),
+      );
+    }
+    if (data.containsKey('lock_option_order')) {
+      context.handle(
+        _lockOptionOrderMeta,
+        lockOptionOrder.isAcceptableOrUnknown(
+          data['lock_option_order']!,
+          _lockOptionOrderMeta,
+        ),
+      );
+    }
+    if (data.containsKey('content_hash')) {
+      context.handle(
+        _contentHashMeta,
+        contentHash.isAcceptableOrUnknown(
+          data['content_hash']!,
+          _contentHashMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contentHashMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BankQuestion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BankQuestion(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      type: $BankQuestionsTable.$convertertype.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}type'],
+        )!,
+      ),
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content'],
+      )!,
+      imagePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_path'],
+      ),
+      lockOptionOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}lock_option_order'],
+      )!,
+      contentHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_hash'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $BankQuestionsTable createAlias(String alias) {
+    return $BankQuestionsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<QuestionType, String, String> $convertertype =
+      const EnumNameConverter<QuestionType>(QuestionType.values);
+}
+
+class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
+  final Value<String> id;
+  final Value<QuestionType> type;
+  final Value<String> content;
+  final Value<String?> imagePath;
+  final Value<bool> lockOptionOrder;
+  final Value<String> contentHash;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const BankQuestionsCompanion({
+    this.id = const Value.absent(),
+    this.type = const Value.absent(),
+    this.content = const Value.absent(),
+    this.imagePath = const Value.absent(),
+    this.lockOptionOrder = const Value.absent(),
+    this.contentHash = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BankQuestionsCompanion.insert({
+    required String id,
+    required QuestionType type,
+    required String content,
+    this.imagePath = const Value.absent(),
+    this.lockOptionOrder = const Value.absent(),
+    required String contentHash,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       type = Value(type),
+       content = Value(content),
+       contentHash = Value(contentHash),
+       createdAt = Value(createdAt);
+  static Insertable<BankQuestion> custom({
+    Expression<String>? id,
+    Expression<String>? type,
+    Expression<String>? content,
+    Expression<String>? imagePath,
+    Expression<bool>? lockOptionOrder,
+    Expression<String>? contentHash,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (type != null) 'type': type,
+      if (content != null) 'content': content,
+      if (imagePath != null) 'image_path': imagePath,
+      if (lockOptionOrder != null) 'lock_option_order': lockOptionOrder,
+      if (contentHash != null) 'content_hash': contentHash,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BankQuestionsCompanion copyWith({
+    Value<String>? id,
+    Value<QuestionType>? type,
+    Value<String>? content,
+    Value<String?>? imagePath,
+    Value<bool>? lockOptionOrder,
+    Value<String>? contentHash,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return BankQuestionsCompanion(
+      id: id ?? this.id,
+      type: type ?? this.type,
+      content: content ?? this.content,
+      imagePath: imagePath ?? this.imagePath,
+      lockOptionOrder: lockOptionOrder ?? this.lockOptionOrder,
+      contentHash: contentHash ?? this.contentHash,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(
+        $BankQuestionsTable.$convertertype.toSql(type.value),
+      );
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (imagePath.present) {
+      map['image_path'] = Variable<String>(imagePath.value);
+    }
+    if (lockOptionOrder.present) {
+      map['lock_option_order'] = Variable<bool>(lockOptionOrder.value);
+    }
+    if (contentHash.present) {
+      map['content_hash'] = Variable<String>(contentHash.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BankQuestionsCompanion(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('content: $content, ')
+          ..write('imagePath: $imagePath, ')
+          ..write('lockOptionOrder: $lockOptionOrder, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BankOptionsTable extends BankOptions
+    with TableInfo<$BankOptionsTable, BankOption> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BankOptionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bankQuestionIdMeta = const VerificationMeta(
+    'bankQuestionId',
+  );
+  @override
+  late final GeneratedColumn<String> bankQuestionId = GeneratedColumn<String>(
+    'bank_question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES bank_question (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _originalIndexMeta = const VerificationMeta(
+    'originalIndex',
+  );
+  @override
+  late final GeneratedColumn<int> originalIndex = GeneratedColumn<int>(
+    'original_index',
+    aliasedName,
+    false,
+    check: () => const CustomExpression<bool>('original_index BETWEEN 0 AND 3'),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
+  );
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+    'content',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _imagePathMeta = const VerificationMeta(
+    'imagePath',
+  );
+  @override
+  late final GeneratedColumn<String> imagePath = GeneratedColumn<String>(
+    'image_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isCorrectMeta = const VerificationMeta(
+    'isCorrect',
+  );
+  @override
+  late final GeneratedColumn<bool> isCorrect = GeneratedColumn<bool>(
+    'is_correct',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_correct" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    bankQuestionId,
+    originalIndex,
+    content,
+    imagePath,
+    isCorrect,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'bank_option';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BankOption> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('bank_question_id')) {
+      context.handle(
+        _bankQuestionIdMeta,
+        bankQuestionId.isAcceptableOrUnknown(
+          data['bank_question_id']!,
+          _bankQuestionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_bankQuestionIdMeta);
+    }
+    if (data.containsKey('original_index')) {
+      context.handle(
+        _originalIndexMeta,
+        originalIndex.isAcceptableOrUnknown(
+          data['original_index']!,
+          _originalIndexMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_originalIndexMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contentMeta);
+    }
+    if (data.containsKey('image_path')) {
+      context.handle(
+        _imagePathMeta,
+        imagePath.isAcceptableOrUnknown(data['image_path']!, _imagePathMeta),
+      );
+    }
+    if (data.containsKey('is_correct')) {
+      context.handle(
+        _isCorrectMeta,
+        isCorrect.isAcceptableOrUnknown(data['is_correct']!, _isCorrectMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {bankQuestionId, originalIndex},
+  ];
+  @override
+  BankOption map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BankOption(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      bankQuestionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank_question_id'],
+      )!,
+      originalIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}original_index'],
+      )!,
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content'],
+      )!,
+      imagePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_path'],
+      ),
+      isCorrect: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_correct'],
+      )!,
+    );
+  }
+
+  @override
+  $BankOptionsTable createAlias(String alias) {
+    return $BankOptionsTable(attachedDatabase, alias);
+  }
+}
+
+class BankOptionsCompanion extends UpdateCompanion<BankOption> {
+  final Value<String> id;
+  final Value<String> bankQuestionId;
+  final Value<int> originalIndex;
+  final Value<String> content;
+  final Value<String?> imagePath;
+  final Value<bool> isCorrect;
+  final Value<int> rowid;
+  const BankOptionsCompanion({
+    this.id = const Value.absent(),
+    this.bankQuestionId = const Value.absent(),
+    this.originalIndex = const Value.absent(),
+    this.content = const Value.absent(),
+    this.imagePath = const Value.absent(),
+    this.isCorrect = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BankOptionsCompanion.insert({
+    required String id,
+    required String bankQuestionId,
+    required int originalIndex,
+    required String content,
+    this.imagePath = const Value.absent(),
+    this.isCorrect = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       bankQuestionId = Value(bankQuestionId),
+       originalIndex = Value(originalIndex),
+       content = Value(content);
+  static Insertable<BankOption> custom({
+    Expression<String>? id,
+    Expression<String>? bankQuestionId,
+    Expression<int>? originalIndex,
+    Expression<String>? content,
+    Expression<String>? imagePath,
+    Expression<bool>? isCorrect,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (bankQuestionId != null) 'bank_question_id': bankQuestionId,
+      if (originalIndex != null) 'original_index': originalIndex,
+      if (content != null) 'content': content,
+      if (imagePath != null) 'image_path': imagePath,
+      if (isCorrect != null) 'is_correct': isCorrect,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BankOptionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? bankQuestionId,
+    Value<int>? originalIndex,
+    Value<String>? content,
+    Value<String?>? imagePath,
+    Value<bool>? isCorrect,
+    Value<int>? rowid,
+  }) {
+    return BankOptionsCompanion(
+      id: id ?? this.id,
+      bankQuestionId: bankQuestionId ?? this.bankQuestionId,
+      originalIndex: originalIndex ?? this.originalIndex,
+      content: content ?? this.content,
+      imagePath: imagePath ?? this.imagePath,
+      isCorrect: isCorrect ?? this.isCorrect,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (bankQuestionId.present) {
+      map['bank_question_id'] = Variable<String>(bankQuestionId.value);
+    }
+    if (originalIndex.present) {
+      map['original_index'] = Variable<int>(originalIndex.value);
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (imagePath.present) {
+      map['image_path'] = Variable<String>(imagePath.value);
+    }
+    if (isCorrect.present) {
+      map['is_correct'] = Variable<bool>(isCorrect.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BankOptionsCompanion(')
+          ..write('id: $id, ')
+          ..write('bankQuestionId: $bankQuestionId, ')
+          ..write('originalIndex: $originalIndex, ')
+          ..write('content: $content, ')
+          ..write('imagePath: $imagePath, ')
+          ..write('isCorrect: $isCorrect, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TagGroupsTable extends TagGroups
+    with TableInfo<$TagGroupsTable, TagGroup> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TagGroupsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<TagColor, String> color =
+      GeneratedColumn<String>(
+        'color',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<TagColor>($TagGroupsTable.$convertercolor);
+  static const VerificationMeta _singleSelectMeta = const VerificationMeta(
+    'singleSelect',
+  );
+  @override
+  late final GeneratedColumn<bool> singleSelect = GeneratedColumn<bool>(
+    'single_select',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("single_select" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _forQuestionsMeta = const VerificationMeta(
+    'forQuestions',
+  );
+  @override
+  late final GeneratedColumn<bool> forQuestions = GeneratedColumn<bool>(
+    'for_questions',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("for_questions" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _forExamSetsMeta = const VerificationMeta(
+    'forExamSets',
+  );
+  @override
+  late final GeneratedColumn<bool> forExamSets = GeneratedColumn<bool>(
+    'for_exam_sets',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("for_exam_sets" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    color,
+    singleSelect,
+    forQuestions,
+    forExamSets,
+    position,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tag_group';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TagGroup> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('single_select')) {
+      context.handle(
+        _singleSelectMeta,
+        singleSelect.isAcceptableOrUnknown(
+          data['single_select']!,
+          _singleSelectMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_singleSelectMeta);
+    }
+    if (data.containsKey('for_questions')) {
+      context.handle(
+        _forQuestionsMeta,
+        forQuestions.isAcceptableOrUnknown(
+          data['for_questions']!,
+          _forQuestionsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_forQuestionsMeta);
+    }
+    if (data.containsKey('for_exam_sets')) {
+      context.handle(
+        _forExamSetsMeta,
+        forExamSets.isAcceptableOrUnknown(
+          data['for_exam_sets']!,
+          _forExamSetsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_forExamSetsMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TagGroup map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TagGroup(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      color: $TagGroupsTable.$convertercolor.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}color'],
+        )!,
+      ),
+      singleSelect: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}single_select'],
+      )!,
+      forQuestions: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}for_questions'],
+      )!,
+      forExamSets: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}for_exam_sets'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+    );
+  }
+
+  @override
+  $TagGroupsTable createAlias(String alias) {
+    return $TagGroupsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<TagColor, String, String> $convertercolor =
+      const EnumNameConverter<TagColor>(TagColor.values);
+}
+
+class TagGroupsCompanion extends UpdateCompanion<TagGroup> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<TagColor> color;
+  final Value<bool> singleSelect;
+  final Value<bool> forQuestions;
+  final Value<bool> forExamSets;
+  final Value<int> position;
+  final Value<int> rowid;
+  const TagGroupsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.color = const Value.absent(),
+    this.singleSelect = const Value.absent(),
+    this.forQuestions = const Value.absent(),
+    this.forExamSets = const Value.absent(),
+    this.position = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TagGroupsCompanion.insert({
+    required String id,
+    required String name,
+    required TagColor color,
+    required bool singleSelect,
+    required bool forQuestions,
+    required bool forExamSets,
+    required int position,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       color = Value(color),
+       singleSelect = Value(singleSelect),
+       forQuestions = Value(forQuestions),
+       forExamSets = Value(forExamSets),
+       position = Value(position);
+  static Insertable<TagGroup> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? color,
+    Expression<bool>? singleSelect,
+    Expression<bool>? forQuestions,
+    Expression<bool>? forExamSets,
+    Expression<int>? position,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (color != null) 'color': color,
+      if (singleSelect != null) 'single_select': singleSelect,
+      if (forQuestions != null) 'for_questions': forQuestions,
+      if (forExamSets != null) 'for_exam_sets': forExamSets,
+      if (position != null) 'position': position,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TagGroupsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<TagColor>? color,
+    Value<bool>? singleSelect,
+    Value<bool>? forQuestions,
+    Value<bool>? forExamSets,
+    Value<int>? position,
+    Value<int>? rowid,
+  }) {
+    return TagGroupsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      color: color ?? this.color,
+      singleSelect: singleSelect ?? this.singleSelect,
+      forQuestions: forQuestions ?? this.forQuestions,
+      forExamSets: forExamSets ?? this.forExamSets,
+      position: position ?? this.position,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<String>(
+        $TagGroupsTable.$convertercolor.toSql(color.value),
+      );
+    }
+    if (singleSelect.present) {
+      map['single_select'] = Variable<bool>(singleSelect.value);
+    }
+    if (forQuestions.present) {
+      map['for_questions'] = Variable<bool>(forQuestions.value);
+    }
+    if (forExamSets.present) {
+      map['for_exam_sets'] = Variable<bool>(forExamSets.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TagGroupsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('singleSelect: $singleSelect, ')
+          ..write('forQuestions: $forQuestions, ')
+          ..write('forExamSets: $forExamSets, ')
+          ..write('position: $position, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  @override
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+    'group_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tag_group (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, groupId, name, position];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tag';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Tag> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Tag map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Tag(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      groupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+    );
+  }
+
+  @override
+  $TagsTable createAlias(String alias) {
+    return $TagsTable(attachedDatabase, alias);
+  }
+}
+
+class TagsCompanion extends UpdateCompanion<Tag> {
+  final Value<String> id;
+  final Value<String> groupId;
+  final Value<String> name;
+  final Value<int> position;
+  final Value<int> rowid;
+  const TagsCompanion({
+    this.id = const Value.absent(),
+    this.groupId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.position = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TagsCompanion.insert({
+    required String id,
+    required String groupId,
+    required String name,
+    required int position,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       groupId = Value(groupId),
+       name = Value(name),
+       position = Value(position);
+  static Insertable<Tag> custom({
+    Expression<String>? id,
+    Expression<String>? groupId,
+    Expression<String>? name,
+    Expression<int>? position,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (groupId != null) 'group_id': groupId,
+      if (name != null) 'name': name,
+      if (position != null) 'position': position,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TagsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? groupId,
+    Value<String>? name,
+    Value<int>? position,
+    Value<int>? rowid,
+  }) {
+    return TagsCompanion(
+      id: id ?? this.id,
+      groupId: groupId ?? this.groupId,
+      name: name ?? this.name,
+      position: position ?? this.position,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TagsCompanion(')
+          ..write('id: $id, ')
+          ..write('groupId: $groupId, ')
+          ..write('name: $name, ')
+          ..write('position: $position, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BankQuestionTagsTable extends BankQuestionTags
+    with TableInfo<$BankQuestionTagsTable, BankQuestionTag> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BankQuestionTagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _bankQuestionIdMeta = const VerificationMeta(
+    'bankQuestionId',
+  );
+  @override
+  late final GeneratedColumn<String> bankQuestionId = GeneratedColumn<String>(
+    'bank_question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES bank_question (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _tagIdMeta = const VerificationMeta('tagId');
+  @override
+  late final GeneratedColumn<String> tagId = GeneratedColumn<String>(
+    'tag_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tag (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [bankQuestionId, tagId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'bank_question_tag';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BankQuestionTag> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('bank_question_id')) {
+      context.handle(
+        _bankQuestionIdMeta,
+        bankQuestionId.isAcceptableOrUnknown(
+          data['bank_question_id']!,
+          _bankQuestionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_bankQuestionIdMeta);
+    }
+    if (data.containsKey('tag_id')) {
+      context.handle(
+        _tagIdMeta,
+        tagId.isAcceptableOrUnknown(data['tag_id']!, _tagIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tagIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {bankQuestionId, tagId};
+  @override
+  BankQuestionTag map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BankQuestionTag(
+      bankQuestionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank_question_id'],
+      )!,
+      tagId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tag_id'],
+      )!,
+    );
+  }
+
+  @override
+  $BankQuestionTagsTable createAlias(String alias) {
+    return $BankQuestionTagsTable(attachedDatabase, alias);
+  }
+}
+
+class BankQuestionTag extends DataClass implements Insertable<BankQuestionTag> {
+  final String bankQuestionId;
+  final String tagId;
+  const BankQuestionTag({required this.bankQuestionId, required this.tagId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['bank_question_id'] = Variable<String>(bankQuestionId);
+    map['tag_id'] = Variable<String>(tagId);
+    return map;
+  }
+
+  BankQuestionTagsCompanion toCompanion(bool nullToAbsent) {
+    return BankQuestionTagsCompanion(
+      bankQuestionId: Value(bankQuestionId),
+      tagId: Value(tagId),
+    );
+  }
+
+  factory BankQuestionTag.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BankQuestionTag(
+      bankQuestionId: serializer.fromJson<String>(json['bankQuestionId']),
+      tagId: serializer.fromJson<String>(json['tagId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'bankQuestionId': serializer.toJson<String>(bankQuestionId),
+      'tagId': serializer.toJson<String>(tagId),
+    };
+  }
+
+  BankQuestionTag copyWith({String? bankQuestionId, String? tagId}) =>
+      BankQuestionTag(
+        bankQuestionId: bankQuestionId ?? this.bankQuestionId,
+        tagId: tagId ?? this.tagId,
+      );
+  BankQuestionTag copyWithCompanion(BankQuestionTagsCompanion data) {
+    return BankQuestionTag(
+      bankQuestionId: data.bankQuestionId.present
+          ? data.bankQuestionId.value
+          : this.bankQuestionId,
+      tagId: data.tagId.present ? data.tagId.value : this.tagId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BankQuestionTag(')
+          ..write('bankQuestionId: $bankQuestionId, ')
+          ..write('tagId: $tagId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(bankQuestionId, tagId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BankQuestionTag &&
+          other.bankQuestionId == this.bankQuestionId &&
+          other.tagId == this.tagId);
+}
+
+class BankQuestionTagsCompanion extends UpdateCompanion<BankQuestionTag> {
+  final Value<String> bankQuestionId;
+  final Value<String> tagId;
+  final Value<int> rowid;
+  const BankQuestionTagsCompanion({
+    this.bankQuestionId = const Value.absent(),
+    this.tagId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BankQuestionTagsCompanion.insert({
+    required String bankQuestionId,
+    required String tagId,
+    this.rowid = const Value.absent(),
+  }) : bankQuestionId = Value(bankQuestionId),
+       tagId = Value(tagId);
+  static Insertable<BankQuestionTag> custom({
+    Expression<String>? bankQuestionId,
+    Expression<String>? tagId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (bankQuestionId != null) 'bank_question_id': bankQuestionId,
+      if (tagId != null) 'tag_id': tagId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BankQuestionTagsCompanion copyWith({
+    Value<String>? bankQuestionId,
+    Value<String>? tagId,
+    Value<int>? rowid,
+  }) {
+    return BankQuestionTagsCompanion(
+      bankQuestionId: bankQuestionId ?? this.bankQuestionId,
+      tagId: tagId ?? this.tagId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (bankQuestionId.present) {
+      map['bank_question_id'] = Variable<String>(bankQuestionId.value);
+    }
+    if (tagId.present) {
+      map['tag_id'] = Variable<String>(tagId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BankQuestionTagsCompanion(')
+          ..write('bankQuestionId: $bankQuestionId, ')
+          ..write('tagId: $tagId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ExamSetTagsTable extends ExamSetTags
+    with TableInfo<$ExamSetTagsTable, ExamSetTag> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExamSetTagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _examSetIdMeta = const VerificationMeta(
+    'examSetId',
+  );
+  @override
+  late final GeneratedColumn<String> examSetId = GeneratedColumn<String>(
+    'exam_set_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES exam_set (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _tagIdMeta = const VerificationMeta('tagId');
+  @override
+  late final GeneratedColumn<String> tagId = GeneratedColumn<String>(
+    'tag_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tag (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [examSetId, tagId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exam_set_tag';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExamSetTag> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('exam_set_id')) {
+      context.handle(
+        _examSetIdMeta,
+        examSetId.isAcceptableOrUnknown(data['exam_set_id']!, _examSetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_examSetIdMeta);
+    }
+    if (data.containsKey('tag_id')) {
+      context.handle(
+        _tagIdMeta,
+        tagId.isAcceptableOrUnknown(data['tag_id']!, _tagIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tagIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {examSetId, tagId};
+  @override
+  ExamSetTag map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExamSetTag(
+      examSetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exam_set_id'],
+      )!,
+      tagId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tag_id'],
+      )!,
+    );
+  }
+
+  @override
+  $ExamSetTagsTable createAlias(String alias) {
+    return $ExamSetTagsTable(attachedDatabase, alias);
+  }
+}
+
+class ExamSetTag extends DataClass implements Insertable<ExamSetTag> {
+  final String examSetId;
+  final String tagId;
+  const ExamSetTag({required this.examSetId, required this.tagId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['exam_set_id'] = Variable<String>(examSetId);
+    map['tag_id'] = Variable<String>(tagId);
+    return map;
+  }
+
+  ExamSetTagsCompanion toCompanion(bool nullToAbsent) {
+    return ExamSetTagsCompanion(
+      examSetId: Value(examSetId),
+      tagId: Value(tagId),
+    );
+  }
+
+  factory ExamSetTag.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExamSetTag(
+      examSetId: serializer.fromJson<String>(json['examSetId']),
+      tagId: serializer.fromJson<String>(json['tagId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'examSetId': serializer.toJson<String>(examSetId),
+      'tagId': serializer.toJson<String>(tagId),
+    };
+  }
+
+  ExamSetTag copyWith({String? examSetId, String? tagId}) => ExamSetTag(
+    examSetId: examSetId ?? this.examSetId,
+    tagId: tagId ?? this.tagId,
+  );
+  ExamSetTag copyWithCompanion(ExamSetTagsCompanion data) {
+    return ExamSetTag(
+      examSetId: data.examSetId.present ? data.examSetId.value : this.examSetId,
+      tagId: data.tagId.present ? data.tagId.value : this.tagId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExamSetTag(')
+          ..write('examSetId: $examSetId, ')
+          ..write('tagId: $tagId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(examSetId, tagId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExamSetTag &&
+          other.examSetId == this.examSetId &&
+          other.tagId == this.tagId);
+}
+
+class ExamSetTagsCompanion extends UpdateCompanion<ExamSetTag> {
+  final Value<String> examSetId;
+  final Value<String> tagId;
+  final Value<int> rowid;
+  const ExamSetTagsCompanion({
+    this.examSetId = const Value.absent(),
+    this.tagId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExamSetTagsCompanion.insert({
+    required String examSetId,
+    required String tagId,
+    this.rowid = const Value.absent(),
+  }) : examSetId = Value(examSetId),
+       tagId = Value(tagId);
+  static Insertable<ExamSetTag> custom({
+    Expression<String>? examSetId,
+    Expression<String>? tagId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (examSetId != null) 'exam_set_id': examSetId,
+      if (tagId != null) 'tag_id': tagId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExamSetTagsCompanion copyWith({
+    Value<String>? examSetId,
+    Value<String>? tagId,
+    Value<int>? rowid,
+  }) {
+    return ExamSetTagsCompanion(
+      examSetId: examSetId ?? this.examSetId,
+      tagId: tagId ?? this.tagId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (examSetId.present) {
+      map['exam_set_id'] = Variable<String>(examSetId.value);
+    }
+    if (tagId.present) {
+      map['tag_id'] = Variable<String>(tagId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExamSetTagsCompanion(')
+          ..write('examSetId: $examSetId, ')
+          ..write('tagId: $tagId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1841,6 +3510,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AnswerOptionsTable answerOptions = $AnswerOptionsTable(this);
   late final $VariantsTable variants = $VariantsTable(this);
   late final $SubmissionsTable submissions = $SubmissionsTable(this);
+  late final $BankQuestionsTable bankQuestions = $BankQuestionsTable(this);
+  late final $BankOptionsTable bankOptions = $BankOptionsTable(this);
+  late final $TagGroupsTable tagGroups = $TagGroupsTable(this);
+  late final $TagsTable tags = $TagsTable(this);
+  late final $BankQuestionTagsTable bankQuestionTags = $BankQuestionTagsTable(
+    this,
+  );
+  late final $ExamSetTagsTable examSetTags = $ExamSetTagsTable(this);
   late final Index examSetCreatedAt = Index(
     'exam_set_created_at',
     'CREATE INDEX exam_set_created_at ON exam_set (created_at)',
@@ -1853,6 +3530,22 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'submission_variant',
     'CREATE INDEX submission_variant ON submission (variant_id)',
   );
+  late final Index bankQuestionContentHash = Index(
+    'bank_question_content_hash',
+    'CREATE INDEX bank_question_content_hash ON bank_question (content_hash)',
+  );
+  late final Index tagGroupPosition = Index(
+    'tag_group_position',
+    'CREATE INDEX tag_group_position ON tag (group_id, position)',
+  );
+  late final Index bankQuestionTagTag = Index(
+    'bank_question_tag_tag',
+    'CREATE INDEX bank_question_tag_tag ON bank_question_tag (tag_id, bank_question_id)',
+  );
+  late final Index examSetTagTag = Index(
+    'exam_set_tag_tag',
+    'CREATE INDEX exam_set_tag_tag ON exam_set_tag (tag_id, exam_set_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1863,9 +3556,19 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     answerOptions,
     variants,
     submissions,
+    bankQuestions,
+    bankOptions,
+    tagGroups,
+    tags,
+    bankQuestionTags,
+    examSetTags,
     examSetCreatedAt,
     questionExamSet,
     submissionVariant,
+    bankQuestionContentHash,
+    tagGroupPosition,
+    bankQuestionTagTag,
+    examSetTagTag,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1896,6 +3599,48 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('submission', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'bank_question',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('bank_option', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tag_group',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('tag', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'bank_question',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('bank_question_tag', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tag',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('bank_question_tag', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'exam_set',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('exam_set_tag', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tag',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('exam_set_tag', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -1963,6 +3708,24 @@ final class $$ExamSetsTableReferences
     ).filter((f) => f.examSetId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_variantsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ExamSetTagsTable, List<ExamSetTag>>
+  _examSetTagsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.examSetTags,
+    aliasName: 'exam_set__id__exam_set_tag__exam_set_id',
+  );
+
+  $$ExamSetTagsTableProcessedTableManager get examSetTagsRefs {
+    final manager = $$ExamSetTagsTableTableManager(
+      $_db,
+      $_db.examSetTags,
+    ).filter((f) => f.examSetId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_examSetTagsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -2070,6 +3833,31 @@ class $$ExamSetsTableFilterComposer
           }) => $$VariantsTableFilterComposer(
             $db: $db,
             $table: $db.variants,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> examSetTagsRefs(
+    Expression<bool> Function($$ExamSetTagsTableFilterComposer f) f,
+  ) {
+    final $$ExamSetTagsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.examSetTags,
+      getReferencedColumn: (t) => t.examSetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamSetTagsTableFilterComposer(
+            $db: $db,
+            $table: $db.examSetTags,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2232,6 +4020,31 @@ class $$ExamSetsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> examSetTagsRefs<T extends Object>(
+    Expression<T> Function($$ExamSetTagsTableAnnotationComposer a) f,
+  ) {
+    final $$ExamSetTagsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.examSetTags,
+      getReferencedColumn: (t) => t.examSetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamSetTagsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.examSetTags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ExamSetsTableTableManager
@@ -2247,7 +4060,11 @@ class $$ExamSetsTableTableManager
           $$ExamSetsTableUpdateCompanionBuilder,
           (ExamSet, $$ExamSetsTableReferences),
           ExamSet,
-          PrefetchHooks Function({bool questionsRefs, bool variantsRefs})
+          PrefetchHooks Function({
+            bool questionsRefs,
+            bool variantsRefs,
+            bool examSetTagsRefs,
+          })
         > {
   $$ExamSetsTableTableManager(_$AppDatabase db, $ExamSetsTable table)
     : super(
@@ -2321,12 +4138,17 @@ class $$ExamSetsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({questionsRefs = false, variantsRefs = false}) {
+              ({
+                questionsRefs = false,
+                variantsRefs = false,
+                examSetTagsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (questionsRefs) db.questions,
                     if (variantsRefs) db.variants,
+                    if (examSetTagsRefs) db.examSetTags,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -2371,6 +4193,26 @@ class $$ExamSetsTableTableManager
                           referencedColumn: 'exam_set_id',
                           typedResults: items,
                         ),
+                      if (examSetTagsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ExamSet,
+                          $ExamSetsTable,
+                          ExamSetTag,
+                          $ExamSetTagsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ExamSetsTableReferences
+                              ._examSetTagsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ExamSetsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).examSetTagsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'exam_set_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2391,7 +4233,11 @@ typedef $$ExamSetsTableProcessedTableManager =
       $$ExamSetsTableUpdateCompanionBuilder,
       (ExamSet, $$ExamSetsTableReferences),
       ExamSet,
-      PrefetchHooks Function({bool questionsRefs, bool variantsRefs})
+      PrefetchHooks Function({
+        bool questionsRefs,
+        bool variantsRefs,
+        bool examSetTagsRefs,
+      })
     >;
 typedef $$QuestionsTableCreateCompanionBuilder = QuestionsCompanion Function({
   required String id,
@@ -2402,6 +4248,7 @@ typedef $$QuestionsTableCreateCompanionBuilder = QuestionsCompanion Function({
   Value<String?> imagePath,
   Value<bool> lockOptionOrder,
   Value<String?> groupId,
+  Value<String?> sourceBankId,
   Value<int> rowid,
 });
 typedef $$QuestionsTableUpdateCompanionBuilder = QuestionsCompanion Function({
@@ -2413,6 +4260,7 @@ typedef $$QuestionsTableUpdateCompanionBuilder = QuestionsCompanion Function({
   Value<String?> imagePath,
   Value<bool> lockOptionOrder,
   Value<String?> groupId,
+  Value<String?> sourceBankId,
   Value<int> rowid,
 });
 
@@ -2498,6 +4346,11 @@ class $$QuestionsTableFilterComposer
 
   ColumnFilters<String> get groupId => $composableBuilder(
     column: $table.groupId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceBankId => $composableBuilder(
+    column: $table.sourceBankId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2594,6 +4447,11 @@ class $$QuestionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get sourceBankId => $composableBuilder(
+    column: $table.sourceBankId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ExamSetsTableOrderingComposer get examSetId {
     final $$ExamSetsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -2649,6 +4507,11 @@ class $$QuestionsTableAnnotationComposer
 
   GeneratedColumn<String> get groupId =>
       $composableBuilder(column: $table.groupId, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceBankId => $composableBuilder(
+    column: $table.sourceBankId,
+    builder: (column) => column,
+  );
 
   $$ExamSetsTableAnnotationComposer get examSetId {
     final $$ExamSetsTableAnnotationComposer composer = $composerBuilder(
@@ -2735,6 +4598,7 @@ class $$QuestionsTableTableManager
                 Value<String?> imagePath = const Value.absent(),
                 Value<bool> lockOptionOrder = const Value.absent(),
                 Value<String?> groupId = const Value.absent(),
+                Value<String?> sourceBankId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuestionsCompanion(
                 id: id,
@@ -2745,6 +4609,7 @@ class $$QuestionsTableTableManager
                 imagePath: imagePath,
                 lockOptionOrder: lockOptionOrder,
                 groupId: groupId,
+                sourceBankId: sourceBankId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2757,6 +4622,7 @@ class $$QuestionsTableTableManager
                 Value<String?> imagePath = const Value.absent(),
                 Value<bool> lockOptionOrder = const Value.absent(),
                 Value<String?> groupId = const Value.absent(),
+                Value<String?> sourceBankId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuestionsCompanion.insert(
                 id: id,
@@ -2767,6 +4633,7 @@ class $$QuestionsTableTableManager
                 imagePath: imagePath,
                 lockOptionOrder: lockOptionOrder,
                 groupId: groupId,
+                sourceBankId: sourceBankId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -4068,6 +5935,2308 @@ typedef $$SubmissionsTableProcessedTableManager =
       Submission,
       PrefetchHooks Function({bool variantId})
     >;
+typedef $$BankQuestionsTableCreateCompanionBuilder =
+    BankQuestionsCompanion Function({
+      required String id,
+      required QuestionType type,
+      required String content,
+      Value<String?> imagePath,
+      Value<bool> lockOptionOrder,
+      required String contentHash,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$BankQuestionsTableUpdateCompanionBuilder =
+    BankQuestionsCompanion Function({
+      Value<String> id,
+      Value<QuestionType> type,
+      Value<String> content,
+      Value<String?> imagePath,
+      Value<bool> lockOptionOrder,
+      Value<String> contentHash,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$BankQuestionsTableReferences
+    extends BaseReferences<_$AppDatabase, $BankQuestionsTable, BankQuestion> {
+  $$BankQuestionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$BankOptionsTable, List<BankOption>>
+  _bankOptionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.bankOptions,
+    aliasName: 'bank_question__id__bank_option__bank_question_id',
+  );
+
+  $$BankOptionsTableProcessedTableManager get bankOptionsRefs {
+    final manager = $$BankOptionsTableTableManager(
+      $_db,
+      $_db.bankOptions,
+    ).filter((f) => f.bankQuestionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_bankOptionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$BankQuestionTagsTable, List<BankQuestionTag>>
+  _bankQuestionTagsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.bankQuestionTags,
+    aliasName: 'bank_question__id__bank_question_tag__bank_question_id',
+  );
+
+  $$BankQuestionTagsTableProcessedTableManager get bankQuestionTagsRefs {
+    final manager = $$BankQuestionTagsTableTableManager(
+      $_db,
+      $_db.bankQuestionTags,
+    ).filter((f) => f.bankQuestionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _bankQuestionTagsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$BankQuestionsTableFilterComposer
+    extends Composer<_$AppDatabase, $BankQuestionsTable> {
+  $$BankQuestionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<QuestionType, QuestionType, String> get type =>
+      $composableBuilder(
+        column: $table.type,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get lockOptionOrder => $composableBuilder(
+    column: $table.lockOptionOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> bankOptionsRefs(
+    Expression<bool> Function($$BankOptionsTableFilterComposer f) f,
+  ) {
+    final $$BankOptionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.bankOptions,
+      getReferencedColumn: (t) => t.bankQuestionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BankOptionsTableFilterComposer(
+            $db: $db,
+            $table: $db.bankOptions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> bankQuestionTagsRefs(
+    Expression<bool> Function($$BankQuestionTagsTableFilterComposer f) f,
+  ) {
+    final $$BankQuestionTagsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.bankQuestionTags,
+      getReferencedColumn: (t) => t.bankQuestionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BankQuestionTagsTableFilterComposer(
+            $db: $db,
+            $table: $db.bankQuestionTags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$BankQuestionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BankQuestionsTable> {
+  $$BankQuestionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get lockOptionOrder => $composableBuilder(
+    column: $table.lockOptionOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BankQuestionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BankQuestionsTable> {
+  $$BankQuestionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<QuestionType, String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<String> get imagePath =>
+      $composableBuilder(column: $table.imagePath, builder: (column) => column);
+
+  GeneratedColumn<bool> get lockOptionOrder => $composableBuilder(
+    column: $table.lockOptionOrder,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> bankOptionsRefs<T extends Object>(
+    Expression<T> Function($$BankOptionsTableAnnotationComposer a) f,
+  ) {
+    final $$BankOptionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.bankOptions,
+      getReferencedColumn: (t) => t.bankQuestionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BankOptionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.bankOptions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> bankQuestionTagsRefs<T extends Object>(
+    Expression<T> Function($$BankQuestionTagsTableAnnotationComposer a) f,
+  ) {
+    final $$BankQuestionTagsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.bankQuestionTags,
+      getReferencedColumn: (t) => t.bankQuestionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BankQuestionTagsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.bankQuestionTags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$BankQuestionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BankQuestionsTable,
+          BankQuestion,
+          $$BankQuestionsTableFilterComposer,
+          $$BankQuestionsTableOrderingComposer,
+          $$BankQuestionsTableAnnotationComposer,
+          $$BankQuestionsTableCreateCompanionBuilder,
+          $$BankQuestionsTableUpdateCompanionBuilder,
+          (BankQuestion, $$BankQuestionsTableReferences),
+          BankQuestion,
+          PrefetchHooks Function({
+            bool bankOptionsRefs,
+            bool bankQuestionTagsRefs,
+          })
+        > {
+  $$BankQuestionsTableTableManager(_$AppDatabase db, $BankQuestionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BankQuestionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BankQuestionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BankQuestionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<QuestionType> type = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<String?> imagePath = const Value.absent(),
+                Value<bool> lockOptionOrder = const Value.absent(),
+                Value<String> contentHash = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BankQuestionsCompanion(
+                id: id,
+                type: type,
+                content: content,
+                imagePath: imagePath,
+                lockOptionOrder: lockOptionOrder,
+                contentHash: contentHash,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required QuestionType type,
+                required String content,
+                Value<String?> imagePath = const Value.absent(),
+                Value<bool> lockOptionOrder = const Value.absent(),
+                required String contentHash,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => BankQuestionsCompanion.insert(
+                id: id,
+                type: type,
+                content: content,
+                imagePath: imagePath,
+                lockOptionOrder: lockOptionOrder,
+                contentHash: contentHash,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BankQuestionsTable, BankQuestion>(table),
+                  $$BankQuestionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({bankOptionsRefs = false, bankQuestionTagsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (bankOptionsRefs) db.bankOptions,
+                    if (bankQuestionTagsRefs) db.bankQuestionTags,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (bankOptionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BankQuestion,
+                          $BankQuestionsTable,
+                          BankOption,
+                          $BankOptionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BankQuestionsTableReferences
+                              ._bankOptionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BankQuestionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).bankOptionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'bank_question_id',
+                          typedResults: items,
+                        ),
+                      if (bankQuestionTagsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BankQuestion,
+                          $BankQuestionsTable,
+                          BankQuestionTag,
+                          $BankQuestionTagsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BankQuestionsTableReferences
+                              ._bankQuestionTagsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BankQuestionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).bankQuestionTagsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'bank_question_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$BankQuestionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BankQuestionsTable,
+      BankQuestion,
+      $$BankQuestionsTableFilterComposer,
+      $$BankQuestionsTableOrderingComposer,
+      $$BankQuestionsTableAnnotationComposer,
+      $$BankQuestionsTableCreateCompanionBuilder,
+      $$BankQuestionsTableUpdateCompanionBuilder,
+      (BankQuestion, $$BankQuestionsTableReferences),
+      BankQuestion,
+      PrefetchHooks Function({bool bankOptionsRefs, bool bankQuestionTagsRefs})
+    >;
+typedef $$BankOptionsTableCreateCompanionBuilder =
+    BankOptionsCompanion Function({
+      required String id,
+      required String bankQuestionId,
+      required int originalIndex,
+      required String content,
+      Value<String?> imagePath,
+      Value<bool> isCorrect,
+      Value<int> rowid,
+    });
+typedef $$BankOptionsTableUpdateCompanionBuilder =
+    BankOptionsCompanion Function({
+      Value<String> id,
+      Value<String> bankQuestionId,
+      Value<int> originalIndex,
+      Value<String> content,
+      Value<String?> imagePath,
+      Value<bool> isCorrect,
+      Value<int> rowid,
+    });
+
+final class $$BankOptionsTableReferences
+    extends BaseReferences<_$AppDatabase, $BankOptionsTable, BankOption> {
+  $$BankOptionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $BankQuestionsTable _bankQuestionIdTable(_$AppDatabase db) => db
+      .bankQuestions
+      .createAlias('bank_option__bank_question_id__bank_question__id');
+
+  $$BankQuestionsTableProcessedTableManager get bankQuestionId {
+    final $_column = $_itemColumn<String>('bank_question_id')!;
+
+    final manager = $$BankQuestionsTableTableManager(
+      $_db,
+      $_db.bankQuestions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_bankQuestionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$BankOptionsTableFilterComposer
+    extends Composer<_$AppDatabase, $BankOptionsTable> {
+  $$BankOptionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get originalIndex => $composableBuilder(
+    column: $table.originalIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isCorrect => $composableBuilder(
+    column: $table.isCorrect,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BankQuestionsTableFilterComposer get bankQuestionId {
+    final $$BankQuestionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.bankQuestionId,
+      referencedTable: $db.bankQuestions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BankQuestionsTableFilterComposer(
+            $db: $db,
+            $table: $db.bankQuestions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BankOptionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BankOptionsTable> {
+  $$BankOptionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get originalIndex => $composableBuilder(
+    column: $table.originalIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isCorrect => $composableBuilder(
+    column: $table.isCorrect,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BankQuestionsTableOrderingComposer get bankQuestionId {
+    final $$BankQuestionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.bankQuestionId,
+      referencedTable: $db.bankQuestions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BankQuestionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.bankQuestions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BankOptionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BankOptionsTable> {
+  $$BankOptionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get originalIndex => $composableBuilder(
+    column: $table.originalIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<String> get imagePath =>
+      $composableBuilder(column: $table.imagePath, builder: (column) => column);
+
+  GeneratedColumn<bool> get isCorrect =>
+      $composableBuilder(column: $table.isCorrect, builder: (column) => column);
+
+  $$BankQuestionsTableAnnotationComposer get bankQuestionId {
+    final $$BankQuestionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.bankQuestionId,
+      referencedTable: $db.bankQuestions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BankQuestionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.bankQuestions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BankOptionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BankOptionsTable,
+          BankOption,
+          $$BankOptionsTableFilterComposer,
+          $$BankOptionsTableOrderingComposer,
+          $$BankOptionsTableAnnotationComposer,
+          $$BankOptionsTableCreateCompanionBuilder,
+          $$BankOptionsTableUpdateCompanionBuilder,
+          (BankOption, $$BankOptionsTableReferences),
+          BankOption,
+          PrefetchHooks Function({bool bankQuestionId})
+        > {
+  $$BankOptionsTableTableManager(_$AppDatabase db, $BankOptionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BankOptionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BankOptionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BankOptionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> bankQuestionId = const Value.absent(),
+                Value<int> originalIndex = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<String?> imagePath = const Value.absent(),
+                Value<bool> isCorrect = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BankOptionsCompanion(
+                id: id,
+                bankQuestionId: bankQuestionId,
+                originalIndex: originalIndex,
+                content: content,
+                imagePath: imagePath,
+                isCorrect: isCorrect,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String bankQuestionId,
+                required int originalIndex,
+                required String content,
+                Value<String?> imagePath = const Value.absent(),
+                Value<bool> isCorrect = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BankOptionsCompanion.insert(
+                id: id,
+                bankQuestionId: bankQuestionId,
+                originalIndex: originalIndex,
+                content: content,
+                imagePath: imagePath,
+                isCorrect: isCorrect,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BankOptionsTable, BankOption>(table),
+                  $$BankOptionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({bankQuestionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (bankQuestionId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.bankQuestionId,
+                        referencedTable: $$BankOptionsTableReferences
+                            ._bankQuestionIdTable(db),
+                        referencedColumn: $$BankOptionsTableReferences
+                            ._bankQuestionIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$BankOptionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BankOptionsTable,
+      BankOption,
+      $$BankOptionsTableFilterComposer,
+      $$BankOptionsTableOrderingComposer,
+      $$BankOptionsTableAnnotationComposer,
+      $$BankOptionsTableCreateCompanionBuilder,
+      $$BankOptionsTableUpdateCompanionBuilder,
+      (BankOption, $$BankOptionsTableReferences),
+      BankOption,
+      PrefetchHooks Function({bool bankQuestionId})
+    >;
+typedef $$TagGroupsTableCreateCompanionBuilder = TagGroupsCompanion Function({
+  required String id,
+  required String name,
+  required TagColor color,
+  required bool singleSelect,
+  required bool forQuestions,
+  required bool forExamSets,
+  required int position,
+  Value<int> rowid,
+});
+typedef $$TagGroupsTableUpdateCompanionBuilder = TagGroupsCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<TagColor> color,
+  Value<bool> singleSelect,
+  Value<bool> forQuestions,
+  Value<bool> forExamSets,
+  Value<int> position,
+  Value<int> rowid,
+});
+
+final class $$TagGroupsTableReferences
+    extends BaseReferences<_$AppDatabase, $TagGroupsTable, TagGroup> {
+  $$TagGroupsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$TagsTable, List<Tag>> _tagsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.tags,
+    aliasName: 'tag_group__id__tag__group_id',
+  );
+
+  $$TagsTableProcessedTableManager get tagsRefs {
+    final manager = $$TagsTableTableManager(
+      $_db,
+      $_db.tags,
+    ).filter((f) => f.groupId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_tagsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$TagGroupsTableFilterComposer
+    extends Composer<_$AppDatabase, $TagGroupsTable> {
+  $$TagGroupsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TagColor, TagColor, String> get color =>
+      $composableBuilder(
+        column: $table.color,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<bool> get singleSelect => $composableBuilder(
+    column: $table.singleSelect,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get forQuestions => $composableBuilder(
+    column: $table.forQuestions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get forExamSets => $composableBuilder(
+    column: $table.forExamSets,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> tagsRefs(
+    Expression<bool> Function($$TagsTableFilterComposer f) f,
+  ) {
+    final $$TagsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tags,
+      getReferencedColumn: (t) => t.groupId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TagsTableFilterComposer(
+            $db: $db,
+            $table: $db.tags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TagGroupsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TagGroupsTable> {
+  $$TagGroupsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get singleSelect => $composableBuilder(
+    column: $table.singleSelect,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get forQuestions => $composableBuilder(
+    column: $table.forQuestions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get forExamSets => $composableBuilder(
+    column: $table.forExamSets,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TagGroupsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TagGroupsTable> {
+  $$TagGroupsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TagColor, String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumn<bool> get singleSelect => $composableBuilder(
+    column: $table.singleSelect,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get forQuestions => $composableBuilder(
+    column: $table.forQuestions,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get forExamSets => $composableBuilder(
+    column: $table.forExamSets,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  Expression<T> tagsRefs<T extends Object>(
+    Expression<T> Function($$TagsTableAnnotationComposer a) f,
+  ) {
+    final $$TagsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tags,
+      getReferencedColumn: (t) => t.groupId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TagsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TagGroupsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TagGroupsTable,
+          TagGroup,
+          $$TagGroupsTableFilterComposer,
+          $$TagGroupsTableOrderingComposer,
+          $$TagGroupsTableAnnotationComposer,
+          $$TagGroupsTableCreateCompanionBuilder,
+          $$TagGroupsTableUpdateCompanionBuilder,
+          (TagGroup, $$TagGroupsTableReferences),
+          TagGroup,
+          PrefetchHooks Function({bool tagsRefs})
+        > {
+  $$TagGroupsTableTableManager(_$AppDatabase db, $TagGroupsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TagGroupsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TagGroupsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TagGroupsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<TagColor> color = const Value.absent(),
+                Value<bool> singleSelect = const Value.absent(),
+                Value<bool> forQuestions = const Value.absent(),
+                Value<bool> forExamSets = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TagGroupsCompanion(
+                id: id,
+                name: name,
+                color: color,
+                singleSelect: singleSelect,
+                forQuestions: forQuestions,
+                forExamSets: forExamSets,
+                position: position,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required TagColor color,
+                required bool singleSelect,
+                required bool forQuestions,
+                required bool forExamSets,
+                required int position,
+                Value<int> rowid = const Value.absent(),
+              }) => TagGroupsCompanion.insert(
+                id: id,
+                name: name,
+                color: color,
+                singleSelect: singleSelect,
+                forQuestions: forQuestions,
+                forExamSets: forExamSets,
+                position: position,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TagGroupsTable, TagGroup>(table),
+                  $$TagGroupsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({tagsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (tagsRefs) db.tags],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (tagsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      TagGroup,
+                      $TagGroupsTable,
+                      Tag,
+                      $TagsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$TagGroupsTableReferences
+                          ._tagsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$TagGroupsTableReferences(db, table, p0).tagsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'group_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$TagGroupsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TagGroupsTable,
+      TagGroup,
+      $$TagGroupsTableFilterComposer,
+      $$TagGroupsTableOrderingComposer,
+      $$TagGroupsTableAnnotationComposer,
+      $$TagGroupsTableCreateCompanionBuilder,
+      $$TagGroupsTableUpdateCompanionBuilder,
+      (TagGroup, $$TagGroupsTableReferences),
+      TagGroup,
+      PrefetchHooks Function({bool tagsRefs})
+    >;
+typedef $$TagsTableCreateCompanionBuilder = TagsCompanion Function({
+  required String id,
+  required String groupId,
+  required String name,
+  required int position,
+  Value<int> rowid,
+});
+typedef $$TagsTableUpdateCompanionBuilder = TagsCompanion Function({
+  Value<String> id,
+  Value<String> groupId,
+  Value<String> name,
+  Value<int> position,
+  Value<int> rowid,
+});
+
+final class $$TagsTableReferences
+    extends BaseReferences<_$AppDatabase, $TagsTable, Tag> {
+  $$TagsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $TagGroupsTable _groupIdTable(_$AppDatabase db) =>
+      db.tagGroups.createAlias('tag__group_id__tag_group__id');
+
+  $$TagGroupsTableProcessedTableManager get groupId {
+    final $_column = $_itemColumn<String>('group_id')!;
+
+    final manager = $$TagGroupsTableTableManager(
+      $_db,
+      $_db.tagGroups,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_groupIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$BankQuestionTagsTable, List<BankQuestionTag>>
+  _bankQuestionTagsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.bankQuestionTags,
+    aliasName: 'tag__id__bank_question_tag__tag_id',
+  );
+
+  $$BankQuestionTagsTableProcessedTableManager get bankQuestionTagsRefs {
+    final manager = $$BankQuestionTagsTableTableManager(
+      $_db,
+      $_db.bankQuestionTags,
+    ).filter((f) => f.tagId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _bankQuestionTagsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ExamSetTagsTable, List<ExamSetTag>>
+  _examSetTagsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.examSetTags,
+    aliasName: 'tag__id__exam_set_tag__tag_id',
+  );
+
+  $$ExamSetTagsTableProcessedTableManager get examSetTagsRefs {
+    final manager = $$ExamSetTagsTableTableManager(
+      $_db,
+      $_db.examSetTags,
+    ).filter((f) => f.tagId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_examSetTagsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$TagsTableFilterComposer extends Composer<_$AppDatabase, $TagsTable> {
+  $$TagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TagGroupsTableFilterComposer get groupId {
+    final $$TagGroupsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.tagGroups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TagGroupsTableFilterComposer(
+            $db: $db,
+            $table: $db.tagGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> bankQuestionTagsRefs(
+    Expression<bool> Function($$BankQuestionTagsTableFilterComposer f) f,
+  ) {
+    final $$BankQuestionTagsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.bankQuestionTags,
+      getReferencedColumn: (t) => t.tagId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BankQuestionTagsTableFilterComposer(
+            $db: $db,
+            $table: $db.bankQuestionTags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> examSetTagsRefs(
+    Expression<bool> Function($$ExamSetTagsTableFilterComposer f) f,
+  ) {
+    final $$ExamSetTagsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.examSetTags,
+      getReferencedColumn: (t) => t.tagId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamSetTagsTableFilterComposer(
+            $db: $db,
+            $table: $db.examSetTags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TagsTableOrderingComposer extends Composer<_$AppDatabase, $TagsTable> {
+  $$TagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TagGroupsTableOrderingComposer get groupId {
+    final $$TagGroupsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.tagGroups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TagGroupsTableOrderingComposer(
+            $db: $db,
+            $table: $db.tagGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TagsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TagsTable> {
+  $$TagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  $$TagGroupsTableAnnotationComposer get groupId {
+    final $$TagGroupsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.tagGroups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TagGroupsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tagGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> bankQuestionTagsRefs<T extends Object>(
+    Expression<T> Function($$BankQuestionTagsTableAnnotationComposer a) f,
+  ) {
+    final $$BankQuestionTagsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.bankQuestionTags,
+      getReferencedColumn: (t) => t.tagId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BankQuestionTagsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.bankQuestionTags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> examSetTagsRefs<T extends Object>(
+    Expression<T> Function($$ExamSetTagsTableAnnotationComposer a) f,
+  ) {
+    final $$ExamSetTagsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.examSetTags,
+      getReferencedColumn: (t) => t.tagId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamSetTagsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.examSetTags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TagsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TagsTable,
+          Tag,
+          $$TagsTableFilterComposer,
+          $$TagsTableOrderingComposer,
+          $$TagsTableAnnotationComposer,
+          $$TagsTableCreateCompanionBuilder,
+          $$TagsTableUpdateCompanionBuilder,
+          (Tag, $$TagsTableReferences),
+          Tag,
+          PrefetchHooks Function({
+            bool groupId,
+            bool bankQuestionTagsRefs,
+            bool examSetTagsRefs,
+          })
+        > {
+  $$TagsTableTableManager(_$AppDatabase db, $TagsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> groupId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TagsCompanion(
+                id: id,
+                groupId: groupId,
+                name: name,
+                position: position,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String groupId,
+                required String name,
+                required int position,
+                Value<int> rowid = const Value.absent(),
+              }) => TagsCompanion.insert(
+                id: id,
+                groupId: groupId,
+                name: name,
+                position: position,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TagsTable, Tag>(table),
+                  $$TagsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                groupId = false,
+                bankQuestionTagsRefs = false,
+                examSetTagsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (bankQuestionTagsRefs) db.bankQuestionTags,
+                    if (examSetTagsRefs) db.examSetTags,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (groupId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.groupId,
+                            referencedTable: $$TagsTableReferences
+                                ._groupIdTable(db),
+                            referencedColumn: $$TagsTableReferences
+                                ._groupIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (bankQuestionTagsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Tag,
+                          $TagsTable,
+                          BankQuestionTag,
+                          $BankQuestionTagsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TagsTableReferences
+                              ._bankQuestionTagsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$TagsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).bankQuestionTagsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'tag_id',
+                          typedResults: items,
+                        ),
+                      if (examSetTagsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Tag,
+                          $TagsTable,
+                          ExamSetTag,
+                          $ExamSetTagsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TagsTableReferences
+                              ._examSetTagsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$TagsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).examSetTagsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'tag_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$TagsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TagsTable,
+      Tag,
+      $$TagsTableFilterComposer,
+      $$TagsTableOrderingComposer,
+      $$TagsTableAnnotationComposer,
+      $$TagsTableCreateCompanionBuilder,
+      $$TagsTableUpdateCompanionBuilder,
+      (Tag, $$TagsTableReferences),
+      Tag,
+      PrefetchHooks Function({
+        bool groupId,
+        bool bankQuestionTagsRefs,
+        bool examSetTagsRefs,
+      })
+    >;
+typedef $$BankQuestionTagsTableCreateCompanionBuilder =
+    BankQuestionTagsCompanion Function({
+      required String bankQuestionId,
+      required String tagId,
+      Value<int> rowid,
+    });
+typedef $$BankQuestionTagsTableUpdateCompanionBuilder =
+    BankQuestionTagsCompanion Function({
+      Value<String> bankQuestionId,
+      Value<String> tagId,
+      Value<int> rowid,
+    });
+
+final class $$BankQuestionTagsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $BankQuestionTagsTable, BankQuestionTag> {
+  $$BankQuestionTagsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $BankQuestionsTable _bankQuestionIdTable(_$AppDatabase db) => db
+      .bankQuestions
+      .createAlias('bank_question_tag__bank_question_id__bank_question__id');
+
+  $$BankQuestionsTableProcessedTableManager get bankQuestionId {
+    final $_column = $_itemColumn<String>('bank_question_id')!;
+
+    final manager = $$BankQuestionsTableTableManager(
+      $_db,
+      $_db.bankQuestions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_bankQuestionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $TagsTable _tagIdTable(_$AppDatabase db) =>
+      db.tags.createAlias('bank_question_tag__tag_id__tag__id');
+
+  $$TagsTableProcessedTableManager get tagId {
+    final $_column = $_itemColumn<String>('tag_id')!;
+
+    final manager = $$TagsTableTableManager(
+      $_db,
+      $_db.tags,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_tagIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$BankQuestionTagsTableFilterComposer
+    extends Composer<_$AppDatabase, $BankQuestionTagsTable> {
+  $$BankQuestionTagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$BankQuestionsTableFilterComposer get bankQuestionId {
+    final $$BankQuestionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.bankQuestionId,
+      referencedTable: $db.bankQuestions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BankQuestionsTableFilterComposer(
+            $db: $db,
+            $table: $db.bankQuestions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TagsTableFilterComposer get tagId {
+    final $$TagsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tagId,
+      referencedTable: $db.tags,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TagsTableFilterComposer(
+            $db: $db,
+            $table: $db.tags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BankQuestionTagsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BankQuestionTagsTable> {
+  $$BankQuestionTagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$BankQuestionsTableOrderingComposer get bankQuestionId {
+    final $$BankQuestionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.bankQuestionId,
+      referencedTable: $db.bankQuestions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BankQuestionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.bankQuestions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TagsTableOrderingComposer get tagId {
+    final $$TagsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tagId,
+      referencedTable: $db.tags,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TagsTableOrderingComposer(
+            $db: $db,
+            $table: $db.tags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BankQuestionTagsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BankQuestionTagsTable> {
+  $$BankQuestionTagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$BankQuestionsTableAnnotationComposer get bankQuestionId {
+    final $$BankQuestionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.bankQuestionId,
+      referencedTable: $db.bankQuestions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BankQuestionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.bankQuestions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TagsTableAnnotationComposer get tagId {
+    final $$TagsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tagId,
+      referencedTable: $db.tags,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TagsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BankQuestionTagsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BankQuestionTagsTable,
+          BankQuestionTag,
+          $$BankQuestionTagsTableFilterComposer,
+          $$BankQuestionTagsTableOrderingComposer,
+          $$BankQuestionTagsTableAnnotationComposer,
+          $$BankQuestionTagsTableCreateCompanionBuilder,
+          $$BankQuestionTagsTableUpdateCompanionBuilder,
+          (BankQuestionTag, $$BankQuestionTagsTableReferences),
+          BankQuestionTag,
+          PrefetchHooks Function({bool bankQuestionId, bool tagId})
+        > {
+  $$BankQuestionTagsTableTableManager(
+    _$AppDatabase db,
+    $BankQuestionTagsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BankQuestionTagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BankQuestionTagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BankQuestionTagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> bankQuestionId = const Value.absent(),
+                Value<String> tagId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BankQuestionTagsCompanion(
+                bankQuestionId: bankQuestionId,
+                tagId: tagId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String bankQuestionId,
+                required String tagId,
+                Value<int> rowid = const Value.absent(),
+              }) => BankQuestionTagsCompanion.insert(
+                bankQuestionId: bankQuestionId,
+                tagId: tagId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BankQuestionTagsTable, BankQuestionTag>(table),
+                  $$BankQuestionTagsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({bankQuestionId = false, tagId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (bankQuestionId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.bankQuestionId,
+                        referencedTable: $$BankQuestionTagsTableReferences
+                            ._bankQuestionIdTable(db),
+                        referencedColumn: $$BankQuestionTagsTableReferences
+                            ._bankQuestionIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (tagId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.tagId,
+                        referencedTable: $$BankQuestionTagsTableReferences
+                            ._tagIdTable(db),
+                        referencedColumn: $$BankQuestionTagsTableReferences
+                            ._tagIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$BankQuestionTagsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BankQuestionTagsTable,
+      BankQuestionTag,
+      $$BankQuestionTagsTableFilterComposer,
+      $$BankQuestionTagsTableOrderingComposer,
+      $$BankQuestionTagsTableAnnotationComposer,
+      $$BankQuestionTagsTableCreateCompanionBuilder,
+      $$BankQuestionTagsTableUpdateCompanionBuilder,
+      (BankQuestionTag, $$BankQuestionTagsTableReferences),
+      BankQuestionTag,
+      PrefetchHooks Function({bool bankQuestionId, bool tagId})
+    >;
+typedef $$ExamSetTagsTableCreateCompanionBuilder =
+    ExamSetTagsCompanion Function({
+      required String examSetId,
+      required String tagId,
+      Value<int> rowid,
+    });
+typedef $$ExamSetTagsTableUpdateCompanionBuilder =
+    ExamSetTagsCompanion Function({
+      Value<String> examSetId,
+      Value<String> tagId,
+      Value<int> rowid,
+    });
+
+final class $$ExamSetTagsTableReferences
+    extends BaseReferences<_$AppDatabase, $ExamSetTagsTable, ExamSetTag> {
+  $$ExamSetTagsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ExamSetsTable _examSetIdTable(_$AppDatabase db) =>
+      db.examSets.createAlias('exam_set_tag__exam_set_id__exam_set__id');
+
+  $$ExamSetsTableProcessedTableManager get examSetId {
+    final $_column = $_itemColumn<String>('exam_set_id')!;
+
+    final manager = $$ExamSetsTableTableManager(
+      $_db,
+      $_db.examSets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_examSetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $TagsTable _tagIdTable(_$AppDatabase db) =>
+      db.tags.createAlias('exam_set_tag__tag_id__tag__id');
+
+  $$TagsTableProcessedTableManager get tagId {
+    final $_column = $_itemColumn<String>('tag_id')!;
+
+    final manager = $$TagsTableTableManager(
+      $_db,
+      $_db.tags,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_tagIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ExamSetTagsTableFilterComposer
+    extends Composer<_$AppDatabase, $ExamSetTagsTable> {
+  $$ExamSetTagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ExamSetsTableFilterComposer get examSetId {
+    final $$ExamSetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.examSetId,
+      referencedTable: $db.examSets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamSetsTableFilterComposer(
+            $db: $db,
+            $table: $db.examSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TagsTableFilterComposer get tagId {
+    final $$TagsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tagId,
+      referencedTable: $db.tags,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TagsTableFilterComposer(
+            $db: $db,
+            $table: $db.tags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExamSetTagsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExamSetTagsTable> {
+  $$ExamSetTagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ExamSetsTableOrderingComposer get examSetId {
+    final $$ExamSetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.examSetId,
+      referencedTable: $db.examSets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamSetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.examSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TagsTableOrderingComposer get tagId {
+    final $$TagsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tagId,
+      referencedTable: $db.tags,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TagsTableOrderingComposer(
+            $db: $db,
+            $table: $db.tags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExamSetTagsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExamSetTagsTable> {
+  $$ExamSetTagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ExamSetsTableAnnotationComposer get examSetId {
+    final $$ExamSetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.examSetId,
+      referencedTable: $db.examSets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamSetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.examSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TagsTableAnnotationComposer get tagId {
+    final $$TagsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tagId,
+      referencedTable: $db.tags,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TagsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExamSetTagsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExamSetTagsTable,
+          ExamSetTag,
+          $$ExamSetTagsTableFilterComposer,
+          $$ExamSetTagsTableOrderingComposer,
+          $$ExamSetTagsTableAnnotationComposer,
+          $$ExamSetTagsTableCreateCompanionBuilder,
+          $$ExamSetTagsTableUpdateCompanionBuilder,
+          (ExamSetTag, $$ExamSetTagsTableReferences),
+          ExamSetTag,
+          PrefetchHooks Function({bool examSetId, bool tagId})
+        > {
+  $$ExamSetTagsTableTableManager(_$AppDatabase db, $ExamSetTagsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExamSetTagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExamSetTagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExamSetTagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> examSetId = const Value.absent(),
+                Value<String> tagId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExamSetTagsCompanion(
+                examSetId: examSetId,
+                tagId: tagId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String examSetId,
+                required String tagId,
+                Value<int> rowid = const Value.absent(),
+              }) => ExamSetTagsCompanion.insert(
+                examSetId: examSetId,
+                tagId: tagId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ExamSetTagsTable, ExamSetTag>(table),
+                  $$ExamSetTagsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({examSetId = false, tagId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (examSetId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.examSetId,
+                        referencedTable: $$ExamSetTagsTableReferences
+                            ._examSetIdTable(db),
+                        referencedColumn: $$ExamSetTagsTableReferences
+                            ._examSetIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (tagId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.tagId,
+                        referencedTable: $$ExamSetTagsTableReferences
+                            ._tagIdTable(db),
+                        referencedColumn: $$ExamSetTagsTableReferences
+                            ._tagIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ExamSetTagsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExamSetTagsTable,
+      ExamSetTag,
+      $$ExamSetTagsTableFilterComposer,
+      $$ExamSetTagsTableOrderingComposer,
+      $$ExamSetTagsTableAnnotationComposer,
+      $$ExamSetTagsTableCreateCompanionBuilder,
+      $$ExamSetTagsTableUpdateCompanionBuilder,
+      (ExamSetTag, $$ExamSetTagsTableReferences),
+      ExamSetTag,
+      PrefetchHooks Function({bool examSetId, bool tagId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4082,4 +8251,15 @@ class $AppDatabaseManager {
       $$VariantsTableTableManager(_db, _db.variants);
   $$SubmissionsTableTableManager get submissions =>
       $$SubmissionsTableTableManager(_db, _db.submissions);
+  $$BankQuestionsTableTableManager get bankQuestions =>
+      $$BankQuestionsTableTableManager(_db, _db.bankQuestions);
+  $$BankOptionsTableTableManager get bankOptions =>
+      $$BankOptionsTableTableManager(_db, _db.bankOptions);
+  $$TagGroupsTableTableManager get tagGroups =>
+      $$TagGroupsTableTableManager(_db, _db.tagGroups);
+  $$TagsTableTableManager get tags => $$TagsTableTableManager(_db, _db.tags);
+  $$BankQuestionTagsTableTableManager get bankQuestionTags =>
+      $$BankQuestionTagsTableTableManager(_db, _db.bankQuestionTags);
+  $$ExamSetTagsTableTableManager get examSetTags =>
+      $$ExamSetTagsTableTableManager(_db, _db.examSetTags);
 }
