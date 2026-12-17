@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 179,
-  "active": null,
+  "generation": 180,
+  "active": {
+    "run_id": "4a0b6580-f3ed-465f-9108-a154651087fb",
+    "task": {
+      "id": "us-09-7cfdb2f952",
+      "title": "[US-09](stories/US-09.md) Danh sách bộ đề (2 giờ, Must)",
+      "section": "M2 · Khung app và soạn đề (tuần 3, 22 giờ)",
+      "release": "MVP",
+      "line": 34,
+      "done": false
+    },
+    "base_sha": "395fd179306c422717c805709eadb157a9ef1bec",
+    "branch": "agent/us-09-7cfdb2f952",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "fc705b42-847c-4874-ae6a-5145e1e4303e",
+      "expires_at": 1797504611.3019042
+    },
+    "updated_at": 1797502811.3019042
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
