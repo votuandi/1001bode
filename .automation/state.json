@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 219,
+  "generation": 220,
   "active": {
     "run_id": "d7b8e233-9e9c-4e64-b2c5-c90e0b02abf4",
     "task": {
@@ -19,22 +19,19 @@
     "head_sha": "e8a2f038900b02b98e528c1c1d08af372d967bb3",
     "evidence_version": 2,
     "pending": [
-      "android-integration: android.py integration dùng 'flutter test', build APK debug đủ mọi ABI (161MB) và cài thất bại INSTALL_FAILED_INSUFFICIENT_STORAGE trên emulator-5554 (/data 93%, còn 461M). Cần: PR công cụ cho integration chỉ build ABI thiết bị (như #15 cho build), hoặc chủ dự án giải phóng bộ nhớ máy ảo."
+      "android-integration"
     ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "fc705b42-847c-4874-ae6a-5145e1e4303e",
-      "expires_at": 1797521638.114084
-    },
-    "updated_at": 1797519838.1140835,
+    "lease": null,
+    "updated_at": 1797519907.1297867,
     "unresolved_failures": [
       "android-build",
       "android-integration"
     ],
-    "next_action": "Sửa android.py integration để chỉ build ABI của thiết bị (PR công cụ riêng) hoặc giải phóng bộ nhớ emulator-5554 (gỡ com.venkheo.app, com.votuandi.lunacalendar, playwright driver); rồi worker chạy lại android-integration trên head e8a2f03. Các check cổng phát triển (gồm android-build) đã đạt trên head này.",
+    "next_action": "android-integration lỗi ở bước cài (INSTALL_FAILED_INSUFFICIENT_STORAGE): flutter test cài APK debug ~161MB, emulator-5554 /data chỉ còn ~474MB (6GB, 92%). Chủ dự án chọn: gỡ app của dự án khác trong máy ảo, xoá dữ liệu máy ảo để tăng /data, hoặc tạo AVD riêng cho 1001bode với /data lớn hơn. Sau đó worker chạy lại android-integration trên head e8a2f03.",
     "plan": {
       "policy_version": 2,
       "changed_files": [
