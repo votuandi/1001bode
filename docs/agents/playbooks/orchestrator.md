@@ -38,10 +38,13 @@ task: <task-id> — <tiêu đề checkbox>
 story: US-XX  ac: 1,2,4,9 (hoặc all)
 branch: agent/<task-id>  base: <base-sha>  pr: <số | none>  phase: <phase hiện tại>
 owner: <OWNER>  flatform: android
+env: <tuỳ máy: lệnh chuẩn bị máy ảo và biến môi trường cho check native, ví dụ trên WSL; bỏ dòng nếu không cần>
 findings: <chỉ ở chế độ fix: dán nguyên mục findings của reviewer>
 ```
 
 ## Khi chạy trong herdr
+
+Kiểm `echo $HERDR_ENV` trước khi giao worker đầu tiên. Khi `HERDR_ENV=1`, không dùng công cụ tạo subagent trong tiến trình (Agent/Task) cho worker hay reviewer: chủ dự án không thấy chúng, và `/clear` ở phiên điều phối làm mất dấu chúng.
 
 Khi `HERDR_ENV=1` (phiên điều phối đang ở trong một pane herdr), worker và reviewer chạy thành phiên riêng trong pane riêng thay cho subagent trong tiến trình, để chủ dự án thấy và attach được từ danh sách agent của herdr. Vòng làm task giữ nguyên; chỉ cách giao việc và nhận kết quả đổi theo bảng dưới. Không có herdr thì dùng subagent như trên.
 
