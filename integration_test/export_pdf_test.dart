@@ -170,8 +170,15 @@ void main() {
     final save = find.byKey(const Key('exportSave'));
     await tester.ensureVisible(save);
     await tester.tap(save);
-    await tester.pumpAndSettle();
-    expect(find.text('Đã lưu 2 file vào Download'), findsOneWidget);
+    // The copy runs on a native thread; wait for its answer.
+    final saved = find.text('Đã lưu 2 file vào Download');
+    final failed = find.text('Không thực hiện được. Hãy thử lại.');
+    for (var i = 0; i < 200; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      if (saved.evaluate().isNotEmpty || failed.evaluate().isNotEmpty) break;
+    }
+    expect(failed, findsNothing);
+    expect(saved, findsOneWidget);
 
     // Leaving S13 empties the export folder.
     container.read(appRouterProvider).go(AppRoutes.examSets);
