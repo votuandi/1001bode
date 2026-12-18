@@ -2,14 +2,22 @@ import 'dart:io';
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show RichText;
 import 'package:flutter_test/flutter_test.dart';
 
 /// Fails when any laid-out text is cut: a paragraph got less height or width
 /// than its text needs, or hit its `maxLines` (ellipsis/fade counts as cut).
-void expectNoClippedText(WidgetTester tester) {
+/// [within] limits the check to one part of the screen, such as a sheet.
+void expectNoClippedText(WidgetTester tester, {Finder? within}) {
   final problems = <String>[];
-  for (final paragraph
-      in tester.allRenderObjects.whereType<RenderParagraph>()) {
+  final paragraphs = within == null
+      ? tester.allRenderObjects.whereType<RenderParagraph>()
+      : find
+            .descendant(of: within, matching: find.byType(RichText))
+            .evaluate()
+            .map((e) => e.renderObject)
+            .whereType<RenderParagraph>();
+  for (final paragraph in paragraphs) {
     if (!paragraph.attached || !paragraph.hasSize) continue;
     final text = paragraph.text.toPlainText();
     if (text.trim().isEmpty) continue;

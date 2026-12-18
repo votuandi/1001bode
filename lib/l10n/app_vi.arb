@@ -1397,10 +1397,6 @@
   "@questionListShuffle": {
     "description": "Nút trộn đề ở chân S05"
   },
-  "questionListShuffleComingSoon": "Trộn đề sẽ có ở bản cập nhật tới.",
-  "@questionListShuffleComingSoon": {
-    "description": "Thông báo khi chạm Trộn đề lúc chưa có màn trộn"
-  },
   "questionListNotReadyBoth": "Còn {unwritten} câu chưa soạn và {incomplete} câu chưa hoàn chỉnh.",
   "@questionListNotReadyBoth": {
     "description": "Lý do chưa trộn được: thiếu câu và có câu chưa hoàn chỉnh",
@@ -1839,5 +1835,259 @@
   "pasteDiscard": "Bỏ",
   "@pasteDiscard": {
     "description": "Nút xác nhận rời S06/S07"
+  },
+  "shuffleSheetTitle": "Trộn đề",
+  "@shuffleSheetTitle": {
+    "description": "S08, US-17: tiêu đề bảng trộn đề"
+  },
+  "shuffleSheetAddTitle": "Thêm mã đề",
+  "@shuffleSheetAddTitle": {
+    "description": "S08, US-17: tiêu đề bảng khi thêm mã đề vào bộ đề đã trộn"
+  },
+  "shuffleSheetReshuffleTitle": "Trộn lại toàn bộ",
+  "@shuffleSheetReshuffleTitle": {
+    "description": "S08, US-17: tiêu đề bảng khi trộn lại toàn bộ"
+  },
+  "shuffleSheetSubtitle": "{count} câu · {score} điểm · tạo các mã đề khác nhau",
+  "@shuffleSheetSubtitle": {
+    "description": "S08: dòng phụ dưới tiêu đề",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "shuffleSheetCount": "Số mã đề",
+  "@shuffleSheetCount": {
+    "description": "S08: nhãn ô số mã đề"
+  },
+  "shuffleSheetDecrease": "Giảm",
+  "@shuffleSheetDecrease": {
+    "description": "S08: nút giảm số mã đề (trợ năng)"
+  },
+  "shuffleSheetIncrease": "Tăng",
+  "@shuffleSheetIncrease": {
+    "description": "S08: nút tăng số mã đề (trợ năng)"
+  },
+  "shuffleSheetStartCode": "Mã bắt đầu",
+  "@shuffleSheetStartCode": {
+    "description": "S08: nhãn ô mã đề đầu tiên"
+  },
+  "shuffleSheetPreview": "Sẽ tạo: {codes}",
+  "@shuffleSheetPreview": {
+    "description": "S08: các mã sẽ tạo",
+    "placeholders": {
+      "codes": {
+        "type": "String"
+      }
+    }
+  },
+  "shuffleSheetPreviewRange": "Sẽ tạo: {first} đến {last}",
+  "@shuffleSheetPreviewRange": {
+    "description": "S08: các mã sẽ tạo khi nhiều mã",
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
+  },
+  "shuffleSheetShuffleQuestions": "Đảo thứ tự câu",
+  "@shuffleSheetShuffleQuestions": {
+    "description": "S08: công tắc đảo thứ tự câu"
+  },
+  "shuffleSheetShuffleOptions": "Đảo thứ tự đáp án",
+  "@shuffleSheetShuffleOptions": {
+    "description": "S08: công tắc đảo thứ tự đáp án"
+  },
+  "shuffleSheetShuffleOptionsHint": "Trừ các câu đã khoá thứ tự",
+  "@shuffleSheetShuffleOptionsHint": {
+    "description": "S08: dòng phụ của công tắc đảo đáp án"
+  },
+  "shuffleSheetLockNote": "Sau khi trộn, bộ đề sẽ bị khoá để đáp án các mã luôn khớp. Muốn sửa câu hỏi, hãy nhân bản bộ đề.",
+  "@shuffleSheetLockNote": {
+    "description": "S08: ghi chú khoá bộ đề"
+  },
+  "shuffleSheetCreate": "Tạo {count} mã đề",
+  "@shuffleSheetCreate": {
+    "description": "S08: nút tạo mã đề",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shuffleSheetAdd": "Thêm {count} mã đề",
+  "@shuffleSheetAdd": {
+    "description": "S08: nút thêm mã đề",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shuffleSheetErrorCount": "Số mã đề từ 1 đến {max}",
+  "@shuffleSheetErrorCount": {
+    "description": "S08: lỗi số mã đề",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "shuffleSheetErrorCodeRange": "Mã đề gồm 3 chữ số, từ {min} đến {max}",
+  "@shuffleSheetErrorCodeRange": {
+    "description": "S08: lỗi mã đề ngoài 100–999",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "shuffleSheetErrorCodeTaken": "Bộ đề đã có mã trong khoảng này",
+  "@shuffleSheetErrorCodeTaken": {
+    "description": "S08: lỗi trùng mã đề"
+  },
+  "shuffleLockTitle": "Trộn đề và khoá bộ đề?",
+  "@shuffleLockTitle": {
+    "description": "DS-06: hộp thoại xác nhận khoá khi trộn lần đầu"
+  },
+  "shuffleLockMessage": "Sau khi trộn, câu hỏi và đáp án không sửa được nữa để đáp án của các mã đề luôn khớp. Muốn sửa, hãy nhân bản bộ đề.",
+  "@shuffleLockMessage": {
+    "description": "DS-06: nội dung hộp thoại khoá"
+  },
+  "shuffleLockConfirm": "Trộn đề",
+  "@shuffleLockConfirm": {
+    "description": "DS-06: nút xác nhận trộn và khoá"
+  },
+  "shuffleLowDiversityTitle": "Đề hơi ngắn so với số mã",
+  "@shuffleLowDiversityTitle": {
+    "description": "DS-06: cảnh báo LOW_DIVERSITY"
+  },
+  "shuffleLowDiversityMessage": "Đề chỉ có {questions} câu nên {count} mã đề sẽ khá giống nhau. Nên giảm còn {suggested} mã hoặc thêm câu hỏi.",
+  "@shuffleLowDiversityMessage": {
+    "description": "DS-06: nội dung cảnh báo LOW_DIVERSITY",
+    "placeholders": {
+      "questions": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "suggested": {
+        "type": "int"
+      }
+    }
+  },
+  "shuffleLowDiversityFix": "Sửa lại",
+  "@shuffleLowDiversityFix": {
+    "description": "DS-06: quay lại bảng trộn"
+  },
+  "shuffleLowDiversityContinue": "Vẫn tạo",
+  "@shuffleLowDiversityContinue": {
+    "description": "DS-06: vẫn tạo mã đề"
+  },
+  "shuffleReshuffleTitle": "Trộn lại toàn bộ?",
+  "@shuffleReshuffleTitle": {
+    "description": "US-17-AC4: xác nhận trộn lại"
+  },
+  "shuffleReshuffleMessage": "{count} mã đề hiện có sẽ bị xoá và tạo lại. Các PDF đã xuất trước đó sẽ không dùng được nữa.",
+  "@shuffleReshuffleMessage": {
+    "description": "US-17-AC4: cảnh báo PDF cũ không dùng được",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shuffleReshuffleConfirm": "Trộn lại",
+  "@shuffleReshuffleConfirm": {
+    "description": "US-17-AC4: nút xác nhận trộn lại"
+  },
+  "shuffleCreated": "Đã tạo {count} mã đề",
+  "@shuffleCreated": {
+    "description": "Thông báo sau khi tạo mã đề",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shuffleFailed": "Chưa trộn được đề. Hãy thử lại.",
+  "@shuffleFailed": {
+    "description": "Thông báo khi trộn hoặc lưu mã đề lỗi"
+  },
+  "examSetActionReshuffle": "Trộn lại toàn bộ",
+  "@examSetActionReshuffle": {
+    "description": "Mục bảng ⋮: trộn lại toàn bộ mã đề"
+  },
+  "examSetActionReshuffleGraded": "Đã có {count} bài được chấm",
+  "@examSetActionReshuffleGraded": {
+    "description": "Mục bảng ⋮: lý do không trộn lại được",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "variantListEmptyTitle": "Chưa có mã đề",
+  "@variantListEmptyTitle": {
+    "description": "Tab Mã đề: trạng thái rỗng"
+  },
+  "variantListEmptyMessage": "Soạn đủ câu hỏi rồi chạm “Trộn đề” để tạo các mã đề.",
+  "@variantListEmptyMessage": {
+    "description": "Tab Mã đề: hướng dẫn khi rỗng"
+  },
+  "variantListCount": "{count} mã đề",
+  "@variantListCount": {
+    "description": "Tab Mã đề: số mã đề",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "variantListCode": "Mã đề {code}",
+  "@variantListCode": {
+    "description": "Tab Mã đề: tên một mã đề",
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "variantListDistribution": "A: {a} · B: {b} · C: {c} · D: {d}",
+  "@variantListDistribution": {
+    "description": "Tab Mã đề: số câu đáp án A/B/C/D",
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      },
+      "c": {
+        "type": "int"
+      },
+      "d": {
+        "type": "int"
+      }
+    }
+  },
+  "variantListAdd": "Thêm mã đề",
+  "@variantListAdd": {
+    "description": "Tab Mã đề: nút thêm mã đề"
+  },
+  "variantListLoadFailed": "Không tải được mã đề",
+  "@variantListLoadFailed": {
+    "description": "Tab Mã đề: lỗi tải"
   }
 }

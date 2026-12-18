@@ -944,10 +944,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get questionListShuffle => 'Trộn đề';
 
   @override
-  String get questionListShuffleComingSoon =>
-      'Trộn đề sẽ có ở bản cập nhật tới.';
-
-  @override
   String questionListNotReadyBoth(int unwritten, int incomplete) {
     return 'Còn $unwritten câu chưa soạn và $incomplete câu chưa hoàn chỉnh.';
   }
@@ -1225,4 +1221,155 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pasteDiscard => 'Bỏ';
+
+  @override
+  String get shuffleSheetTitle => 'Trộn đề';
+
+  @override
+  String get shuffleSheetAddTitle => 'Thêm mã đề';
+
+  @override
+  String get shuffleSheetReshuffleTitle => 'Trộn lại toàn bộ';
+
+  @override
+  String shuffleSheetSubtitle(int count, String score) {
+    return '$count câu · $score điểm · tạo các mã đề khác nhau';
+  }
+
+  @override
+  String get shuffleSheetCount => 'Số mã đề';
+
+  @override
+  String get shuffleSheetDecrease => 'Giảm';
+
+  @override
+  String get shuffleSheetIncrease => 'Tăng';
+
+  @override
+  String get shuffleSheetStartCode => 'Mã bắt đầu';
+
+  @override
+  String shuffleSheetPreview(String codes) {
+    return 'Sẽ tạo: $codes';
+  }
+
+  @override
+  String shuffleSheetPreviewRange(int first, int last) {
+    return 'Sẽ tạo: $first đến $last';
+  }
+
+  @override
+  String get shuffleSheetShuffleQuestions => 'Đảo thứ tự câu';
+
+  @override
+  String get shuffleSheetShuffleOptions => 'Đảo thứ tự đáp án';
+
+  @override
+  String get shuffleSheetShuffleOptionsHint => 'Trừ các câu đã khoá thứ tự';
+
+  @override
+  String get shuffleSheetLockNote =>
+      'Sau khi trộn, bộ đề sẽ bị khoá để đáp án các mã luôn khớp. Muốn sửa câu hỏi, hãy nhân bản bộ đề.';
+
+  @override
+  String shuffleSheetCreate(int count) {
+    return 'Tạo $count mã đề';
+  }
+
+  @override
+  String shuffleSheetAdd(int count) {
+    return 'Thêm $count mã đề';
+  }
+
+  @override
+  String shuffleSheetErrorCount(int max) {
+    return 'Số mã đề từ 1 đến $max';
+  }
+
+  @override
+  String shuffleSheetErrorCodeRange(int min, int max) {
+    return 'Mã đề gồm 3 chữ số, từ $min đến $max';
+  }
+
+  @override
+  String get shuffleSheetErrorCodeTaken => 'Bộ đề đã có mã trong khoảng này';
+
+  @override
+  String get shuffleLockTitle => 'Trộn đề và khoá bộ đề?';
+
+  @override
+  String get shuffleLockMessage =>
+      'Sau khi trộn, câu hỏi và đáp án không sửa được nữa để đáp án của các mã đề luôn khớp. Muốn sửa, hãy nhân bản bộ đề.';
+
+  @override
+  String get shuffleLockConfirm => 'Trộn đề';
+
+  @override
+  String get shuffleLowDiversityTitle => 'Đề hơi ngắn so với số mã';
+
+  @override
+  String shuffleLowDiversityMessage(int questions, int count, int suggested) {
+    return 'Đề chỉ có $questions câu nên $count mã đề sẽ khá giống nhau. Nên giảm còn $suggested mã hoặc thêm câu hỏi.';
+  }
+
+  @override
+  String get shuffleLowDiversityFix => 'Sửa lại';
+
+  @override
+  String get shuffleLowDiversityContinue => 'Vẫn tạo';
+
+  @override
+  String get shuffleReshuffleTitle => 'Trộn lại toàn bộ?';
+
+  @override
+  String shuffleReshuffleMessage(int count) {
+    return '$count mã đề hiện có sẽ bị xoá và tạo lại. Các PDF đã xuất trước đó sẽ không dùng được nữa.';
+  }
+
+  @override
+  String get shuffleReshuffleConfirm => 'Trộn lại';
+
+  @override
+  String shuffleCreated(int count) {
+    return 'Đã tạo $count mã đề';
+  }
+
+  @override
+  String get shuffleFailed => 'Chưa trộn được đề. Hãy thử lại.';
+
+  @override
+  String get examSetActionReshuffle => 'Trộn lại toàn bộ';
+
+  @override
+  String examSetActionReshuffleGraded(int count) {
+    return 'Đã có $count bài được chấm';
+  }
+
+  @override
+  String get variantListEmptyTitle => 'Chưa có mã đề';
+
+  @override
+  String get variantListEmptyMessage =>
+      'Soạn đủ câu hỏi rồi chạm “Trộn đề” để tạo các mã đề.';
+
+  @override
+  String variantListCount(int count) {
+    return '$count mã đề';
+  }
+
+  @override
+  String variantListCode(int code) {
+    return 'Mã đề $code';
+  }
+
+  @override
+  String variantListDistribution(int a, int b, int c, int d) {
+    return 'A: $a · B: $b · C: $c · D: $d';
+  }
+
+  @override
+  String get variantListAdd => 'Thêm mã đề';
+
+  @override
+  String get variantListLoadFailed => 'Không tải được mã đề';
 }

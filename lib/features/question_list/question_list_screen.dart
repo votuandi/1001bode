@@ -18,6 +18,9 @@ import '../../ui/app_button.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/undo_snack_bar.dart';
 import '../exam_set/exam_set_actions_sheet.dart';
+import '../variant/shuffle_flow.dart';
+import '../variant/shuffle_sheet.dart';
+import '../variant/variant_list_tab.dart';
 import 'question_list_tile.dart';
 
 /// Questions of one exam set (S05, US-13): reorder by dragging, delete by
@@ -46,6 +49,9 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
   final _hidden = <String>{};
 
   var _duplicating = false;
+
+  /// A shuffle flow is open; a second tap does nothing.
+  var _shuffling = false;
 
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -109,6 +115,12 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
       );
     }
 
+    final variants =
+        ref.watch(examSetVariantsProvider(widget.examSetId)).value ?? const [];
+    final graded =
+        ref.watch(examSetSubmissionCountProvider(widget.examSetId)).value ?? 0;
+    final codes = [for (final v in variants) v.code];
+
     final shown = _shown(questions);
     final status = QuestionListStatus.of(shown, planned: set.questionCount);
     final planned = set.questionCount;
@@ -125,7 +137,9 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
             IconButton(
               tooltip: l10n.examSetMoreActions,
               icon: const Icon(Icons.more_vert),
-              onPressed: () => unawaited(_showActions(set)),
+              onPressed: () => unawaited(
+                _showActions(set, codes: codes, graded: graded, status: status),
+              ),
             ),
           ],
           bottom: TabBar(
@@ -142,29 +156,43 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
           ),
         ),
         // A Scaffold slot, so snackbars appear above the buttons.
-        bottomNavigationBar: _tab != 0
-            ? null
-            : _BottomBar(
-                locked: locked,
-                status: status,
-                duplicating: _duplicating,
-                onAdd: () => _openQuestion(status.written),
-                onDuplicate: () => unawaited(_duplicateToEdit(set)),
-                onShuffle: _shuffle,
-                onExplain: _explain,
+        bottomNavigationBar: switch (_tab) {
+          0 => _BottomBar(
+            locked: locked,
+            status: status,
+            duplicating: _duplicating,
+            onAdd: () => _openQuestion(status.written),
+            onDuplicate: () => unawaited(_duplicateToEdit(set)),
+            onShuffle: () =>
+                unawaited(_shuffle(set, status, ShuffleSheetMode.first, codes)),
+            onExplain: _explain,
+          ),
+          1 when codes.isNotEmpty => _ActionBar(
+            child: AppButton(
+              key: const Key('variantListAdd'),
+              label: l10n.variantListAdd,
+              icon: Icons.add,
+              variant: AppButtonVariant.secondary,
+              expand: true,
+              onPressed: () => unawaited(
+                _shuffle(set, status, ShuffleSheetMode.addMore, codes),
               ),
+            ),
+          ),
+          _ => null,
+        },
         body: TabBarView(
           controller: _tabs,
           children: [
             _questionsTab(l10n, set, shown, status),
-            for (final icon in [Icons.qr_code_2, Icons.bar_chart])
-              SafeArea(
-                child: EmptyState(
-                  icon: icon,
-                  title: l10n.comingSoonTitle,
-                  message: l10n.questionListTabComingSoon,
-                ),
+            VariantListTab(examSetId: widget.examSetId),
+            SafeArea(
+              child: EmptyState(
+                icon: Icons.bar_chart,
+                title: l10n.comingSoonTitle,
+                message: l10n.questionListTabComingSoon,
               ),
+            ),
           ],
         ),
       ),
@@ -385,11 +413,34 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
     );
   }
 
-  void _shuffle() {
-    showInfoSnackBar(
-      _snack,
-      AppLocalizations.of(context)!.questionListShuffleComingSoon,
-    );
+  /// Runs "Trộn đề", "Thêm mã đề" or "Trộn lại toàn bộ" and shows the
+  /// variants once they are stored.
+  Future<void> _shuffle(
+    ExamSet set,
+    QuestionListStatus status,
+    ShuffleSheetMode mode,
+    List<int> codes,
+  ) async {
+    if (_shuffling) return;
+    final l10n = AppLocalizations.of(context)!;
+    _shuffling = true;
+    try {
+      final created = await runShuffleFlow(
+        context,
+        ref,
+        examSet: set,
+        questionCount: status.written,
+        mode: mode,
+        codes: codes,
+      );
+      if (created == null || !mounted) return;
+      _tabs.animateTo(1);
+      showInfoSnackBar(_snack, l10n.shuffleCreated(created));
+    } catch (_) {
+      if (mounted) showInfoSnackBar(_snack, l10n.shuffleFailed);
+    } finally {
+      _shuffling = false;
+    }
   }
 
   /// "Trộn đề" or "Thêm câu" tapped while off: say why.
@@ -410,15 +461,22 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
       );
   }
 
-  Future<void> _showActions(ExamSet set) async {
+  Future<void> _showActions(
+    ExamSet set, {
+    required List<int> codes,
+    required int graded,
+    required QuestionListStatus status,
+  }) async {
     final action = await showExamSetActionsSheet(
       context,
       title: set.title,
       actions: [
         ExamSetAction.edit,
         if (set.status != ExamSetStatus.locked) ExamSetAction.paste,
+        if (codes.isNotEmpty) ExamSetAction.reshuffle,
         ExamSetAction.duplicate,
       ],
+      gradedCount: graded,
     );
     if (!mounted) return;
     switch (action) {
@@ -432,6 +490,8 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
             AppLocalizations.of(context)!.pasteAdded(added),
           );
         }
+      case ExamSetAction.reshuffle:
+        await _shuffle(set, status, ShuffleSheetMode.reshuffle, codes);
       case ExamSetAction.duplicate:
         await _duplicateToEdit(set);
       case ExamSetAction.delete:
@@ -663,7 +723,6 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     final spacing = BodeSpacing.of(context);
 
     final Widget content;
@@ -714,6 +773,20 @@ class _BottomBar extends StatelessWidget {
         ],
       );
     }
+    return _ActionBar(child: content);
+  }
+}
+
+/// White bar at the foot of a tab holding its buttons.
+class _ActionBar extends StatelessWidget {
+  const _ActionBar({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final spacing = BodeSpacing.of(context);
     return Material(
       color: theme.colorScheme.surface,
       child: SafeArea(
@@ -725,7 +798,7 @@ class _BottomBar extends StatelessWidget {
             spacing.screenPaddingX,
             spacing.md,
           ),
-          child: content,
+          child: child,
         ),
       ),
     );

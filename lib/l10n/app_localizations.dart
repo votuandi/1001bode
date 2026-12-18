@@ -1662,12 +1662,6 @@ abstract class AppLocalizations {
   /// **'Trộn đề'**
   String get questionListShuffle;
 
-  /// Thông báo khi chạm Trộn đề lúc chưa có màn trộn
-  ///
-  /// In vi, this message translates to:
-  /// **'Trộn đề sẽ có ở bản cập nhật tới.'**
-  String get questionListShuffleComingSoon;
-
   /// Lý do chưa trộn được: thiếu câu và có câu chưa hoàn chỉnh
   ///
   /// In vi, this message translates to:
@@ -2093,6 +2087,246 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bỏ'**
   String get pasteDiscard;
+
+  /// S08, US-17: tiêu đề bảng trộn đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Trộn đề'**
+  String get shuffleSheetTitle;
+
+  /// S08, US-17: tiêu đề bảng khi thêm mã đề vào bộ đề đã trộn
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm mã đề'**
+  String get shuffleSheetAddTitle;
+
+  /// S08, US-17: tiêu đề bảng khi trộn lại toàn bộ
+  ///
+  /// In vi, this message translates to:
+  /// **'Trộn lại toàn bộ'**
+  String get shuffleSheetReshuffleTitle;
+
+  /// S08: dòng phụ dưới tiêu đề
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} câu · {score} điểm · tạo các mã đề khác nhau'**
+  String shuffleSheetSubtitle(int count, String score);
+
+  /// S08: nhãn ô số mã đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Số mã đề'**
+  String get shuffleSheetCount;
+
+  /// S08: nút giảm số mã đề (trợ năng)
+  ///
+  /// In vi, this message translates to:
+  /// **'Giảm'**
+  String get shuffleSheetDecrease;
+
+  /// S08: nút tăng số mã đề (trợ năng)
+  ///
+  /// In vi, this message translates to:
+  /// **'Tăng'**
+  String get shuffleSheetIncrease;
+
+  /// S08: nhãn ô mã đề đầu tiên
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã bắt đầu'**
+  String get shuffleSheetStartCode;
+
+  /// S08: các mã sẽ tạo
+  ///
+  /// In vi, this message translates to:
+  /// **'Sẽ tạo: {codes}'**
+  String shuffleSheetPreview(String codes);
+
+  /// S08: các mã sẽ tạo khi nhiều mã
+  ///
+  /// In vi, this message translates to:
+  /// **'Sẽ tạo: {first} đến {last}'**
+  String shuffleSheetPreviewRange(int first, int last);
+
+  /// S08: công tắc đảo thứ tự câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Đảo thứ tự câu'**
+  String get shuffleSheetShuffleQuestions;
+
+  /// S08: công tắc đảo thứ tự đáp án
+  ///
+  /// In vi, this message translates to:
+  /// **'Đảo thứ tự đáp án'**
+  String get shuffleSheetShuffleOptions;
+
+  /// S08: dòng phụ của công tắc đảo đáp án
+  ///
+  /// In vi, this message translates to:
+  /// **'Trừ các câu đã khoá thứ tự'**
+  String get shuffleSheetShuffleOptionsHint;
+
+  /// S08: ghi chú khoá bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Sau khi trộn, bộ đề sẽ bị khoá để đáp án các mã luôn khớp. Muốn sửa câu hỏi, hãy nhân bản bộ đề.'**
+  String get shuffleSheetLockNote;
+
+  /// S08: nút tạo mã đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo {count} mã đề'**
+  String shuffleSheetCreate(int count);
+
+  /// S08: nút thêm mã đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm {count} mã đề'**
+  String shuffleSheetAdd(int count);
+
+  /// S08: lỗi số mã đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Số mã đề từ 1 đến {max}'**
+  String shuffleSheetErrorCount(int max);
+
+  /// S08: lỗi mã đề ngoài 100–999
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề gồm 3 chữ số, từ {min} đến {max}'**
+  String shuffleSheetErrorCodeRange(int min, int max);
+
+  /// S08: lỗi trùng mã đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề đã có mã trong khoảng này'**
+  String get shuffleSheetErrorCodeTaken;
+
+  /// DS-06: hộp thoại xác nhận khoá khi trộn lần đầu
+  ///
+  /// In vi, this message translates to:
+  /// **'Trộn đề và khoá bộ đề?'**
+  String get shuffleLockTitle;
+
+  /// DS-06: nội dung hộp thoại khoá
+  ///
+  /// In vi, this message translates to:
+  /// **'Sau khi trộn, câu hỏi và đáp án không sửa được nữa để đáp án của các mã đề luôn khớp. Muốn sửa, hãy nhân bản bộ đề.'**
+  String get shuffleLockMessage;
+
+  /// DS-06: nút xác nhận trộn và khoá
+  ///
+  /// In vi, this message translates to:
+  /// **'Trộn đề'**
+  String get shuffleLockConfirm;
+
+  /// DS-06: cảnh báo LOW_DIVERSITY
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề hơi ngắn so với số mã'**
+  String get shuffleLowDiversityTitle;
+
+  /// DS-06: nội dung cảnh báo LOW_DIVERSITY
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề chỉ có {questions} câu nên {count} mã đề sẽ khá giống nhau. Nên giảm còn {suggested} mã hoặc thêm câu hỏi.'**
+  String shuffleLowDiversityMessage(int questions, int count, int suggested);
+
+  /// DS-06: quay lại bảng trộn
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa lại'**
+  String get shuffleLowDiversityFix;
+
+  /// DS-06: vẫn tạo mã đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Vẫn tạo'**
+  String get shuffleLowDiversityContinue;
+
+  /// US-17-AC4: xác nhận trộn lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Trộn lại toàn bộ?'**
+  String get shuffleReshuffleTitle;
+
+  /// US-17-AC4: cảnh báo PDF cũ không dùng được
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} mã đề hiện có sẽ bị xoá và tạo lại. Các PDF đã xuất trước đó sẽ không dùng được nữa.'**
+  String shuffleReshuffleMessage(int count);
+
+  /// US-17-AC4: nút xác nhận trộn lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Trộn lại'**
+  String get shuffleReshuffleConfirm;
+
+  /// Thông báo sau khi tạo mã đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạo {count} mã đề'**
+  String shuffleCreated(int count);
+
+  /// Thông báo khi trộn hoặc lưu mã đề lỗi
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa trộn được đề. Hãy thử lại.'**
+  String get shuffleFailed;
+
+  /// Mục bảng ⋮: trộn lại toàn bộ mã đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Trộn lại toàn bộ'**
+  String get examSetActionReshuffle;
+
+  /// Mục bảng ⋮: lý do không trộn lại được
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có {count} bài được chấm'**
+  String examSetActionReshuffleGraded(int count);
+
+  /// Tab Mã đề: trạng thái rỗng
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có mã đề'**
+  String get variantListEmptyTitle;
+
+  /// Tab Mã đề: hướng dẫn khi rỗng
+  ///
+  /// In vi, this message translates to:
+  /// **'Soạn đủ câu hỏi rồi chạm “Trộn đề” để tạo các mã đề.'**
+  String get variantListEmptyMessage;
+
+  /// Tab Mã đề: số mã đề
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} mã đề'**
+  String variantListCount(int count);
+
+  /// Tab Mã đề: tên một mã đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề {code}'**
+  String variantListCode(int code);
+
+  /// Tab Mã đề: số câu đáp án A/B/C/D
+  ///
+  /// In vi, this message translates to:
+  /// **'A: {a} · B: {b} · C: {c} · D: {d}'**
+  String variantListDistribution(int a, int b, int c, int d);
+
+  /// Tab Mã đề: nút thêm mã đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm mã đề'**
+  String get variantListAdd;
+
+  /// Tab Mã đề: lỗi tải
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được mã đề'**
+  String get variantListLoadFailed;
 }
 
 class _AppLocalizationsDelegate
