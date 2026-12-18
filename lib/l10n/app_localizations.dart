@@ -2327,6 +2327,156 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không tải được mã đề'**
   String get variantListLoadFailed;
+
+  /// Tab Mã đề: phân đoạn danh sách mã
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách mã'**
+  String get variantTabList;
+
+  /// Tab Mã đề: phân đoạn bảng đáp án
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng đáp án'**
+  String get variantTabAnswerTable;
+
+  /// Tab Mã đề: dải báo bộ đề đã khoá
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề đã khoá sau khi trộn.'**
+  String get variantLockedBanner;
+
+  /// Thẻ mã đề: số câu
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} câu'**
+  String variantCardQuestions(int count);
+
+  /// Thẻ mã đề: liên kết xem trước
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trước'**
+  String get variantCardPreview;
+
+  /// Thẻ mã đề: nhãn trợ năng
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề {code}, {count} câu. A: {a}, B: {b}, C: {c}, D: {d}. Xem trước'**
+  String variantCardSemantics(int code, int count, int a, int b, int c, int d);
+
+  /// Tóm tắt độ giống khi trong ngưỡng
+  ///
+  /// In vi, this message translates to:
+  /// **'Hai mã giống nhau nhiều nhất: {first} và {second}, trùng {percent}% đáp án. Mức tốt.'**
+  String variantSimilarGood(int first, int second, int percent);
+
+  /// Tóm tắt độ giống khi vượt ngưỡng
+  ///
+  /// In vi, this message translates to:
+  /// **'Hai mã giống nhau nhiều nhất: {first} và {second}, trùng {percent}% đáp án. Mức cao, nên trộn lại.'**
+  String variantSimilarHigh(int first, int second, int percent);
+
+  /// Bảng đáp án: tiêu đề cột câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu'**
+  String get answerTableQuestionHeader;
+
+  /// Bảng đáp án: nhãn hàng
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}'**
+  String answerTableRow(int number);
+
+  /// Bảng đáp án: nút chia sẻ ảnh
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ bảng đáp án'**
+  String get answerTableShare;
+
+  /// Bảng đáp án: lỗi tạo hoặc chia sẻ ảnh
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tạo được ảnh bảng đáp án. Thử lại.'**
+  String get answerTableShareFailed;
+
+  /// Ảnh bảng đáp án: tiêu đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng đáp án – {title}'**
+  String answerTableImageTitle(String title);
+
+  /// Ảnh bảng đáp án: số trang
+  ///
+  /// In vi, this message translates to:
+  /// **'Trang {page}/{total}'**
+  String answerTableImagePage(int page, int total);
+
+  /// Tên tệp ảnh bảng đáp án (không dấu, không khoảng trắng)
+  ///
+  /// In vi, this message translates to:
+  /// **'bang-dap-an'**
+  String get answerTableFileName;
+
+  /// Xem trước mã đề: vị trí trong số mã
+  ///
+  /// In vi, this message translates to:
+  /// **'/ {count} mã'**
+  String variantPreviewOf(int count);
+
+  /// Xem trước mã đề: nút mã trước
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã trước'**
+  String get variantPreviewPrevious;
+
+  /// Xem trước mã đề: nút mã sau
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã sau'**
+  String get variantPreviewNext;
+
+  /// Xem trước mã đề: công tắc hiện số câu gốc
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện câu gốc'**
+  String get variantPreviewShowOriginal;
+
+  /// Xem trước mã đề: số câu trong mã
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}'**
+  String variantPreviewQuestion(int number);
+
+  /// Xem trước mã đề: số câu trong đề gốc
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number} gốc'**
+  String variantPreviewOriginal(int number);
+
+  /// Xem trước mã đề: nhãn trợ năng của dấu đáp án đúng
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án đúng'**
+  String get variantPreviewCorrect;
+
+  /// Xem trước mã đề: mã đã bị xoá
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy mã đề'**
+  String get variantPreviewNotFound;
+
+  /// Xem trước mã đề: dữ liệu lưu không khớp câu hỏi
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề không khớp bộ đề'**
+  String get variantPreviewMismatch;
+
+  /// Xem trước mã đề: hướng dẫn khi không khớp
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu đã lưu của mã {code} không khớp câu hỏi hiện có. Hãy trộn lại bộ đề.'**
+  String variantPreviewMismatchMessage(int code);
 }
 
 class _AppLocalizationsDelegate

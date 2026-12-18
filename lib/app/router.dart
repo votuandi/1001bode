@@ -12,6 +12,7 @@ import '../features/scan/opencv_check_screen.dart';
 import '../features/paste_questions/paste_questions_screen.dart';
 import '../features/scan/static_scan_screen.dart';
 import '../features/settings/settings_home_screen.dart';
+import '../features/variant/variant_preview_screen.dart';
 import '../features/sheet_layout_preview/sheet_layout_preview_screen.dart';
 import 'app_shell.dart';
 
@@ -37,6 +38,10 @@ abstract final class AppRoutes {
 
   /// "Dán nhiều câu" of an exam set (S06, US-15).
   static String pasteQuestions(String id) => '$examSets/$id/paste';
+
+  /// Preview of one variant ("mã đề") of an exam set (S10, US-18).
+  static String variantPreview(String id, int code) =>
+      '$examSets/$id/variants/$code';
 
   /// Dev screens live under the first tab (debug builds only reach them).
   static const devGallery = '$examSets/dev/gallery';
@@ -106,6 +111,14 @@ GoRouter createAppRouter() {
                         path: 'paste',
                         builder: (context, state) => PasteQuestionsScreen(
                           examSetId: state.pathParameters['examSetId']!,
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'variants/:code',
+                        builder: (context, state) => VariantPreviewScreen(
+                          examSetId: state.pathParameters['examSetId']!,
+                          initialCode:
+                              int.tryParse(state.pathParameters['code']!) ?? 0,
                         ),
                       ),
                       GoRoute(

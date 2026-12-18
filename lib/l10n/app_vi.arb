@@ -1584,7 +1584,10 @@
   "@questionEditorLockHint": {
     "description": "S04, US-14: yellow hint when an answer names other answers.",
     "placeholders": {
-      "letter": {"type": "String", "example": "D"}
+      "letter": {
+        "type": "String",
+        "example": "D"
+      }
     }
   },
   "questionEditorLockHintAccept": "Bật",
@@ -2089,5 +2092,190 @@
   "variantListLoadFailed": "Không tải được mã đề",
   "@variantListLoadFailed": {
     "description": "Tab Mã đề: lỗi tải"
+  },
+  "variantTabList": "Danh sách mã",
+  "@variantTabList": {
+    "description": "Tab Mã đề: phân đoạn danh sách mã"
+  },
+  "variantTabAnswerTable": "Bảng đáp án",
+  "@variantTabAnswerTable": {
+    "description": "Tab Mã đề: phân đoạn bảng đáp án"
+  },
+  "variantLockedBanner": "Bộ đề đã khoá sau khi trộn.",
+  "@variantLockedBanner": {
+    "description": "Tab Mã đề: dải báo bộ đề đã khoá"
+  },
+  "variantCardQuestions": "{count} câu",
+  "@variantCardQuestions": {
+    "description": "Thẻ mã đề: số câu",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "variantCardPreview": "Xem trước",
+  "@variantCardPreview": {
+    "description": "Thẻ mã đề: liên kết xem trước"
+  },
+  "variantCardSemantics": "Mã đề {code}, {count} câu. A: {a}, B: {b}, C: {c}, D: {d}. Xem trước",
+  "@variantCardSemantics": {
+    "description": "Thẻ mã đề: nhãn trợ năng",
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      },
+      "c": {
+        "type": "int"
+      },
+      "d": {
+        "type": "int"
+      }
+    }
+  },
+  "variantSimilarGood": "Hai mã giống nhau nhiều nhất: {first} và {second}, trùng {percent}% đáp án. Mức tốt.",
+  "@variantSimilarGood": {
+    "description": "Tóm tắt độ giống khi trong ngưỡng",
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "second": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "variantSimilarHigh": "Hai mã giống nhau nhiều nhất: {first} và {second}, trùng {percent}% đáp án. Mức cao, nên trộn lại.",
+  "@variantSimilarHigh": {
+    "description": "Tóm tắt độ giống khi vượt ngưỡng",
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "second": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "answerTableQuestionHeader": "Câu",
+  "@answerTableQuestionHeader": {
+    "description": "Bảng đáp án: tiêu đề cột câu"
+  },
+  "answerTableRow": "Câu {number}",
+  "@answerTableRow": {
+    "description": "Bảng đáp án: nhãn hàng",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "answerTableShare": "Chia sẻ bảng đáp án",
+  "@answerTableShare": {
+    "description": "Bảng đáp án: nút chia sẻ ảnh"
+  },
+  "answerTableShareFailed": "Không tạo được ảnh bảng đáp án. Thử lại.",
+  "@answerTableShareFailed": {
+    "description": "Bảng đáp án: lỗi tạo hoặc chia sẻ ảnh"
+  },
+  "answerTableImageTitle": "Bảng đáp án – {title}",
+  "@answerTableImageTitle": {
+    "description": "Ảnh bảng đáp án: tiêu đề",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "answerTableImagePage": "Trang {page}/{total}",
+  "@answerTableImagePage": {
+    "description": "Ảnh bảng đáp án: số trang",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "answerTableFileName": "bang-dap-an",
+  "@answerTableFileName": {
+    "description": "Tên tệp ảnh bảng đáp án (không dấu, không khoảng trắng)"
+  },
+  "variantPreviewOf": "/ {count} mã",
+  "@variantPreviewOf": {
+    "description": "Xem trước mã đề: vị trí trong số mã",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "variantPreviewPrevious": "Mã trước",
+  "@variantPreviewPrevious": {
+    "description": "Xem trước mã đề: nút mã trước"
+  },
+  "variantPreviewNext": "Mã sau",
+  "@variantPreviewNext": {
+    "description": "Xem trước mã đề: nút mã sau"
+  },
+  "variantPreviewShowOriginal": "Hiện câu gốc",
+  "@variantPreviewShowOriginal": {
+    "description": "Xem trước mã đề: công tắc hiện số câu gốc"
+  },
+  "variantPreviewQuestion": "Câu {number}",
+  "@variantPreviewQuestion": {
+    "description": "Xem trước mã đề: số câu trong mã",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "variantPreviewOriginal": "Câu {number} gốc",
+  "@variantPreviewOriginal": {
+    "description": "Xem trước mã đề: số câu trong đề gốc",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "variantPreviewCorrect": "Đáp án đúng",
+  "@variantPreviewCorrect": {
+    "description": "Xem trước mã đề: nhãn trợ năng của dấu đáp án đúng"
+  },
+  "variantPreviewNotFound": "Không tìm thấy mã đề",
+  "@variantPreviewNotFound": {
+    "description": "Xem trước mã đề: mã đã bị xoá"
+  },
+  "variantPreviewMismatch": "Mã đề không khớp bộ đề",
+  "@variantPreviewMismatch": {
+    "description": "Xem trước mã đề: dữ liệu lưu không khớp câu hỏi"
+  },
+  "variantPreviewMismatchMessage": "Dữ liệu đã lưu của mã {code} không khớp câu hỏi hiện có. Hãy trộn lại bộ đề.",
+  "@variantPreviewMismatchMessage": {
+    "description": "Xem trước mã đề: hướng dẫn khi không khớp",
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
   }
 }

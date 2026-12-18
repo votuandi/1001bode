@@ -1372,4 +1372,102 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get variantListLoadFailed => 'Không tải được mã đề';
+
+  @override
+  String get variantTabList => 'Danh sách mã';
+
+  @override
+  String get variantTabAnswerTable => 'Bảng đáp án';
+
+  @override
+  String get variantLockedBanner => 'Bộ đề đã khoá sau khi trộn.';
+
+  @override
+  String variantCardQuestions(int count) {
+    return '$count câu';
+  }
+
+  @override
+  String get variantCardPreview => 'Xem trước';
+
+  @override
+  String variantCardSemantics(int code, int count, int a, int b, int c, int d) {
+    return 'Mã đề $code, $count câu. A: $a, B: $b, C: $c, D: $d. Xem trước';
+  }
+
+  @override
+  String variantSimilarGood(int first, int second, int percent) {
+    return 'Hai mã giống nhau nhiều nhất: $first và $second, trùng $percent% đáp án. Mức tốt.';
+  }
+
+  @override
+  String variantSimilarHigh(int first, int second, int percent) {
+    return 'Hai mã giống nhau nhiều nhất: $first và $second, trùng $percent% đáp án. Mức cao, nên trộn lại.';
+  }
+
+  @override
+  String get answerTableQuestionHeader => 'Câu';
+
+  @override
+  String answerTableRow(int number) {
+    return 'Câu $number';
+  }
+
+  @override
+  String get answerTableShare => 'Chia sẻ bảng đáp án';
+
+  @override
+  String get answerTableShareFailed =>
+      'Không tạo được ảnh bảng đáp án. Thử lại.';
+
+  @override
+  String answerTableImageTitle(String title) {
+    return 'Bảng đáp án – $title';
+  }
+
+  @override
+  String answerTableImagePage(int page, int total) {
+    return 'Trang $page/$total';
+  }
+
+  @override
+  String get answerTableFileName => 'bang-dap-an';
+
+  @override
+  String variantPreviewOf(int count) {
+    return '/ $count mã';
+  }
+
+  @override
+  String get variantPreviewPrevious => 'Mã trước';
+
+  @override
+  String get variantPreviewNext => 'Mã sau';
+
+  @override
+  String get variantPreviewShowOriginal => 'Hiện câu gốc';
+
+  @override
+  String variantPreviewQuestion(int number) {
+    return 'Câu $number';
+  }
+
+  @override
+  String variantPreviewOriginal(int number) {
+    return 'Câu $number gốc';
+  }
+
+  @override
+  String get variantPreviewCorrect => 'Đáp án đúng';
+
+  @override
+  String get variantPreviewNotFound => 'Không tìm thấy mã đề';
+
+  @override
+  String get variantPreviewMismatch => 'Mã đề không khớp bộ đề';
+
+  @override
+  String variantPreviewMismatchMessage(int code) {
+    return 'Dữ liệu đã lưu của mã $code không khớp câu hỏi hiện có. Hãy trộn lại bộ đề.';
+  }
 }

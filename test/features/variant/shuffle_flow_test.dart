@@ -123,11 +123,13 @@ void main() {
     await _tap(tester, _inDialog('Trộn đề'));
 
     expect(find.text('Đã tạo 6 mã đề'), findsOneWidget);
-    expect(find.text('6 mã đề'), findsOneWidget);
+    // S09 (US-18): a card per code.
     for (var code = 101; code <= 106; code++) {
-      expect(find.text('Mã đề $code'), findsOneWidget);
+      expect(
+        find.byKey(ValueKey('variant-$code'), skipOffstage: false),
+        findsOneWidget,
+      );
     }
-    expect(find.textContaining(RegExp(r'^A: \d+ · B: \d+')), findsNWidgets(6));
     expect(await h.codes(tester, set.id), [101, 102, 103, 104, 105, 106]);
     final stored = await runDb(tester, () => h.repo.getExamSet(set.id));
     expect(stored!.status, ExamSetStatus.locked);
@@ -197,7 +199,10 @@ void main() {
     await _tapKey(tester, 'shuffleCreate');
     // Already locked: no second lock dialog.
     expect(find.byType(AlertDialog), findsNothing);
-    expect(find.text('8 mã đề'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('variant-108'), skipOffstage: false),
+      findsOneWidget,
+    );
 
     final after = await runDb(
       tester,
