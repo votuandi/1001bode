@@ -218,6 +218,7 @@ final screenAwakeProvider = Provider<ScreenAwake>(
 /// Ghi thời gian mở camera trong bản debug để đo AC1 trên máy thật; không
 /// chứa dữ liệu người dùng.
 void debugLogCameraTiming(String what, Duration elapsed) {
-  if (kDebugMode)
+  if (kDebugMode) {
     debugPrint('scan camera: $what in ${elapsed.inMilliseconds} ms');
+  }
 }

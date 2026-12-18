@@ -39,7 +39,7 @@ void main() {
     // US-07-AC1: switch tabs and come back to the same sub-screen and state.
     await tester.tap(_tab('Chấm bài'));
     await _settle(tester);
-    expect(find.text('Sắp có'), findsOneWidget);
+    expect(find.text('Chưa có bộ đề để chấm'), findsOneWidget);
     await tester.tap(_tab('Cài đặt'));
     await _settle(tester);
     // Cài đặt has its first option since US-19.

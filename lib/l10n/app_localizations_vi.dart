@@ -243,10 +243,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get comingSoonTitle => 'Sắp có';
 
   @override
-  String get gradingComingSoonMessage =>
-      'Chấm phiếu trả lời bằng camera sẽ có ở bản cập nhật tới.';
-
-  @override
   String get actionCancel => 'Huỷ';
 
   @override

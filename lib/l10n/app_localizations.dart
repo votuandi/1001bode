@@ -481,12 +481,6 @@ abstract class AppLocalizations {
   /// **'Sắp có'**
   String get comingSoonTitle;
 
-  /// Mô tả màn hình tạm tab Chấm bài
-  ///
-  /// In vi, this message translates to:
-  /// **'Chấm phiếu trả lời bằng camera sẽ có ở bản cập nhật tới.'**
-  String get gradingComingSoonMessage;
-
   /// Nút huỷ trong hộp thoại
   ///
   /// In vi, this message translates to:

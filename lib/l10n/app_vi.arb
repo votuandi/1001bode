@@ -356,10 +356,6 @@
   "@comingSoonTitle": {
     "description": "Tiêu đề màn hình tạm của tính năng chưa làm"
   },
-  "gradingComingSoonMessage": "Chấm phiếu trả lời bằng camera sẽ có ở bản cập nhật tới.",
-  "@gradingComingSoonMessage": {
-    "description": "Mô tả màn hình tạm tab Chấm bài"
-  },
   "actionCancel": "Huỷ",
   "@actionCancel": {
     "description": "Nút huỷ trong hộp thoại"
