@@ -436,12 +436,23 @@ class ExamSetRepository {
 
   /// Saves [question]'s fields and replaces its options with [options].
   /// Illustrations replaced or removed by the change are deleted.
+  ///
+  /// Throws [StateError] when the question is gone or its set (as stored,
+  /// whatever [Question.examSetId] says) is locked: a shuffled set keeps its
+  /// questions and answers (rule 5).
   Future<void> updateQuestion(
     Question question,
     List<OptionDraft> options,
   ) async {
     final before = await _imagePaths([question.id]);
     await _db.transaction(() async {
+      final stored = await (_db.select(
+        _db.questions,
+      )..where((t) => t.id.equals(question.id))).getSingleOrNull();
+      if (stored == null) {
+        throw StateError('Question ${question.id} not found');
+      }
+      await _editableSet(stored.examSetId);
       final updated =
           await (_db.update(
             _db.questions,
@@ -461,7 +472,7 @@ class ExamSetRepository {
         _db.answerOptions,
       )..where((t) => t.questionId.equals(question.id))).go();
       await _insertOptions(question.id, options);
-      await _touch(question.examSetId);
+      await _touch(stored.examSetId);
     });
     await _images?.deleteUnused(before);
   }

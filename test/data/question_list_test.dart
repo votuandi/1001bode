@@ -154,6 +154,62 @@ void main() {
       );
       expect(await contents(set.id), ['Câu 1', 'Câu 2', 'Câu 3']);
     });
+    test(
+      'no edit of a question, its answers or its pictures (rule 5)',
+      () async {
+        final set = await seed(0, planned: 2);
+        final picture = await images.importImage(Uint8List.fromList([1, 2]));
+        final question = await repo.addQuestion(
+          set.id,
+          content: 'Câu 1',
+          imagePath: picture,
+          options: _options,
+        );
+        await lock(set);
+
+        // The editor still open while the set gets shuffled, or a direct call.
+        await expectLater(
+          repo.updateQuestion(question.copyWith(content: 'Đã sửa'), const [
+            OptionDraft(content: 'A'),
+            OptionDraft(content: 'B', isCorrect: true),
+            OptionDraft(content: 'C'),
+            OptionDraft(content: 'D'),
+          ]),
+          throwsStateError,
+        );
+        final [stored] = await repo.getQuestions(set.id);
+        expect(stored.question.content, 'Câu 1');
+        expect(stored.question.imagePath, picture);
+        expect(
+          [for (final o in stored.options) o.isCorrect],
+          [true, false, false, false],
+        );
+        expect(await (await images.resolve(picture)).exists(), isTrue);
+      },
+    );
+
+    test('the lock is read from the stored question, not the caller', () async {
+      final locked = await seed(1, planned: 2);
+      final draft = await seed(0, planned: 2);
+      final [q] = await repo.getQuestions(locked.id);
+      await lock(locked);
+      final disguised = Question(
+        id: q.question.id,
+        examSetId: draft.id,
+        position: 0,
+        type: q.question.type,
+        content: 'Đã sửa',
+        lockOptionOrder: true,
+      );
+
+      await expectLater(
+        repo.updateQuestion(disguised, _options),
+        throwsStateError,
+      );
+      final [stored] = await repo.getQuestions(locked.id);
+      expect(stored.question.content, 'Câu 1');
+      expect(stored.question.lockOptionOrder, isFalse);
+    });
   });
 
   group('delete with undo (journey 3)', () {
