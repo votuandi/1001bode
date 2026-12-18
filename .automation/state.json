@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 275,
-  "active": null,
+  "generation": 276,
+  "active": {
+    "run_id": "fd1cc627-68fd-4b21-a39a-c762413ae065",
+    "task": {
+      "id": "task-f9200e0825",
+      "title": "Cắt ảnh minh hoạ trước khi gắn vào câu hỏi hoặc đáp án (1 giờ, Should)",
+      "section": "M2 · Khung app và soạn đề (tuần 3, 22 giờ)",
+      "release": "MVP",
+      "line": 42,
+      "done": false
+    },
+    "base_sha": "860f35aba5d4ab74c6a8a71f8b7f5d3e49c637ad",
+    "branch": "agent/task-f9200e0825",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "fc705b42-847c-4874-ae6a-5145e1e4303e",
+      "expires_at": 1797576459.2857084
+    },
+    "updated_at": 1797574659.2857084
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
@@ -11423,6 +11449,7 @@
       "us-10-fbf03d2f75",
       "us-11-0f87c7b546",
       "us-12-850e2e0dec",
+      "task-f9200e0825",
       "us-13-0fe7eb3c37",
       "us-14-81caa52eee",
       "us-15-f333dc4d94",
