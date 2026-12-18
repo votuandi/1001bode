@@ -278,3 +278,112 @@ void coverRect(cv.Mat page, MmRect rect, {double ppm = 8, int gray = 255}) {
     thickness: -1,
   );
 }
+
+/// Giả lập in "Vừa trang" (US-22): co [page] theo [scaleX], [scaleY] (ví dụ
+/// 0,95 là co 5%) rồi đặt giữa một tờ cùng khổ, phần còn lại trắng.
+cv.Mat shrinkOnPage(cv.Mat page, {double scaleX = 0.95, double? scaleY}) {
+  final sy = scaleY ?? scaleX;
+  final w = page.cols;
+  final h = page.rows;
+  final m = cv.Mat.fromList(2, 3, cv.MatType.CV_64FC1, [
+    scaleX,
+    0.0,
+    w * (1 - scaleX) / 2,
+    0.0,
+    sy,
+    h * (1 - sy) / 2,
+  ]);
+  final out = cv.warpAffine(
+    page,
+    m,
+    (w, h),
+    flags: cv.INTER_AREA,
+    borderValue: cv.Scalar.all(255),
+  );
+  m.dispose();
+  return out;
+}
+
+/// Giả lập một lần photocopy (US-22): máy photo phóng to/thu nhỏ lệch
+/// [scale], đặt giấy lệch [rotationDeg] và [shiftMm], làm mờ, tăng tương phản
+/// (nét mảnh xám nhạt bị bạc), nền giấy xám, hạt mực rải rác. Trả về ảnh
+/// mới cùng khổ; [page] giữ nguyên.
+cv.Mat photocopy(
+  cv.Mat page, {
+  required int seed,
+  double ppm = 8,
+  double scale = 0.99,
+  double rotationDeg = 0.4,
+  (double, double) shiftMm = (1.0, -0.8),
+  double blurSigmaMm = 0.12,
+  double gain = 1.25,
+  int paperGray = 238,
+  double tonerNoise = 6,
+  double speckleDensity = 4e-4,
+}) {
+  final w = page.cols;
+  final h = page.rows;
+  final rng = math.Random(seed);
+  final center = cv.Point2f(w / 2, h / 2);
+  final rot = cv.getRotationMatrix2D(center, rotationDeg, scale);
+  rot.set<double>(0, 2, rot.at<double>(0, 2) + shiftMm.$1 * ppm);
+  rot.set<double>(1, 2, rot.at<double>(1, 2) + shiftMm.$2 * ppm);
+  final moved = cv.warpAffine(
+    page,
+    rot,
+    (w, h),
+    flags: cv.INTER_LINEAR,
+    borderValue: cv.Scalar.all(255),
+  );
+  final sigma = blurSigmaMm * ppm;
+  final blurred = sigma > 0 ? cv.gaussianBlur(moved, (0, 0), sigma) : moved;
+
+  // Đường tông có tự cân sáng như máy photo thật: mức giấy của bản gốc
+  // (phân vị 90 của độ sáng) thành [paperGray], nét đậm tối hơn theo [gain].
+  // out = paperGray - gain * (paperIn - x), cắt về 0..255.
+  final paperIn = _percentile(blurred, 0.9);
+  final f = blurred.convertTo(cv.MatType.CV_32FC1);
+  final toned = f.convertTo(
+    cv.MatType.CV_32FC1,
+    alpha: gain,
+    beta: paperGray - paperIn * gain,
+  );
+  final noise = cv.Mat.zeros(h, w, cv.MatType.CV_32FC1);
+  cv.randn(noise, cv.Scalar.all(0), cv.Scalar.all(tonerNoise));
+  final noisy = cv.add(toned, noise);
+  final out = noisy.convertTo(cv.MatType.CV_8UC1);
+
+  // Hạt mực: chấm đen bán kính ~0,1–0,25 mm.
+  final speckles = (w * h * speckleDensity / (ppm * ppm)).round();
+  for (var i = 0; i < speckles; i++) {
+    final p = cv.Point(rng.nextInt(w), rng.nextInt(h));
+    cv.circle(
+      out,
+      p,
+      math.max(1, ((0.1 + rng.nextDouble() * 0.15) * ppm).round()),
+      cv.Scalar.all(rng.nextInt(60).toDouble()),
+      thickness: -1,
+    );
+    p.dispose();
+  }
+
+  for (final mat in [rot, moved, f, toned, noise, noisy]) {
+    mat.dispose();
+  }
+  if (!identical(blurred, moved)) blurred.dispose();
+  center.dispose();
+  return out;
+}
+
+/// Phân vị [q] của độ sáng ảnh xám 8 bit, lấy mẫu theo lưới.
+double _percentile(cv.Mat gray, double q) {
+  final values = <int>[];
+  final step = math.max(1, math.sqrt(gray.rows * gray.cols / 20000).floor());
+  for (var r = 0; r < gray.rows; r += step) {
+    for (var c = 0; c < gray.cols; c += step) {
+      values.add(gray.at<int>(r, c));
+    }
+  }
+  values.sort();
+  return values[((values.length - 1) * q).round()].toDouble();
+}
