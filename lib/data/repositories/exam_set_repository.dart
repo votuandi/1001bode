@@ -64,6 +64,32 @@ class ExamSetRepository {
     readsFrom: {_db.examSets, _db.questions, _db.variants, _db.submissions},
   );
 
+  /// Shuffled exam sets for the "Chấm bài" tab (C01, US-23): the one graded
+  /// most recently first, then sets nobody graded yet by last edit. Draft
+  /// sets cannot be graded and are left out.
+  Stream<List<ExamSetSummary>> watchGradableExamSets() => _db
+      .customSelect(
+        'SELECT * FROM ('
+        'SELECT e.*, '
+        '(SELECT COUNT(*) FROM question q WHERE q.exam_set_id = e.id) '
+        'AS question_total, '
+        '(SELECT COUNT(*) FROM variant v WHERE v.exam_set_id = e.id) '
+        'AS variant_total, '
+        '(SELECT COUNT(*) FROM submission s JOIN variant v '
+        'ON s.variant_id = v.id WHERE v.exam_set_id = e.id) '
+        'AS submission_total, '
+        '(SELECT MAX(s.scanned_at) FROM submission s JOIN variant v '
+        'ON s.variant_id = v.id WHERE v.exam_set_id = e.id) '
+        'AS last_scanned_at '
+        'FROM exam_set e) '
+        'WHERE variant_total > 0 '
+        'ORDER BY COALESCE(last_scanned_at, updated_at) DESC, '
+        'title ASC, id ASC',
+        readsFrom: {_db.examSets, _db.questions, _db.variants, _db.submissions},
+      )
+      .watch()
+      .map((rows) => [for (final row in rows) _summary(row)]);
+
   ExamSetSummary _summary(QueryRow row) => ExamSetSummary(
     examSet: _db.examSets.map(row.data),
     questionTotal: row.read<int>('question_total'),

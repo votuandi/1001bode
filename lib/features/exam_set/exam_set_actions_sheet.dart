@@ -4,13 +4,14 @@ import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 
 /// What the teacher picked in the exam-set action sheet (DS-07).
-enum ExamSetAction { edit, paste, reshuffle, duplicate, delete }
+enum ExamSetAction { grade, edit, paste, reshuffle, duplicate, delete }
 
 /// Bottom sheet opened from ⋮ on an exam-set card or the question list,
 /// offering [actions] (edit, duplicate and delete by default; "Dán nhiều câu"
 /// only from the question list). "Trộn lại toàn bộ" (US-17) is greyed out
-/// with the reason once [gradedCount] sheets are graded. Later stories add "Gắn tag", "Xuất PDF" and
-/// "Chấm bài".
+/// with the reason once [gradedCount] sheets are graded. "Chấm bài" opens the
+/// camera of a shuffled set (US-23). Later stories add "Gắn tag" and
+/// "Xuất PDF".
 Future<ExamSetAction?> showExamSetActionsSheet(
   BuildContext context, {
   required String title,
@@ -46,6 +47,13 @@ Future<ExamSetAction?> showExamSetActionsSheet(
               ),
               child: Text(title, style: theme.textTheme.titleMedium),
             ),
+            if (actions.contains(ExamSetAction.grade))
+              ListTile(
+                key: const Key('examSetActionGrade'),
+                leading: const Icon(Icons.photo_camera_outlined),
+                title: Text(l10n.examSetActionGrade),
+                onTap: () => Navigator.of(context).pop(ExamSetAction.grade),
+              ),
             if (actions.contains(ExamSetAction.edit))
               ListTile(
                 leading: const Icon(Icons.edit_outlined),

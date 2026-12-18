@@ -47,11 +47,7 @@ void main() {
               .selectedIndex,
           1,
         );
-        expect(find.text('Sắp có'), findsOneWidget);
-        expect(
-          find.text('Chấm phiếu trả lời bằng camera sẽ có ở bản cập nhật tới.'),
-          findsOneWidget,
-        );
+        expect(find.text('Chưa có bộ đề để chấm'), findsOneWidget);
 
         await tester.tap(_tab('Cài đặt'));
         await settle(tester);

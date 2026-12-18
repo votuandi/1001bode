@@ -243,10 +243,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get comingSoonTitle => 'Sắp có';
 
   @override
-  String get gradingComingSoonMessage =>
-      'Chấm phiếu trả lời bằng camera sẽ có ở bản cập nhật tới.';
-
-  @override
   String get actionCancel => 'Huỷ';
 
   @override
@@ -1802,4 +1798,161 @@ class AppLocalizationsVi extends AppLocalizations {
   String exportAnswerKeyFooter(int page, int pages) {
     return 'Trang $page/$pages';
   }
+
+  @override
+  String get examSetActionGrade => 'Chấm bài';
+
+  @override
+  String get gradingContinueLabel => 'TIẾP TỤC CHẤM';
+
+  @override
+  String gradingHeroMeta(String meta, int variants, int graded) {
+    return '$meta · $variants mã đề · $graded bài đã chấm';
+  }
+
+  @override
+  String gradingHeroMetaPlain(int variants, int graded) {
+    return '$variants mã đề · $graded bài đã chấm';
+  }
+
+  @override
+  String get gradingOpenCamera => 'Mở camera';
+
+  @override
+  String get gradingShuffledSets => 'Bộ đề đã trộn';
+
+  @override
+  String gradingSetMeta(String meta, int variants) {
+    return '$meta · $variants mã';
+  }
+
+  @override
+  String gradingSetMetaPlain(int variants) {
+    return '$variants mã';
+  }
+
+  @override
+  String gradingSetGraded(int count) {
+    return '$count bài';
+  }
+
+  @override
+  String gradingGradeSet(String title) {
+    return 'Chấm $title';
+  }
+
+  @override
+  String get gradingDraftsHint =>
+      'Bộ đề nháp không hiện ở đây. Trộn đề để bắt đầu chấm.';
+
+  @override
+  String get gradingEmptyTitle => 'Chưa có bộ đề để chấm';
+
+  @override
+  String get gradingEmptyMessage =>
+      'Trộn đề trong tab Bộ đề và in phiếu trả lời, rồi quay lại đây để chấm.';
+
+  @override
+  String get gradingEmptyAction => 'Mở Bộ đề';
+
+  @override
+  String scanSubtitle(int variants, int questions) {
+    return '$variants mã đề · $questions câu';
+  }
+
+  @override
+  String get scanClose => 'Đóng';
+
+  @override
+  String get scanTorchOn => 'Bật đèn flash';
+
+  @override
+  String get scanTorchOff => 'Tắt đèn flash';
+
+  @override
+  String get scanTorchShort => 'Bật đèn';
+
+  @override
+  String get scanManualCapture => 'Chụp thủ công';
+
+  @override
+  String scanGradedCount(int count) {
+    return 'Đã chấm: $count';
+  }
+
+  @override
+  String get scanHint =>
+      'Tự chấm khi thấy đủ 4 góc · giữ điện thoại song song mặt giấy';
+
+  @override
+  String get scanStatusNoSheet => 'Đưa phiếu vào khung';
+
+  @override
+  String get scanStatusPartial => 'Đưa cả phiếu vào khung';
+
+  @override
+  String get scanStatusTooFar => 'Đưa máy lại gần phiếu';
+
+  @override
+  String get scanStatusTooDark => 'Quá tối, bật đèn flash?';
+
+  @override
+  String get scanStatusBlurry => 'Ảnh mờ, giữ máy yên để camera lấy nét';
+
+  @override
+  String get scanStatusHoldStill => 'Giữ yên…';
+
+  @override
+  String get scanStatusNextSheet => 'Đưa phiếu tiếp theo vào khung';
+
+  @override
+  String get scanStatusCapturing => 'Đang chấm…';
+
+  @override
+  String scanResultRead(String code) {
+    return 'Đã đọc phiếu mã đề $code';
+  }
+
+  @override
+  String get scanCaptureFailed => 'Không chụp được ảnh. Hãy thử lại.';
+
+  @override
+  String get scanStopTitle => 'Dừng chấm?';
+
+  @override
+  String scanStopMessage(int count) {
+    return 'Đã lưu $count bài.';
+  }
+
+  @override
+  String get scanStopConfirm => 'Dừng';
+
+  @override
+  String get scanStopCancel => 'Chấm tiếp';
+
+  @override
+  String get scanPermissionTitle => 'Cần quyền camera để chấm bài';
+
+  @override
+  String get scanPermissionMessage =>
+      'App chỉ dùng camera để đọc phiếu trả lời. Ảnh phiếu được lưu trên máy của bạn, không gửi đi đâu.';
+
+  @override
+  String get scanPermissionLater => 'Để sau';
+
+  @override
+  String get scanOpenSettings => 'Mở Cài đặt';
+
+  @override
+  String get scanUnavailableTitle => 'Không mở được camera';
+
+  @override
+  String get scanUnavailableMessage =>
+      'Camera đang được ứng dụng khác dùng hoặc máy không có camera sau. Đóng ứng dụng đó rồi thử lại.';
+
+  @override
+  String get scanRetry => 'Thử lại';
+
+  @override
+  String get gradingLoadError => 'Không đọc được danh sách bộ đề';
 }

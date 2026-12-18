@@ -467,6 +467,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
       context,
       title: set.title,
       actions: [
+        if (codes.isNotEmpty) ExamSetAction.grade,
         ExamSetAction.edit,
         if (set.status != ExamSetStatus.locked) ExamSetAction.paste,
         if (codes.isNotEmpty) ExamSetAction.reshuffle,
@@ -476,6 +477,8 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
     );
     if (!mounted) return;
     switch (action) {
+      case ExamSetAction.grade:
+        await context.push(AppRoutes.gradingCamera(set.id));
       case ExamSetAction.edit:
         await context.push(AppRoutes.examSetEdit(set.id));
       case ExamSetAction.paste:

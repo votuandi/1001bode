@@ -356,10 +356,6 @@
   "@comingSoonTitle": {
     "description": "Tiêu đề màn hình tạm của tính năng chưa làm"
   },
-  "gradingComingSoonMessage": "Chấm phiếu trả lời bằng camera sẽ có ở bản cập nhật tới.",
-  "@gradingComingSoonMessage": {
-    "description": "Mô tả màn hình tạm tab Chấm bài"
-  },
   "actionCancel": "Huỷ",
   "@actionCancel": {
     "description": "Nút huỷ trong hộp thoại"
@@ -2800,5 +2796,246 @@
         "type": "int"
       }
     }
+  },
+  "examSetActionGrade": "Chấm bài",
+  "@examSetActionGrade": {
+    "description": "Mục bảng thao tác bộ đề: mở camera chấm bài"
+  },
+  "gradingContinueLabel": "TIẾP TỤC CHẤM",
+  "@gradingContinueLabel": {
+    "description": "Nhãn thẻ bộ đề chấm gần nhất (C01)"
+  },
+  "gradingHeroMeta": "{meta} · {variants} mã đề · {graded} bài đã chấm",
+  "@gradingHeroMeta": {
+    "description": "Dòng phụ thẻ tiếp tục chấm",
+    "placeholders": {
+      "meta": {
+        "type": "String"
+      },
+      "variants": {
+        "type": "int"
+      },
+      "graded": {
+        "type": "int"
+      }
+    }
+  },
+  "gradingHeroMetaPlain": "{variants} mã đề · {graded} bài đã chấm",
+  "@gradingHeroMetaPlain": {
+    "description": "Dòng phụ thẻ tiếp tục chấm khi bộ đề chưa có môn, lớp",
+    "placeholders": {
+      "variants": {
+        "type": "int"
+      },
+      "graded": {
+        "type": "int"
+      }
+    }
+  },
+  "gradingOpenCamera": "Mở camera",
+  "@gradingOpenCamera": {
+    "description": "Nút mở camera chấm bài"
+  },
+  "gradingShuffledSets": "Bộ đề đã trộn",
+  "@gradingShuffledSets": {
+    "description": "Tiêu đề danh sách bộ đề chấm được"
+  },
+  "gradingSetMeta": "{meta} · {variants} mã",
+  "@gradingSetMeta": {
+    "description": "Dòng phụ một bộ đề trong danh sách chấm",
+    "placeholders": {
+      "meta": {
+        "type": "String"
+      },
+      "variants": {
+        "type": "int"
+      }
+    }
+  },
+  "gradingSetMetaPlain": "{variants} mã",
+  "@gradingSetMetaPlain": {
+    "description": "Dòng phụ bộ đề chưa có môn, lớp",
+    "placeholders": {
+      "variants": {
+        "type": "int"
+      }
+    }
+  },
+  "gradingSetGraded": "{count} bài",
+  "@gradingSetGraded": {
+    "description": "Số bài đã chấm của bộ đề",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gradingGradeSet": "Chấm {title}",
+  "@gradingGradeSet": {
+    "description": "Nhãn trợ năng nút camera của một bộ đề",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "gradingDraftsHint": "Bộ đề nháp không hiện ở đây. Trộn đề để bắt đầu chấm.",
+  "@gradingDraftsHint": {
+    "description": "Ghi chú cuối danh sách chấm"
+  },
+  "gradingEmptyTitle": "Chưa có bộ đề để chấm",
+  "@gradingEmptyTitle": {
+    "description": "Tiêu đề trạng thái rỗng tab Chấm bài"
+  },
+  "gradingEmptyMessage": "Trộn đề trong tab Bộ đề và in phiếu trả lời, rồi quay lại đây để chấm.",
+  "@gradingEmptyMessage": {
+    "description": "Hướng dẫn trạng thái rỗng tab Chấm bài"
+  },
+  "gradingEmptyAction": "Mở Bộ đề",
+  "@gradingEmptyAction": {
+    "description": "Nút trạng thái rỗng tab Chấm bài"
+  },
+  "scanSubtitle": "{variants} mã đề · {questions} câu",
+  "@scanSubtitle": {
+    "description": "Dòng phụ thanh trên màn camera",
+    "placeholders": {
+      "variants": {
+        "type": "int"
+      },
+      "questions": {
+        "type": "int"
+      }
+    }
+  },
+  "scanClose": "Đóng",
+  "@scanClose": {
+    "description": "Nhãn trợ năng nút đóng màn camera"
+  },
+  "scanTorchOn": "Bật đèn flash",
+  "@scanTorchOn": {
+    "description": "Nhãn nút bật đèn"
+  },
+  "scanTorchOff": "Tắt đèn flash",
+  "@scanTorchOff": {
+    "description": "Nhãn nút tắt đèn"
+  },
+  "scanTorchShort": "Bật đèn",
+  "@scanTorchShort": {
+    "description": "Nút bật đèn trong dòng trạng thái quá tối"
+  },
+  "scanManualCapture": "Chụp thủ công",
+  "@scanManualCapture": {
+    "description": "Nhãn trợ năng nút chụp"
+  },
+  "scanGradedCount": "Đã chấm: {count}",
+  "@scanGradedCount": {
+    "description": "Bộ đếm số bài đã chấm",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanHint": "Tự chấm khi thấy đủ 4 góc · giữ điện thoại song song mặt giấy",
+  "@scanHint": {
+    "description": "Gợi ý dưới màn camera"
+  },
+  "scanStatusNoSheet": "Đưa phiếu vào khung",
+  "@scanStatusNoSheet": {
+    "description": "Trạng thái: chưa thấy phiếu"
+  },
+  "scanStatusPartial": "Đưa cả phiếu vào khung",
+  "@scanStatusPartial": {
+    "description": "Trạng thái: thiếu marker góc"
+  },
+  "scanStatusTooFar": "Đưa máy lại gần phiếu",
+  "@scanStatusTooFar": {
+    "description": "Trạng thái: phiếu quá xa"
+  },
+  "scanStatusTooDark": "Quá tối, bật đèn flash?",
+  "@scanStatusTooDark": {
+    "description": "Trạng thái: quá tối"
+  },
+  "scanStatusBlurry": "Ảnh mờ, giữ máy yên để camera lấy nét",
+  "@scanStatusBlurry": {
+    "description": "Trạng thái: ảnh mờ"
+  },
+  "scanStatusHoldStill": "Giữ yên…",
+  "@scanStatusHoldStill": {
+    "description": "Trạng thái: đang rung hoặc đang chờ chụp"
+  },
+  "scanStatusNextSheet": "Đưa phiếu tiếp theo vào khung",
+  "@scanStatusNextSheet": {
+    "description": "Trạng thái: vừa chụp, chờ phiếu sau"
+  },
+  "scanStatusCapturing": "Đang chấm…",
+  "@scanStatusCapturing": {
+    "description": "Trạng thái: đang chụp và chấm"
+  },
+  "scanResultRead": "Đã đọc phiếu mã đề {code}",
+  "@scanResultRead": {
+    "description": "Kết quả phiếu vừa chụp",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scanCaptureFailed": "Không chụp được ảnh. Hãy thử lại.",
+  "@scanCaptureFailed": {
+    "description": "Lỗi khi chụp phiếu"
+  },
+  "scanStopTitle": "Dừng chấm?",
+  "@scanStopTitle": {
+    "description": "Tiêu đề hộp thoại rời màn camera"
+  },
+  "scanStopMessage": "Đã lưu {count} bài.",
+  "@scanStopMessage": {
+    "description": "Nội dung hộp thoại rời màn camera",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanStopConfirm": "Dừng",
+  "@scanStopConfirm": {
+    "description": "Nút dừng chấm"
+  },
+  "scanStopCancel": "Chấm tiếp",
+  "@scanStopCancel": {
+    "description": "Nút ở lại màn camera"
+  },
+  "scanPermissionTitle": "Cần quyền camera để chấm bài",
+  "@scanPermissionTitle": {
+    "description": "Tiêu đề khi chưa có quyền camera"
+  },
+  "scanPermissionMessage": "App chỉ dùng camera để đọc phiếu trả lời. Ảnh phiếu được lưu trên máy của bạn, không gửi đi đâu.",
+  "@scanPermissionMessage": {
+    "description": "Giải thích quyền camera"
+  },
+  "scanPermissionLater": "Để sau",
+  "@scanPermissionLater": {
+    "description": "Nút rời màn khi chưa có quyền"
+  },
+  "scanOpenSettings": "Mở Cài đặt",
+  "@scanOpenSettings": {
+    "description": "Nút mở Cài đặt hệ thống"
+  },
+  "scanUnavailableTitle": "Không mở được camera",
+  "@scanUnavailableTitle": {
+    "description": "Tiêu đề khi camera lỗi"
+  },
+  "scanUnavailableMessage": "Camera đang được ứng dụng khác dùng hoặc máy không có camera sau. Đóng ứng dụng đó rồi thử lại.",
+  "@scanUnavailableMessage": {
+    "description": "Giải thích khi camera lỗi"
+  },
+  "scanRetry": "Thử lại",
+  "@scanRetry": {
+    "description": "Nút mở lại camera"
+  },
+  "gradingLoadError": "Không đọc được danh sách bộ đề",
+  "@gradingLoadError": {
+    "description": "Lỗi tải danh sách chấm"
   }
 }

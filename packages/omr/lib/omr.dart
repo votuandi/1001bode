@@ -3,6 +3,8 @@ library;
 
 export 'src/aruco_detector.dart';
 export 'src/aruco_marker_bits.dart';
+export 'src/live/frame_analysis.dart';
+export 'src/live/live_scan_tracker.dart';
 export 'src/omr_base.dart';
 export 'src/scan/fill_classifier.dart';
 export 'src/scan/scan_image.dart';

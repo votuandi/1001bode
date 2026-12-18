@@ -481,12 +481,6 @@ abstract class AppLocalizations {
   /// **'Sắp có'**
   String get comingSoonTitle;
 
-  /// Mô tả màn hình tạm tab Chấm bài
-  ///
-  /// In vi, this message translates to:
-  /// **'Chấm phiếu trả lời bằng camera sẽ có ở bản cập nhật tới.'**
-  String get gradingComingSoonMessage;
-
   /// Nút huỷ trong hộp thoại
   ///
   /// In vi, this message translates to:
@@ -2981,6 +2975,270 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Trang {page}/{pages}'**
   String exportAnswerKeyFooter(int page, int pages);
+
+  /// Mục bảng thao tác bộ đề: mở camera chấm bài
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm bài'**
+  String get examSetActionGrade;
+
+  /// Nhãn thẻ bộ đề chấm gần nhất (C01)
+  ///
+  /// In vi, this message translates to:
+  /// **'TIẾP TỤC CHẤM'**
+  String get gradingContinueLabel;
+
+  /// Dòng phụ thẻ tiếp tục chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'{meta} · {variants} mã đề · {graded} bài đã chấm'**
+  String gradingHeroMeta(String meta, int variants, int graded);
+
+  /// Dòng phụ thẻ tiếp tục chấm khi bộ đề chưa có môn, lớp
+  ///
+  /// In vi, this message translates to:
+  /// **'{variants} mã đề · {graded} bài đã chấm'**
+  String gradingHeroMetaPlain(int variants, int graded);
+
+  /// Nút mở camera chấm bài
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở camera'**
+  String get gradingOpenCamera;
+
+  /// Tiêu đề danh sách bộ đề chấm được
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề đã trộn'**
+  String get gradingShuffledSets;
+
+  /// Dòng phụ một bộ đề trong danh sách chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'{meta} · {variants} mã'**
+  String gradingSetMeta(String meta, int variants);
+
+  /// Dòng phụ bộ đề chưa có môn, lớp
+  ///
+  /// In vi, this message translates to:
+  /// **'{variants} mã'**
+  String gradingSetMetaPlain(int variants);
+
+  /// Số bài đã chấm của bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} bài'**
+  String gradingSetGraded(int count);
+
+  /// Nhãn trợ năng nút camera của một bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm {title}'**
+  String gradingGradeSet(String title);
+
+  /// Ghi chú cuối danh sách chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề nháp không hiện ở đây. Trộn đề để bắt đầu chấm.'**
+  String get gradingDraftsHint;
+
+  /// Tiêu đề trạng thái rỗng tab Chấm bài
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bộ đề để chấm'**
+  String get gradingEmptyTitle;
+
+  /// Hướng dẫn trạng thái rỗng tab Chấm bài
+  ///
+  /// In vi, this message translates to:
+  /// **'Trộn đề trong tab Bộ đề và in phiếu trả lời, rồi quay lại đây để chấm.'**
+  String get gradingEmptyMessage;
+
+  /// Nút trạng thái rỗng tab Chấm bài
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở Bộ đề'**
+  String get gradingEmptyAction;
+
+  /// Dòng phụ thanh trên màn camera
+  ///
+  /// In vi, this message translates to:
+  /// **'{variants} mã đề · {questions} câu'**
+  String scanSubtitle(int variants, int questions);
+
+  /// Nhãn trợ năng nút đóng màn camera
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng'**
+  String get scanClose;
+
+  /// Nhãn nút bật đèn
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật đèn flash'**
+  String get scanTorchOn;
+
+  /// Nhãn nút tắt đèn
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt đèn flash'**
+  String get scanTorchOff;
+
+  /// Nút bật đèn trong dòng trạng thái quá tối
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật đèn'**
+  String get scanTorchShort;
+
+  /// Nhãn trợ năng nút chụp
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp thủ công'**
+  String get scanManualCapture;
+
+  /// Bộ đếm số bài đã chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chấm: {count}'**
+  String scanGradedCount(int count);
+
+  /// Gợi ý dưới màn camera
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự chấm khi thấy đủ 4 góc · giữ điện thoại song song mặt giấy'**
+  String get scanHint;
+
+  /// Trạng thái: chưa thấy phiếu
+  ///
+  /// In vi, this message translates to:
+  /// **'Đưa phiếu vào khung'**
+  String get scanStatusNoSheet;
+
+  /// Trạng thái: thiếu marker góc
+  ///
+  /// In vi, this message translates to:
+  /// **'Đưa cả phiếu vào khung'**
+  String get scanStatusPartial;
+
+  /// Trạng thái: phiếu quá xa
+  ///
+  /// In vi, this message translates to:
+  /// **'Đưa máy lại gần phiếu'**
+  String get scanStatusTooFar;
+
+  /// Trạng thái: quá tối
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá tối, bật đèn flash?'**
+  String get scanStatusTooDark;
+
+  /// Trạng thái: ảnh mờ
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh mờ, giữ máy yên để camera lấy nét'**
+  String get scanStatusBlurry;
+
+  /// Trạng thái: đang rung hoặc đang chờ chụp
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ yên…'**
+  String get scanStatusHoldStill;
+
+  /// Trạng thái: vừa chụp, chờ phiếu sau
+  ///
+  /// In vi, this message translates to:
+  /// **'Đưa phiếu tiếp theo vào khung'**
+  String get scanStatusNextSheet;
+
+  /// Trạng thái: đang chụp và chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chấm…'**
+  String get scanStatusCapturing;
+
+  /// Kết quả phiếu vừa chụp
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đọc phiếu mã đề {code}'**
+  String scanResultRead(String code);
+
+  /// Lỗi khi chụp phiếu
+  ///
+  /// In vi, this message translates to:
+  /// **'Không chụp được ảnh. Hãy thử lại.'**
+  String get scanCaptureFailed;
+
+  /// Tiêu đề hộp thoại rời màn camera
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng chấm?'**
+  String get scanStopTitle;
+
+  /// Nội dung hộp thoại rời màn camera
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu {count} bài.'**
+  String scanStopMessage(int count);
+
+  /// Nút dừng chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng'**
+  String get scanStopConfirm;
+
+  /// Nút ở lại màn camera
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm tiếp'**
+  String get scanStopCancel;
+
+  /// Tiêu đề khi chưa có quyền camera
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần quyền camera để chấm bài'**
+  String get scanPermissionTitle;
+
+  /// Giải thích quyền camera
+  ///
+  /// In vi, this message translates to:
+  /// **'App chỉ dùng camera để đọc phiếu trả lời. Ảnh phiếu được lưu trên máy của bạn, không gửi đi đâu.'**
+  String get scanPermissionMessage;
+
+  /// Nút rời màn khi chưa có quyền
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get scanPermissionLater;
+
+  /// Nút mở Cài đặt hệ thống
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở Cài đặt'**
+  String get scanOpenSettings;
+
+  /// Tiêu đề khi camera lỗi
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được camera'**
+  String get scanUnavailableTitle;
+
+  /// Giải thích khi camera lỗi
+  ///
+  /// In vi, this message translates to:
+  /// **'Camera đang được ứng dụng khác dùng hoặc máy không có camera sau. Đóng ứng dụng đó rồi thử lại.'**
+  String get scanUnavailableMessage;
+
+  /// Nút mở lại camera
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get scanRetry;
+
+  /// Lỗi tải danh sách chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được danh sách bộ đề'**
+  String get gradingLoadError;
 }
 
 class _AppLocalizationsDelegate

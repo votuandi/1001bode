@@ -9,6 +9,7 @@ import '../sheet_layout/sheet_layout.dart';
 import '../sheet_qr_payload.dart';
 import 'fill_classifier.dart';
 import 'scan_result.dart';
+import 'sharpness.dart';
 
 /// Tham số xử lý ảnh của bộ chấm. Không chứa toạ độ phiếu (toạ độ chỉ đến từ
 /// [SheetLayout]) và không chứa ngưỡng tô (ngưỡng tô là Otsu theo từng phiếu).
@@ -28,7 +29,7 @@ abstract final class ScanTuning {
   static const double maxReprojectionErrorMm = 1.5;
 
   /// Độ nét tối thiểu đo trên vùng marker của ảnh đã nắn (độ lệch chuẩn
-  /// Laplacian chia độ lệch chuẩn độ sáng, xem [_sharpness]).
+  /// Laplacian chia độ lệch chuẩn độ sáng, xem [sharpnessOf]).
   static const double minMarkerSharpness = 0.25;
 
   /// Độ nét tối thiểu của cả ảnh (thu về [blurProbeMaxSide]) khi thiếu
@@ -385,21 +386,6 @@ double _perimeter(DetectedMarker m) {
   return ((h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w);
 }
 
-/// Độ nét: độ lệch chuẩn Laplacian chia độ lệch chuẩn độ sáng. Chia cho độ
-/// tương phản để ảnh tối hay nhạt không bị coi là mờ. Vùng phẳng (không có
-/// nội dung) không đánh giá được độ nét: trả về vô cực để không bị coi là mờ.
-double _sharpness(cv.Mat region) {
-  final lap = cv.laplacian(region, cv.MatType.CV_64F, ksize: 3);
-  try {
-    final (_, lapStd) = cv.meanStdDev(lap);
-    final (_, std) = cv.meanStdDev(region);
-    if (std.val1 < 1) return double.infinity;
-    return lapStd.val1 / std.val1;
-  } finally {
-    lap.dispose();
-  }
-}
-
 double _markerSharpness(cv.Mat warped, SheetLayout layout) {
   const ppm = ScanTuning.pxPerMm;
   final values = <double>[];
@@ -413,7 +399,7 @@ double _markerSharpness(cv.Mat warped, SheetLayout layout) {
     );
     final region = warped.region(rect);
     try {
-      values.add(_sharpness(region));
+      values.add(sharpnessOf(region));
     } finally {
       region.dispose();
     }
@@ -423,20 +409,8 @@ double _markerSharpness(cv.Mat warped, SheetLayout layout) {
   return (values[1] + values[2]) / 2;
 }
 
-double _imageSharpness(cv.Mat gray) {
-  final longSide = math.max(gray.cols, gray.rows);
-  final s = ScanTuning.blurProbeMaxSide / longSide;
-  if (s >= 1) return _sharpness(gray);
-  final small = cv.resize(gray, (
-    (gray.cols * s).round(),
-    (gray.rows * s).round(),
-  ), interpolation: cv.INTER_AREA);
-  try {
-    return _sharpness(small);
-  } finally {
-    small.dispose();
-  }
-}
+double _imageSharpness(cv.Mat gray) =>
+    imageSharpness(gray, ScanTuning.blurProbeMaxSide);
 
 String _decodeQr(cv.Mat warped, MmRect qr, List<cv.Mat> owned) {
   const ppm = ScanTuning.pxPerMm;
