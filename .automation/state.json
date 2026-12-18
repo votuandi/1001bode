@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 244,
+  "generation": 245,
   "active": {
     "run_id": "d7b8e233-9e9c-4e64-b2c5-c90e0b02abf4",
     "task": {
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "fc705b42-847c-4874-ae6a-5145e1e4303e",
-      "expires_at": 1797562924.4286427
+      "expires_at": 1797563278.9110005
     },
-    "updated_at": 1797561124.428642,
+    "updated_at": 1797561478.910999,
     "unresolved_failures": [],
     "next_action": "Chủ dự án ổn định kết nối adb WSL↔Windows (relay bode-dev ngắt transport emulator-5554 khi DDS nối VM service), rồi worker chạy lại android-integration trên e8a2f03. Riêng exam_set_list_test (US-09-AC3, watchPerformance) cần --no-dds: không có cờ này test lỗi 'Failed to connect to VM Service ... try --no-dds' kể cả khi relay ổn; cần PR công cụ cho android.py hoặc sửa test.",
     "plan": {
