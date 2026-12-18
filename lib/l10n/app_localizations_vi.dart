@@ -1562,4 +1562,43 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get examSetFieldExamPeriodHint => 'Ví dụ: Kiểm tra giữa kỳ I';
+
+  @override
+  String examPaperQuestionLabel(int number) {
+    return 'Câu $number.';
+  }
+
+  @override
+  String examPaperPageCount(int count) {
+    return '(Đề có $count trang)';
+  }
+
+  @override
+  String examPaperFooter(int code, int page, int pages) {
+    return 'Mã đề $code – Trang $page/$pages';
+  }
+
+  @override
+  String get examPaperEnd => '----- HẾT -----';
+
+  @override
+  String get examPdfOpen => 'Xem PDF';
+
+  @override
+  String get examPdfFontSize => 'Cỡ chữ';
+
+  @override
+  String examPdfFontSizeValue(int size) {
+    return '$size pt';
+  }
+
+  @override
+  String get examPdfBuilding => 'Đang tạo PDF…';
+
+  @override
+  String get examPdfFailed => 'Không tạo được PDF đề';
+
+  @override
+  String get examPdfFailedMessage =>
+      'Có ảnh minh hoạ không mở được hoặc dữ liệu đề bị lỗi. Hãy quay lại rồi thử lại.';
 }

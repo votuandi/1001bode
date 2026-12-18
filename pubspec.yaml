@@ -98,6 +98,10 @@ flutter:
     - assets/fonts/BeVietnamPro-Regular.ttf
     - assets/fonts/BeVietnamPro-SemiBold.ttf
     - assets/fonts/BeVietnamPro-OFL.txt
+    # Noto Sans Math (SIL OFL 1.1, github.com/google/fonts ofl/notosansmath):
+    # font dự phòng trong PDF đề cho ký hiệu Be Vietnam Pro không có (US-20).
+    - assets/fonts/NotoSansMath-Regular.ttf
+    - assets/fonts/NotoSansMath-OFL.txt
 
   # Font giao diện (US-07): đủ 4 weight 400/500/600/700 của tokens.json.
   # Medium và Bold lấy từ github.com/bettergui/BeVietnamPro (fonts/ttf,

@@ -2414,5 +2414,49 @@
   "examSetFieldExamPeriodHint": "Ví dụ: Kiểm tra giữa kỳ I",
   "@examSetFieldExamPeriodHint": {
     "description": "Gợi ý ô kỳ kiểm tra (S03)"
+  },
+  "examPaperQuestionLabel": "Câu {number}.",
+  "@examPaperQuestionLabel": {
+    "description": "Số câu in đậm đầu mỗi câu trên đề thi (PDF)",
+    "placeholders": {"number": {"type": "int"}}
+  },
+  "examPaperPageCount": "(Đề có {count} trang)",
+  "@examPaperPageCount": {
+    "description": "Dòng số trang dưới cột phải đầu đề thi (PDF)",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "examPaperFooter": "Mã đề {code} – Trang {page}/{pages}",
+  "@examPaperFooter": {
+    "description": "Chân mỗi trang đề thi (PDF)",
+    "placeholders": {"code": {"type": "int"}, "page": {"type": "int"}, "pages": {"type": "int"}}
+  },
+  "examPaperEnd": "----- HẾT -----",
+  "@examPaperEnd": {
+    "description": "Dòng cuối đề thi (PDF)"
+  },
+  "examPdfOpen": "Xem PDF",
+  "@examPdfOpen": {
+    "description": "Nút mở PDF đề của mã đề ở màn xem trước mã đề (S10)"
+  },
+  "examPdfFontSize": "Cỡ chữ",
+  "@examPdfFontSize": {
+    "description": "Nhãn bộ chọn cỡ chữ của đề ở màn xem PDF"
+  },
+  "examPdfFontSizeValue": "{size} pt",
+  "@examPdfFontSizeValue": {
+    "description": "Một lựa chọn cỡ chữ của đề (11/12/13)",
+    "placeholders": {"size": {"type": "int"}}
+  },
+  "examPdfBuilding": "Đang tạo PDF…",
+  "@examPdfBuilding": {
+    "description": "Trạng thái đang dựng PDF đề"
+  },
+  "examPdfFailed": "Không tạo được PDF đề",
+  "@examPdfFailed": {
+    "description": "Tiêu đề lỗi khi dựng PDF đề thất bại"
+  },
+  "examPdfFailedMessage": "Có ảnh minh hoạ không mở được hoặc dữ liệu đề bị lỗi. Hãy quay lại rồi thử lại.",
+  "@examPdfFailedMessage": {
+    "description": "Giải thích lỗi dựng PDF đề"
   }
 }

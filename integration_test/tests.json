@@ -75,5 +75,13 @@
     "lib/features/question_list/",
     "lib/features/exam_set/exam_set_actions_sheet.dart",
     "lib/ui/"
+  ],
+  "exam_paper_pdf_test.dart": [
+    "assets/fonts/",
+    "lib/core/pdf/exam_paper_pdf.dart",
+    "lib/features/pdf/",
+    "lib/features/variant/variant_preview_screen.dart",
+    "lib/domain/exam_header.dart",
+    "lib/domain/variant_preview.dart"
   ]
 }
