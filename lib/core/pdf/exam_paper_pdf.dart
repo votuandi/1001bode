@@ -175,38 +175,50 @@ Future<Uint8List> buildExamPaperPdf(
   ExamPaperFonts fonts, {
   @visibleForTesting bool compress = true,
 }) async {
-  final regular = pw.Font.ttf(fonts.regular);
-  final bold = pw.Font.ttf(fonts.bold);
-  final math = pw.Font.ttf(fonts.math);
+  final doc = pw.Document(compress: compress);
+  addExamPaper(doc, paper, ExamPaperPdfFonts.of(fonts));
+  return doc.save();
+}
+
+/// [ExamPaperFonts] parsed once, so several papers in one document (US-21)
+/// embed each font a single time.
+class ExamPaperPdfFonts {
+  ExamPaperPdfFonts.of(ExamPaperFonts fonts)
+    : regular = pw.Font.ttf(fonts.regular),
+      bold = pw.Font.ttf(fonts.bold),
+      math = pw.Font.ttf(fonts.math);
+
+  final pw.Font regular;
+  final pw.Font bold;
+  final pw.Font math;
+}
+
+/// Lays [paper] out at the end of [doc] and returns how many pages it took.
+int addExamPaper(pw.Document doc, ExamPaper paper, ExamPaperPdfFonts fonts) {
   final images = _Images(paper);
+  pw.MultiPage page(int pages, {int firstPage = 0}) => _examPaperPage(
+    paper: paper,
+    regular: fonts.regular,
+    bold: fonts.bold,
+    math: fonts.math,
+    images: images,
+    pages: pages,
+    firstPage: firstPage,
+  );
 
-  pw.Document layout(int pages) {
-    final doc = pw.Document(compress: compress);
-    doc.addPage(
-      _examPaperPage(
-        paper: paper,
-        regular: regular,
-        bold: bold,
-        math: math,
-        images: images,
-        pages: pages,
-      ),
-    );
-    return doc;
-  }
-
-  // "(Đề có N trang)" sits on page 1, so the count is learnt from a first
-  // layout. Its digits barely change the header, so a second layout keeps
+  // "(Đề có N trang)" sits on page 1, so the count is learnt from trial
+  // layouts. Its digits barely change the header, so a second layout keeps
   // the count; a third is there just in case.
   var pages = 1;
-  var doc = layout(pages);
-  for (var i = 0; i < 3; i++) {
-    final counted = doc.document.pdfPageList.pages.length;
+  for (var i = 0; i < 4; i++) {
+    final trial = pw.Document()..addPage(page(pages));
+    final counted = trial.document.pdfPageList.pages.length;
     if (counted == pages) break;
     pages = counted;
-    doc = layout(pages);
   }
-  return doc.save();
+  final before = doc.document.pdfPageList.pages.length;
+  doc.addPage(page(pages, firstPage: before));
+  return doc.document.pdfPageList.pages.length - before;
 }
 
 /// Pictures decoded once and reused by every layout pass.
@@ -235,6 +247,7 @@ pw.MultiPage _examPaperPage({
   required pw.Font math,
   required _Images images,
   required int pages,
+  int firstPage = 0,
 }) => pw.MultiPage(
   pageTheme: pw.PageTheme(
     pageFormat: PdfPageFormat.a4,
@@ -261,7 +274,9 @@ pw.MultiPage _examPaperPage({
         ),
   ),
   maxPages: 200,
-  footer: (context) => _footer(paper, context.pageNumber, pages),
+  // Page numbers count from the start of the document; a paper added after
+  // others (US-21) numbers its own pages from 1.
+  footer: (context) => _footer(paper, context.pageNumber - firstPage, pages),
   build: (context) => _ExamPaperBody(
     paper: paper,
     regular: regular,
