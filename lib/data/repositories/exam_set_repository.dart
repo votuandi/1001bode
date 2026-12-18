@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../domain/exam_set.dart';
 import '../../domain/question.dart';
+import '../../domain/question_draft.dart';
 import '../../domain/scoring.dart';
 import '../../domain/submission.dart';
 import '../../domain/variant.dart';
@@ -440,6 +441,48 @@ class ExamSetRepository {
     return question;
   });
 
+  /// Appends [questions] after the last one, in their order, all or none
+  /// (US-15: "Dán nhiều câu").
+  ///
+  /// [questionCount], when given, first raises the planned "Số câu" of the
+  /// set: the teacher chose to grow the set rather than add only what fits.
+  /// Throws [StateError] when the set is gone or locked, or the questions do
+  /// not fit the planned count; [ArgumentError] when [questionCount] is below
+  /// what the set would then hold.
+  Future<void> addQuestions(
+    String examSetId,
+    List<QuestionDraft> questions, {
+    int? questionCount,
+  }) => _db.transaction(() async {
+    var examSet = await _editableSet(examSetId);
+    final written = await _written(examSetId);
+    final total = written + questions.length;
+    if (questionCount != null) {
+      if (questionCount < total) {
+        throw ArgumentError.value(
+          questionCount,
+          'questionCount',
+          'must hold the $total questions',
+        );
+      }
+      examSet = examSet.copyWith(questionCount: questionCount);
+      await updateExamSet(examSet);
+    }
+    final planned = examSet.questionCount;
+    if (planned != null && total > planned) {
+      throw StateError(
+        'Exam set $examSetId has room for ${planned - written} questions',
+      );
+    }
+    for (final question in questions) {
+      await addQuestion(
+        examSetId,
+        content: question.content,
+        options: question.toOptionDrafts(),
+      );
+    }
+  });
+
   /// Saves [question]'s fields and replaces its options with [options].
   /// Illustrations replaced or removed by the change are deleted.
   ///
@@ -604,18 +647,22 @@ class ExamSetRepository {
   /// Number of questions of [examSet]; throws [StateError] when it already
   /// has its planned count (US-13-AC2).
   Future<int> _ensureRoom(ExamSet examSet) async {
-    final count = _db.questions.id.count();
-    final written =
-        await (_db.selectOnly(_db.questions)
-              ..addColumns([count])
-              ..where(_db.questions.examSetId.equals(examSet.id)))
-            .map((row) => row.read(count)!)
-            .getSingle();
+    final written = await _written(examSet.id);
     final planned = examSet.questionCount;
     if (planned != null && written >= planned) {
       throw StateError('Exam set ${examSet.id} already has $planned questions');
     }
     return written;
+  }
+
+  /// Number of questions written in [examSetId].
+  Future<int> _written(String examSetId) {
+    final count = _db.questions.id.count();
+    return (_db.selectOnly(_db.questions)
+          ..addColumns([count])
+          ..where(_db.questions.examSetId.equals(examSetId)))
+        .map((row) => row.read(count)!)
+        .getSingle();
   }
 
   /// Adds [by] to the position of every question of [examSetId] at or after

@@ -67,5 +67,13 @@
     "lib/features/question_list/",
     "lib/features/question_editor/",
     "lib/ui/"
+  ],
+  "paste_questions_test.dart": [
+    "lib/data/",
+    "lib/domain/",
+    "lib/features/paste_questions/",
+    "lib/features/question_list/",
+    "lib/features/exam_set/exam_set_actions_sheet.dart",
+    "lib/ui/"
   ]
 }

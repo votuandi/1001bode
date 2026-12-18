@@ -1068,4 +1068,161 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get questionEditorLockHintDismiss => 'Bỏ qua';
+
+  @override
+  String get examSetActionPaste => 'Dán nhiều câu';
+
+  @override
+  String get pasteTitle => 'Dán nhiều câu';
+
+  @override
+  String get pasteSyntaxTitle => 'Cách viết để app tự nhận câu';
+
+  @override
+  String get pasteSyntaxExample =>
+      'Câu 1. Nội dung câu hỏi\nA. Đáp án A\n*B. Đáp án đúng có dấu *\nC. Đáp án C\nD. Đáp án D';
+
+  @override
+  String get pasteSyntaxAnswerLine =>
+      'Hoặc thêm dòng “Đáp án: B” ngay sau câu.';
+
+  @override
+  String get pasteShowFullExample => 'Xem ví dụ đầy đủ';
+
+  @override
+  String get pasteFullExampleTitle => 'Ví dụ đầy đủ';
+
+  @override
+  String get pasteFullExample =>
+      'Câu 1. Tập xác định của hàm số y = √(x − 1) là:\nA. (−∞; 1]\n*B. [1; +∞)\nC. (1; +∞)\nD. ℝ\n\nCâu 2: Cho các mệnh đề sau:\n(1) 2 là số nguyên tố.\n(2) 9 là số chính phương.\nSố mệnh đề đúng là:\nA) 0\nB) 1\nC) 2\nD) 3\nĐáp án: C\n\n3. Số tập con của một tập có 3 phần tử là:\na. 3    b. 6    *c. 8    d. 9';
+
+  @override
+  String get pasteFullExampleNotes =>
+      'Đầu câu viết “Câu 1.”, “Câu 1:”, “1.” hoặc “1)”. Đầu đáp án viết “A.”, “A)” hoặc “a.”; nhiều đáp án trên một dòng thì cách nhau bằng phím Tab. Câu hỏi được giữ nguyên xuống dòng. Câu không có đáp án đúng sẽ bị báo lỗi để bạn chọn.';
+
+  @override
+  String get pasteFieldLabel => 'Nội dung đã dán';
+
+  @override
+  String pasteFieldLabelCount(int count) {
+    return 'Nội dung đã dán · $count câu';
+  }
+
+  @override
+  String get pasteFieldHint => 'Dán câu hỏi copy từ Word hoặc Zalo vào đây';
+
+  @override
+  String get pasteAnalyze => 'Phân tích';
+
+  @override
+  String get pasteNothingFound =>
+      'Không tìm thấy câu nào. Mỗi câu bắt đầu bằng “Câu 1.” và có các dòng “A.” đến “D.”.';
+
+  @override
+  String get pastePreviewTitle => 'Xem trước';
+
+  @override
+  String pastePreviewFound(int count) {
+    return 'Tìm thấy $count câu';
+  }
+
+  @override
+  String pasteValidCount(int count) {
+    return '$count hợp lệ';
+  }
+
+  @override
+  String pasteErrorCount(int count) {
+    return '$count lỗi';
+  }
+
+  @override
+  String pasteQuestionNumber(int number) {
+    return 'Câu $number';
+  }
+
+  @override
+  String get pasteValid => 'Hợp lệ';
+
+  @override
+  String get pasteFixHint =>
+      'Sửa ngay tại đây. Chạm chữ cái để chọn đáp án đúng.';
+
+  @override
+  String get pasteContentHint => 'Nhập nội dung câu hỏi';
+
+  @override
+  String get pasteProblemMissingContent => 'Thiếu nội dung câu hỏi';
+
+  @override
+  String pasteProblemMissingOption(String letter) {
+    return 'Thiếu đáp án $letter';
+  }
+
+  @override
+  String get pasteProblemMissingCorrect => 'Chưa có đáp án đúng';
+
+  @override
+  String get pasteProblemMultipleCorrect => 'Nhiều đáp án có dấu *';
+
+  @override
+  String get pasteProblemConflictingAnswer =>
+      'Dấu * và dòng “Đáp án” không khớp';
+
+  @override
+  String pasteProblemDuplicateOption(String letter) {
+    return 'Có hai đáp án $letter, đã giữ dòng đầu';
+  }
+
+  @override
+  String pasteProblemExtraOption(String letter) {
+    return 'Có đáp án $letter, chỉ nhận A đến D';
+  }
+
+  @override
+  String pasteAddAll(int count) {
+    return 'Thêm $count câu';
+  }
+
+  @override
+  String pasteAddValid(int count) {
+    return 'Thêm $count câu hợp lệ';
+  }
+
+  @override
+  String pasteAdded(int count) {
+    return 'Đã thêm $count câu';
+  }
+
+  @override
+  String get pasteNoRoomTitle => 'Bộ đề không đủ chỗ';
+
+  @override
+  String pasteNoRoomMessage(int room, int total) {
+    return 'Bộ đề còn $room chỗ. Chỉ thêm $room câu đầu, hay tăng số câu của bộ đề lên $total?';
+  }
+
+  @override
+  String pasteFullMessage(int planned, int total) {
+    return 'Bộ đề đã đủ $planned câu. Tăng số câu của bộ đề lên $total để thêm?';
+  }
+
+  @override
+  String pasteAddFirst(int room) {
+    return 'Thêm $room câu đầu';
+  }
+
+  @override
+  String pasteGrow(int total) {
+    return 'Tăng lên $total câu';
+  }
+
+  @override
+  String get pasteDiscardTitle => 'Bỏ nội dung đã dán?';
+
+  @override
+  String get pasteDiscardMessage => 'Các câu chưa được thêm vào bộ đề.';
+
+  @override
+  String get pasteDiscard => 'Bỏ';
 }
