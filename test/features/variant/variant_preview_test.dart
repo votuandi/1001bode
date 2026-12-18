@@ -234,10 +234,26 @@ void main() {
       expect(find.byKey(ValueKey('variant-$code')), findsOneWidget);
     }
     expect(find.text('Bộ đề đã khoá sau khi trộn.'), findsNothing);
-    expect(
-      find.textContaining(RegExp(r'^Hai mã giống nhau nhiều nhất: \d{3} và')),
-      findsOneWidget,
+    // "Xuất PDF" (US-21) sits above the cards; the summary is under them.
+    final summary = find.textContaining(
+      RegExp(r'^Hai mã giống nhau nhiều nhất: \d{3} và'),
     );
+    await tester.scrollUntilVisible(
+      summary,
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('variantListBody')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(summary, findsOneWidget);
+    await tester.drag(
+      find.byKey(const Key('variantListBody')),
+      const Offset(0, 1000),
+    );
+    await settle(tester);
 
     await tester.tap(find.byKey(const ValueKey('variant-103')));
     await settle(tester);

@@ -40,11 +40,13 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
   List<SavedPdf>? _files;
   var _failed = false;
   var _busy = false;
-  late final ExportFileStore _store = ref.read(exportFileStoreProvider);
+  late final ExportFileStore _store;
 
   @override
   void initState() {
     super.initState();
+    // Kept for dispose, where ref may no longer be read.
+    _store = ref.read(exportFileStoreProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_run()));
   }
 
