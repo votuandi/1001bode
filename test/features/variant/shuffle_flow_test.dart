@@ -9,6 +9,7 @@ import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/domain/question.dart';
 import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/domain/variant_plan.dart';
+import 'package:bode1001/features/variant/shuffle_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -308,5 +309,23 @@ void main() {
 
     await _enter(tester, 'shuffleStartCode', '201');
     expect(find.text('Sẽ tạo: 201, 202, 203, 204'), findsOneWidget);
+  });
+
+  testWidgets('the sheet fits a 320 dp phone at text scale 2.0', (
+    tester,
+  ) async {
+    await loadAppFonts();
+    setPhone(tester, logicalSize: const Size(320, 640), textScale: 2);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    final set = await h.seed(tester);
+    await h.open(tester, set.id);
+    await _tapKey(tester, 'questionListShuffle');
+
+    expect(tester.takeException(), isNull);
+    expectNoClippedText(tester, within: find.byType(ShuffleSheet));
+    await tester.ensureVisible(find.byKey(const Key('shuffleCreate')));
+    await settle(tester);
+    expect(find.text('Tạo 4 mã đề'), findsOneWidget);
   });
 }
