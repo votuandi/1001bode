@@ -900,4 +900,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get illustrationLater => 'Để sau';
+
+  @override
+  String get illustrationCropTitle => 'Cắt ảnh';
+
+  @override
+  String get illustrationCropDone => 'Xong';
 }

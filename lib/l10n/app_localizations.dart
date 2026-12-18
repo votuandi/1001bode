@@ -1595,6 +1595,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Để sau'**
   String get illustrationLater;
+
+  /// Tiêu đề màn cắt ảnh minh hoạ sau khi chụp hoặc chọn ảnh
+  ///
+  /// In vi, this message translates to:
+  /// **'Cắt ảnh'**
+  String get illustrationCropTitle;
+
+  /// Nút lưu ảnh đã cắt trên màn cắt ảnh (iOS)
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong'**
+  String get illustrationCropDone;
 }
 
 class _AppLocalizationsDelegate

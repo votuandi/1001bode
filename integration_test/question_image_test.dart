@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:bode1001/app/app.dart';
 import 'package:bode1001/app/router.dart';
 import 'package:bode1001/core/images/illustration_codec.dart';
+import 'package:bode1001/core/images/illustration_cropper.dart';
 import 'package:bode1001/core/images/illustration_picker.dart';
 import 'package:bode1001/data/database.dart';
 import 'package:bode1001/data/providers.dart';
@@ -26,6 +27,26 @@ class _PhotoPicker implements IllustrationPicker {
 
   @override
   Future<void> openSettings() async {}
+}
+
+/// Stands in for the native crop screen (uCrop cannot be tapped from a
+/// Flutter test): keeps the left half of the picture, as "Xong" would.
+class _HalfCropper implements IllustrationCropper {
+  final opened = <IllustrationCropStyle>[];
+
+  @override
+  Future<Uint8List?> crop(Uint8List bytes, IllustrationCropStyle style) async {
+    opened.add(style);
+    final image = img.decodeImage(bytes)!;
+    final half = img.copyCrop(
+      image,
+      x: 0,
+      y: 0,
+      width: image.width ~/ 2,
+      height: image.height,
+    );
+    return img.encodePng(half, level: 1);
+  }
 }
 
 Uint8List _bigPhoto() {
@@ -64,6 +85,7 @@ void main() {
   testWidgets('US-12: a picked photo is stored compressed in the app folder; '
       'its file goes with the question and with the set', (tester) async {
     final photo = _bigPhoto();
+    final cropper = _HalfCropper();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -78,6 +100,7 @@ void main() {
             return db;
           }),
           illustrationPickerProvider.overrideWithValue(_PhotoPicker(photo)),
+          illustrationCropperProvider.overrideWithValue(cropper),
         ],
         child: const BodeApp(),
       ),
@@ -129,7 +152,11 @@ void main() {
       expect(bytes.length, lessThanOrEqualTo(maxIllustrationBytes));
       final stored = img.decodeJpg(bytes)!;
       expect(math.max(stored.width, stored.height), lessThanOrEqualTo(1600));
+      // The cropped picture (1200 × 1800) is what is stored.
+      expect(stored.width / stored.height, closeTo(1200 / 1800, 0.01));
     }
+    expect(cropper.opened, hasLength(2));
+    expect(cropper.opened.first.title, 'Cắt ảnh');
 
     // Leave the editor before deleting under it.
     container.read(appRouterProvider).pop();
