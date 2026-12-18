@@ -336,6 +336,8 @@ class ExamSetRepository {
             lockOptionOrder: q.lockOptionOrder,
             groupId: q.groupId,
             sourceBankId: q.sourceBankId,
+            keepPosition: q.keepPosition,
+            optionLockHintDone: q.optionLockHintDone,
           );
           await _db
               .into(_db.questions)
@@ -405,6 +407,8 @@ class ExamSetRepository {
     required List<OptionDraft> options,
     String? imagePath,
     bool lockOptionOrder = false,
+    bool keepPosition = false,
+    bool optionLockHintDone = false,
     String? groupId,
     QuestionType type = QuestionType.mcq4,
     String? sourceBankId,
@@ -427,6 +431,8 @@ class ExamSetRepository {
       lockOptionOrder: lockOptionOrder,
       groupId: groupId,
       sourceBankId: sourceBankId,
+      keepPosition: keepPosition,
+      optionLockHintDone: optionLockHintDone,
     );
     await _db.into(_db.questions).insert(_questionCompanion(question));
     await _insertOptions(question.id, options);
@@ -463,6 +469,8 @@ class ExamSetRepository {
               imagePath: Value(question.imagePath),
               lockOptionOrder: Value(question.lockOptionOrder),
               groupId: Value(question.groupId),
+              keepPosition: Value(question.keepPosition),
+              optionLockHintDone: Value(question.optionLockHintDone),
             ),
           );
       if (updated == 0) {
@@ -529,6 +537,8 @@ class ExamSetRepository {
                   lockOptionOrder: q.lockOptionOrder,
                   groupId: q.groupId,
                   sourceBankId: q.sourceBankId,
+                  keepPosition: q.keepPosition,
+                  optionLockHintDone: q.optionLockHintDone,
                 ),
               ),
             );
@@ -705,6 +715,8 @@ class ExamSetRepository {
         lockOptionOrder: Value(q.lockOptionOrder),
         groupId: Value(q.groupId),
         sourceBankId: Value(q.sourceBankId),
+        keepPosition: Value(q.keepPosition),
+        optionLockHintDone: Value(q.optionLockHintDone),
       );
 
   static AnswerOptionsCompanion _optionCompanion(AnswerOption o) =>

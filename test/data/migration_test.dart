@@ -17,18 +17,18 @@ void main() {
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
   group('US-08-AC3 migration from an empty database', () {
-    test('schemaVersion is 3', () {
+    test('schemaVersion is 4', () {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      expect(db.schemaVersion, 3);
+      expect(db.schemaVersion, 4);
     });
 
-    test('an empty database migrates to exactly the frozen v3 schema', () async {
+    test('an empty database migrates to exactly the frozen v4 schema', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       // Opens the empty database (runs onCreate), then compares every table,
-      // index and constraint with test/data/drift_schemas/drift_schema_v3.json.
-      await verifier.migrateAndValidate(db, 3);
+      // index and constraint with test/data/drift_schemas/drift_schema_v4.json.
+      await verifier.migrateAndValidate(db, 4);
     });
 
     test('the code schema matches what onCreate built', () async {
@@ -54,10 +54,10 @@ void main() {
     final version = await second
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.data.values.single, 3);
+    expect(version.data.values.single, 4);
   });
 
-  group('US-45-AC1 migration v1 → v3 on a database with data', () {
+  group('US-45-AC1 migration v1 → v4 on a database with data', () {
     Future<AppDatabase> migratedV1WithData() async {
       final schema = await verifier.schemaAt(1);
       final raw = schema.rawDatabase;
@@ -87,11 +87,11 @@ void main() {
         "'000001', '[[0.9,0.1,0.0,0.0]]', 10, 1, 'auto', 1765000000)",
       );
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 3);
+      await verifier.migrateAndValidate(db, 4);
       return db;
     }
 
-    test('the upgraded schema equals the frozen v3 schema', () async {
+    test('the upgraded schema equals the frozen v4 schema', () async {
       final db = await migratedV1WithData();
       addTearDown(db.close);
       await db.validateDatabaseSchema();
@@ -133,7 +133,7 @@ void main() {
     });
   });
 
-  group('US-09 migration v2 → v3 on a database with data', () {
+  group('US-09 migration v2 → v4 on a database with data', () {
     Future<AppDatabase> migratedV2WithData() async {
       final schema = await verifier.schemaAt(2);
       final raw = schema.rawDatabase;
@@ -170,11 +170,11 @@ void main() {
         "INSERT INTO exam_set_tag (exam_set_id, tag_id) VALUES ('e1', 't1')",
       );
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 3);
+      await verifier.migrateAndValidate(db, 4);
       return db;
     }
 
-    test('the upgraded schema equals the frozen v3 schema', () async {
+    test('the upgraded schema equals the frozen v4 schema', () async {
       final db = await migratedV2WithData();
       addTearDown(db.close);
       await db.validateDatabaseSchema();
@@ -206,5 +206,36 @@ void main() {
           .getSingle();
       expect(tags.read<int>('c'), 1);
     });
+  });
+
+  group('US-14-AC1 migration v3 → v4 on a database with data', () {
+    Future<AppDatabase> migratedV3WithData() async {
+      final schema = await verifier.schemaAt(3);
+      final raw = schema.rawDatabase;
+      raw.execute(
+        "INSERT INTO exam_set (id, short_id, title, max_score, rounding_step, "
+        "status, created_at, updated_at) VALUES ('e1', 'ABCDEF', 'Đề cũ', 10, "
+        "0.25, 'draft', 1765000000, 1765000000)",
+      );
+      raw.execute(
+        "INSERT INTO question (id, exam_set_id, position, type, content, "
+        "lock_option_order) VALUES ('q1', 'e1', 0, 'mcq4', 'Câu cũ', 1)",
+      );
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 4);
+      return db;
+    }
+
+    test(
+      'old questions keep their answer lock; the new flags start off',
+      () async {
+        final db = await migratedV3WithData();
+        addTearDown(db.close);
+        final q = (await ExamSetRepository(db).getQuestions('e1')).single;
+        expect(q.question.lockOptionOrder, isTrue);
+        expect(q.question.keepPosition, isFalse);
+        expect(q.question.optionLockHintDone, isFalse);
+      },
+    );
   });
 }

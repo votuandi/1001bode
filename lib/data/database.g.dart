@@ -608,6 +608,35 @@ class $QuestionsTable extends Questions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _keepPositionMeta = const VerificationMeta(
+    'keepPosition',
+  );
+  @override
+  late final GeneratedColumn<bool> keepPosition = GeneratedColumn<bool>(
+    'keep_position',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("keep_position" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _optionLockHintDoneMeta =
+      const VerificationMeta('optionLockHintDone');
+  @override
+  late final GeneratedColumn<bool> optionLockHintDone = GeneratedColumn<bool>(
+    'option_lock_hint_done',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("option_lock_hint_done" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -619,6 +648,8 @@ class $QuestionsTable extends Questions
     lockOptionOrder,
     groupId,
     sourceBankId,
+    keepPosition,
+    optionLockHintDone,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -691,6 +722,24 @@ class $QuestionsTable extends Questions
         ),
       );
     }
+    if (data.containsKey('keep_position')) {
+      context.handle(
+        _keepPositionMeta,
+        keepPosition.isAcceptableOrUnknown(
+          data['keep_position']!,
+          _keepPositionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('option_lock_hint_done')) {
+      context.handle(
+        _optionLockHintDoneMeta,
+        optionLockHintDone.isAcceptableOrUnknown(
+          data['option_lock_hint_done']!,
+          _optionLockHintDoneMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -738,6 +787,14 @@ class $QuestionsTable extends Questions
         DriftSqlType.string,
         data['${effectivePrefix}source_bank_id'],
       ),
+      keepPosition: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}keep_position'],
+      )!,
+      optionLockHintDone: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}option_lock_hint_done'],
+      )!,
     );
   }
 
@@ -760,6 +817,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
   final Value<bool> lockOptionOrder;
   final Value<String?> groupId;
   final Value<String?> sourceBankId;
+  final Value<bool> keepPosition;
+  final Value<bool> optionLockHintDone;
   final Value<int> rowid;
   const QuestionsCompanion({
     this.id = const Value.absent(),
@@ -771,6 +830,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.lockOptionOrder = const Value.absent(),
     this.groupId = const Value.absent(),
     this.sourceBankId = const Value.absent(),
+    this.keepPosition = const Value.absent(),
+    this.optionLockHintDone = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   QuestionsCompanion.insert({
@@ -783,6 +844,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.lockOptionOrder = const Value.absent(),
     this.groupId = const Value.absent(),
     this.sourceBankId = const Value.absent(),
+    this.keepPosition = const Value.absent(),
+    this.optionLockHintDone = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        examSetId = Value(examSetId),
@@ -799,6 +862,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Expression<bool>? lockOptionOrder,
     Expression<String>? groupId,
     Expression<String>? sourceBankId,
+    Expression<bool>? keepPosition,
+    Expression<bool>? optionLockHintDone,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -811,6 +876,9 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       if (lockOptionOrder != null) 'lock_option_order': lockOptionOrder,
       if (groupId != null) 'group_id': groupId,
       if (sourceBankId != null) 'source_bank_id': sourceBankId,
+      if (keepPosition != null) 'keep_position': keepPosition,
+      if (optionLockHintDone != null)
+        'option_lock_hint_done': optionLockHintDone,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -825,6 +893,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Value<bool>? lockOptionOrder,
     Value<String?>? groupId,
     Value<String?>? sourceBankId,
+    Value<bool>? keepPosition,
+    Value<bool>? optionLockHintDone,
     Value<int>? rowid,
   }) {
     return QuestionsCompanion(
@@ -837,6 +907,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       lockOptionOrder: lockOptionOrder ?? this.lockOptionOrder,
       groupId: groupId ?? this.groupId,
       sourceBankId: sourceBankId ?? this.sourceBankId,
+      keepPosition: keepPosition ?? this.keepPosition,
+      optionLockHintDone: optionLockHintDone ?? this.optionLockHintDone,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -873,6 +945,12 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     if (sourceBankId.present) {
       map['source_bank_id'] = Variable<String>(sourceBankId.value);
     }
+    if (keepPosition.present) {
+      map['keep_position'] = Variable<bool>(keepPosition.value);
+    }
+    if (optionLockHintDone.present) {
+      map['option_lock_hint_done'] = Variable<bool>(optionLockHintDone.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -891,6 +969,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
           ..write('lockOptionOrder: $lockOptionOrder, ')
           ..write('groupId: $groupId, ')
           ..write('sourceBankId: $sourceBankId, ')
+          ..write('keepPosition: $keepPosition, ')
+          ..write('optionLockHintDone: $optionLockHintDone, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4366,6 +4446,8 @@ typedef $$QuestionsTableCreateCompanionBuilder = QuestionsCompanion Function({
   Value<bool> lockOptionOrder,
   Value<String?> groupId,
   Value<String?> sourceBankId,
+  Value<bool> keepPosition,
+  Value<bool> optionLockHintDone,
   Value<int> rowid,
 });
 typedef $$QuestionsTableUpdateCompanionBuilder = QuestionsCompanion Function({
@@ -4378,6 +4460,8 @@ typedef $$QuestionsTableUpdateCompanionBuilder = QuestionsCompanion Function({
   Value<bool> lockOptionOrder,
   Value<String?> groupId,
   Value<String?> sourceBankId,
+  Value<bool> keepPosition,
+  Value<bool> optionLockHintDone,
   Value<int> rowid,
 });
 
@@ -4468,6 +4552,16 @@ class $$QuestionsTableFilterComposer
 
   ColumnFilters<String> get sourceBankId => $composableBuilder(
     column: $table.sourceBankId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get keepPosition => $composableBuilder(
+    column: $table.keepPosition,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get optionLockHintDone => $composableBuilder(
+    column: $table.optionLockHintDone,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4569,6 +4663,16 @@ class $$QuestionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get keepPosition => $composableBuilder(
+    column: $table.keepPosition,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get optionLockHintDone => $composableBuilder(
+    column: $table.optionLockHintDone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ExamSetsTableOrderingComposer get examSetId {
     final $$ExamSetsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4627,6 +4731,16 @@ class $$QuestionsTableAnnotationComposer
 
   GeneratedColumn<String> get sourceBankId => $composableBuilder(
     column: $table.sourceBankId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get keepPosition => $composableBuilder(
+    column: $table.keepPosition,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get optionLockHintDone => $composableBuilder(
+    column: $table.optionLockHintDone,
     builder: (column) => column,
   );
 
@@ -4716,6 +4830,8 @@ class $$QuestionsTableTableManager
                 Value<bool> lockOptionOrder = const Value.absent(),
                 Value<String?> groupId = const Value.absent(),
                 Value<String?> sourceBankId = const Value.absent(),
+                Value<bool> keepPosition = const Value.absent(),
+                Value<bool> optionLockHintDone = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuestionsCompanion(
                 id: id,
@@ -4727,6 +4843,8 @@ class $$QuestionsTableTableManager
                 lockOptionOrder: lockOptionOrder,
                 groupId: groupId,
                 sourceBankId: sourceBankId,
+                keepPosition: keepPosition,
+                optionLockHintDone: optionLockHintDone,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4740,6 +4858,8 @@ class $$QuestionsTableTableManager
                 Value<bool> lockOptionOrder = const Value.absent(),
                 Value<String?> groupId = const Value.absent(),
                 Value<String?> sourceBankId = const Value.absent(),
+                Value<bool> keepPosition = const Value.absent(),
+                Value<bool> optionLockHintDone = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuestionsCompanion.insert(
                 id: id,
@@ -4751,6 +4871,8 @@ class $$QuestionsTableTableManager
                 lockOptionOrder: lockOptionOrder,
                 groupId: groupId,
                 sourceBankId: sourceBankId,
+                keepPosition: keepPosition,
+                optionLockHintDone: optionLockHintDone,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

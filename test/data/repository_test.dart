@@ -273,6 +273,75 @@ void main() {
     });
   });
 
+  group('US-14-AC1 shuffle options of a question', () {
+    test('both flags and the hint state are saved and read back', () async {
+      final set = await examSets.createExamSet(title: 'Đề');
+      final q = await examSets.addQuestion(
+        set.id,
+        content: 'Câu 1',
+        options: _options,
+      );
+      expect(q.keepPosition, isFalse);
+      expect(q.lockOptionOrder, isFalse);
+      await examSets.updateQuestion(
+        q.copyWith(
+          keepPosition: true,
+          lockOptionOrder: true,
+          optionLockHintDone: true,
+        ),
+        _options,
+      );
+      final [stored] = await examSets.getQuestions(set.id);
+      expect(stored.question.keepPosition, isTrue);
+      expect(stored.question.lockOptionOrder, isTrue);
+      expect(stored.question.optionLockHintDone, isTrue);
+    });
+
+    test('a duplicate and an undone delete keep the flags', () async {
+      final set = await examSets.createExamSet(title: 'Đề');
+      final q = await examSets.addQuestion(
+        set.id,
+        content: 'Câu 1',
+        options: _options,
+        keepPosition: true,
+        lockOptionOrder: true,
+        optionLockHintDone: true,
+      );
+      final copy = await examSets.duplicateExamSet(set.id, title: 'Bản sao');
+      final [copied] = await examSets.getQuestions(copy.id);
+      expect(copied.question.keepPosition, isTrue);
+      expect(copied.question.lockOptionOrder, isTrue);
+      expect(copied.question.optionLockHintDone, isTrue);
+
+      final deleted = await examSets.removeQuestion(q.id);
+      await examSets.restoreQuestion(deleted!);
+      final [restored] = await examSets.getQuestions(set.id);
+      expect(restored.question.keepPosition, isTrue);
+      expect(restored.question.lockOptionOrder, isTrue);
+      expect(restored.question.optionLockHintDone, isTrue);
+    });
+
+    test('the flags of a locked set cannot change', () async {
+      final set = await examSets.createExamSet(title: 'Đề');
+      final q = await examSets.addQuestion(
+        set.id,
+        content: 'Câu 1',
+        options: _options,
+      );
+      await examSets.updateExamSet(set.copyWith(status: ExamSetStatus.locked));
+      await expectLater(
+        examSets.updateQuestion(
+          q.copyWith(keepPosition: true, lockOptionOrder: true),
+          _options,
+        ),
+        throwsStateError,
+      );
+      final [stored] = await examSets.getQuestions(set.id);
+      expect(stored.question.keepPosition, isFalse);
+      expect(stored.question.lockOptionOrder, isFalse);
+    });
+  });
+
   group('variants and submissions', () {
     test('JSON columns round-trip exactly', () async {
       final set = await examSets.createExamSet(title: 'Đề');
