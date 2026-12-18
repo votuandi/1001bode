@@ -196,8 +196,8 @@ void main() {
     await _enter(tester, 'examSetQuestionCountField', '20');
     await _save(tester);
 
-    // The questions screen of the new set replaced the form.
-    expect(find.text('Câu hỏi'), findsOneWidget);
+    // The question editor of the new set replaced the form (US-11).
+    expect(find.text('Câu 1/20'), findsOneWidget);
     final [saved] = await h.sets();
     expect(saved.title, 'Kiểm tra 15 phút – Chương 1');
     expect(saved.subject, 'Toán');

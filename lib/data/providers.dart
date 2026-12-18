@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/exam_set.dart';
+import '../domain/question.dart';
 import 'database.dart';
 import 'repositories/dev_data_repository.dart';
 import 'repositories/exam_set_repository.dart';
@@ -51,6 +52,17 @@ final examSetsProvider = StreamProvider<List<ExamSet>>(
 final examSetSummariesProvider = StreamProvider<List<ExamSetSummary>>(
   (ref) => ref.watch(examSetRepositoryProvider).watchExamSetSummaries(),
 );
+
+/// One exam set; null once it is gone.
+final examSetProvider = StreamProvider.autoDispose.family<ExamSet?, String>(
+  (ref, id) => ref.watch(examSetRepositoryProvider).watchExamSet(id),
+);
+
+/// Questions of one exam set in authoring order, with options A–D.
+final examSetQuestionsProvider = StreamProvider.autoDispose
+    .family<List<QuestionWithOptions>, String>(
+      (ref, id) => ref.watch(examSetRepositoryProvider).watchQuestions(id),
+    );
 
 /// Current time; tests override it to fix "sửa 2 giờ trước" style labels.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);

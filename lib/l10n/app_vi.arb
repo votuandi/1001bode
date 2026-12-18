@@ -1082,5 +1082,156 @@
   "subjectTechnology": "Công nghệ",
   "@subjectTechnology": {
     "description": "Môn học trong ô chọn môn của form bộ đề"
+  },
+  "questionEditorTitle": "Câu {index}/{total}",
+  "@questionEditorTitle": {
+    "description": "Tiêu đề màn soạn câu hỏi (S04): câu đang soạn trên tổng số câu",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "questionEditorSaved": "Đã lưu",
+  "@questionEditorSaved": {
+    "description": "Chip trên thanh tiêu đề S04 khi câu đã được tự lưu"
+  },
+  "questionEditorSaving": "Đang lưu…",
+  "@questionEditorSaving": {
+    "description": "Chip trên thanh tiêu đề S04 khi đang chờ tự lưu"
+  },
+  "questionEditorSaveFailed": "Chưa lưu được",
+  "@questionEditorSaveFailed": {
+    "description": "Chip trên thanh tiêu đề S04 khi tự lưu thất bại; chạm để lưu lại"
+  },
+  "questionEditorContentLabel": "Nội dung câu hỏi",
+  "@questionEditorContentLabel": {
+    "description": "Nhãn ô nội dung câu hỏi (S04)"
+  },
+  "questionEditorContentHint": "Nhập nội dung câu hỏi",
+  "@questionEditorContentHint": {
+    "description": "Gợi ý trong ô nội dung câu hỏi (S04)"
+  },
+  "questionEditorAnswersLabel": "Đáp án",
+  "@questionEditorAnswersLabel": {
+    "description": "Nhãn nhóm 4 đáp án (S04)"
+  },
+  "questionEditorAnswersHelp": "chạm vòng tròn để chọn đáp án đúng",
+  "@questionEditorAnswersHelp": {
+    "description": "Hướng dẫn cạnh nhãn Đáp án (S04)"
+  },
+  "questionEditorOptionLabel": "Đáp án {letter}",
+  "@questionEditorOptionLabel": {
+    "description": "Tên ô nhập một đáp án cho trình đọc màn hình (S04)",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "questionEditorOptionHint": "Nhập đáp án {letter}",
+  "@questionEditorOptionHint": {
+    "description": "Gợi ý trong ô nhập một đáp án (S04)",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "questionEditorChooseCorrect": "Chọn {letter} là đáp án đúng",
+  "@questionEditorChooseCorrect": {
+    "description": "Nhãn nút tròn chọn đáp án đúng (S04)",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "questionEditorCorrectChip": "Đáp án đúng",
+  "@questionEditorCorrectChip": {
+    "description": "Chip trên dòng đáp án đúng (S04)"
+  },
+  "questionEditorDuplicate": "Đáp án {letter} trùng với {other}",
+  "@questionEditorDuplicate": {
+    "description": "Cảnh báo hai đáp án giống hệt nhau (S04)",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "questionEditorMissingCorrect": "Chưa chọn đáp án đúng",
+  "@questionEditorMissingCorrect": {
+    "description": "Nhắc khi câu chưa hoàn chỉnh vì chưa chọn đáp án đúng (S04)"
+  },
+  "questionEditorMissingField": "Còn thiếu",
+  "@questionEditorMissingField": {
+    "description": "Nhắc dưới ô còn trống của câu chưa hoàn chỉnh (S04)"
+  },
+  "questionEditorPrevious": "Câu trước",
+  "@questionEditorPrevious": {
+    "description": "Nút về câu trước (S04)"
+  },
+  "questionEditorNext": "Câu tiếp",
+  "@questionEditorNext": {
+    "description": "Nút sang câu tiếp (S04)"
+  },
+  "questionEditorFinish": "Hoàn tất",
+  "@questionEditorFinish": {
+    "description": "Nút ở câu cuối, về danh sách câu hỏi (S04)"
+  },
+  "questionEditorProgress": "Tiến độ soạn câu hỏi",
+  "@questionEditorProgress": {
+    "description": "Tên thanh tiến độ cho trình đọc màn hình (S04)"
+  },
+  "questionEditorProgressDone": "Câu {index}, hoàn chỉnh",
+  "@questionEditorProgressDone": {
+    "description": "Một chấm trên thanh tiến độ: câu đã hoàn chỉnh",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "questionEditorProgressIncomplete": "Câu {index}, chưa hoàn chỉnh",
+  "@questionEditorProgressIncomplete": {
+    "description": "Một chấm trên thanh tiến độ: câu đã lưu nhưng thiếu thông tin",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "questionEditorProgressCurrent": "Câu {index}, đang soạn",
+  "@questionEditorProgressCurrent": {
+    "description": "Một chấm trên thanh tiến độ: câu đang mở",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "questionEditorProgressEmpty": "Câu {index}, chưa soạn",
+  "@questionEditorProgressEmpty": {
+    "description": "Một chấm trên thanh tiến độ: câu chưa có",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "questionEditorQuestionList": "Danh sách câu hỏi",
+  "@questionEditorQuestionList": {
+    "description": "Nút mở danh sách câu hỏi trên thanh tiêu đề S04"
+  },
+  "questionEditorLocked": "Bộ đề đã trộn nên không sửa được câu hỏi.",
+  "@questionEditorLocked": {
+    "description": "Thông báo khi mở màn soạn câu của bộ đề đã khoá"
   }
 }

@@ -47,5 +47,11 @@
     "lib/domain/",
     "lib/features/exam_set/",
     "lib/ui/"
+  ],
+  "question_editor_test.dart": [
+    "lib/data/",
+    "lib/domain/",
+    "lib/features/question_editor/",
+    "lib/ui/"
   ]
 }
