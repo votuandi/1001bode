@@ -112,14 +112,10 @@ void main() {
         const ShuffleSettings(count: 6, startCode: 101),
         baseSeed: 42,
       );
-      expect([for (final d in plan.drafts) d.code], [
-        101,
-        102,
-        103,
-        104,
-        105,
-        106,
-      ]);
+      expect(
+        [for (final d in plan.drafts) d.code],
+        [101, 102, 103, 104, 105, 106],
+      );
       expect({for (final d in plan.drafts) d.seed}, hasLength(6));
       for (final d in plan.drafts) {
         expect(d.contentHash, examContentHash(exam));
