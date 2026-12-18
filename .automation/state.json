@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 360,
-  "active": null,
+  "generation": 361,
+  "active": {
+    "run_id": "b4443e12-bf75-4c20-9909-b2760bc690a0",
+    "task": {
+      "id": "us-21-68b22b6109",
+      "title": "[US-21](stories/US-21.md) Xuất, chia sẻ và in gói PDF (4 giờ, Must)",
+      "section": "M4 · Xuất PDF (tuần 5, 17 giờ)",
+      "release": "MVP",
+      "line": 68,
+      "done": false
+    },
+    "base_sha": "206eac76614343b9f90d41752aa850e9ee74a7fe",
+    "branch": "agent/us-21-68b22b6109",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "fc705b42-847c-4874-ae6a-5145e1e4303e",
+      "expires_at": 1797599367.1757202
+    },
+    "updated_at": 1797597567.1757202
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
