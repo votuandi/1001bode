@@ -57,6 +57,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      # Key only on what the OpenCV hook builds from (dartcv4/opencv_dart
+      # entries of the lockfiles, Flutter pin), not the whole lockfile: adding
+      # an unrelated package used to miss the cache and recompile OpenCV in
+      # every step (~50 min instead of ~13).
+      - name: OpenCV cache key
+        id: hook-key
+        if: steps.app.outputs.present == 'true'
+        run: |
+          deps=$(for f in pubspec.lock packages/*/pubspec.lock; do
+            if [ -f "$f" ]; then awk '/^  (dartcv4|opencv_dart|opencv_core):/{p=1;print FILENAME":"$0;next} /^  [^ ]/{p=0} p' "$f"; fi
+          done)
+          echo "hash=$(printf '%s\n%s' "$deps" "${{ steps.app.outputs.flutter }}" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
       - name: Restore OpenCV build cache (dartcv4 hook)
         id: hook-cache
         if: steps.app.outputs.present == 'true'
@@ -65,7 +77,11 @@ jobs:
           path: |
             .dart_tool/hooks_runner/shared/dartcv4/build
             packages/*/.dart_tool/hooks_runner/shared/dartcv4/build
-          key: dartcv4-${{ runner.os }}-${{ hashFiles('pubspec.lock', 'pubspec.yaml', 'packages/*/pubspec.lock', 'packages/*/pubspec.yaml') }}
+          key: dartcv4-${{ runner.os }}-${{ steps.hook-key.outputs.hash }}
+          # Older entries hold the same OpenCV build when only the key scheme
+          # or an unrelated package changed; the hook rebuilds what is stale.
+          restore-keys: |
+            dartcv4-${{ runner.os }}-
       - name: Dependencies (locked)
         if: steps.app.outputs.present == 'true'
         run: |
