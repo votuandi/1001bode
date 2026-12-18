@@ -414,12 +414,24 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
     final action = await showExamSetActionsSheet(
       context,
       title: set.title,
-      actions: const [ExamSetAction.edit, ExamSetAction.duplicate],
+      actions: [
+        ExamSetAction.edit,
+        if (set.status != ExamSetStatus.locked) ExamSetAction.paste,
+        ExamSetAction.duplicate,
+      ],
     );
     if (!mounted) return;
     switch (action) {
       case ExamSetAction.edit:
         await context.push(AppRoutes.examSetEdit(set.id));
+      case ExamSetAction.paste:
+        final added = await context.push<int>(AppRoutes.pasteQuestions(set.id));
+        if (added != null && mounted) {
+          showInfoSnackBar(
+            _snack,
+            AppLocalizations.of(context)!.pasteAdded(added),
+          );
+        }
       case ExamSetAction.duplicate:
         await _duplicateToEdit(set);
       case ExamSetAction.delete:

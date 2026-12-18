@@ -203,6 +203,7 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
         await _duplicate(summary.examSet);
       case ExamSetAction.delete:
         await _delete(summary);
+      case ExamSetAction.paste:
       case null:
         break;
     }

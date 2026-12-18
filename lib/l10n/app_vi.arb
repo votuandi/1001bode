@@ -1598,5 +1598,246 @@
   "questionEditorLockHintDismiss": "Bỏ qua",
   "@questionEditorLockHintDismiss": {
     "description": "S04, US-14: hint button that closes the hint for good."
+  },
+  "examSetActionPaste": "Dán nhiều câu",
+  "@examSetActionPaste": {
+    "description": "Mục trong bảng ⋮ của S05 mở S06 (US-15)"
+  },
+  "pasteTitle": "Dán nhiều câu",
+  "@pasteTitle": {
+    "description": "Tiêu đề S06 (US-15)"
+  },
+  "pasteSyntaxTitle": "Cách viết để app tự nhận câu",
+  "@pasteSyntaxTitle": {
+    "description": "Tiêu đề khung hướng dẫn cú pháp ở S06"
+  },
+  "pasteSyntaxExample": "Câu 1. Nội dung câu hỏi\nA. Đáp án A\n*B. Đáp án đúng có dấu *\nC. Đáp án C\nD. Đáp án D",
+  "@pasteSyntaxExample": {
+    "description": "Ví dụ cú pháp ngắn ở S06"
+  },
+  "pasteSyntaxAnswerLine": "Hoặc thêm dòng “Đáp án: B” ngay sau câu.",
+  "@pasteSyntaxAnswerLine": {
+    "description": "Ghi chú dưới ví dụ cú pháp ở S06"
+  },
+  "pasteShowFullExample": "Xem ví dụ đầy đủ",
+  "@pasteShowFullExample": {
+    "description": "Nút mở ví dụ đầy đủ ở S06"
+  },
+  "pasteFullExampleTitle": "Ví dụ đầy đủ",
+  "@pasteFullExampleTitle": {
+    "description": "Tiêu đề bảng ví dụ đầy đủ ở S06"
+  },
+  "pasteFullExample": "Câu 1. Tập xác định của hàm số y = √(x − 1) là:\nA. (−∞; 1]\n*B. [1; +∞)\nC. (1; +∞)\nD. ℝ\n\nCâu 2: Cho các mệnh đề sau:\n(1) 2 là số nguyên tố.\n(2) 9 là số chính phương.\nSố mệnh đề đúng là:\nA) 0\nB) 1\nC) 2\nD) 3\nĐáp án: C\n\n3. Số tập con của một tập có 3 phần tử là:\na. 3    b. 6    *c. 8    d. 9",
+  "@pasteFullExample": {
+    "description": "Ví dụ đầy đủ ở S06: nhiều dòng, các kiểu đánh số"
+  },
+  "pasteFullExampleNotes": "Đầu câu viết “Câu 1.”, “Câu 1:”, “1.” hoặc “1)”. Đầu đáp án viết “A.”, “A)” hoặc “a.”; nhiều đáp án trên một dòng thì cách nhau bằng phím Tab. Câu hỏi được giữ nguyên xuống dòng. Câu không có đáp án đúng sẽ bị báo lỗi để bạn chọn.",
+  "@pasteFullExampleNotes": {
+    "description": "Giải thích cú pháp trong bảng ví dụ đầy đủ"
+  },
+  "pasteFieldLabel": "Nội dung đã dán",
+  "@pasteFieldLabel": {
+    "description": "Nhãn ô văn bản S06"
+  },
+  "pasteFieldLabelCount": "Nội dung đã dán · {count} câu",
+  "@pasteFieldLabelCount": {
+    "description": "Nhãn ô văn bản S06 khi đã nhận ra câu",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pasteFieldHint": "Dán câu hỏi copy từ Word hoặc Zalo vào đây",
+  "@pasteFieldHint": {
+    "description": "Gợi ý trong ô văn bản S06"
+  },
+  "pasteAnalyze": "Phân tích",
+  "@pasteAnalyze": {
+    "description": "Nút chính S06"
+  },
+  "pasteNothingFound": "Không tìm thấy câu nào. Mỗi câu bắt đầu bằng “Câu 1.” và có các dòng “A.” đến “D.”.",
+  "@pasteNothingFound": {
+    "description": "Snackbar khi Phân tích không ra câu nào"
+  },
+  "pastePreviewTitle": "Xem trước",
+  "@pastePreviewTitle": {
+    "description": "Tiêu đề S07"
+  },
+  "pastePreviewFound": "Tìm thấy {count} câu",
+  "@pastePreviewFound": {
+    "description": "Dòng phụ của tiêu đề S07",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pasteValidCount": "{count} hợp lệ",
+  "@pasteValidCount": {
+    "description": "Chip đếm câu hợp lệ ở S07",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pasteErrorCount": "{count} lỗi",
+  "@pasteErrorCount": {
+    "description": "Chip đếm câu lỗi ở S07",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pasteQuestionNumber": "Câu {number}",
+  "@pasteQuestionNumber": {
+    "description": "Tiêu đề thẻ câu ở S07",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "pasteValid": "Hợp lệ",
+  "@pasteValid": {
+    "description": "Chip trên thẻ câu hợp lệ ở S07"
+  },
+  "pasteFixHint": "Sửa ngay tại đây. Chạm chữ cái để chọn đáp án đúng.",
+  "@pasteFixHint": {
+    "description": "Hướng dẫn trên thẻ câu lỗi ở S07"
+  },
+  "pasteContentHint": "Nhập nội dung câu hỏi",
+  "@pasteContentHint": {
+    "description": "Gợi ý ô nội dung trên thẻ câu lỗi"
+  },
+  "pasteProblemMissingContent": "Thiếu nội dung câu hỏi",
+  "@pasteProblemMissingContent": {
+    "description": "Lỗi câu dán: không có nội dung"
+  },
+  "pasteProblemMissingOption": "Thiếu đáp án {letter}",
+  "@pasteProblemMissingOption": {
+    "description": "Lỗi câu dán: thiếu một đáp án",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "pasteProblemMissingCorrect": "Chưa có đáp án đúng",
+  "@pasteProblemMissingCorrect": {
+    "description": "Lỗi câu dán: không có * hay dòng Đáp án"
+  },
+  "pasteProblemMultipleCorrect": "Nhiều đáp án có dấu *",
+  "@pasteProblemMultipleCorrect": {
+    "description": "Lỗi câu dán: nhiều dấu *"
+  },
+  "pasteProblemConflictingAnswer": "Dấu * và dòng “Đáp án” không khớp",
+  "@pasteProblemConflictingAnswer": {
+    "description": "Lỗi câu dán: * và Đáp án chỉ hai đáp án khác nhau"
+  },
+  "pasteProblemDuplicateOption": "Có hai đáp án {letter}, đã giữ dòng đầu",
+  "@pasteProblemDuplicateOption": {
+    "description": "Lỗi câu dán: một chữ cái đáp án lặp lại",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "pasteProblemExtraOption": "Có đáp án {letter}, chỉ nhận A đến D",
+  "@pasteProblemExtraOption": {
+    "description": "Lỗi câu dán: đáp án E trở đi",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "pasteAddAll": "Thêm {count} câu",
+  "@pasteAddAll": {
+    "description": "Nút chính S07 khi mọi câu hợp lệ",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pasteAddValid": "Thêm {count} câu hợp lệ",
+  "@pasteAddValid": {
+    "description": "Nút chính S07 khi còn câu lỗi (câu lỗi không được thêm)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pasteAdded": "Đã thêm {count} câu",
+  "@pasteAdded": {
+    "description": "Snackbar ở S05 sau khi thêm",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pasteNoRoomTitle": "Bộ đề không đủ chỗ",
+  "@pasteNoRoomTitle": {
+    "description": "Tiêu đề hộp thoại khi số câu dán vượt Số câu"
+  },
+  "pasteNoRoomMessage": "Bộ đề còn {room} chỗ. Chỉ thêm {room} câu đầu, hay tăng số câu của bộ đề lên {total}?",
+  "@pasteNoRoomMessage": {
+    "description": "Hộp thoại khi số câu dán vượt chỗ còn lại",
+    "placeholders": {
+      "room": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pasteFullMessage": "Bộ đề đã đủ {planned} câu. Tăng số câu của bộ đề lên {total} để thêm?",
+  "@pasteFullMessage": {
+    "description": "Hộp thoại khi bộ đề đã đủ câu",
+    "placeholders": {
+      "planned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pasteAddFirst": "Thêm {room} câu đầu",
+  "@pasteAddFirst": {
+    "description": "Nút trong hộp thoại hết chỗ",
+    "placeholders": {
+      "room": {
+        "type": "int"
+      }
+    }
+  },
+  "pasteGrow": "Tăng lên {total} câu",
+  "@pasteGrow": {
+    "description": "Nút trong hộp thoại hết chỗ",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pasteDiscardTitle": "Bỏ nội dung đã dán?",
+  "@pasteDiscardTitle": {
+    "description": "Hộp thoại khi rời S06/S07 lúc còn nội dung"
+  },
+  "pasteDiscardMessage": "Các câu chưa được thêm vào bộ đề.",
+  "@pasteDiscardMessage": {
+    "description": "Nội dung hộp thoại rời S06/S07"
+  },
+  "pasteDiscard": "Bỏ",
+  "@pasteDiscard": {
+    "description": "Nút xác nhận rời S06/S07"
   }
 }

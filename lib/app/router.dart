@@ -9,6 +9,7 @@ import '../features/question_editor/question_editor_screen.dart';
 import '../features/question_list/question_list_screen.dart';
 import '../features/pdf/sample_sheet_screen.dart';
 import '../features/scan/opencv_check_screen.dart';
+import '../features/paste_questions/paste_questions_screen.dart';
 import '../features/scan/static_scan_screen.dart';
 import '../features/settings/settings_home_screen.dart';
 import '../features/sheet_layout_preview/sheet_layout_preview_screen.dart';
@@ -33,6 +34,9 @@ abstract final class AppRoutes {
 
   /// Edit form of one exam set (US-10).
   static String examSetEdit(String id) => '$examSets/$id/edit';
+
+  /// "Dán nhiều câu" of an exam set (S06, US-15).
+  static String pasteQuestions(String id) => '$examSets/$id/paste';
 
   /// Dev screens live under the first tab (debug builds only reach them).
   static const devGallery = '$examSets/dev/gallery';
@@ -96,6 +100,12 @@ GoRouter createAppRouter() {
                                 state.uri.queryParameters['q'] ?? '',
                               ) ??
                               0,
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'paste',
+                        builder: (context, state) => PasteQuestionsScreen(
+                          examSetId: state.pathParameters['examSetId']!,
                         ),
                       ),
                       GoRoute(

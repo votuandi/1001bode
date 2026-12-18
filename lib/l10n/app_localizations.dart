@@ -1853,6 +1853,246 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bỏ qua'**
   String get questionEditorLockHintDismiss;
+
+  /// Mục trong bảng ⋮ của S05 mở S06 (US-15)
+  ///
+  /// In vi, this message translates to:
+  /// **'Dán nhiều câu'**
+  String get examSetActionPaste;
+
+  /// Tiêu đề S06 (US-15)
+  ///
+  /// In vi, this message translates to:
+  /// **'Dán nhiều câu'**
+  String get pasteTitle;
+
+  /// Tiêu đề khung hướng dẫn cú pháp ở S06
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách viết để app tự nhận câu'**
+  String get pasteSyntaxTitle;
+
+  /// Ví dụ cú pháp ngắn ở S06
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu 1. Nội dung câu hỏi\nA. Đáp án A\n*B. Đáp án đúng có dấu *\nC. Đáp án C\nD. Đáp án D'**
+  String get pasteSyntaxExample;
+
+  /// Ghi chú dưới ví dụ cú pháp ở S06
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoặc thêm dòng “Đáp án: B” ngay sau câu.'**
+  String get pasteSyntaxAnswerLine;
+
+  /// Nút mở ví dụ đầy đủ ở S06
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem ví dụ đầy đủ'**
+  String get pasteShowFullExample;
+
+  /// Tiêu đề bảng ví dụ đầy đủ ở S06
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ đầy đủ'**
+  String get pasteFullExampleTitle;
+
+  /// Ví dụ đầy đủ ở S06: nhiều dòng, các kiểu đánh số
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu 1. Tập xác định của hàm số y = √(x − 1) là:\nA. (−∞; 1]\n*B. [1; +∞)\nC. (1; +∞)\nD. ℝ\n\nCâu 2: Cho các mệnh đề sau:\n(1) 2 là số nguyên tố.\n(2) 9 là số chính phương.\nSố mệnh đề đúng là:\nA) 0\nB) 1\nC) 2\nD) 3\nĐáp án: C\n\n3. Số tập con của một tập có 3 phần tử là:\na. 3    b. 6    *c. 8    d. 9'**
+  String get pasteFullExample;
+
+  /// Giải thích cú pháp trong bảng ví dụ đầy đủ
+  ///
+  /// In vi, this message translates to:
+  /// **'Đầu câu viết “Câu 1.”, “Câu 1:”, “1.” hoặc “1)”. Đầu đáp án viết “A.”, “A)” hoặc “a.”; nhiều đáp án trên một dòng thì cách nhau bằng phím Tab. Câu hỏi được giữ nguyên xuống dòng. Câu không có đáp án đúng sẽ bị báo lỗi để bạn chọn.'**
+  String get pasteFullExampleNotes;
+
+  /// Nhãn ô văn bản S06
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung đã dán'**
+  String get pasteFieldLabel;
+
+  /// Nhãn ô văn bản S06 khi đã nhận ra câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung đã dán · {count} câu'**
+  String pasteFieldLabelCount(int count);
+
+  /// Gợi ý trong ô văn bản S06
+  ///
+  /// In vi, this message translates to:
+  /// **'Dán câu hỏi copy từ Word hoặc Zalo vào đây'**
+  String get pasteFieldHint;
+
+  /// Nút chính S06
+  ///
+  /// In vi, this message translates to:
+  /// **'Phân tích'**
+  String get pasteAnalyze;
+
+  /// Snackbar khi Phân tích không ra câu nào
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy câu nào. Mỗi câu bắt đầu bằng “Câu 1.” và có các dòng “A.” đến “D.”.'**
+  String get pasteNothingFound;
+
+  /// Tiêu đề S07
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trước'**
+  String get pastePreviewTitle;
+
+  /// Dòng phụ của tiêu đề S07
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm thấy {count} câu'**
+  String pastePreviewFound(int count);
+
+  /// Chip đếm câu hợp lệ ở S07
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} hợp lệ'**
+  String pasteValidCount(int count);
+
+  /// Chip đếm câu lỗi ở S07
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} lỗi'**
+  String pasteErrorCount(int count);
+
+  /// Tiêu đề thẻ câu ở S07
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}'**
+  String pasteQuestionNumber(int number);
+
+  /// Chip trên thẻ câu hợp lệ ở S07
+  ///
+  /// In vi, this message translates to:
+  /// **'Hợp lệ'**
+  String get pasteValid;
+
+  /// Hướng dẫn trên thẻ câu lỗi ở S07
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa ngay tại đây. Chạm chữ cái để chọn đáp án đúng.'**
+  String get pasteFixHint;
+
+  /// Gợi ý ô nội dung trên thẻ câu lỗi
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập nội dung câu hỏi'**
+  String get pasteContentHint;
+
+  /// Lỗi câu dán: không có nội dung
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu nội dung câu hỏi'**
+  String get pasteProblemMissingContent;
+
+  /// Lỗi câu dán: thiếu một đáp án
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu đáp án {letter}'**
+  String pasteProblemMissingOption(String letter);
+
+  /// Lỗi câu dán: không có * hay dòng Đáp án
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có đáp án đúng'**
+  String get pasteProblemMissingCorrect;
+
+  /// Lỗi câu dán: nhiều dấu *
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhiều đáp án có dấu *'**
+  String get pasteProblemMultipleCorrect;
+
+  /// Lỗi câu dán: * và Đáp án chỉ hai đáp án khác nhau
+  ///
+  /// In vi, this message translates to:
+  /// **'Dấu * và dòng “Đáp án” không khớp'**
+  String get pasteProblemConflictingAnswer;
+
+  /// Lỗi câu dán: một chữ cái đáp án lặp lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Có hai đáp án {letter}, đã giữ dòng đầu'**
+  String pasteProblemDuplicateOption(String letter);
+
+  /// Lỗi câu dán: đáp án E trở đi
+  ///
+  /// In vi, this message translates to:
+  /// **'Có đáp án {letter}, chỉ nhận A đến D'**
+  String pasteProblemExtraOption(String letter);
+
+  /// Nút chính S07 khi mọi câu hợp lệ
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm {count} câu'**
+  String pasteAddAll(int count);
+
+  /// Nút chính S07 khi còn câu lỗi (câu lỗi không được thêm)
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm {count} câu hợp lệ'**
+  String pasteAddValid(int count);
+
+  /// Snackbar ở S05 sau khi thêm
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thêm {count} câu'**
+  String pasteAdded(int count);
+
+  /// Tiêu đề hộp thoại khi số câu dán vượt Số câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề không đủ chỗ'**
+  String get pasteNoRoomTitle;
+
+  /// Hộp thoại khi số câu dán vượt chỗ còn lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề còn {room} chỗ. Chỉ thêm {room} câu đầu, hay tăng số câu của bộ đề lên {total}?'**
+  String pasteNoRoomMessage(int room, int total);
+
+  /// Hộp thoại khi bộ đề đã đủ câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề đã đủ {planned} câu. Tăng số câu của bộ đề lên {total} để thêm?'**
+  String pasteFullMessage(int planned, int total);
+
+  /// Nút trong hộp thoại hết chỗ
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm {room} câu đầu'**
+  String pasteAddFirst(int room);
+
+  /// Nút trong hộp thoại hết chỗ
+  ///
+  /// In vi, this message translates to:
+  /// **'Tăng lên {total} câu'**
+  String pasteGrow(int total);
+
+  /// Hộp thoại khi rời S06/S07 lúc còn nội dung
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ nội dung đã dán?'**
+  String get pasteDiscardTitle;
+
+  /// Nội dung hộp thoại rời S06/S07
+  ///
+  /// In vi, this message translates to:
+  /// **'Các câu chưa được thêm vào bộ đề.'**
+  String get pasteDiscardMessage;
+
+  /// Nút xác nhận rời S06/S07
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ'**
+  String get pasteDiscard;
 }
 
 class _AppLocalizationsDelegate

@@ -48,8 +48,8 @@ class PastedQuestion {
   const PastedQuestion({
     this.number,
     required this.draft,
-    List<PasteProblem> readProblems = const [],
-  }) : _readProblems = readProblems;
+    this.readProblems = const [],
+  });
 
   /// The number written in the text ("Câu 7." → 7), null when there was none.
   final int? number;
@@ -57,12 +57,12 @@ class PastedQuestion {
   final QuestionDraft draft;
 
   /// Problems found while reading that the draft alone cannot show.
-  final List<PasteProblem> _readProblems;
+  final List<PasteProblem> readProblems;
 
   /// Everything that keeps the question from being added. An unclear correct
   /// answer is never guessed (US-15-AC3): it stays empty and is reported.
   List<PasteProblem> get problems {
-    final unclear = _readProblems.any(
+    final unclear = readProblems.any(
       (p) =>
           p.kind == PasteProblemKind.multipleCorrect ||
           p.kind == PasteProblemKind.conflictingAnswer,
@@ -70,7 +70,7 @@ class PastedQuestion {
     return [
       if (draft.missingContent)
         const PasteProblem(PasteProblemKind.missingContent),
-      ..._readProblems,
+      ...readProblems,
       for (final i in draft.missingOptions.toList()..sort())
         PasteProblem(PasteProblemKind.missingOption, i),
       if (draft.missingCorrect && !unclear)
