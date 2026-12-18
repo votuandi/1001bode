@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
@@ -10,18 +12,25 @@ void showUndoSnackBar(
   BuildContext context, {
   required String message,
   required VoidCallback onUndo,
+  VoidCallback? onExpired,
 }) {
   final l10n = AppLocalizations.of(context)!;
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: undoSnackBarDuration,
-        persist: false,
-        action: SnackBarAction(label: l10n.actionUndo, onPressed: onUndo),
-      ),
+  final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+  final controller = messenger.showSnackBar(
+    SnackBar(
+      content: Text(message),
+      duration: undoSnackBarDuration,
+      persist: false,
+      action: SnackBarAction(label: l10n.actionUndo, onPressed: onUndo),
+    ),
+  );
+  if (onExpired != null) {
+    unawaited(
+      controller.closed.then((reason) {
+        if (reason != SnackBarClosedReason.action) onExpired();
+      }),
     );
+  }
 }
 
 /// Shows a short information snackbar without an action.

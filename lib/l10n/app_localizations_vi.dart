@@ -840,4 +840,64 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get questionEditorLocked =>
       'Bộ đề đã trộn nên không sửa được câu hỏi.';
+
+  @override
+  String get illustrationAdd => 'Thêm ảnh minh hoạ';
+
+  @override
+  String illustrationAddForOption(String letter) {
+    return 'Thêm ảnh cho đáp án $letter';
+  }
+
+  @override
+  String get illustrationSheetTitle => 'Ảnh minh hoạ';
+
+  @override
+  String get illustrationTakePhoto => 'Chụp ảnh';
+
+  @override
+  String get illustrationChooseFromLibrary => 'Chọn từ thư viện';
+
+  @override
+  String get illustrationRemove => 'Xoá ảnh';
+
+  @override
+  String get illustrationReplace => 'Thay ảnh';
+
+  @override
+  String get illustrationOfQuestion => 'Ảnh minh hoạ câu hỏi';
+
+  @override
+  String illustrationOfOption(String letter) {
+    return 'Ảnh minh hoạ đáp án $letter';
+  }
+
+  @override
+  String get illustrationViewerClose => 'Đóng';
+
+  @override
+  String get illustrationProcessing => 'Đang xử lý ảnh…';
+
+  @override
+  String get illustrationFailed => 'Không dùng được ảnh này. Hãy thử ảnh khác.';
+
+  @override
+  String get illustrationCameraDeniedTitle => 'Chưa được dùng camera';
+
+  @override
+  String get illustrationCameraDeniedMessage =>
+      'Để chụp ảnh minh hoạ, hãy mở Cài đặt và cho phép 1001 bộ đề dùng camera.';
+
+  @override
+  String get illustrationLibraryDeniedTitle => 'Chưa được xem thư viện ảnh';
+
+  @override
+  String get illustrationLibraryDeniedMessage =>
+      'Để chọn ảnh minh hoạ, hãy mở Cài đặt và cho phép 1001 bộ đề xem ảnh.';
+
+  @override
+  String get illustrationOpenSettings => 'Mở Cài đặt';
+
+  @override
+  String get illustrationLater => 'Để sau';
 }

@@ -26,8 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Chụp ảnh minh hoạ cho câu hỏi và đáp án.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Chọn ảnh phiếu trả lời từ thư viện để kiểm tra nhận dạng marker ArUco.</string>
+	<string>Chọn ảnh minh hoạ cho câu hỏi, đáp án hoặc ảnh phiếu trả lời từ thư viện.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

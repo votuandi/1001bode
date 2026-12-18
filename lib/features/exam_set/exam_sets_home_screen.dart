@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -265,6 +267,11 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
           );
         }
       },
+      // Undo is no longer possible: its illustration files can go (US-12).
+      // A failure leaves them to the sweep at the next start.
+      onExpired: () => unawaited(
+        repo.discardDeleted(deleted!).then((_) {}, onError: (Object _) {}),
+      ),
     );
   }
 }

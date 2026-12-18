@@ -1,13 +1,27 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
 import 'app/licenses.dart';
+import 'data/providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerBundledLicenses();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  runApp(const ProviderScope(child: BodeApp()));
+  final container = ProviderContainer();
+  // Illustrations left by an earlier run (closed during an undo window);
+  // a failure only means they wait for the next start.
+  unawaited(
+    container
+        .read(questionImageStoreProvider)
+        .deleteOrphans()
+        .then((_) {}, onError: (Object _) {}),
+  );
+  runApp(
+    UncontrolledProviderScope(container: container, child: const BodeApp()),
+  );
 }

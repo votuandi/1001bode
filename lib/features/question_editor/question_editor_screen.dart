@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
 import '../../app/theme.dart';
+import '../../core/images/illustration_picker.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/exam_set_repository.dart';
 import '../../domain/exam_set.dart';
@@ -13,9 +14,12 @@ import '../../domain/question.dart';
 import '../../domain/question_draft.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
+import '../../ui/confirm_dialog.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/labeled_text_field.dart';
+import '../../ui/undo_snack_bar.dart';
 import 'autosaver.dart';
+import 'illustration_widgets.dart';
 
 /// "Câu n/N" (S04, US-11): one question at a time, saved as it is typed.
 ///
@@ -65,6 +69,13 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
   var _loaded = false;
   var _loadFailed = false;
   var _moving = false;
+
+  /// Pictures taken out of the draft (replaced or removed); their files go
+  /// once the change is saved and no row uses them (US-12-AC3).
+  final _dropped = <String>{};
+
+  /// A picture is being picked or compressed.
+  var _imageBusy = false;
 
   bool get _locked => _set?.status == ExamSetStatus.locked;
 
@@ -116,17 +127,29 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
   Future<void> _persist() async {
     final draft = _draft;
     final stored = _stored;
+    final dropped = {..._dropped};
     if (stored == null) {
       _stored = await _repo.addQuestion(
         widget.examSetId,
         content: draft.content,
+        imagePath: draft.imagePath,
         options: draft.toOptionDrafts(),
       );
     } else {
-      await _repo.updateQuestion(
-        stored.copyWith(content: draft.content),
-        draft.toOptionDrafts(),
+      final next = stored.copyWith(
+        content: draft.content,
+        imagePath: () => draft.imagePath,
       );
+      await _repo.updateQuestion(next, draft.toOptionDrafts());
+      _stored = next;
+    }
+    _dropped.removeAll(dropped);
+    try {
+      await ref
+          .read(questionImageStoreProvider)
+          .deleteUnused(dropped.difference(draft.imagePaths));
+    } catch (_) {
+      // The save itself worked; the start-up sweep removes the files.
     }
   }
 
@@ -188,6 +211,116 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
       if (_draft.isBlank && !_locked) _contentFocus.requestFocus();
     } finally {
       _moving = false;
+    }
+  }
+
+  String? _imageOf(int? option) =>
+      option == null ? _draft.imagePath : _draft.optionImages[option];
+
+  void _setImage(int? option, String? path) {
+    if (_locked) return;
+    final old = _imageOf(option);
+    if (old != null) _dropped.add(old);
+    _edit(
+      option == null
+          ? _draft.withImage(path)
+          : _draft.withOptionImage(option, path),
+    );
+  }
+
+  /// "Ảnh minh hoạ" sheet for the question ([option] null) or an answer.
+  Future<void> _changeImage(int? option, {bool allowRemove = true}) async {
+    if (_locked || _imageBusy) return;
+    final choice = await showIllustrationSheet(
+      context,
+      canRemove: allowRemove && _imageOf(option) != null,
+    );
+    if (choice == null || !mounted) return;
+    switch (choice) {
+      case IllustrationChoice.remove:
+        _setImage(option, null);
+      case IllustrationChoice.camera:
+        await _pickImage(option, IllustrationSource.camera);
+      case IllustrationChoice.gallery:
+        await _pickImage(option, IllustrationSource.gallery);
+    }
+  }
+
+  /// Opens the camera or library (the permission is asked only now, US-12-
+  /// AC2), compresses the picture into the app folder and shows it.
+  Future<void> _pickImage(int? option, IllustrationSource source) async {
+    final l10n = AppLocalizations.of(context)!;
+    final picker = ref.read(illustrationPickerProvider);
+    final store = ref.read(questionImageStoreProvider);
+    setState(() => _imageBusy = true);
+    try {
+      final result = await picker.pick(source);
+      if (!mounted) return;
+      switch (result) {
+        case IllustrationCancelled():
+          return;
+        case IllustrationAccessDenied():
+          await _explainDenied(picker, source);
+        case IllustrationPicked(:final bytes):
+          final path = await store.importImage(bytes);
+          if (!mounted || _locked) {
+            await store.deleteUnused([path]);
+            return;
+          }
+          _setImage(option, path);
+      }
+    } catch (_) {
+      if (mounted) showInfoSnackBar(context, l10n.illustrationFailed);
+    } finally {
+      if (mounted) setState(() => _imageBusy = false);
+    }
+  }
+
+  /// Access was refused: only the system Settings can allow it again.
+  Future<void> _explainDenied(
+    IllustrationPicker picker,
+    IllustrationSource source,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final camera = source == IllustrationSource.camera;
+    final open = await showConfirmDialog(
+      context,
+      title: camera
+          ? l10n.illustrationCameraDeniedTitle
+          : l10n.illustrationLibraryDeniedTitle,
+      message: camera
+          ? l10n.illustrationCameraDeniedMessage
+          : l10n.illustrationLibraryDeniedMessage,
+      confirmLabel: l10n.illustrationOpenSettings,
+      cancelLabel: l10n.illustrationLater,
+      icon: camera
+          ? Icons.no_photography_outlined
+          : Icons.image_not_supported_outlined,
+    );
+    if (open) await picker.openSettings();
+  }
+
+  /// Full-screen picture with "Thay ảnh" and "Xoá ảnh".
+  Future<void> _viewImage(int? option) async {
+    final path = _imageOf(option);
+    if (path == null) return;
+    final l10n = AppLocalizations.of(context)!;
+    final action = await IllustrationViewer.open(
+      context,
+      path: path,
+      title: option == null
+          ? l10n.illustrationOfQuestion
+          : l10n.illustrationOfOption(optionLetter(option)),
+      editable: !_locked,
+    );
+    if (!mounted) return;
+    switch (action) {
+      case null:
+        return;
+      case IllustrationViewerAction.remove:
+        _setImage(option, null);
+      case IllustrationViewerAction.replace:
+        await _changeImage(option, allowRemove: false);
     }
   }
 
@@ -327,6 +460,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
               ),
             ),
           ),
+          _questionImage(l10n),
           SizedBox(height: spacing.lg),
           Text.rich(
             TextSpan(
@@ -362,6 +496,71 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
           ],
         ],
       ),
+    );
+  }
+
+  /// Picture of the question, or the "Thêm ảnh minh hoạ" button.
+  Widget _questionImage(AppLocalizations l10n) {
+    final spacing = BodeSpacing.of(context);
+    final path = _draft.imagePath;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (path != null) ...[
+          SizedBox(height: spacing.xs),
+          IllustrationThumbnail(
+            key: const Key('questionImage'),
+            path: path,
+            label: l10n.illustrationOfQuestion,
+            width: spacing.xxl * 3,
+            height: spacing.xxl * 2,
+            onTap: () => _viewImage(null),
+          ),
+        ] else if (!_locked) ...[
+          SizedBox(height: spacing.xxs),
+          TextButton.icon(
+            key: const Key('questionAddImage'),
+            icon: const Icon(Icons.image_outlined),
+            label: Text(l10n.illustrationAdd),
+            onPressed: _imageBusy ? null : () => _changeImage(null),
+          ),
+        ],
+        if (_imageBusy) ...[
+          SizedBox(height: spacing.xs),
+          Semantics(
+            liveRegion: true,
+            label: l10n.illustrationProcessing,
+            child: const LinearProgressIndicator(),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// Picture of answer [i] (tap to view) or the button that adds one.
+  Widget _optionImage(AppLocalizations l10n, int i) {
+    final spacing = BodeSpacing.of(context);
+    final letter = optionLetter(i);
+    final path = _draft.optionImages[i];
+    if (path != null) {
+      return Padding(
+        padding: EdgeInsets.only(left: spacing.xxs),
+        child: IllustrationThumbnail(
+          key: Key('questionOptionImage$i'),
+          path: path,
+          label: l10n.illustrationOfOption(letter),
+          width: spacing.xl + spacing.xs,
+          height: spacing.xl + spacing.xs,
+          onTap: () => _viewImage(i),
+        ),
+      );
+    }
+    if (_locked) return const SizedBox.shrink();
+    return IconButton(
+      key: Key('questionOptionAddImage$i'),
+      tooltip: l10n.illustrationAddForOption(letter),
+      icon: const Icon(Icons.add_photo_alternate_outlined),
+      onPressed: _imageBusy ? null : () => _changeImage(i),
     );
   }
 
@@ -447,6 +646,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
                     ),
                   ),
                 ),
+                _optionImage(l10n, i),
                 if (correct) ...[
                   SizedBox(width: spacing.xs),
                   // Shares the row with the answer, wrapping at large text.

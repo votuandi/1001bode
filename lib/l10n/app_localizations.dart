@@ -1487,6 +1487,114 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bộ đề đã trộn nên không sửa được câu hỏi.'**
   String get questionEditorLocked;
+
+  /// Nút dưới ô nội dung câu hỏi mở bảng chọn ảnh
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ảnh minh hoạ'**
+  String get illustrationAdd;
+
+  /// Nhãn trợ năng của nút ảnh cạnh một đáp án
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ảnh cho đáp án {letter}'**
+  String illustrationAddForOption(String letter);
+
+  /// Tiêu đề bảng trượt chọn ảnh (DS-07)
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh minh hoạ'**
+  String get illustrationSheetTitle;
+
+  /// Mục bảng trượt: mở camera
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp ảnh'**
+  String get illustrationTakePhoto;
+
+  /// Mục bảng trượt: mở thư viện ảnh
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn từ thư viện'**
+  String get illustrationChooseFromLibrary;
+
+  /// Mục bảng trượt và nút ở màn xem ảnh: bỏ ảnh
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá ảnh'**
+  String get illustrationRemove;
+
+  /// Nút ở màn xem ảnh: chọn ảnh khác
+  ///
+  /// In vi, this message translates to:
+  /// **'Thay ảnh'**
+  String get illustrationReplace;
+
+  /// Nhãn trợ năng ảnh nhỏ của câu hỏi; chạm để xem
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh minh hoạ câu hỏi'**
+  String get illustrationOfQuestion;
+
+  /// Nhãn trợ năng ảnh nhỏ của một đáp án; chạm để xem
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh minh hoạ đáp án {letter}'**
+  String illustrationOfOption(String letter);
+
+  /// Nút đóng màn xem ảnh toàn màn hình
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng'**
+  String get illustrationViewerClose;
+
+  /// Thông báo trong lúc nén ảnh vừa chọn
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xử lý ảnh…'**
+  String get illustrationProcessing;
+
+  /// Báo lỗi khi ảnh không đọc hoặc lưu được
+  ///
+  /// In vi, this message translates to:
+  /// **'Không dùng được ảnh này. Hãy thử ảnh khác.'**
+  String get illustrationFailed;
+
+  /// Tiêu đề hộp thoại khi quyền camera bị từ chối
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa được dùng camera'**
+  String get illustrationCameraDeniedTitle;
+
+  /// Hướng dẫn mở Cài đặt khi quyền camera bị từ chối
+  ///
+  /// In vi, this message translates to:
+  /// **'Để chụp ảnh minh hoạ, hãy mở Cài đặt và cho phép 1001 bộ đề dùng camera.'**
+  String get illustrationCameraDeniedMessage;
+
+  /// Tiêu đề hộp thoại khi quyền thư viện ảnh bị từ chối
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa được xem thư viện ảnh'**
+  String get illustrationLibraryDeniedTitle;
+
+  /// Hướng dẫn mở Cài đặt khi quyền thư viện ảnh bị từ chối
+  ///
+  /// In vi, this message translates to:
+  /// **'Để chọn ảnh minh hoạ, hãy mở Cài đặt và cho phép 1001 bộ đề xem ảnh.'**
+  String get illustrationLibraryDeniedMessage;
+
+  /// Nút mở trang Cài đặt của app
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở Cài đặt'**
+  String get illustrationOpenSettings;
+
+  /// Nút đóng hộp thoại xin quyền
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get illustrationLater;
 }
 
 class _AppLocalizationsDelegate

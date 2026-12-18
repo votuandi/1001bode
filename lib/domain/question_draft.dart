@@ -7,11 +7,12 @@ const optionCount = 4;
 String optionLetter(int index) => String.fromCharCode(0x41 + index);
 
 /// Whether a stored question is complete (US-11-AC3): it has content, four
-/// non-blank answers and exactly one correct answer.
+/// non-blank answers and exactly one correct answer. A picture counts as
+/// content (US-12: a chart can be the whole answer).
 bool isQuestionComplete(QuestionWithOptions question) =>
-    !_isBlank(question.question.content) &&
+    !_isEmpty(question.question.content, question.question.imagePath) &&
     question.options.length == optionCount &&
-    question.options.every((o) => !_isBlank(o.content)) &&
+    question.options.every((o) => !_isEmpty(o.content, o.imagePath)) &&
     question.options.where((o) => o.isCorrect).length == 1;
 
 /// What the question editor (S04) holds for one question while it is typed.
@@ -23,23 +24,29 @@ class QuestionDraft {
     this.content = '',
     this.options = const ['', '', '', ''],
     this.correctIndex,
+    this.imagePath,
+    this.optionImages = const [null, null, null, null],
   });
 
   /// Draft of a stored question, options in A–D order. A stored question with
   /// several correct answers keeps the first one.
   factory QuestionDraft.fromQuestion(QuestionWithOptions stored) {
     final options = List.filled(optionCount, '');
+    final images = List<String?>.filled(optionCount, null);
     int? correct;
     for (final option in stored.options) {
       final index = option.originalIndex;
       if (index < 0 || index >= optionCount) continue;
       options[index] = option.content;
+      images[index] = option.imagePath;
       if (option.isCorrect) correct ??= index;
     }
     return QuestionDraft(
       content: stored.question.content,
       options: List.unmodifiable(options),
       correctIndex: correct,
+      imagePath: stored.question.imagePath,
+      optionImages: List.unmodifiable(images),
     );
   }
 
@@ -49,27 +56,49 @@ class QuestionDraft {
   final List<String> options;
   final int? correctIndex;
 
-  QuestionDraft withContent(String value) => QuestionDraft(
-    content: value,
-    options: options,
-    correctIndex: correctIndex,
+  /// Illustration of the question (US-12), a stored relative path.
+  final String? imagePath;
+
+  /// Illustrations of A, B, C, D; null where an answer has none.
+  final List<String?> optionImages;
+
+  QuestionDraft _copy({
+    String? content,
+    List<String>? options,
+    int? correctIndex,
+    String? Function()? imagePath,
+    List<String?>? optionImages,
+  }) => QuestionDraft(
+    content: content ?? this.content,
+    options: options ?? this.options,
+    correctIndex: correctIndex ?? this.correctIndex,
+    imagePath: imagePath == null ? this.imagePath : imagePath(),
+    optionImages: optionImages ?? this.optionImages,
   );
 
-  QuestionDraft withOption(int index, String value) => QuestionDraft(
-    content: content,
-    options: List.unmodifiable([...options]..[index] = value),
-    correctIndex: correctIndex,
-  );
+  QuestionDraft withContent(String value) => _copy(content: value);
 
-  QuestionDraft withCorrect(int index) =>
-      QuestionDraft(content: content, options: options, correctIndex: index);
+  QuestionDraft withOption(int index, String value) =>
+      _copy(options: List.unmodifiable([...options]..[index] = value));
 
-  bool get missingContent => _isBlank(content);
+  QuestionDraft withCorrect(int index) => _copy(correctIndex: index);
 
-  /// Indexes (0 = A) of blank answers.
+  /// Sets or (with null) removes the question's illustration.
+  QuestionDraft withImage(String? path) => _copy(imagePath: () => path);
+
+  /// Sets or (with null) removes the illustration of answer [index].
+  QuestionDraft withOptionImage(int index, String? path) =>
+      _copy(optionImages: List.unmodifiable([...optionImages]..[index] = path));
+
+  /// Every illustration path of the draft.
+  Set<String> get imagePaths => {?imagePath, for (final p in optionImages) ?p};
+
+  bool get missingContent => _isEmpty(content, imagePath);
+
+  /// Indexes (0 = A) of answers with neither text nor picture.
   Set<int> get missingOptions => {
     for (final (i, text) in options.indexed)
-      if (_isBlank(text)) i,
+      if (_isEmpty(text, optionImages[i])) i,
   };
 
   bool get missingCorrect => correctIndex == null;
@@ -82,12 +111,13 @@ class QuestionDraft {
       missingContent && missingOptions.length == optionCount && missingCorrect;
 
   /// Index of the first earlier answer with the same text (spaces ignored at
-  /// the ends and collapsed inside), or null. Blank answers never match.
+  /// the ends and collapsed inside), or null. Blank answers never match, nor
+  /// do answers with a picture (the same caption can name different charts).
   int? duplicateOf(int index) {
     final text = _normalize(options[index]);
-    if (text.isEmpty) return null;
+    if (text.isEmpty || optionImages[index] != null) return null;
     for (var i = 0; i < index; i++) {
-      if (_normalize(options[i]) == text) return i;
+      if (optionImages[i] == null && _normalize(options[i]) == text) return i;
     }
     return null;
   }
@@ -95,7 +125,11 @@ class QuestionDraft {
   /// The four options to store, A–D, with only [correctIndex] correct.
   List<OptionDraft> toOptionDrafts() => [
     for (final (i, text) in options.indexed)
-      OptionDraft(content: text, isCorrect: i == correctIndex),
+      OptionDraft(
+        content: text,
+        imagePath: optionImages[i],
+        isCorrect: i == correctIndex,
+      ),
   ];
 
   @override
@@ -103,18 +137,27 @@ class QuestionDraft {
       other is QuestionDraft &&
       other.content == content &&
       other.correctIndex == correctIndex &&
-      _sameList(other.options, options);
+      other.imagePath == imagePath &&
+      _sameList(other.options, options) &&
+      _sameList(other.optionImages, optionImages);
 
   @override
-  int get hashCode =>
-      Object.hash(content, correctIndex, Object.hashAll(options));
+  int get hashCode => Object.hash(
+    content,
+    correctIndex,
+    imagePath,
+    Object.hashAll(options),
+    Object.hashAll(optionImages),
+  );
 }
 
 bool _isBlank(String text) => text.trim().isEmpty;
 
+bool _isEmpty(String text, String? image) => _isBlank(text) && image == null;
+
 String _normalize(String text) => text.trim().replaceAll(RegExp(r'\s+'), ' ');
 
-bool _sameList(List<String> a, List<String> b) {
+bool _sameList<T>(List<T> a, List<T> b) {
   if (a.length != b.length) return false;
   for (var i = 0; i < a.length; i++) {
     if (a[i] != b[i]) return false;

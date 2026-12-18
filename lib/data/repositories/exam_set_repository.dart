@@ -7,17 +7,22 @@ import '../../domain/submission.dart';
 import '../../domain/variant.dart';
 import '../database.dart';
 import '../ids.dart';
+import '../question_images.dart';
 
 /// Exam sets, their questions and answer options.
 ///
 /// Every write runs in one transaction, so a failed step leaves no partial
 /// rows. Reads are streams that emit again whenever the tables change.
 class ExamSetRepository {
-  ExamSetRepository(this._db, {DateTime Function()? clock})
+  ExamSetRepository(this._db, {DateTime Function()? clock, this._images})
     : _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final DateTime Function() _clock;
+
+  /// Deletes illustration files no row uses any more after a question or set
+  /// is removed (US-12-AC3). Null in tests that store no files.
+  final QuestionImageStore? _images;
 
   /// All exam sets, most recently edited first.
   Stream<List<ExamSet>> watchExamSets() =>
@@ -133,27 +138,43 @@ class ExamSetRepository {
     ExamSet examSet, {
     bool trimQuestions = false,
     bool rescore = false,
-  }) => _db.transaction(() async {
-    if (trimQuestions) {
-      final stored = await (_db.select(
-        _db.examSets,
-      )..where((t) => t.id.equals(examSet.id))).getSingleOrNull();
-      if (stored == null) throw StateError('Exam set ${examSet.id} not found');
-      if (stored.status == ExamSetStatus.locked) {
-        throw StateError('Exam set ${examSet.id} is locked');
+  }) async {
+    final removedImages = <String?>[];
+    await _db.transaction(() async {
+      if (trimQuestions) {
+        final stored = await (_db.select(
+          _db.examSets,
+        )..where((t) => t.id.equals(examSet.id))).getSingleOrNull();
+        if (stored == null) {
+          throw StateError('Exam set ${examSet.id} not found');
+        }
+        if (stored.status == ExamSetStatus.locked) {
+          throw StateError('Exam set ${examSet.id} is locked');
+        }
+        final keep = examSet.questionCount;
+        if (keep == null) throw ArgumentError('questionCount is required');
+        final trimmed =
+            await (_db.select(_db.questions)..where(
+                  (t) =>
+                      t.examSetId.equals(examSet.id) &
+                      t.position.isBiggerOrEqualValue(keep),
+                ))
+                .get();
+        removedImages.addAll(
+          await _imagePaths([for (final q in trimmed) q.id]),
+        );
+        await (_db.delete(_db.questions)..where(
+              (t) =>
+                  t.examSetId.equals(examSet.id) &
+                  t.position.isBiggerOrEqualValue(keep),
+            ))
+            .go();
       }
-      final keep = examSet.questionCount;
-      if (keep == null) throw ArgumentError('questionCount is required');
-      await (_db.delete(_db.questions)..where(
-            (t) =>
-                t.examSetId.equals(examSet.id) &
-                t.position.isBiggerOrEqualValue(keep),
-          ))
-          .go();
-    }
-    await updateExamSet(examSet);
-    if (rescore) await _rescore(examSet);
-  });
+      await updateExamSet(examSet);
+      if (rescore) await _rescore(examSet);
+    });
+    await _images?.deleteUnused(removedImages);
+  }
 
   Future<void> _rescore(ExamSet examSet) async {
     final rounding = ScoreRounding.fromStep(examSet.roundingStep);
@@ -194,7 +215,8 @@ class ExamSetRepository {
   /// and tag links (foreign-key cascade).
   ///
   /// Returns everything that was removed, so [restoreExamSet] can undo the
-  /// delete; null when no such set exists.
+  /// delete; null when no such set exists. Illustration files stay until
+  /// [discardDeleted] (the undo window closed) or the next app start.
   Future<DeletedExamSet?> deleteExamSet(String id) => _db.transaction(() async {
     final examSet = await (_db.select(
       _db.examSets,
@@ -230,6 +252,16 @@ class ExamSetRepository {
       tagIds: tagIds,
     );
   });
+
+  /// Deletes the illustration files of a set removed by [deleteExamSet] once
+  /// it can no longer be restored (US-12-AC3). Files another row still uses
+  /// (a duplicated set, a bank copy) are kept.
+  Future<void> discardDeleted(DeletedExamSet deleted) async {
+    await _images?.deleteUnused([
+      for (final q in deleted.questions) q.imagePath,
+      for (final o in deleted.options) o.imagePath,
+    ]);
+  }
 
   /// Puts back a set removed by [deleteExamSet] with the same ids: its
   /// questions, options, variants, graded sheets and tag links. Tags deleted
@@ -399,48 +431,78 @@ class ExamSetRepository {
   });
 
   /// Saves [question]'s fields and replaces its options with [options].
-  Future<void> updateQuestion(Question question, List<OptionDraft> options) =>
-      _db.transaction(() async {
-        final updated =
-            await (_db.update(
-              _db.questions,
-            )..where((t) => t.id.equals(question.id))).write(
-              QuestionsCompanion(
-                type: Value(question.type),
-                content: Value(question.content),
-                imagePath: Value(question.imagePath),
-                lockOptionOrder: Value(question.lockOptionOrder),
-                groupId: Value(question.groupId),
-              ),
-            );
-        if (updated == 0) {
-          throw StateError('Question ${question.id} not found');
-        }
-        await (_db.delete(
-          _db.answerOptions,
-        )..where((t) => t.questionId.equals(question.id))).go();
-        await _insertOptions(question.id, options);
-        await _touch(question.examSetId);
-      });
+  /// Illustrations replaced or removed by the change are deleted.
+  Future<void> updateQuestion(
+    Question question,
+    List<OptionDraft> options,
+  ) async {
+    final before = await _imagePaths([question.id]);
+    await _db.transaction(() async {
+      final updated =
+          await (_db.update(
+            _db.questions,
+          )..where((t) => t.id.equals(question.id))).write(
+            QuestionsCompanion(
+              type: Value(question.type),
+              content: Value(question.content),
+              imagePath: Value(question.imagePath),
+              lockOptionOrder: Value(question.lockOptionOrder),
+              groupId: Value(question.groupId),
+            ),
+          );
+      if (updated == 0) {
+        throw StateError('Question ${question.id} not found');
+      }
+      await (_db.delete(
+        _db.answerOptions,
+      )..where((t) => t.questionId.equals(question.id))).go();
+      await _insertOptions(question.id, options);
+      await _touch(question.examSetId);
+    });
+    await _images?.deleteUnused(before);
+  }
 
-  /// Deletes a question (and its options) and closes the gap in positions.
-  Future<void> deleteQuestion(String id) => _db.transaction(() async {
-    final question = await (_db.select(
-      _db.questions,
-    )..where((t) => t.id.equals(id))).getSingleOrNull();
-    if (question == null) return;
-    await (_db.delete(_db.questions)..where((t) => t.id.equals(id))).go();
-    await _db.customUpdate(
-      'UPDATE question SET position = position - 1 '
-      'WHERE exam_set_id = ? AND position > ?',
-      variables: [
-        Variable.withString(question.examSetId),
-        Variable.withInt(question.position),
-      ],
-      updates: {_db.questions},
-    );
-    await _touch(question.examSetId);
-  });
+  /// Deletes a question (and its options) and closes the gap in positions;
+  /// then deletes its illustration files (US-12-AC3).
+  Future<void> deleteQuestion(String id) async {
+    final images = await _imagePaths([id]);
+    await _db.transaction(() async {
+      final question = await (_db.select(
+        _db.questions,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
+      if (question == null) return;
+      await (_db.delete(_db.questions)..where((t) => t.id.equals(id))).go();
+      await _db.customUpdate(
+        'UPDATE question SET position = position - 1 '
+        'WHERE exam_set_id = ? AND position > ?',
+        variables: [
+          Variable.withString(question.examSetId),
+          Variable.withInt(question.position),
+        ],
+        updates: {_db.questions},
+      );
+      await _touch(question.examSetId);
+    });
+    await _images?.deleteUnused(images);
+  }
+
+  /// Illustration paths of [questionIds] and their options.
+  Future<List<String?>> _imagePaths(List<String> questionIds) async {
+    if (questionIds.isEmpty) return const [];
+    final questions =
+        await (_db.selectOnly(_db.questions)
+              ..addColumns([_db.questions.imagePath])
+              ..where(_db.questions.id.isIn(questionIds)))
+            .map((row) => row.read(_db.questions.imagePath))
+            .get();
+    final options =
+        await (_db.selectOnly(_db.answerOptions)
+              ..addColumns([_db.answerOptions.imagePath])
+              ..where(_db.answerOptions.questionId.isIn(questionIds)))
+            .map((row) => row.read(_db.answerOptions.imagePath))
+            .get();
+    return [...questions, ...options];
+  }
 
   /// Marks an exam set as edited now (the list sorts by this).
   Future<void> _touch(String examSetId) async {
