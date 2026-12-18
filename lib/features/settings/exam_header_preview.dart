@@ -131,7 +131,7 @@ class _Column extends StatelessWidget {
       children: [
         for (final line in lines)
           Text(
-            _text(l10n, line),
+            examHeaderLineText(l10n, line),
             textAlign: TextAlign.center,
             style: switch (line.kind) {
               HeaderLineKind.school || HeaderLineKind.examPeriod =>
@@ -146,22 +146,24 @@ class _Column extends StatelessWidget {
       ],
     );
   }
-
-  static String _text(AppLocalizations l10n, HeaderLine line) =>
-      switch (line.kind) {
-        HeaderLineKind.department ||
-        HeaderLineKind.school ||
-        HeaderLineKind.examPeriod => line.text.toUpperCase(),
-        HeaderLineKind.group => line.text,
-        HeaderLineKind.subject => switch ((line.text, line.grade)) {
-          ('', final int grade) => l10n.examHeaderGrade(grade),
-          (final subject, final int grade) => l10n.examHeaderSubjectGrade(
-            subject,
-            grade,
-          ),
-          (final subject, null) => l10n.examHeaderSubject(subject),
-        },
-        HeaderLineKind.schoolYear => l10n.examHeaderSchoolYear(line.text),
-        HeaderLineKind.duration => l10n.examHeaderDuration(line.text),
-      };
 }
+
+/// Printed wording of a header [line]; the preview and the PDF (US-20) share
+/// it so the paper reads like the preview.
+String examHeaderLineText(AppLocalizations l10n, HeaderLine line) =>
+    switch (line.kind) {
+      HeaderLineKind.department ||
+      HeaderLineKind.school ||
+      HeaderLineKind.examPeriod => line.text.toUpperCase(),
+      HeaderLineKind.group => line.text,
+      HeaderLineKind.subject => switch ((line.text, line.grade)) {
+        ('', final int grade) => l10n.examHeaderGrade(grade),
+        (final subject, final int grade) => l10n.examHeaderSubjectGrade(
+          subject,
+          grade,
+        ),
+        (final subject, null) => l10n.examHeaderSubject(subject),
+      },
+      HeaderLineKind.schoolYear => l10n.examHeaderSchoolYear(line.text),
+      HeaderLineKind.duration => l10n.examHeaderDuration(line.text),
+    };

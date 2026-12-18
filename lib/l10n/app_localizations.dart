@@ -2633,6 +2633,66 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ví dụ: Kiểm tra giữa kỳ I'**
   String get examSetFieldExamPeriodHint;
+
+  /// Số câu in đậm đầu mỗi câu trên đề thi (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}.'**
+  String examPaperQuestionLabel(int number);
+
+  /// Dòng số trang dưới cột phải đầu đề thi (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'(Đề có {count} trang)'**
+  String examPaperPageCount(int count);
+
+  /// Chân mỗi trang đề thi (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề {code} – Trang {page}/{pages}'**
+  String examPaperFooter(int code, int page, int pages);
+
+  /// Dòng cuối đề thi (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'----- HẾT -----'**
+  String get examPaperEnd;
+
+  /// Nút mở PDF đề của mã đề ở màn xem trước mã đề (S10)
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem PDF'**
+  String get examPdfOpen;
+
+  /// Nhãn bộ chọn cỡ chữ của đề ở màn xem PDF
+  ///
+  /// In vi, this message translates to:
+  /// **'Cỡ chữ'**
+  String get examPdfFontSize;
+
+  /// Một lựa chọn cỡ chữ của đề (11/12/13)
+  ///
+  /// In vi, this message translates to:
+  /// **'{size} pt'**
+  String examPdfFontSizeValue(int size);
+
+  /// Trạng thái đang dựng PDF đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tạo PDF…'**
+  String get examPdfBuilding;
+
+  /// Tiêu đề lỗi khi dựng PDF đề thất bại
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tạo được PDF đề'**
+  String get examPdfFailed;
+
+  /// Giải thích lỗi dựng PDF đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Có ảnh minh hoạ không mở được hoặc dữ liệu đề bị lỗi. Hãy quay lại rồi thử lại.'**
+  String get examPdfFailedMessage;
 }
 
 class _AppLocalizationsDelegate

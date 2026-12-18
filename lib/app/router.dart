@@ -7,6 +7,7 @@ import '../features/exam_set/exam_sets_home_screen.dart';
 import '../features/grading/grading_home_screen.dart';
 import '../features/question_editor/question_editor_screen.dart';
 import '../features/question_list/question_list_screen.dart';
+import '../features/pdf/exam_pdf_screen.dart';
 import '../features/pdf/sample_sheet_screen.dart';
 import '../features/scan/opencv_check_screen.dart';
 import '../features/paste_questions/paste_questions_screen.dart';
@@ -46,6 +47,10 @@ abstract final class AppRoutes {
   /// Preview of one variant ("mã đề") of an exam set (S10, US-18).
   static String variantPreview(String id, int code) =>
       '$examSets/$id/variants/$code';
+
+  /// PDF of the exam paper of one variant (US-20).
+  static String variantPdf(String id, int code) =>
+      '$examSets/$id/variants/$code/pdf';
 
   /// Dev screens live under the first tab (debug builds only reach them).
   static const devGallery = '$examSets/dev/gallery';
@@ -124,6 +129,17 @@ GoRouter createAppRouter() {
                           initialCode:
                               int.tryParse(state.pathParameters['code']!) ?? 0,
                         ),
+                        routes: [
+                          GoRoute(
+                            path: 'pdf',
+                            builder: (context, state) => ExamPdfScreen(
+                              examSetId: state.pathParameters['examSetId']!,
+                              code:
+                                  int.tryParse(state.pathParameters['code']!) ??
+                                  0,
+                            ),
+                          ),
+                        ],
                       ),
                       GoRoute(
                         path: 'edit',
