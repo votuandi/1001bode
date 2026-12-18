@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 265,
-  "active": null,
+  "generation": 266,
+  "active": {
+    "run_id": "5b1f75b3-71f5-4f4b-8fa0-63ee195a00cb",
+    "task": {
+      "id": "us-12-850e2e0dec",
+      "title": "[US-12](stories/US-12.md) Ảnh minh họa cho câu hỏi và đáp án (2 giờ, Should)",
+      "section": "M2 · Khung app và soạn đề (tuần 3, 22 giờ)",
+      "release": "MVP",
+      "line": 40,
+      "done": false
+    },
+    "base_sha": "a592e571297a49a3d8cfd9baa8d6aae8cc76c9c1",
+    "branch": "agent/us-12-850e2e0dec",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "fc705b42-847c-4874-ae6a-5145e1e4303e",
+      "expires_at": 1797569485.2148619
+    },
+    "updated_at": 1797567685.2148619
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
