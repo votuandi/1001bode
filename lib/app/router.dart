@@ -11,6 +11,7 @@ import '../features/pdf/sample_sheet_screen.dart';
 import '../features/scan/opencv_check_screen.dart';
 import '../features/paste_questions/paste_questions_screen.dart';
 import '../features/scan/static_scan_screen.dart';
+import '../features/settings/print_header_screen.dart';
 import '../features/settings/settings_home_screen.dart';
 import '../features/variant/variant_preview_screen.dart';
 import '../features/sheet_layout_preview/sheet_layout_preview_screen.dart';
@@ -22,6 +23,9 @@ abstract final class AppRoutes {
   static const examSets = '/exam-sets';
   static const grading = '/grading';
   static const settings = '/settings';
+
+  /// "Thông tin in trên đề" (T02, US-19).
+  static const printHeader = '$settings/print-header';
 
   /// New exam set form (US-10).
   static const examSetNew = '$examSets/new';
@@ -146,6 +150,12 @@ GoRouter createAppRouter() {
               GoRoute(
                 path: AppRoutes.settings,
                 builder: (context, state) => const SettingsHomeScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'print-header',
+                    builder: (context, state) => const PrintHeaderScreen(),
+                  ),
+                ],
               ),
             ],
           ),

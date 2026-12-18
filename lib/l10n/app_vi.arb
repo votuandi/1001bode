@@ -360,10 +360,6 @@
   "@gradingComingSoonMessage": {
     "description": "Mô tả màn hình tạm tab Chấm bài"
   },
-  "settingsComingSoonMessage": "Các tuỳ chọn cài đặt sẽ có ở bản cập nhật tới.",
-  "@settingsComingSoonMessage": {
-    "description": "Mô tả màn hình tạm tab Cài đặt"
-  },
   "actionCancel": "Huỷ",
   "@actionCancel": {
     "description": "Nút huỷ trong hộp thoại"
@@ -2277,5 +2273,146 @@
         "type": "int"
       }
     }
+  },
+  "settingsSectionPrinting": "IN ẤN VÀ PHÂN LOẠI",
+  "@settingsSectionPrinting": {
+    "description": "Tiêu đề nhóm trong tab Cài đặt (T01)"
+  },
+  "printHeaderTitle": "Thông tin in trên đề",
+  "@printHeaderTitle": {
+    "description": "Mục trong Cài đặt và tiêu đề màn hình T02 (US-19)"
+  },
+  "printHeaderPreviewLabel": "Xem trước phần đầu đề",
+  "@printHeaderPreviewLabel": {
+    "description": "Nhãn khung xem trước đầu đề (T02)"
+  },
+  "printHeaderFieldDepartment": "Sở / Phòng GD&ĐT",
+  "@printHeaderFieldDepartment": {
+    "description": "Nhãn ô Sở/Phòng (T02)"
+  },
+  "printHeaderFieldDepartmentHint": "Ví dụ: Sở GD&ĐT [Tỉnh]",
+  "@printHeaderFieldDepartmentHint": {
+    "description": "Gợi ý ô Sở/Phòng (T02)"
+  },
+  "printHeaderFieldSchool": "Tên trường",
+  "@printHeaderFieldSchool": {
+    "description": "Nhãn ô tên trường (T02)"
+  },
+  "printHeaderFieldSchoolHint": "Ví dụ: Trường THPT [Tên trường]",
+  "@printHeaderFieldSchoolHint": {
+    "description": "Gợi ý ô tên trường (T02)"
+  },
+  "printHeaderFieldGroup": "Tổ chuyên môn",
+  "@printHeaderFieldGroup": {
+    "description": "Nhãn ô tổ chuyên môn (T02)"
+  },
+  "printHeaderFieldGroupHint": "Ví dụ: Tổ Toán – Tin",
+  "@printHeaderFieldGroupHint": {
+    "description": "Gợi ý ô tổ chuyên môn (T02)"
+  },
+  "printHeaderFieldSchoolYear": "Năm học",
+  "@printHeaderFieldSchoolYear": {
+    "description": "Nhãn ô năm học (T02)"
+  },
+  "printHeaderFieldSchoolYearHint": "Ví dụ: 2026–2027",
+  "@printHeaderFieldSchoolYearHint": {
+    "description": "Gợi ý ô năm học (T02)"
+  },
+  "printHeaderNote": "Ô để trống sẽ không in lên đề. Kỳ kiểm tra, môn và lớp lấy từ từng bộ đề.",
+  "@printHeaderNote": {
+    "description": "Ghi chú dưới form T02"
+  },
+  "printHeaderSaved": "Đã lưu",
+  "@printHeaderSaved": {
+    "description": "Snackbar sau khi lưu thông tin in trên đề"
+  },
+  "printHeaderSaveFailed": "Không lưu được thông tin in trên đề. Hãy thử lại.",
+  "@printHeaderSaveFailed": {
+    "description": "Snackbar khi lưu thất bại (T02)"
+  },
+  "printHeaderLoadFailed": "Không mở được thông tin in trên đề",
+  "@printHeaderLoadFailed": {
+    "description": "Tiêu đề lỗi khi đọc cài đặt (T02)"
+  },
+  "printHeaderLoadFailedMessage": "Hãy quay lại rồi mở lại màn hình này.",
+  "@printHeaderLoadFailedMessage": {
+    "description": "Mô tả lỗi khi đọc cài đặt (T02)"
+  },
+  "printHeaderSampleExamPeriod": "Kiểm tra 15 phút",
+  "@printHeaderSampleExamPeriod": {
+    "description": "Kỳ kiểm tra mẫu trong khung xem trước (T02)"
+  },
+  "printHeaderSampleSubject": "Toán",
+  "@printHeaderSampleSubject": {
+    "description": "Môn mẫu trong khung xem trước (T02)"
+  },
+  "examHeaderSubjectGrade": "Môn: {subject} – Lớp {grade}",
+  "@examHeaderSubjectGrade": {
+    "description": "Dòng môn và lớp trên đầu đề",
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "grade": {
+        "type": "int"
+      }
+    }
+  },
+  "examHeaderSubject": "Môn: {subject}",
+  "@examHeaderSubject": {
+    "description": "Dòng môn trên đầu đề khi bộ đề chưa có lớp",
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "examHeaderGrade": "Lớp {grade}",
+  "@examHeaderGrade": {
+    "description": "Dòng lớp trên đầu đề khi không có môn",
+    "placeholders": {
+      "grade": {
+        "type": "int"
+      }
+    }
+  },
+  "examHeaderSchoolYear": "Năm học {year}",
+  "@examHeaderSchoolYear": {
+    "description": "Dòng năm học trên đầu đề",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "examHeaderDuration": "Thời gian: {minutes} phút",
+  "@examHeaderDuration": {
+    "description": "Dòng thời gian làm bài trên đầu đề",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "examHeaderStudent": "Họ tên: ……………………… SBD: ………",
+  "@examHeaderStudent": {
+    "description": "Dòng điền họ tên và số báo danh dưới đầu đề"
+  },
+  "examHeaderVariantCode": "Mã đề {code}",
+  "@examHeaderVariantCode": {
+    "description": "Ô mã đề ở đầu đề",
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "examSetFieldExamPeriod": "Kỳ kiểm tra",
+  "@examSetFieldExamPeriod": {
+    "description": "Nhãn ô kỳ kiểm tra trong form bộ đề (S03, US-19)"
+  },
+  "examSetFieldExamPeriodHint": "Ví dụ: Kiểm tra giữa kỳ I",
+  "@examSetFieldExamPeriodHint": {
+    "description": "Gợi ý ô kỳ kiểm tra (S03)"
   }
 }
