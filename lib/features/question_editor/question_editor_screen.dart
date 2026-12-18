@@ -340,7 +340,9 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
   Future<void> _finish() async {
     await _saver.flush();
     if (_saver.isDirty || !mounted) return;
-    context.pushReplacement(AppRoutes.examSetQuestions(widget.examSetId));
+    // The list is the parent route: this leaves exactly home → list, whether
+    // the editor was opened from the list or from the new-set form.
+    context.go(AppRoutes.examSetQuestions(widget.examSetId));
   }
 
   @override

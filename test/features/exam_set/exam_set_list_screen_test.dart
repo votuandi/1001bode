@@ -225,7 +225,7 @@ void main() {
 
     await tester.tap(find.text(draft));
     await settle(tester);
-    expect(find.text('Câu hỏi'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Câu hỏi \d')), findsOneWidget);
   });
 
   testWidgets('US-09-AC1 the list follows changes made elsewhere', (

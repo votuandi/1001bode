@@ -3,10 +3,10 @@ import 'package:go_router/go_router.dart';
 
 import '../features/dev/component_gallery_screen.dart';
 import '../features/exam_set/exam_set_form_screen.dart';
-import '../features/exam_set/exam_set_placeholder_screen.dart';
 import '../features/exam_set/exam_sets_home_screen.dart';
 import '../features/grading/grading_home_screen.dart';
 import '../features/question_editor/question_editor_screen.dart';
+import '../features/question_list/question_list_screen.dart';
 import '../features/pdf/sample_sheet_screen.dart';
 import '../features/scan/opencv_check_screen.dart';
 import '../features/scan/static_scan_screen.dart';
@@ -83,8 +83,9 @@ GoRouter createAppRouter() {
                   ),
                   GoRoute(
                     path: ':examSetId',
-                    builder: (context, state) =>
-                        const ExamSetPlaceholderScreen.questions(),
+                    builder: (context, state) => QuestionListScreen(
+                      examSetId: state.pathParameters['examSetId']!,
+                    ),
                     routes: [
                       GoRoute(
                         path: 'compose',

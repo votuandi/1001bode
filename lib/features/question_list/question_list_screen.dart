@@ -1,0 +1,719 @@
+import 'dart:async';
+
+import 'package:flutter/semantics.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/router.dart';
+import '../../app/theme.dart';
+import '../../data/providers.dart';
+import '../../data/repositories/exam_set_repository.dart';
+import '../../domain/exam_set.dart';
+import '../../domain/question.dart';
+import '../../domain/question_list.dart';
+import '../../domain/scoring.dart';
+import '../../l10n/app_localizations.dart';
+import '../../ui/app_button.dart';
+import '../../ui/empty_state.dart';
+import '../../ui/undo_snack_bar.dart';
+import '../exam_set/exam_set_actions_sheet.dart';
+import 'question_list_tile.dart';
+
+/// Questions of one exam set (S05, US-13): reorder by dragging, delete by
+/// swiping left with undo, add the next question and see whether the set is
+/// ready to shuffle. A locked set shows its questions read-only.
+class QuestionListScreen extends ConsumerStatefulWidget {
+  const QuestionListScreen({super.key, required this.examSetId});
+
+  final String examSetId;
+
+  @override
+  ConsumerState<QuestionListScreen> createState() => _QuestionListScreenState();
+}
+
+class _QuestionListScreenState extends ConsumerState<QuestionListScreen> {
+  /// Order shown right after a drag, until the database emits it.
+  List<String>? _order;
+
+  /// Questions swiped away whose removal the database has not emitted yet.
+  final _hidden = <String>{};
+
+  var _duplicating = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    ref.listen(examSetQuestionsProvider(widget.examSetId), (_, next) {
+      final rows = next.value;
+      if (rows == null) return;
+      final ids = [for (final q in rows) q.question.id];
+      final order = _order;
+      if (_hidden.isEmpty && (order == null || !_sameOrder(order, ids))) {
+        if (order != null) setState(() => _order = null);
+        return;
+      }
+      setState(() {
+        _hidden.removeWhere((id) => !ids.contains(id));
+        if (order != null && _sameOrder(order, ids)) _order = null;
+      });
+    });
+    final setValue = ref.watch(examSetProvider(widget.examSetId));
+    final questionsValue = ref.watch(
+      examSetQuestionsProvider(widget.examSetId),
+    );
+
+    final set = setValue.value;
+    if (setValue.hasError ||
+        questionsValue.hasError ||
+        (setValue.hasValue && set == null)) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: SafeArea(
+          child: EmptyState(
+            icon: Icons.error_outline,
+            title: set == null && !setValue.hasError
+                ? l10n.examSetLoadFailed
+                : l10n.questionListLoadFailed,
+            message: l10n.examSetLoadFailedMessage,
+          ),
+        ),
+      );
+    }
+    final questions = questionsValue.value;
+    if (set == null || questions == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final shown = _shown(questions);
+    final status = QuestionListStatus.of(shown, planned: set.questionCount);
+    final planned = set.questionCount;
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        appBar: AppBar(
+          titleSpacing: 0,
+          title: _Title(set: set),
+          actions: [
+            IconButton(
+              tooltip: l10n.examSetMoreActions,
+              icon: const Icon(Icons.more_vert),
+              onPressed: () => unawaited(_showActions(set)),
+            ),
+          ],
+          bottom: TabBar(
+            tabs: [
+              Tab(
+                text: planned == null
+                    ? l10n.questionListTabQuestionsCount(status.written)
+                    : l10n.questionListTabQuestions(status.written, planned),
+              ),
+              Tab(text: l10n.questionListTabVariants),
+              Tab(text: l10n.questionListTabResults),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            _questionsTab(l10n, set, shown, status),
+            for (final icon in [Icons.qr_code_2, Icons.bar_chart])
+              SafeArea(
+                child: EmptyState(
+                  icon: icon,
+                  title: l10n.comingSoonTitle,
+                  message: l10n.questionListTabComingSoon,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<QuestionWithOptions> _shown(List<QuestionWithOptions> questions) {
+    final visible = [
+      for (final q in questions)
+        if (!_hidden.contains(q.question.id)) q,
+    ];
+    final order = _order;
+    if (order == null) return visible;
+    final byId = {for (final q in visible) q.question.id: q};
+    final ordered = [for (final id in order) ?byId[id]];
+    return ordered.length == visible.length ? ordered : visible;
+  }
+
+  Widget _questionsTab(
+    AppLocalizations l10n,
+    ExamSet set,
+    List<QuestionWithOptions> questions,
+    QuestionListStatus status,
+  ) {
+    final spacing = BodeSpacing.of(context);
+    final locked = set.status == ExamSetStatus.locked;
+    final header = Padding(
+      padding: EdgeInsets.only(bottom: spacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (locked)
+            const _LockedBanner()
+          else if (!status.readyToShuffle && status.written > 0)
+            _NotReadyBanner(status: status, onGoTo: _openQuestion),
+          if (locked || status.written > 0) SizedBox(height: spacing.sm),
+          Text(
+            l10n.questionListWritten(status.written),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ],
+      ),
+    );
+
+    final Widget list;
+    if (questions.isEmpty) {
+      list = EmptyState(
+        icon: Icons.quiz_outlined,
+        title: l10n.questionListEmptyTitle,
+        message: l10n.questionListEmptyMessage,
+        action: locked || !status.canAdd
+            ? null
+            : AppButton(
+                label: l10n.questionListAdd,
+                icon: Icons.add,
+                onPressed: () => _openQuestion(0),
+              ),
+      );
+    } else {
+      final padding = EdgeInsets.all(spacing.screenPaddingX);
+      list = locked
+          ? ListView.separated(
+              padding: padding,
+              itemCount: questions.length + 1,
+              separatorBuilder: (_, i) =>
+                  SizedBox(height: i == 0 ? 0 : spacing.xs),
+              itemBuilder: (context, i) => i == 0
+                  ? header
+                  : QuestionListTile(
+                      question: questions[i - 1],
+                      number: i,
+                      onTap: () => _openQuestion(i - 1),
+                    ),
+            )
+          : ReorderableListView.builder(
+              padding: padding,
+              header: header,
+              itemCount: questions.length,
+              onReorderItem: (from, to) =>
+                  unawaited(_move(questions, from, to)),
+              itemBuilder: (context, i) {
+                final question = questions[i];
+                return Padding(
+                  key: ValueKey(question.question.id),
+                  padding: EdgeInsets.only(bottom: spacing.xs),
+                  child: _dismissible(
+                    l10n,
+                    question,
+                    i,
+                    QuestionListTile(
+                      question: question,
+                      number: i + 1,
+                      dragIndex: i,
+                      onTap: () => _openQuestion(i),
+                    ),
+                  ),
+                );
+              },
+            );
+    }
+
+    return Column(
+      children: [
+        Expanded(child: list),
+        _BottomBar(
+          locked: locked,
+          status: status,
+          duplicating: _duplicating,
+          onAdd: () => _openQuestion(status.written),
+          onDuplicate: () => unawaited(_duplicateToEdit(set)),
+          onShuffle: _shuffle,
+          onExplain: _explain,
+        ),
+      ],
+    );
+  }
+
+  Widget _dismissible(
+    AppLocalizations l10n,
+    QuestionWithOptions question,
+    int index,
+    Widget child,
+  ) {
+    final theme = Theme.of(context);
+    final spacing = BodeSpacing.of(context);
+    final number = index + 1;
+    return Semantics(
+      customSemanticsActions: {
+        CustomSemanticsAction(
+          label: l10n.questionListDeleteAction(number),
+        ): () =>
+            unawaited(_delete(question, number)),
+      },
+      child: Dismissible(
+        key: ValueKey('dismiss-${question.question.id}'),
+        direction: DismissDirection.endToStart,
+        background: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.error,
+            borderRadius: BorderRadius.circular(spacing.radiusControl),
+          ),
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(end: spacing.lg),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.delete_outline, color: theme.colorScheme.onError),
+                  SizedBox(width: spacing.xs),
+                  Text(
+                    l10n.questionListDelete,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.onError,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        onDismissed: (_) => unawaited(_delete(question, number)),
+        child: child,
+      ),
+    );
+  }
+
+  void _openQuestion(int index) => unawaited(
+    context.push(AppRoutes.questionEditor(widget.examSetId, index: index)),
+  );
+
+  Future<void> _move(
+    List<QuestionWithOptions> questions,
+    int from,
+    int to,
+  ) async {
+    if (from == to) return;
+    final ids = [for (final q in questions) q.question.id];
+    ids.insert(to, ids.removeAt(from));
+    setState(() => _order = ids);
+    try {
+      await ref
+          .read(examSetRepositoryProvider)
+          .moveQuestion(widget.examSetId, from: from, to: to);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _order = null);
+      showInfoSnackBar(
+        context,
+        AppLocalizations.of(context)!.examSetActionFailed,
+      );
+    }
+  }
+
+  Future<void> _delete(QuestionWithOptions question, int number) async {
+    final l10n = AppLocalizations.of(context)!;
+    final repo = ref.read(examSetRepositoryProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    final id = question.question.id;
+    setState(() {
+      _hidden.add(id);
+      _order = null;
+    });
+    final DeletedQuestion? deleted;
+    try {
+      deleted = await repo.removeQuestion(id);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _hidden.remove(id));
+      showInfoSnackBar(context, l10n.examSetActionFailed);
+      return;
+    }
+    if (deleted == null || !mounted) return;
+    showUndoSnackBar(
+      context,
+      message: l10n.questionListDeleted(number),
+      onUndo: () async {
+        try {
+          await repo.restoreQuestion(deleted!);
+        } catch (_) {
+          messenger.showSnackBar(
+            SnackBar(content: Text(l10n.examSetActionFailed)),
+          );
+        }
+      },
+      // Undo is no longer possible: its illustration files can go (US-12).
+      // A failure leaves them to the sweep at the next start.
+      onExpired: () => unawaited(
+        repo.discardDeletedQuestion(deleted!).then((_) {}, onError: (_) {}),
+      ),
+    );
+  }
+
+  void _shuffle() {
+    showInfoSnackBar(
+      context,
+      AppLocalizations.of(context)!.questionListShuffleComingSoon,
+    );
+  }
+
+  /// "Trộn đề" or "Thêm câu" tapped while off: say why.
+  void _explain(String message, int? goTo) {
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: goTo == null
+              ? null
+              : SnackBarAction(
+                  label: l10n.questionListGoToQuestion(goTo + 1),
+                  onPressed: () => _openQuestion(goTo),
+                ),
+        ),
+      );
+  }
+
+  Future<void> _showActions(ExamSet set) async {
+    final action = await showExamSetActionsSheet(
+      context,
+      title: set.title,
+      actions: const [ExamSetAction.edit, ExamSetAction.duplicate],
+    );
+    if (!mounted) return;
+    switch (action) {
+      case ExamSetAction.edit:
+        await context.push(AppRoutes.examSetEdit(set.id));
+      case ExamSetAction.duplicate:
+        await _duplicateToEdit(set);
+      case ExamSetAction.delete:
+      case null:
+        break;
+    }
+  }
+
+  /// Copies the set as a new draft and opens the copy's questions.
+  Future<void> _duplicateToEdit(ExamSet set) async {
+    if (_duplicating) return;
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _duplicating = true);
+    try {
+      final copy = await ref
+          .read(examSetRepositoryProvider)
+          .duplicateExamSet(set.id, title: l10n.examSetCopyTitle(set.title));
+      if (!mounted) return;
+      showInfoSnackBar(context, l10n.examSetDuplicated);
+      context.pushReplacement(AppRoutes.examSetQuestions(copy.id));
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _duplicating = false);
+      showInfoSnackBar(context, l10n.examSetActionFailed);
+    }
+  }
+}
+
+bool _sameOrder(List<String> a, List<String> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+/// Title and "Toán · Lớp 10 · 20 câu · 10 điểm" of the app bar.
+class _Title extends StatelessWidget {
+  const _Title({required this.set});
+
+  final ExamSet set;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final meta = switch ((set.subject, set.grade)) {
+      (final String subject, final int grade) => l10n.examSetSubjectAndGrade(
+        subject,
+        grade,
+      ),
+      (final String subject, null) => subject,
+      (null, final int grade) => l10n.examSetGrade(grade),
+      (null, null) => null,
+    };
+    final count = set.questionCount;
+    final score = formatScore(set.maxScore);
+    final subtitle = switch ((meta, count)) {
+      (final String meta, final int count) => l10n.questionListMeta(
+        meta,
+        count,
+        score,
+      ),
+      (null, final int count) => l10n.questionListMetaNoSubject(count, score),
+      (final String meta, null) => meta,
+      (null, null) => null,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          set.title,
+          style: theme.textTheme.titleLarge,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        if (subtitle != null)
+          Text(
+            subtitle,
+            style: theme.textTheme.bodySmall,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+      ],
+    );
+  }
+}
+
+/// Why the set cannot be shuffled yet, with a link to the question to fix.
+String notReadyMessage(AppLocalizations l10n, QuestionListStatus status) {
+  final incomplete = status.incomplete.length;
+  final unwritten = status.unwritten;
+  if (status.overPlanned) {
+    return l10n.questionListOverPlanned(status.written, status.planned!);
+  }
+  if (unwritten > 0 && incomplete > 0) {
+    return l10n.questionListNotReadyBoth(unwritten, incomplete);
+  }
+  if (unwritten > 0) return l10n.questionListNotReadyUnwritten(unwritten);
+  if (incomplete > 0) return l10n.questionListNotReadyIncomplete(incomplete);
+  return l10n.questionListNotReadyEmpty;
+}
+
+class _NotReadyBanner extends StatelessWidget {
+  const _NotReadyBanner({required this.status, required this.onGoTo});
+
+  final QuestionListStatus status;
+  final ValueChanged<int> onGoTo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final tokens = BodeColorTokens.of(context);
+    final spacing = BodeSpacing.of(context);
+    final target = status.nextToFix;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: tokens.accentTint,
+          borderRadius: BorderRadius.circular(spacing.radiusControl),
+        ),
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            spacing.sm,
+            spacing.xxs,
+            spacing.xxs,
+            spacing.xxs,
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.warning_amber_rounded, color: tokens.onAccentTint),
+              SizedBox(width: spacing.xs),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: spacing.xs),
+                  child: Text(
+                    notReadyMessage(l10n, status),
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ),
+              ),
+              if (target != null)
+                TextButton(
+                  key: const Key('questionListGoTo'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: tokens.onAccentTint,
+                  ),
+                  onPressed: () => onGoTo(target),
+                  child: Text(l10n.questionListGoTo(target + 1)),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LockedBanner extends StatelessWidget {
+  const _LockedBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final tokens = BodeColorTokens.of(context);
+    final spacing = BodeSpacing.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tokens.primaryTint,
+        borderRadius: BorderRadius.circular(spacing.radiusControl),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(spacing.sm),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.lock_outline, color: tokens.primary),
+            SizedBox(width: spacing.xs),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.questionListLocked,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: tokens.primary,
+                    ),
+                  ),
+                  SizedBox(height: spacing.xxs),
+                  Text(
+                    l10n.questionListLockedMessage,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Thêm câu" and "Trộn đề", or "Nhân bản để sửa" for a locked set.
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({
+    required this.locked,
+    required this.status,
+    required this.duplicating,
+    required this.onAdd,
+    required this.onDuplicate,
+    required this.onShuffle,
+    required this.onExplain,
+  });
+
+  final bool locked;
+  final QuestionListStatus status;
+  final bool duplicating;
+  final VoidCallback onAdd;
+  final VoidCallback onDuplicate;
+  final VoidCallback onShuffle;
+  final void Function(String message, int? goTo) onExplain;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final spacing = BodeSpacing.of(context);
+
+    final Widget content;
+    if (locked) {
+      content = AppButton(
+        key: const Key('questionListDuplicate'),
+        label: l10n.questionListDuplicateToEdit,
+        icon: Icons.content_copy_outlined,
+        loading: duplicating,
+        expand: true,
+        onPressed: onDuplicate,
+      );
+    } else {
+      final ready = status.readyToShuffle;
+      content = Row(
+        children: [
+          Expanded(
+            child: _Explained(
+              enabled: status.canAdd,
+              onDisabledTap: () =>
+                  onExplain(l10n.questionListFull(status.planned ?? 0), null),
+              child: AppButton(
+                key: const Key('questionListAdd'),
+                label: l10n.questionListAdd,
+                icon: Icons.add,
+                variant: AppButtonVariant.secondary,
+                expand: true,
+                onPressed: status.canAdd ? onAdd : null,
+              ),
+            ),
+          ),
+          SizedBox(width: spacing.sm),
+          Expanded(
+            child: _Explained(
+              enabled: ready,
+              onDisabledTap: () =>
+                  onExplain(notReadyMessage(l10n, status), status.nextToFix),
+              child: AppButton(
+                key: const Key('questionListShuffle'),
+                label: l10n.questionListShuffle,
+                icon: Icons.shuffle,
+                variant: AppButtonVariant.accent,
+                expand: true,
+                onPressed: ready ? onShuffle : null,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    return Material(
+      color: theme.colorScheme.surface,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            spacing.screenPaddingX,
+            spacing.sm,
+            spacing.screenPaddingX,
+            spacing.md,
+          ),
+          child: content,
+        ),
+      ),
+    );
+  }
+}
+
+/// A button that, while disabled, still answers a tap with why it is off.
+class _Explained extends StatelessWidget {
+  const _Explained({
+    required this.enabled,
+    required this.onDisabledTap,
+    required this.child,
+  });
+
+  final bool enabled;
+  final VoidCallback onDisabledTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (enabled) return child;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onDisabledTap,
+      child: child,
+    );
+  }
+}

@@ -60,5 +60,12 @@
     "lib/domain/",
     "lib/features/question_editor/",
     "android/app/src/main/AndroidManifest.xml"
+  ],
+  "question_list_test.dart": [
+    "lib/data/",
+    "lib/domain/",
+    "lib/features/question_list/",
+    "lib/features/question_editor/",
+    "lib/ui/"
   ]
 }

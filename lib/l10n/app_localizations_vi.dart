@@ -528,10 +528,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get examSetQuestionsTitle => 'Câu hỏi';
 
   @override
-  String get examSetQuestionsComingSoon =>
-      'Danh sách câu hỏi của bộ đề sẽ có ở bản cập nhật tới.';
-
-  @override
   String get actionSave => 'Lưu';
 
   @override
@@ -906,4 +902,150 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get illustrationCropDone => 'Xong';
+
+  @override
+  String questionListTabQuestions(int written, int planned) {
+    return 'Câu hỏi $written/$planned';
+  }
+
+  @override
+  String questionListTabQuestionsCount(int count) {
+    return 'Câu hỏi $count';
+  }
+
+  @override
+  String get questionListTabVariants => 'Mã đề';
+
+  @override
+  String get questionListTabResults => 'Kết quả';
+
+  @override
+  String get questionListTabComingSoon => 'Phần này sẽ có ở bản cập nhật tới.';
+
+  @override
+  String questionListMeta(String meta, int count, String score) {
+    return '$meta · $count câu · $score điểm';
+  }
+
+  @override
+  String questionListMetaNoSubject(int count, String score) {
+    return '$count câu · $score điểm';
+  }
+
+  @override
+  String questionListWritten(int count) {
+    return '$count câu đã soạn';
+  }
+
+  @override
+  String get questionListAdd => 'Thêm câu';
+
+  @override
+  String get questionListShuffle => 'Trộn đề';
+
+  @override
+  String get questionListShuffleComingSoon =>
+      'Trộn đề sẽ có ở bản cập nhật tới.';
+
+  @override
+  String questionListNotReadyBoth(int unwritten, int incomplete) {
+    return 'Còn $unwritten câu chưa soạn và $incomplete câu chưa hoàn chỉnh.';
+  }
+
+  @override
+  String questionListNotReadyUnwritten(int count) {
+    return 'Còn $count câu chưa soạn.';
+  }
+
+  @override
+  String questionListNotReadyIncomplete(int count) {
+    return 'Còn $count câu chưa hoàn chỉnh.';
+  }
+
+  @override
+  String get questionListNotReadyEmpty => 'Chưa có câu hỏi nào để trộn.';
+
+  @override
+  String questionListOverPlanned(int written, int planned) {
+    return 'Bộ đề có $written câu, nhiều hơn Số câu ($planned). Xoá bớt hoặc tăng Số câu.';
+  }
+
+  @override
+  String questionListGoTo(int number) {
+    return 'Câu $number';
+  }
+
+  @override
+  String questionListGoToQuestion(int number) {
+    return 'Đi tới câu $number';
+  }
+
+  @override
+  String questionListFull(int count) {
+    return 'Đã đủ $count câu. Muốn thêm câu, hãy tăng Số câu trong Sửa thông tin.';
+  }
+
+  @override
+  String questionListCorrect(String letter) {
+    return 'Đáp án $letter';
+  }
+
+  @override
+  String get questionListMissingContent => 'Chưa có nội dung';
+
+  @override
+  String questionListMissingOptions(String letters) {
+    return 'Thiếu đáp án $letters';
+  }
+
+  @override
+  String get questionListMissingCorrect => 'Chưa chọn đáp án đúng';
+
+  @override
+  String get questionListLockOrder => 'Khoá thứ tự đáp án';
+
+  @override
+  String get questionListPictureOnly => 'Câu hỏi bằng ảnh';
+
+  @override
+  String questionListDragHandle(int number) {
+    return 'Kéo để sắp xếp câu $number';
+  }
+
+  @override
+  String questionListOpen(int number) {
+    return 'Câu $number';
+  }
+
+  @override
+  String get questionListDelete => 'Xoá';
+
+  @override
+  String questionListDeleteAction(int number) {
+    return 'Xoá câu $number';
+  }
+
+  @override
+  String questionListDeleted(int number) {
+    return 'Đã xoá câu $number';
+  }
+
+  @override
+  String get questionListLocked => 'Đã khoá';
+
+  @override
+  String get questionListLockedMessage =>
+      'Bộ đề đã trộn nên không đổi được câu hỏi. Nhân bản để soạn bản mới.';
+
+  @override
+  String get questionListDuplicateToEdit => 'Nhân bản để sửa';
+
+  @override
+  String get questionListEmptyTitle => 'Chưa có câu hỏi';
+
+  @override
+  String get questionListEmptyMessage => 'Soạn câu đầu tiên của bộ đề.';
+
+  @override
+  String get questionListLoadFailed => 'Không tải được danh sách câu hỏi';
 }
