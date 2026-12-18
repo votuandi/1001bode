@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 333,
-  "active": null,
+  "generation": 334,
+  "active": {
+    "run_id": "4ea44b89-077c-4d8b-92c2-f012d2a531d1",
+    "task": {
+      "id": "us-18-9d29ba046c",
+      "title": "[US-18](stories/US-18.md) Xem trước mã đề và bảng đáp án (3 giờ, Must)",
+      "section": "M3 · Trộn đề (tuần 4, 17 giờ)",
+      "release": "MVP",
+      "line": 60,
+      "done": false
+    },
+    "base_sha": "fe36e37da7dc96b8b8083bd1cddd97908522d8a5",
+    "branch": "agent/us-18-9d29ba046c",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "fc705b42-847c-4874-ae6a-5145e1e4303e",
+      "expires_at": 1797592697.4034245
+    },
+    "updated_at": 1797590897.4034245
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
