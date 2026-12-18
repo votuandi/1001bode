@@ -53,5 +53,12 @@
     "lib/domain/",
     "lib/features/question_editor/",
     "lib/ui/"
+  ],
+  "question_image_test.dart": [
+    "lib/core/images/",
+    "lib/data/",
+    "lib/domain/",
+    "lib/features/question_editor/",
+    "android/app/src/main/AndroidManifest.xml"
   ]
 }
