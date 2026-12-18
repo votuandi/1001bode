@@ -44,6 +44,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
   - Yêu cầu 1: chụp hoặc chọn ảnh xong thì mở màn cắt ảnh; "Xong" lưu ảnh đã cắt qua bộ nén hiện có (cạnh dài ≤ 1600 px, ≤ 500 KB), huỷ thì không đổi ảnh cũ.
   - Yêu cầu 2: "Thay ảnh" ở màn xem ảnh cũng đi qua bước cắt; bộ đề đã khoá không mở màn cắt.
   - Yêu cầu 3: chữ trên màn cắt là tiếng Việt từ l10n, màu theo theme; chạy được khi mất mạng.
+  - Ghi chú (agent/task-f9200e0825): `image_cropper` 14.0.0 (uCrop 2.2.11 qua jitpack, compileSdk 36), `UCropActivity` khai báo trong `AndroidManifest.xml`. Lớp `IllustrationCropper` (`lib/core/images/illustration_cropper.dart`) mở màn cắt sau khi chụp/chọn ảnh, trước bộ nén; huỷ thì không lưu gì và giữ ảnh cũ; tệp tạm trong thư mục cache bị xoá ngay sau khi cắt. Tiêu đề "Cắt ảnh", nút "Xong"/"Huỷ" (iOS) từ l10n, màu từ `ColorScheme`. Ẩn thanh điều khiển dưới của uCrop và nút chọn tỉ lệ của iOS vì nhãn của chúng là tiếng Anh cố định; khung cắt kéo tự do, không xoay ảnh. Nhãn trợ năng của nút ✓ trên Android vẫn là "Crop" (tài nguyên uCrop). Kiểm trên máy ảo API 36: màn uCrop mở, ✓ trả ảnh đã cắt, quay lại trả về huỷ. Chưa build iOS: nợ iOS; chưa thử trên máy thật.
 - [ ] [US-13](stories/US-13.md) Quản lý danh sách câu hỏi (2 giờ, Must)
 - [ ] [US-14](stories/US-14.md) Giữ vị trí câu và khóa thứ tự đáp án (1 giờ, Must)
 
