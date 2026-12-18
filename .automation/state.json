@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 296,
+  "generation": 297,
   "active": {
     "run_id": "1b9ebd07-0fa1-45c6-b200-91058a8e4812",
     "task": {
@@ -14,22 +14,20 @@
     },
     "base_sha": "e7ba8d72c463a1242fa933987af63be863faaa07",
     "branch": "agent/us-13-0fe7eb3c37",
-    "phase": "blocked",
+    "phase": "ci",
     "pr_number": 21,
     "head_sha": "8908192bfde865a83e7ef2e3063590cb6d7a2cff",
     "evidence_version": 2,
-    "pending": [
-      "ci: GitHub Actions did not start jobs for PR #21 head 8908192 — 'recent account payments have failed or your spending limit needs to be increased' (Billing & plans). Review round 2 passed; only CI, gate and merge remain."
-    ],
+    "pending": [],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
     "lease": {
       "owner": "fc705b42-847c-4874-ae6a-5145e1e4303e",
-      "expires_at": 1797582493.4977367
+      "expires_at": 1797582500.8945572
     },
-    "updated_at": 1797580693.4977367,
+    "updated_at": 1797580700.8945565,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
@@ -377,7 +375,7 @@
       "kind": "independent",
       "blocking_findings": []
     },
-    "next_action": "Owner fixes GitHub billing/spending limit, then rerun CI on PR #21 (gh run rerun) and continue: /run-story-auto resumes at CI wait, gate, merge."
+    "next_action": null
   },
   "history": [
     {
