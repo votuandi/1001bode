@@ -86,7 +86,7 @@ class AnswerTableView extends StatelessWidget {
         // The pinned column has a 1 px border on its right.
         final codesWidth = constraints.maxWidth - questionWidth - divider.width;
         final codeWidth = math.max(
-          scaler.scale(spacing.xxl),
+          scaler.scale(spacing.xl + spacing.xs),
           codesWidth /
               math.max(
                 1,

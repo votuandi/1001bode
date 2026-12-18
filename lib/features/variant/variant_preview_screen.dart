@@ -128,56 +128,66 @@ class _VariantPreviewScreenState extends ConsumerState<VariantPreviewScreen> {
                 top: spacing.xxs,
                 bottom: spacing.xxs,
               ),
-              child: Row(
+              // Code navigation and the switch share a line; at a large
+              // text size the switch moves to a second line.
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  IconButton(
-                    key: const Key('variantPreviewPrevious'),
-                    tooltip: l10n.variantPreviewPrevious,
-                    icon: const Icon(Icons.chevron_left),
-                    onPressed: index > 0 ? () => go(index - 1) : null,
-                  ),
-                  Text('$_code', style: theme.textTheme.titleSmall),
-                  SizedBox(width: spacing.xxs),
-                  Flexible(
-                    child: Text(
-                      l10n.variantPreviewOf(variants.length),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: tokens.textMuted,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        key: const Key('variantPreviewPrevious'),
+                        tooltip: l10n.variantPreviewPrevious,
+                        icon: const Icon(Icons.chevron_left),
+                        onPressed: index > 0 ? () => go(index - 1) : null,
                       ),
-                    ),
-                  ),
-                  IconButton(
-                    key: const Key('variantPreviewNext'),
-                    tooltip: l10n.variantPreviewNext,
-                    icon: const Icon(Icons.chevron_right),
-                    onPressed: index < variants.length - 1
-                        ? () => go(index + 1)
-                        : null,
-                  ),
-                  const Spacer(),
-                  Flexible(
-                    flex: 2,
-                    child: MergeSemantics(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              l10n.variantPreviewShowOriginal,
-                              textAlign: TextAlign.end,
-                              style: theme.textTheme.bodyMedium,
-                            ),
+                      Flexible(
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: '$_code ',
+                                style: theme.textTheme.titleSmall,
+                              ),
+                              TextSpan(
+                                text: l10n.variantPreviewOf(variants.length),
+                              ),
+                            ],
                           ),
-                          SizedBox(width: spacing.xs),
-                          Switch(
-                            key: const Key('variantPreviewShowOriginal'),
-                            value: _showOriginal,
-                            onChanged: (v) => setState(() => _showOriginal = v),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: tokens.textMuted,
                           ),
-                        ],
+                        ),
                       ),
+                      IconButton(
+                        key: const Key('variantPreviewNext'),
+                        tooltip: l10n.variantPreviewNext,
+                        icon: const Icon(Icons.chevron_right),
+                        onPressed: index < variants.length - 1
+                            ? () => go(index + 1)
+                            : null,
+                      ),
+                    ],
+                  ),
+                  MergeSemantics(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            l10n.variantPreviewShowOriginal,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                        SizedBox(width: spacing.xs),
+                        Switch(
+                          key: const Key('variantPreviewShowOriginal'),
+                          value: _showOriginal,
+                          onChanged: (v) => setState(() => _showOriginal = v),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -281,13 +291,16 @@ class _QuestionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
+            // The original number moves below on a narrow card.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: spacing.xs,
+              runSpacing: spacing.xxs,
               children: [
-                Expanded(
-                  child: Text(
-                    l10n.variantPreviewQuestion(number),
-                    style: theme.textTheme.titleSmall,
-                  ),
+                Text(
+                  l10n.variantPreviewQuestion(number),
+                  style: theme.textTheme.titleSmall,
                 ),
                 if (showOriginal)
                   DecoratedBox(
@@ -368,8 +381,10 @@ class _OptionRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: spacing.lg,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: MediaQuery.textScalerOf(context).scale(spacing.lg),
+            ),
             child: Text('$letter.', style: style),
           ),
           SizedBox(width: spacing.xxs),

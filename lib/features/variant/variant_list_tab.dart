@@ -238,28 +238,39 @@ class _VariantGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spacing = BodeSpacing.of(context);
-    return Column(
-      children: [
-        for (var i = 0; i < variants.length; i += 2) ...[
-          if (i > 0) SizedBox(height: spacing.sm),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _VariantCard(variant: variants[i], onOpen: onOpen),
+    final scaler = MediaQuery.textScalerOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Two cards per row (S09) unless that leaves a card too narrow for
+        // its code at the current text size.
+        final minCard = scaler.scale(spacing.xxl * 3 + spacing.md);
+        final perRow = constraints.maxWidth >= 2 * minCard + spacing.sm ? 2 : 1;
+        return Column(
+          children: [
+            for (var i = 0; i < variants.length; i += perRow) ...[
+              if (i > 0) SizedBox(height: spacing.sm),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var k = 0; k < perRow; k++) ...[
+                      if (k > 0) SizedBox(width: spacing.sm),
+                      Expanded(
+                        child: i + k < variants.length
+                            ? _VariantCard(
+                                variant: variants[i + k],
+                                onOpen: onOpen,
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ],
                 ),
-                SizedBox(width: spacing.sm),
-                Expanded(
-                  child: i + 1 < variants.length
-                      ? _VariantCard(variant: variants[i + 1], onOpen: onOpen)
-                      : const SizedBox.shrink(),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ],
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -295,15 +306,16 @@ class _VariantCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
+                // Code and question count side by side; the count drops
+                // below on a narrow card or a large text size.
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  spacing: spacing.xs,
                   children: [
-                    Expanded(
-                      child: Text(
-                        '${variant.code}',
-                        style: theme.textTheme.headlineMedium,
-                      ),
+                    Text(
+                      '${variant.code}',
+                      style: theme.textTheme.headlineMedium,
                     ),
                     Text(
                       l10n.variantCardQuestions(questions),
