@@ -32,6 +32,11 @@ Story chưa có công cụ cho một check (ví dụ `omr-fixtures` trước US-
 - Trộn đề và chấm: test viết trước, chạy thất bại trước khi viết mã.
 - Màn hình: widget test với `WidgetTester` cho trạng thái rỗng, đang tải, lỗi, nhập liệu và chuỗi hiển thị. Bọc widget trong `ProviderScope` với override, `MaterialApp` có `AppLocalizations` và theme thật.
 - Drift: migration có test mở DB ở phiên bản cũ rồi nâng cấp (`drift_dev` `SchemaVerifier`).
+- Widget test có Drift (đã gây treo nhiều lần ở US-10, US-11):
+  - Mở DB bằng `openTestDatabase()` hoặc `testDatabaseOverrides()` trong `test/support/test_database.dart` (stream đóng đồng bộ, không để lại timer).
+  - Gọi repository hay đọc DB trong `testWidgets` qua `runDb(tester, () => …)`; `await` thẳng một lời gọi Drift trên đồng hồ giả sẽ treo.
+  - Màn hình đọc stream Drift thì dùng `settle(tester)` (`test/support/layout_checks.dart`), không dùng `pumpAndSettle`.
+  - `test/flutter_test_config.dart` cho mỗi widget test tối đa 30 giây (Flutter mặc định 10 phút). Test treo sẽ báo `TimeoutException` kèm stack; đọc stack, đừng tăng timeout.
 - PDF: golden render bằng `printing` `Printing.raster` ở 150 dpi; sửa bố cục phải cập nhật golden trong cùng PR và nêu lý do.
 
 ## Kiểm trên máy ảo hoặc thiết bị
@@ -59,8 +64,8 @@ Bảng trên là mặc định đề xuất. AC của story quyết định cu�
 | `android.py integration` | Chọn test theo diff so với `origin/main` qua `integration_test/tests.json`, luôn kèm `smoke_test.dart`; chạy từng test bằng `flutter test integration_test/<tệp> -d <serial>`. Báo cáo ở `.agents/evidence/integration/report.json`. `--all` chạy bộ đầy đủ; truyền tên test để chạy riêng. |
 
 ```
-python3 scripts/agents/workflow.py run-check --id android-build --cmd "python3 scripts/agents/android.py build" --device emulator-5554 --build <head> --build-kind debug --artifact .agents/evidence/android-build.json --dir $W
-python3 scripts/agents/workflow.py run-check --id android-integration --cmd "python3 scripts/agents/android.py integration" --device emulator-5554 --build <head> --build-kind debug --runtime --artifact .agents/evidence/integration/report.json --dir $W
+python3 scripts/agents/workflow.py run-check --id android-build --cmd "python3 scripts/agents/android.py build" --device emulator-5554 --build <head> --build-kind development --artifact .agents/evidence/android-build.json --dir $W
+python3 scripts/agents/workflow.py run-check --id android-integration --cmd "python3 scripts/agents/android.py integration" --device emulator-5554 --build <head> --build-kind development --runtime --artifact .agents/evidence/integration/report.json --dir $W
 ```
 
 - Mỗi test có `expect` cho AC. Không dùng ảnh chụp màn hình làm bằng chứng.
