@@ -396,6 +396,9 @@ class ExamSetRepository {
   }
 
   /// Appends a question after the last one, with [options] as A, B, C, D.
+  ///
+  /// Throws [StateError] when the set is locked or already has its planned
+  /// number of questions ("Số câu", US-13-AC2).
   Future<Question> addQuestion(
     String examSetId, {
     required String content,
@@ -406,6 +409,7 @@ class ExamSetRepository {
     QuestionType type = QuestionType.mcq4,
     String? sourceBankId,
   }) => _db.transaction(() async {
+    await _ensureRoom(await _editableSet(examSetId));
     final maxPosition = _db.questions.position.max();
     final last =
         await (_db.selectOnly(_db.questions)
@@ -432,12 +436,23 @@ class ExamSetRepository {
 
   /// Saves [question]'s fields and replaces its options with [options].
   /// Illustrations replaced or removed by the change are deleted.
+  ///
+  /// Throws [StateError] when the question is gone or its set (as stored,
+  /// whatever [Question.examSetId] says) is locked: a shuffled set keeps its
+  /// questions and answers (rule 5).
   Future<void> updateQuestion(
     Question question,
     List<OptionDraft> options,
   ) async {
     final before = await _imagePaths([question.id]);
     await _db.transaction(() async {
+      final stored = await (_db.select(
+        _db.questions,
+      )..where((t) => t.id.equals(question.id))).getSingleOrNull();
+      if (stored == null) {
+        throw StateError('Question ${question.id} not found');
+      }
+      await _editableSet(stored.examSetId);
       final updated =
           await (_db.update(
             _db.questions,
@@ -457,7 +472,7 @@ class ExamSetRepository {
         _db.answerOptions,
       )..where((t) => t.questionId.equals(question.id))).go();
       await _insertOptions(question.id, options);
-      await _touch(question.examSetId);
+      await _touch(stored.examSetId);
     });
     await _images?.deleteUnused(before);
   }
@@ -465,26 +480,147 @@ class ExamSetRepository {
   /// Deletes a question (and its options) and closes the gap in positions;
   /// then deletes its illustration files (US-12-AC3).
   Future<void> deleteQuestion(String id) async {
-    final images = await _imagePaths([id]);
-    await _db.transaction(() async {
-      final question = await (_db.select(
-        _db.questions,
-      )..where((t) => t.id.equals(id))).getSingleOrNull();
-      if (question == null) return;
-      await (_db.delete(_db.questions)..where((t) => t.id.equals(id))).go();
-      await _db.customUpdate(
-        'UPDATE question SET position = position - 1 '
-        'WHERE exam_set_id = ? AND position > ?',
+    final deleted = await removeQuestion(id);
+    if (deleted != null) await discardDeletedQuestion(deleted);
+  }
+
+  /// Deletes a question (and its options) and closes the gap in positions,
+  /// keeping its illustration files so [restoreQuestion] can undo it.
+  ///
+  /// Returns what was removed; null when no such question exists. Throws
+  /// [StateError] when the set is locked.
+  Future<DeletedQuestion?> removeQuestion(String id) =>
+      _db.transaction(() async {
+        final question = await (_db.select(
+          _db.questions,
+        )..where((t) => t.id.equals(id))).getSingleOrNull();
+        if (question == null) return null;
+        await _editableSet(question.examSetId);
+        final options = await (_db.select(
+          _db.answerOptions,
+        )..where((t) => t.questionId.equals(id))).get();
+        await (_db.delete(_db.questions)..where((t) => t.id.equals(id))).go();
+        await _shift(question.examSetId, from: question.position, by: -1);
+        await _touch(question.examSetId);
+        return DeletedQuestion._(question: question, options: options);
+      });
+
+  /// Puts back a question removed by [removeQuestion] at its old place (or
+  /// at the end when the list got shorter), with the same ids.
+  ///
+  /// Throws [StateError] when the set is gone, locked or full again.
+  Future<void> restoreQuestion(DeletedQuestion deleted) =>
+      _db.transaction(() async {
+        final q = deleted.question;
+        final count = await _ensureRoom(await _editableSet(q.examSetId));
+        final position = q.position.clamp(0, count);
+        await _shift(q.examSetId, from: position, by: 1);
+        await _db
+            .into(_db.questions)
+            .insert(
+              _questionCompanion(
+                Question(
+                  id: q.id,
+                  examSetId: q.examSetId,
+                  position: position,
+                  type: q.type,
+                  content: q.content,
+                  imagePath: q.imagePath,
+                  lockOptionOrder: q.lockOptionOrder,
+                  groupId: q.groupId,
+                  sourceBankId: q.sourceBankId,
+                ),
+              ),
+            );
+        for (final o in deleted.options) {
+          await _db.into(_db.answerOptions).insert(_optionCompanion(o));
+        }
+        await _touch(q.examSetId);
+      });
+
+  /// Deletes the illustration files of a question removed by
+  /// [removeQuestion] once it can no longer be restored (US-12-AC3). Files
+  /// another row still uses are kept.
+  Future<void> discardDeletedQuestion(DeletedQuestion deleted) async {
+    await _images?.deleteUnused([
+      deleted.question.imagePath,
+      for (final o in deleted.options) o.imagePath,
+    ]);
+  }
+
+  /// Moves the question at 0-based place [from] to place [to] (its place
+  /// once moved) and stores every new position in one transaction
+  /// (US-13-AC1).
+  ///
+  /// Throws [RangeError] for a place outside the list and [StateError] when
+  /// the set is locked.
+  Future<void> moveQuestion(
+    String examSetId, {
+    required int from,
+    required int to,
+  }) => _db.transaction(() async {
+    await _editableSet(examSetId);
+    final ids =
+        await (_db.selectOnly(_db.questions)
+              ..addColumns([_db.questions.id])
+              ..where(_db.questions.examSetId.equals(examSetId))
+              ..orderBy([OrderingTerm.asc(_db.questions.position)]))
+            .map((row) => row.read(_db.questions.id)!)
+            .get();
+    RangeError.checkValidIndex(from, ids, 'from');
+    RangeError.checkValidIndex(to, ids, 'to');
+    if (from == to) return;
+    ids.insert(to, ids.removeAt(from));
+    for (final (position, id) in ids.indexed) {
+      await (_db.update(_db.questions)..where((t) => t.id.equals(id))).write(
+        QuestionsCompanion(position: Value(position)),
+      );
+    }
+    await _touch(examSetId);
+  });
+
+  /// The set [examSetId]; throws [StateError] when it is gone or locked.
+  Future<ExamSet> _editableSet(String examSetId) async {
+    final examSet = await (_db.select(
+      _db.examSets,
+    )..where((t) => t.id.equals(examSetId))).getSingleOrNull();
+    if (examSet == null) throw StateError('Exam set $examSetId not found');
+    if (examSet.status == ExamSetStatus.locked) {
+      throw StateError('Exam set $examSetId is locked');
+    }
+    return examSet;
+  }
+
+  /// Number of questions of [examSet]; throws [StateError] when it already
+  /// has its planned count (US-13-AC2).
+  Future<int> _ensureRoom(ExamSet examSet) async {
+    final count = _db.questions.id.count();
+    final written =
+        await (_db.selectOnly(_db.questions)
+              ..addColumns([count])
+              ..where(_db.questions.examSetId.equals(examSet.id)))
+            .map((row) => row.read(count)!)
+            .getSingle();
+    final planned = examSet.questionCount;
+    if (planned != null && written >= planned) {
+      throw StateError('Exam set ${examSet.id} already has $planned questions');
+    }
+    return written;
+  }
+
+  /// Adds [by] to the position of every question of [examSetId] at or after
+  /// [from].
+  Future<void> _shift(String examSetId, {required int from, required int by}) =>
+      _db.customUpdate(
+        'UPDATE question SET position = position + ? '
+        'WHERE exam_set_id = ? AND position >= ?',
         variables: [
-          Variable.withString(question.examSetId),
-          Variable.withInt(question.position),
+          Variable.withInt(by),
+          Variable.withString(examSetId),
+          Variable.withInt(from),
         ],
         updates: {_db.questions},
       );
-      await _touch(question.examSetId);
-    });
-    await _images?.deleteUnused(images);
-  }
 
   /// Illustration paths of [questionIds] and their options.
   Future<List<String?>> _imagePaths(List<String> questionIds) async {
@@ -625,4 +761,13 @@ class DeletedExamSet {
   final List<Variant> variants;
   final List<Submission> submissions;
   final List<String> tagIds;
+}
+
+/// A question removed by [ExamSetRepository.removeQuestion], kept in memory
+/// so the delete can be undone (US-13).
+class DeletedQuestion {
+  const DeletedQuestion._({required this.question, required this.options});
+
+  final Question question;
+  final List<AnswerOption> options;
 }

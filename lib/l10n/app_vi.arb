@@ -779,10 +779,6 @@
   "@examSetQuestionsTitle": {
     "description": "Tiêu đề màn danh sách câu hỏi của bộ đề"
   },
-  "examSetQuestionsComingSoon": "Danh sách câu hỏi của bộ đề sẽ có ở bản cập nhật tới.",
-  "@examSetQuestionsComingSoon": {
-    "description": "Màn tạm của danh sách câu hỏi (US-13)"
-  },
   "actionSave": "Lưu",
   "@actionSave": {
     "description": "Nút lưu chung"
@@ -1323,5 +1319,257 @@
   "illustrationCropDone": "Xong",
   "@illustrationCropDone": {
     "description": "Nút lưu ảnh đã cắt trên màn cắt ảnh (iOS)"
+  },
+  "questionListTabQuestions": "Câu hỏi {written}/{planned}",
+  "@questionListTabQuestions": {
+    "description": "Tab câu hỏi của S05: số câu đã soạn trên Số câu",
+    "placeholders": {
+      "written": {
+        "type": "int"
+      },
+      "planned": {
+        "type": "int"
+      }
+    }
+  },
+  "questionListTabQuestionsCount": "Câu hỏi {count}",
+  "@questionListTabQuestionsCount": {
+    "description": "Tab câu hỏi của S05 khi bộ đề chưa đặt Số câu",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "questionListTabVariants": "Mã đề",
+  "@questionListTabVariants": {
+    "description": "Tab mã đề của S05"
+  },
+  "questionListTabResults": "Kết quả",
+  "@questionListTabResults": {
+    "description": "Tab kết quả của S05"
+  },
+  "questionListTabComingSoon": "Phần này sẽ có ở bản cập nhật tới.",
+  "@questionListTabComingSoon": {
+    "description": "Tab chưa làm của S05"
+  },
+  "questionListMeta": "{meta} · {count} câu · {score} điểm",
+  "@questionListMeta": {
+    "description": "Dòng phụ trên thanh tiêu đề S05: môn và lớp, Số câu, điểm tối đa",
+    "placeholders": {
+      "meta": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "questionListMetaNoSubject": "{count} câu · {score} điểm",
+  "@questionListMetaNoSubject": {
+    "description": "Dòng phụ trên thanh tiêu đề S05 khi chưa có môn và lớp",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "questionListWritten": "{count} câu đã soạn",
+  "@questionListWritten": {
+    "description": "Tiêu đề nhóm danh sách câu hỏi S05",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "questionListAdd": "Thêm câu",
+  "@questionListAdd": {
+    "description": "Nút thêm câu hỏi ở chân S05"
+  },
+  "questionListShuffle": "Trộn đề",
+  "@questionListShuffle": {
+    "description": "Nút trộn đề ở chân S05"
+  },
+  "questionListShuffleComingSoon": "Trộn đề sẽ có ở bản cập nhật tới.",
+  "@questionListShuffleComingSoon": {
+    "description": "Thông báo khi chạm Trộn đề lúc chưa có màn trộn"
+  },
+  "questionListNotReadyBoth": "Còn {unwritten} câu chưa soạn và {incomplete} câu chưa hoàn chỉnh.",
+  "@questionListNotReadyBoth": {
+    "description": "Lý do chưa trộn được: thiếu câu và có câu chưa hoàn chỉnh",
+    "placeholders": {
+      "unwritten": {
+        "type": "int"
+      },
+      "incomplete": {
+        "type": "int"
+      }
+    }
+  },
+  "questionListNotReadyUnwritten": "Còn {count} câu chưa soạn.",
+  "@questionListNotReadyUnwritten": {
+    "description": "Lý do chưa trộn được: thiếu câu",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "questionListNotReadyIncomplete": "Còn {count} câu chưa hoàn chỉnh.",
+  "@questionListNotReadyIncomplete": {
+    "description": "Lý do chưa trộn được: có câu chưa hoàn chỉnh",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "questionListNotReadyEmpty": "Chưa có câu hỏi nào để trộn.",
+  "@questionListNotReadyEmpty": {
+    "description": "Lý do chưa trộn được: bộ đề chưa có câu"
+  },
+  "questionListOverPlanned": "Bộ đề có {written} câu, nhiều hơn Số câu ({planned}). Xoá bớt hoặc tăng Số câu.",
+  "@questionListOverPlanned": {
+    "description": "Lý do chưa trộn được: nhiều câu hơn Số câu",
+    "placeholders": {
+      "written": {
+        "type": "int"
+      },
+      "planned": {
+        "type": "int"
+      }
+    }
+  },
+  "questionListGoTo": "Câu {number}",
+  "@questionListGoTo": {
+    "description": "Liên kết tới câu cần soạn hoặc sửa trên dải cảnh báo S05",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "questionListGoToQuestion": "Đi tới câu {number}",
+  "@questionListGoToQuestion": {
+    "description": "Nút trên thông báo khi chạm Trộn đề lúc chưa đủ câu",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "questionListFull": "Đã đủ {count} câu. Muốn thêm câu, hãy tăng Số câu trong Sửa thông tin.",
+  "@questionListFull": {
+    "description": "Thông báo khi chạm Thêm câu lúc đã đủ Số câu",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "questionListCorrect": "Đáp án {letter}",
+  "@questionListCorrect": {
+    "description": "Chip đáp án đúng của một câu trên S05",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "questionListMissingContent": "Chưa có nội dung",
+  "@questionListMissingContent": {
+    "description": "Chip cảnh báo: câu chưa có nội dung"
+  },
+  "questionListMissingOptions": "Thiếu đáp án {letters}",
+  "@questionListMissingOptions": {
+    "description": "Chip cảnh báo: các đáp án còn trống, ví dụ \"C, D\"",
+    "placeholders": {
+      "letters": {
+        "type": "String"
+      }
+    }
+  },
+  "questionListMissingCorrect": "Chưa chọn đáp án đúng",
+  "@questionListMissingCorrect": {
+    "description": "Chip cảnh báo: câu chưa chọn đáp án đúng"
+  },
+  "questionListLockOrder": "Khoá thứ tự đáp án",
+  "@questionListLockOrder": {
+    "description": "Chip: câu giữ nguyên thứ tự A–D khi trộn"
+  },
+  "questionListPictureOnly": "Câu hỏi bằng ảnh",
+  "@questionListPictureOnly": {
+    "description": "Dòng thay nội dung khi câu chỉ có ảnh minh hoạ"
+  },
+  "questionListDragHandle": "Kéo để sắp xếp câu {number}",
+  "@questionListDragHandle": {
+    "description": "Nhãn đọc màn hình của tay nắm kéo thả",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "questionListOpen": "Câu {number}",
+  "@questionListOpen": {
+    "description": "Nhãn đọc màn hình của một dòng câu hỏi",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "questionListDelete": "Xoá",
+  "@questionListDelete": {
+    "description": "Nhãn nền đỏ khi vuốt trái để xoá câu"
+  },
+  "questionListDeleteAction": "Xoá câu {number}",
+  "@questionListDeleteAction": {
+    "description": "Thao tác đọc màn hình để xoá một câu",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "questionListDeleted": "Đã xoá câu {number}",
+  "@questionListDeleted": {
+    "description": "Thông báo sau khi xoá câu, kèm Hoàn tác",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "questionListLocked": "Đã khoá",
+  "@questionListLocked": {
+    "description": "Nhãn của bộ đề đã trộn trên S05"
+  },
+  "questionListLockedMessage": "Bộ đề đã trộn nên không đổi được câu hỏi. Nhân bản để soạn bản mới.",
+  "@questionListLockedMessage": {
+    "description": "Giải thích bên cạnh nhãn Đã khoá"
+  },
+  "questionListDuplicateToEdit": "Nhân bản để sửa",
+  "@questionListDuplicateToEdit": {
+    "description": "Nút tạo bản sao của bộ đề đã khoá để sửa"
+  },
+  "questionListEmptyTitle": "Chưa có câu hỏi",
+  "@questionListEmptyTitle": {
+    "description": "Trạng thái rỗng của S05"
+  },
+  "questionListEmptyMessage": "Soạn câu đầu tiên của bộ đề.",
+  "@questionListEmptyMessage": {
+    "description": "Gợi ý của trạng thái rỗng S05"
+  },
+  "questionListLoadFailed": "Không tải được danh sách câu hỏi",
+  "@questionListLoadFailed": {
+    "description": "Lỗi khi đọc câu hỏi trên S05"
   }
 }

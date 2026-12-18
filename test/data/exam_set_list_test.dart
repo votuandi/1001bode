@@ -187,7 +187,11 @@ void main() {
       await variants.deleteVariant(variant.id);
       await pumpEventQueue();
       final [q, ...] = await examSets.watchQuestions(set.id).first;
-      await examSets.deleteQuestion(q.question.id);
+      // A locked set keeps its questions (US-13-AC3); only a cascade or a
+      // direct write can remove one.
+      await (db.delete(
+        db.questions,
+      )..where((t) => t.id.equals(q.question.id))).go();
       await pumpEventQueue();
       await sub.cancel();
       expect(seen, [(2, 2, 3), (2, 2, 4), (2, 1, 1), (1, 1, 1)]);

@@ -285,7 +285,7 @@ void main() {
     expect(find.text('Câu 2/2'), findsOneWidget);
     await _type(tester, _content, 'Câu 2');
     await _tapKey(tester, 'questionFinish');
-    expect(find.text('Câu hỏi'), findsOneWidget);
+    expect(find.text('Câu hỏi 2/2'), findsOneWidget);
     final saved = await h.questions(tester, set.id);
     expect(saved.map((q) => q.question.content), ['Câu 1', 'Câu 2']);
   });

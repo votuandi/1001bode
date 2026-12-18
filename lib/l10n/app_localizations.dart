@@ -961,12 +961,6 @@ abstract class AppLocalizations {
   /// **'Câu hỏi'**
   String get examSetQuestionsTitle;
 
-  /// Màn tạm của danh sách câu hỏi (US-13)
-  ///
-  /// In vi, this message translates to:
-  /// **'Danh sách câu hỏi của bộ đề sẽ có ở bản cập nhật tới.'**
-  String get examSetQuestionsComingSoon;
-
   /// Nút lưu chung
   ///
   /// In vi, this message translates to:
@@ -1607,6 +1601,222 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xong'**
   String get illustrationCropDone;
+
+  /// Tab câu hỏi của S05: số câu đã soạn trên Số câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi {written}/{planned}'**
+  String questionListTabQuestions(int written, int planned);
+
+  /// Tab câu hỏi của S05 khi bộ đề chưa đặt Số câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi {count}'**
+  String questionListTabQuestionsCount(int count);
+
+  /// Tab mã đề của S05
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề'**
+  String get questionListTabVariants;
+
+  /// Tab kết quả của S05
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả'**
+  String get questionListTabResults;
+
+  /// Tab chưa làm của S05
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần này sẽ có ở bản cập nhật tới.'**
+  String get questionListTabComingSoon;
+
+  /// Dòng phụ trên thanh tiêu đề S05: môn và lớp, Số câu, điểm tối đa
+  ///
+  /// In vi, this message translates to:
+  /// **'{meta} · {count} câu · {score} điểm'**
+  String questionListMeta(String meta, int count, String score);
+
+  /// Dòng phụ trên thanh tiêu đề S05 khi chưa có môn và lớp
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} câu · {score} điểm'**
+  String questionListMetaNoSubject(int count, String score);
+
+  /// Tiêu đề nhóm danh sách câu hỏi S05
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} câu đã soạn'**
+  String questionListWritten(int count);
+
+  /// Nút thêm câu hỏi ở chân S05
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm câu'**
+  String get questionListAdd;
+
+  /// Nút trộn đề ở chân S05
+  ///
+  /// In vi, this message translates to:
+  /// **'Trộn đề'**
+  String get questionListShuffle;
+
+  /// Thông báo khi chạm Trộn đề lúc chưa có màn trộn
+  ///
+  /// In vi, this message translates to:
+  /// **'Trộn đề sẽ có ở bản cập nhật tới.'**
+  String get questionListShuffleComingSoon;
+
+  /// Lý do chưa trộn được: thiếu câu và có câu chưa hoàn chỉnh
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {unwritten} câu chưa soạn và {incomplete} câu chưa hoàn chỉnh.'**
+  String questionListNotReadyBoth(int unwritten, int incomplete);
+
+  /// Lý do chưa trộn được: thiếu câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {count} câu chưa soạn.'**
+  String questionListNotReadyUnwritten(int count);
+
+  /// Lý do chưa trộn được: có câu chưa hoàn chỉnh
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {count} câu chưa hoàn chỉnh.'**
+  String questionListNotReadyIncomplete(int count);
+
+  /// Lý do chưa trộn được: bộ đề chưa có câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có câu hỏi nào để trộn.'**
+  String get questionListNotReadyEmpty;
+
+  /// Lý do chưa trộn được: nhiều câu hơn Số câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề có {written} câu, nhiều hơn Số câu ({planned}). Xoá bớt hoặc tăng Số câu.'**
+  String questionListOverPlanned(int written, int planned);
+
+  /// Liên kết tới câu cần soạn hoặc sửa trên dải cảnh báo S05
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}'**
+  String questionListGoTo(int number);
+
+  /// Nút trên thông báo khi chạm Trộn đề lúc chưa đủ câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Đi tới câu {number}'**
+  String questionListGoToQuestion(int number);
+
+  /// Thông báo khi chạm Thêm câu lúc đã đủ Số câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đủ {count} câu. Muốn thêm câu, hãy tăng Số câu trong Sửa thông tin.'**
+  String questionListFull(int count);
+
+  /// Chip đáp án đúng của một câu trên S05
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án {letter}'**
+  String questionListCorrect(String letter);
+
+  /// Chip cảnh báo: câu chưa có nội dung
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có nội dung'**
+  String get questionListMissingContent;
+
+  /// Chip cảnh báo: các đáp án còn trống, ví dụ "C, D"
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu đáp án {letters}'**
+  String questionListMissingOptions(String letters);
+
+  /// Chip cảnh báo: câu chưa chọn đáp án đúng
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chọn đáp án đúng'**
+  String get questionListMissingCorrect;
+
+  /// Chip: câu giữ nguyên thứ tự A–D khi trộn
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá thứ tự đáp án'**
+  String get questionListLockOrder;
+
+  /// Dòng thay nội dung khi câu chỉ có ảnh minh hoạ
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi bằng ảnh'**
+  String get questionListPictureOnly;
+
+  /// Nhãn đọc màn hình của tay nắm kéo thả
+  ///
+  /// In vi, this message translates to:
+  /// **'Kéo để sắp xếp câu {number}'**
+  String questionListDragHandle(int number);
+
+  /// Nhãn đọc màn hình của một dòng câu hỏi
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}'**
+  String questionListOpen(int number);
+
+  /// Nhãn nền đỏ khi vuốt trái để xoá câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá'**
+  String get questionListDelete;
+
+  /// Thao tác đọc màn hình để xoá một câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá câu {number}'**
+  String questionListDeleteAction(int number);
+
+  /// Thông báo sau khi xoá câu, kèm Hoàn tác
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá câu {number}'**
+  String questionListDeleted(int number);
+
+  /// Nhãn của bộ đề đã trộn trên S05
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã khoá'**
+  String get questionListLocked;
+
+  /// Giải thích bên cạnh nhãn Đã khoá
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề đã trộn nên không đổi được câu hỏi. Nhân bản để soạn bản mới.'**
+  String get questionListLockedMessage;
+
+  /// Nút tạo bản sao của bộ đề đã khoá để sửa
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân bản để sửa'**
+  String get questionListDuplicateToEdit;
+
+  /// Trạng thái rỗng của S05
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có câu hỏi'**
+  String get questionListEmptyTitle;
+
+  /// Gợi ý của trạng thái rỗng S05
+  ///
+  /// In vi, this message translates to:
+  /// **'Soạn câu đầu tiên của bộ đề.'**
+  String get questionListEmptyMessage;
+
+  /// Lỗi khi đọc câu hỏi trên S05
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được danh sách câu hỏi'**
+  String get questionListLoadFailed;
 }
 
 class _AppLocalizationsDelegate
