@@ -318,8 +318,23 @@ void main() {
     });
 
     test('a question for a missing exam set is rejected', () async {
+      // The repository checks the set first; the foreign key is the backstop.
       expect(
         () => examSets.addQuestion('missing', content: 'x', options: _options),
+        throwsStateError,
+      );
+      expect(
+        () => db
+            .into(db.questions)
+            .insert(
+              QuestionsCompanion.insert(
+                id: 'q',
+                examSetId: 'missing',
+                position: 0,
+                type: QuestionType.mcq4,
+                content: 'x',
+              ),
+            ),
         throwsA(isA<SqliteException>()),
       );
     });
