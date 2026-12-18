@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
 import '../../app/theme.dart';
+import '../../core/images/illustration_cropper.dart';
 import '../../core/images/illustration_picker.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/exam_set_repository.dart';
@@ -247,10 +248,18 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
   }
 
   /// Opens the camera or library (the permission is asked only now, US-12-
-  /// AC2), compresses the picture into the app folder and shows it.
+  /// AC2), then the crop screen; "Xong" compresses the cropped picture into
+  /// the app folder and shows it, cancelling keeps the old one.
   Future<void> _pickImage(int? option, IllustrationSource source) async {
     final l10n = AppLocalizations.of(context)!;
+    final cropStyle = IllustrationCropStyle(
+      title: l10n.illustrationCropTitle,
+      doneLabel: l10n.illustrationCropDone,
+      cancelLabel: l10n.actionCancel,
+      colors: Theme.of(context).colorScheme,
+    );
     final picker = ref.read(illustrationPickerProvider);
+    final cropper = ref.read(illustrationCropperProvider);
     final store = ref.read(questionImageStoreProvider);
     setState(() => _imageBusy = true);
     try {
@@ -262,7 +271,11 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
         case IllustrationAccessDenied():
           await _explainDenied(picker, source);
         case IllustrationPicked(:final bytes):
-          final path = await store.importImage(bytes);
+          // A set locked meanwhile never opens the crop screen.
+          if (_locked) return;
+          final cropped = await cropper.crop(bytes, cropStyle);
+          if (cropped == null || !mounted) return;
+          final path = await store.importImage(cropped);
           if (!mounted || _locked) {
             await store.deleteUnused([path]);
             return;

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:bode1001/app/app.dart';
 import 'package:bode1001/app/router.dart';
+import 'package:bode1001/core/images/illustration_cropper.dart';
 import 'package:bode1001/core/images/illustration_picker.dart';
 import 'package:bode1001/data/database.dart';
 import 'package:bode1001/data/providers.dart';
@@ -36,14 +37,32 @@ class _FakePicker implements IllustrationPicker {
   Future<void> openSettings() async => settingsOpened++;
 }
 
+/// Crop screen stand-in: returns [result] ("Xong") or null (cancelled).
+class _FakeCropper implements IllustrationCropper {
+  Uint8List? Function(Uint8List bytes) result = (bytes) =>
+      Uint8List.fromList([...bytes, 9]);
+  final opened = <Uint8List>[];
+  final styles = <IllustrationCropStyle>[];
+
+  @override
+  Future<Uint8List?> crop(Uint8List bytes, IllustrationCropStyle style) async {
+    opened.add(bytes);
+    styles.add(style);
+    return result(bytes);
+  }
+}
+
 /// File store without disk I/O (which never finishes on the fake clock).
 class _FakeStore implements QuestionImageStore {
   var _next = 0;
   final deleted = <String>[];
+  final imported = <Uint8List>[];
 
   @override
-  Future<String> importImage(Uint8List bytes) async =>
-      '$questionImagesFolder/picture${_next++}.jpg';
+  Future<String> importImage(Uint8List bytes) async {
+    imported.add(bytes);
+    return '$questionImagesFolder/picture${_next++}.jpg';
+  }
 
   @override
   Future<File> resolve(String path) async => File('/nonexistent/$path');
@@ -65,6 +84,7 @@ class _Harness {
   final AppDatabase db;
   late final ExamSetRepository repo;
   final picker = _FakePicker();
+  final cropper = _FakeCropper();
   final store = _FakeStore();
 
   Future<void> open(WidgetTester tester, String examSetId) async {
@@ -73,6 +93,7 @@ class _Harness {
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
           illustrationPickerProvider.overrideWithValue(picker),
+          illustrationCropperProvider.overrideWithValue(cropper),
           questionImageStoreProvider.overrideWithValue(store),
         ],
         child: const BodeApp(),
@@ -296,6 +317,120 @@ void main() {
     await _tapKey(tester, 'questionImage');
     expect(find.text('Thay ảnh'), findsNothing);
     expect(find.text('Xoá ảnh'), findsNothing);
+    expect(h.cropper.opened, isEmpty);
+  });
+
+  testWidgets('S2-1-AC1 a picked picture opens the crop screen and "Xong" '
+      'stores the cropped picture through the compressor', (tester) async {
+    setPhone(tester);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    h.picker.results[IllustrationSource.gallery] = IllustrationPicked(
+      Uint8List.fromList([1, 2, 3]),
+    );
+    final set = await h.repo.createExamSet(title: 'Đề', questionCount: 5);
+    await h.open(tester, set.id);
+
+    await _tapKey(tester, 'questionAddImage');
+    await _tapText(tester, 'Chọn từ thư viện');
+
+    expect(h.cropper.opened, [
+      [1, 2, 3],
+    ]);
+    expect(h.store.imported, [
+      [1, 2, 3, 9],
+    ]);
+    expect(find.byKey(const Key('questionImage')), findsOneWidget);
+  });
+
+  testWidgets('S2-1-AC1 cancelling the crop keeps the old picture and stores '
+      'nothing', (tester) async {
+    setPhone(tester);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    final set = await h.repo.createExamSet(title: 'Đề', questionCount: 5);
+    await h.open(tester, set.id);
+    await _tapKey(tester, 'questionAddImage');
+    await _tapText(tester, 'Chọn từ thư viện');
+    await _saved(tester);
+
+    h.cropper.result = (_) => null;
+    await _tapKey(tester, 'questionImage');
+    await _tapKey(tester, 'illustrationViewerReplace');
+    await _tapText(tester, 'Chụp ảnh');
+    await _saved(tester);
+
+    expect(h.cropper.opened, hasLength(2));
+    expect(h.store.imported, hasLength(1));
+    expect(h.store.deleted, isEmpty);
+    final [stored] = await h.questions(tester, set.id);
+    expect(stored.question.imagePath, '$questionImagesFolder/picture0.jpg');
+  });
+
+  testWidgets('S2-1-AC1 cancelling the crop of a new picture adds none', (
+    tester,
+  ) async {
+    setPhone(tester);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    h.cropper.result = (_) => null;
+    final set = await h.repo.createExamSet(title: 'Đề', questionCount: 5);
+    await h.open(tester, set.id);
+
+    await _tapKey(tester, 'questionOptionAddImage1');
+    await _tapText(tester, 'Chọn từ thư viện');
+
+    expect(h.cropper.opened, hasLength(1));
+    expect(h.store.imported, isEmpty);
+    expect(find.byKey(const Key('questionOptionImage1')), findsNothing);
+    expect(find.byKey(const Key('questionOptionAddImage1')), findsOneWidget);
+  });
+
+  testWidgets(
+    'S2-1-AC2 "Thay ảnh" in the viewer goes through the crop screen',
+    (tester) async {
+      setPhone(tester);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.repo.createExamSet(title: 'Đề', questionCount: 5);
+      await h.open(tester, set.id);
+      await _tapKey(tester, 'questionOptionAddImage2');
+      await _tapText(tester, 'Chọn từ thư viện');
+
+      await _tapKey(tester, 'questionOptionImage2');
+      await _tapKey(tester, 'illustrationViewerReplace');
+      await _tapText(tester, 'Chụp ảnh');
+      await _saved(tester);
+
+      expect(h.picker.picked, [
+        IllustrationSource.gallery,
+        IllustrationSource.camera,
+      ]);
+      expect(h.cropper.opened, hasLength(2));
+      final [stored] = await h.questions(tester, set.id);
+      expect(stored.options[2].imagePath, '$questionImagesFolder/picture1.jpg');
+    },
+  );
+
+  testWidgets('S2-1-AC3 the crop screen gets Vietnamese labels from l10n and '
+      'the theme colours', (tester) async {
+    setPhone(tester);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    final set = await h.repo.createExamSet(title: 'Đề', questionCount: 5);
+    await h.open(tester, set.id);
+
+    await _tapKey(tester, 'questionAddImage');
+    await _tapText(tester, 'Chọn từ thư viện');
+
+    final [style] = h.cropper.styles;
+    expect(style.title, 'Cắt ảnh');
+    expect(style.doneLabel, 'Xong');
+    expect(style.cancelLabel, 'Huỷ');
+    final colors = Theme.of(
+      tester.element(find.byKey(const Key('questionImage'))),
+    ).colorScheme;
+    expect(style.colors, colors);
   });
 
   testWidgets('pictures fit a narrow phone with the largest text', (

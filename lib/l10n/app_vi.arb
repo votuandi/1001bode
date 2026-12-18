@@ -1315,5 +1315,13 @@
   "illustrationLater": "Để sau",
   "@illustrationLater": {
     "description": "Nút đóng hộp thoại xin quyền"
+  },
+  "illustrationCropTitle": "Cắt ảnh",
+  "@illustrationCropTitle": {
+    "description": "Tiêu đề màn cắt ảnh minh hoạ sau khi chụp hoặc chọn ảnh"
+  },
+  "illustrationCropDone": "Xong",
+  "@illustrationCropDone": {
+    "description": "Nút lưu ảnh đã cắt trên màn cắt ảnh (iOS)"
   }
 }

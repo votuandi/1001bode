@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/images/illustration_cropper.dart';
 import '../core/images/illustration_picker.dart';
 import '../domain/exam_set.dart';
 import '../domain/question.dart';
@@ -29,6 +30,11 @@ final questionImageStoreProvider = Provider<QuestionImageStore>(
 /// Camera and photo library for illustrations; tests override it.
 final illustrationPickerProvider = Provider<IllustrationPicker>(
   (ref) => DeviceIllustrationPicker(),
+);
+
+/// Crop screen after a picture is taken or chosen; tests override it.
+final illustrationCropperProvider = Provider<IllustrationCropper>(
+  (ref) => DeviceIllustrationCropper(),
 );
 
 final examSetRepositoryProvider = Provider<ExamSetRepository>(
