@@ -66,6 +66,14 @@ class Questions extends Table {
   /// v2: bank question this was copied from; no foreign key (a copy).
   TextColumn get sourceBankId => text().nullable()();
 
+  /// v4 (US-14): the question stays at [position] in every variant.
+  BoolColumn get keepPosition => boolean().withDefault(const Constant(false))();
+
+  /// v4 (US-14): the "lock the answer order" hint was shown for this
+  /// question; it is not shown again.
+  BoolColumn get optionLockHintDone =>
+      boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -309,7 +317,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -355,6 +363,11 @@ class AppDatabase extends _$AppDatabase {
           ),
         );
         await m.createIndex(examSetUpdatedAt);
+      }
+      if (from < 4) {
+        // US-14: shuffle options of a question; both start off.
+        await m.addColumn(questions, questions.keepPosition);
+        await m.addColumn(questions, questions.optionLockHintDone);
       }
     },
     beforeOpen: (details) async {

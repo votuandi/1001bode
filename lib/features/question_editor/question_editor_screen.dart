@@ -11,10 +11,12 @@ import '../../core/images/illustration_picker.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/exam_set_repository.dart';
 import '../../domain/exam_set.dart';
+import '../../domain/option_lock_hint.dart';
 import '../../domain/question.dart';
 import '../../domain/question_draft.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
+import '../../ui/app_card.dart';
 import '../../ui/confirm_dialog.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/labeled_text_field.dart';
@@ -78,6 +80,10 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
   /// A picture is being picked or compressed.
   var _imageBusy = false;
 
+  /// Answer (0 = A) whose text names other answers, while the hint to lock
+  /// the answer order is on screen (US-14); null when it is not shown.
+  int? _lockHintOption;
+
   bool get _locked => _set?.status == ExamSetStatus.locked;
 
   @override
@@ -135,11 +141,17 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
         content: draft.content,
         imagePath: draft.imagePath,
         options: draft.toOptionDrafts(),
+        keepPosition: draft.keepPosition,
+        lockOptionOrder: draft.lockOptionOrder,
+        optionLockHintDone: draft.optionLockHintDone,
       );
     } else {
       final next = stored.copyWith(
         content: draft.content,
         imagePath: () => draft.imagePath,
+        keepPosition: draft.keepPosition,
+        lockOptionOrder: draft.lockOptionOrder,
+        optionLockHintDone: draft.optionLockHintDone,
       );
       await _repo.updateQuestion(next, draft.toOptionDrafts());
       _stored = next;
@@ -180,6 +192,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
         _draft = draft;
         _showMissing = stored != null && !isQuestionComplete(stored);
         _status = stored == null ? _SaveStatus.idle : _SaveStatus.saved;
+        _lockHintOption = null;
         _loaded = true;
       });
     } catch (_) {
@@ -189,12 +202,27 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
 
   void _edit(QuestionDraft next) {
     if (_locked || next == _draft) return;
+    // The hint shows once per question (US-14-AC2): the moment it appears
+    // is saved, so neither "Bỏ qua" nor leaving brings it back.
+    int? hint;
+    if (!next.lockOptionOrder && !next.optionLockHintDone) {
+      hint = optionNamingOthers(next.options);
+      if (hint != null) next = next.withOptionLockHintDone();
+    }
     setState(() {
       _draft = next;
+      if (hint != null) _lockHintOption = hint;
       _status = _SaveStatus.pending;
     });
     _saver.schedule();
   }
+
+  void _acceptLockHint() {
+    setState(() => _lockHintOption = null);
+    _edit(_draft.withLockOptionOrder(true));
+  }
+
+  void _dismissLockHint() => setState(() => _lockHintOption = null);
 
   /// Saves the open question, then opens [index]. With [keepBlank] a new
   /// question nothing was typed into is still stored, so it keeps its place
@@ -509,6 +537,61 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
             SizedBox(height: spacing.xs),
             _Warning(l10n.questionEditorMissingCorrect),
           ],
+          if (_lockHintOption case final hint?
+              when !_draft.lockOptionOrder && !_locked) ...[
+            SizedBox(height: spacing.sm),
+            _LockHintBanner(
+              letter: optionLetter(hint),
+              onAccept: _acceptLockHint,
+              onDismiss: _dismissLockHint,
+            ),
+          ],
+          SizedBox(height: spacing.md),
+          _shuffleOptions(l10n),
+        ],
+      ),
+    );
+  }
+
+  /// "Tuỳ chọn trộn" (S04, US-14): two switches, off by default.
+  Widget _shuffleOptions(AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final spacing = BodeSpacing.of(context);
+    return AppCard(
+      padding: EdgeInsets.fromLTRB(
+        spacing.md,
+        spacing.sm,
+        spacing.md,
+        spacing.xxs,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.questionEditorShuffleOptions,
+              style: theme.textTheme.titleSmall,
+            ),
+          ),
+          SwitchListTile(
+            key: const Key('questionKeepPosition'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.questionEditorKeepPosition),
+            value: _draft.keepPosition,
+            onChanged: _locked
+                ? null
+                : (v) => _edit(_draft.withKeepPosition(v)),
+          ),
+          SwitchListTile(
+            key: const Key('questionLockOptionOrder'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.questionEditorLockOptionOrder),
+            value: _draft.lockOptionOrder,
+            onChanged: _locked
+                ? null
+                : (v) => _edit(_draft.withLockOptionOrder(v)),
+          ),
         ],
       ),
     );
@@ -1006,6 +1089,87 @@ class _Warning extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Yellow hint (US-14): answer [letter] names other answers, so offer to
+/// keep A–D in place.
+class _LockHintBanner extends StatelessWidget {
+  const _LockHintBanner({
+    required this.letter,
+    required this.onAccept,
+    required this.onDismiss,
+  });
+
+  final String letter;
+  final VoidCallback onAccept;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final tokens = BodeColorTokens.of(context);
+    final spacing = BodeSpacing.of(context);
+    return Semantics(
+      key: const Key('questionLockHint'),
+      container: true,
+      liveRegion: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: tokens.accentTint,
+          borderRadius: BorderRadius.circular(spacing.radiusControl),
+        ),
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            spacing.sm,
+            spacing.sm,
+            spacing.xs,
+            spacing.xxs,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.lightbulb_outline, color: tokens.onAccentTint),
+                  SizedBox(width: spacing.xs),
+                  Expanded(
+                    child: Text(
+                      l10n.questionEditorLockHint(letter),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                ],
+              ),
+              OverflowBar(
+                alignment: MainAxisAlignment.end,
+                spacing: spacing.xxs,
+                children: [
+                  TextButton(
+                    key: const Key('questionLockHintDismiss'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: tokens.onAccentTint,
+                    ),
+                    onPressed: onDismiss,
+                    child: Text(l10n.questionEditorLockHintDismiss),
+                  ),
+                  TextButton(
+                    key: const Key('questionLockHintAccept'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: tokens.onAccentTint,
+                    ),
+                    onPressed: onAccept,
+                    child: Text(l10n.questionEditorLockHintAccept),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1571,5 +1571,32 @@
   "questionListLoadFailed": "Không tải được danh sách câu hỏi",
   "@questionListLoadFailed": {
     "description": "Lỗi khi đọc câu hỏi trên S05"
+  },
+  "questionEditorShuffleOptions": "Tuỳ chọn trộn",
+  "@questionEditorShuffleOptions": {
+    "description": "S04, US-14: title of the card with the two shuffle switches."
+  },
+  "questionEditorKeepPosition": "Giữ nguyên vị trí câu",
+  "@questionEditorKeepPosition": {
+    "description": "S04, US-14: switch, the question keeps its place in every variant."
+  },
+  "questionEditorLockOptionOrder": "Không đảo thứ tự đáp án",
+  "@questionEditorLockOptionOrder": {
+    "description": "S04, US-14: switch, answers A–D are not shuffled."
+  },
+  "questionEditorLockHint": "Đáp án {letter} nhắc tới vị trí đáp án khác. Bật 'Không đảo thứ tự đáp án'?",
+  "@questionEditorLockHint": {
+    "description": "S04, US-14: yellow hint when an answer names other answers.",
+    "placeholders": {
+      "letter": {"type": "String", "example": "D"}
+    }
+  },
+  "questionEditorLockHintAccept": "Bật",
+  "@questionEditorLockHintAccept": {
+    "description": "S04, US-14: hint button that turns on the answer-order lock."
+  },
+  "questionEditorLockHintDismiss": "Bỏ qua",
+  "@questionEditorLockHintDismiss": {
+    "description": "S04, US-14: hint button that closes the hint for good."
   }
 }

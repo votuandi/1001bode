@@ -26,6 +26,9 @@ class QuestionDraft {
     this.correctIndex,
     this.imagePath,
     this.optionImages = const [null, null, null, null],
+    this.keepPosition = false,
+    this.lockOptionOrder = false,
+    this.optionLockHintDone = false,
   });
 
   /// Draft of a stored question, options in A–D order. A stored question with
@@ -47,6 +50,9 @@ class QuestionDraft {
       correctIndex: correct,
       imagePath: stored.question.imagePath,
       optionImages: List.unmodifiable(images),
+      keepPosition: stored.question.keepPosition,
+      lockOptionOrder: stored.question.lockOptionOrder,
+      optionLockHintDone: stored.question.optionLockHintDone,
     );
   }
 
@@ -62,18 +68,33 @@ class QuestionDraft {
   /// Illustrations of A, B, C, D; null where an answer has none.
   final List<String?> optionImages;
 
+  /// "Giữ nguyên vị trí câu" (US-14): same place in every variant.
+  final bool keepPosition;
+
+  /// "Không đảo thứ tự đáp án" (US-14): A–D stay as written.
+  final bool lockOptionOrder;
+
+  /// The hint to turn on [lockOptionOrder] was shown (US-14-AC2).
+  final bool optionLockHintDone;
+
   QuestionDraft _copy({
     String? content,
     List<String>? options,
     int? correctIndex,
     String? Function()? imagePath,
     List<String?>? optionImages,
+    bool? keepPosition,
+    bool? lockOptionOrder,
+    bool? optionLockHintDone,
   }) => QuestionDraft(
     content: content ?? this.content,
     options: options ?? this.options,
     correctIndex: correctIndex ?? this.correctIndex,
     imagePath: imagePath == null ? this.imagePath : imagePath(),
     optionImages: optionImages ?? this.optionImages,
+    keepPosition: keepPosition ?? this.keepPosition,
+    lockOptionOrder: lockOptionOrder ?? this.lockOptionOrder,
+    optionLockHintDone: optionLockHintDone ?? this.optionLockHintDone,
   );
 
   QuestionDraft withContent(String value) => _copy(content: value);
@@ -89,6 +110,14 @@ class QuestionDraft {
   /// Sets or (with null) removes the illustration of answer [index].
   QuestionDraft withOptionImage(int index, String? path) =>
       _copy(optionImages: List.unmodifiable([...optionImages]..[index] = path));
+
+  QuestionDraft withKeepPosition(bool value) => _copy(keepPosition: value);
+
+  QuestionDraft withLockOptionOrder(bool value) =>
+      _copy(lockOptionOrder: value);
+
+  /// Records that the lock hint was shown, so it never shows again.
+  QuestionDraft withOptionLockHintDone() => _copy(optionLockHintDone: true);
 
   /// Every illustration path of the draft.
   Set<String> get imagePaths => {?imagePath, for (final p in optionImages) ?p};
@@ -138,6 +167,9 @@ class QuestionDraft {
       other.content == content &&
       other.correctIndex == correctIndex &&
       other.imagePath == imagePath &&
+      other.keepPosition == keepPosition &&
+      other.lockOptionOrder == lockOptionOrder &&
+      other.optionLockHintDone == optionLockHintDone &&
       _sameList(other.options, options) &&
       _sameList(other.optionImages, optionImages);
 
@@ -146,6 +178,9 @@ class QuestionDraft {
     content,
     correctIndex,
     imagePath,
+    keepPosition,
+    lockOptionOrder,
+    optionLockHintDone,
     Object.hashAll(options),
     Object.hashAll(optionImages),
   );

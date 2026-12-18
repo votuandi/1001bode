@@ -13,6 +13,8 @@ class Question {
     required this.lockOptionOrder,
     this.groupId,
     this.sourceBankId,
+    this.keepPosition = false,
+    this.optionLockHintDone = false,
   });
 
   final String id;
@@ -32,20 +34,33 @@ class Question {
   /// key: the copy stays as it is when the bank question changes or goes.
   final String? sourceBankId;
 
-  /// A copy with [content] and, when [imagePath] is given, the picture it
+  /// Stays at [position] in every variant when the set is shuffled (US-14).
+  final bool keepPosition;
+
+  /// The hint to turn on [lockOptionOrder] was shown once (US-14-AC2).
+  final bool optionLockHintDone;
+
+  /// A copy with the given fields; when [imagePath] is given, the picture it
   /// returns (null removes the picture).
-  Question copyWith({String? content, String? Function()? imagePath}) =>
-      Question(
-        id: id,
-        examSetId: examSetId,
-        position: position,
-        type: type,
-        content: content ?? this.content,
-        imagePath: imagePath == null ? this.imagePath : imagePath(),
-        lockOptionOrder: lockOptionOrder,
-        groupId: groupId,
-        sourceBankId: sourceBankId,
-      );
+  Question copyWith({
+    String? content,
+    String? Function()? imagePath,
+    bool? lockOptionOrder,
+    bool? keepPosition,
+    bool? optionLockHintDone,
+  }) => Question(
+    id: id,
+    examSetId: examSetId,
+    position: position,
+    type: type,
+    content: content ?? this.content,
+    imagePath: imagePath == null ? this.imagePath : imagePath(),
+    lockOptionOrder: lockOptionOrder ?? this.lockOptionOrder,
+    groupId: groupId,
+    sourceBankId: sourceBankId,
+    keepPosition: keepPosition ?? this.keepPosition,
+    optionLockHintDone: optionLockHintDone ?? this.optionLockHintDone,
+  );
 }
 
 /// One answer choice of a [Question].
