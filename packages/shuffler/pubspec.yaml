@@ -1,14 +1,10 @@
 name: shuffler
-description: A starting point for Dart libraries or applications.
+description: Seeded exam shuffling for 1001 bộ đề (variants, answer keys).
+publish_to: none
 version: 1.0.0
-# repository: https://github.com/my_org/my_repo
 
 environment:
   sdk: ^3.14.3
-
-# Add regular dependencies here.
-dependencies:
-  # path: ^1.9.0
 
 dev_dependencies:
   lints: ^6.0.0

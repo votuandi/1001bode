@@ -1,0 +1,4 @@
+tags:
+  property:
+    # Seeded property tests over ≥ 1,000 random exam sets (US-16).
+    timeout: 2x

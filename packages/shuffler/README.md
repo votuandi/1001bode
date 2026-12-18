@@ -1,39 +1,22 @@
-<!--
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
+# shuffler
 
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/tools/pub/writing-package-pages).
-
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/tools/pub/create-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/to/develop-packages).
--->
-
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
-
-## Features
-
-TODO: List what your package can do. Maybe include images, gifs, or videos.
-
-## Getting started
-
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
-
-## Usage
-
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder.
+Trộn đề cho 1001 bộ đề (US-16). Thuần Dart, không import Flutter.
 
 ```dart
-const like = 'sample';
+final result = generateVariants(examSet, 24, 101, baseSeed: seed);
+// result.variants: mỗi mã đề có questionOrder, optionOrders, answerKey, seed
+// result.warnings: LOW_DIVERSITY khi đề quá ngắn so với số mã
 ```
 
-## Additional information
+- PRNG Mulberry32 có seed (`Prng`), không dùng `Random()` hay giờ máy.
+- Câu `keepPosition` đứng yên; câu `lockOptionOrder` giữ A–D và giữ chữ đáp án.
+- Chuỗi chữ cái đúng cân bằng (mỗi chữ khoảng n/4), không quá 3 chữ liên tiếp.
+- Mã đề trùng quá 35% vị trí (cùng câu hoặc cùng chữ) với mã trước thì sinh lại,
+  tối đa 50 lần, rồi giữ bản ít trùng nhất và cảnh báo.
+- Lưu cả mã đề; không tính lại từ seed khi chấm hay in.
 
-TODO: Tell users more about the package: where to find more information, how to
-contribute to the package, how to file issues, what response they can expect
-from the package authors, and more.
+```bash
+dart test                         # toàn bộ
+dart test --tags property         # property test trên 1.000 bộ đề
+dart run tool/shuffle_demo.dart --questions 40 --variants 8 --seed 1
+```
