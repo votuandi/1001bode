@@ -1048,4 +1048,24 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get questionListLoadFailed => 'Không tải được danh sách câu hỏi';
+
+  @override
+  String get questionEditorShuffleOptions => 'Tuỳ chọn trộn';
+
+  @override
+  String get questionEditorKeepPosition => 'Giữ nguyên vị trí câu';
+
+  @override
+  String get questionEditorLockOptionOrder => 'Không đảo thứ tự đáp án';
+
+  @override
+  String questionEditorLockHint(String letter) {
+    return 'Đáp án $letter nhắc tới vị trí đáp án khác. Bật \'Không đảo thứ tự đáp án\'?';
+  }
+
+  @override
+  String get questionEditorLockHintAccept => 'Bật';
+
+  @override
+  String get questionEditorLockHintDismiss => 'Bỏ qua';
 }

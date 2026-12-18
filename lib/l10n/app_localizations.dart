@@ -1817,6 +1817,42 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không tải được danh sách câu hỏi'**
   String get questionListLoadFailed;
+
+  /// S04, US-14: title of the card with the two shuffle switches.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuỳ chọn trộn'**
+  String get questionEditorShuffleOptions;
+
+  /// S04, US-14: switch, the question keeps its place in every variant.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nguyên vị trí câu'**
+  String get questionEditorKeepPosition;
+
+  /// S04, US-14: switch, answers A–D are not shuffled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đảo thứ tự đáp án'**
+  String get questionEditorLockOptionOrder;
+
+  /// S04, US-14: yellow hint when an answer names other answers.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án {letter} nhắc tới vị trí đáp án khác. Bật \'Không đảo thứ tự đáp án\'?'**
+  String questionEditorLockHint(String letter);
+
+  /// S04, US-14: hint button that turns on the answer-order lock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật'**
+  String get questionEditorLockHintAccept;
+
+  /// S04, US-14: hint button that closes the hint for good.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua'**
+  String get questionEditorLockHintDismiss;
 }
 
 class _AppLocalizationsDelegate

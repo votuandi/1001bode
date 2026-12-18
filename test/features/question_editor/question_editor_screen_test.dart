@@ -84,7 +84,11 @@ Future<void> _fill(
 }
 
 Future<void> _tapKey(WidgetTester tester, String key) async {
+  // A field just typed into scrolls itself into view (about 100 ms); the
+  // list ignores taps until that ends.
+  await tester.pump(const Duration(milliseconds: 200));
   await tester.ensureVisible(find.byKey(Key(key)));
+  await tester.pump();
   await tester.tap(find.byKey(Key(key)));
   await settle(tester);
 }
@@ -344,5 +348,173 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await settle(tester);
     expect(tester.takeException(), isNull);
+  });
+
+  group('US-14 shuffle options', () {
+    final hint = find.byKey(const Key('questionLockHint'));
+
+    bool switchValue(WidgetTester tester, String key) =>
+        tester.widget<SwitchListTile>(find.byKey(Key(key))).value;
+
+    Future<void> saved(WidgetTester tester) async {
+      await tester.pump(const Duration(milliseconds: 600));
+      await settle(tester);
+    }
+
+    testWidgets('journey 1 / AC1: both switches start off and are saved', (
+      tester,
+    ) async {
+      setPhone(tester);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.newSet();
+      await h.open(tester, set.id);
+
+      expect(find.text('Tuỳ chọn trộn'), findsOneWidget);
+      expect(find.text('Giữ nguyên vị trí câu'), findsOneWidget);
+      expect(find.text('Không đảo thứ tự đáp án'), findsOneWidget);
+      expect(switchValue(tester, 'questionKeepPosition'), isFalse);
+      expect(switchValue(tester, 'questionLockOptionOrder'), isFalse);
+
+      await _fill(tester, content: 'Câu 1');
+      await _tapKey(tester, 'questionKeepPosition');
+      await _tapKey(tester, 'questionLockOptionOrder');
+      await saved(tester);
+      var [stored] = await h.questions(tester, set.id);
+      expect(stored.question.keepPosition, isTrue);
+      expect(stored.question.lockOptionOrder, isTrue);
+
+      await _tapKey(tester, 'questionKeepPosition');
+      await saved(tester);
+      [stored] = await h.questions(tester, set.id);
+      expect(stored.question.keepPosition, isFalse);
+      expect(stored.question.lockOptionOrder, isTrue);
+
+      await h.close(tester);
+      await h.open(tester, set.id);
+      expect(switchValue(tester, 'questionKeepPosition'), isFalse);
+      expect(switchValue(tester, 'questionLockOptionOrder'), isTrue);
+    });
+
+    testWidgets('journey 2–3: an answer naming others offers the lock; '
+        '"Bật" turns it on', (tester) async {
+      setPhone(tester);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.newSet();
+      await h.open(tester, set.id);
+
+      await _fill(
+        tester,
+        content: 'Mệnh đề nào đúng?',
+        options: const ['x > 1', 'x < 3', 'x = 2', 'Cả A và B đều đúng'],
+      );
+      expect(hint, findsOneWidget);
+      expect(
+        find.text(
+          "Đáp án D nhắc tới vị trí đáp án khác. "
+          "Bật 'Không đảo thứ tự đáp án'?",
+        ),
+        findsOneWidget,
+      );
+      await _tapKey(tester, 'questionLockHintAccept');
+      expect(hint, findsNothing);
+      expect(switchValue(tester, 'questionLockOptionOrder'), isTrue);
+      await saved(tester);
+      final [stored] = await h.questions(tester, set.id);
+      expect(stored.question.lockOptionOrder, isTrue);
+    });
+
+    testWidgets('AC2: the hint shows once; after "Bỏ qua" it never returns', (
+      tester,
+    ) async {
+      setPhone(tester);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.newSet();
+      await h.open(tester, set.id);
+
+      await _fill(tester, content: 'Câu 1');
+      expect(hint, findsNothing);
+      await _type(tester, _option(3), 'Tất cả các đáp án trên');
+      expect(hint, findsOneWidget);
+      await _tapKey(tester, 'questionLockHintDismiss');
+      expect(hint, findsNothing);
+      expect(switchValue(tester, 'questionLockOptionOrder'), isFalse);
+
+      // Typing another such answer does not bring it back…
+      await _type(tester, _option(2), 'Cả A và B');
+      expect(hint, findsNothing);
+      await saved(tester);
+      final [stored] = await h.questions(tester, set.id);
+      expect(stored.question.lockOptionOrder, isFalse);
+      expect(stored.question.optionLockHintDone, isTrue);
+
+      // …nor does reopening the question.
+      await h.close(tester);
+      await h.open(tester, set.id);
+      await _type(tester, _option(3), 'Không có đáp án nào đúng');
+      expect(hint, findsNothing);
+    });
+
+    testWidgets('AC2: each question gets its own hint', (tester) async {
+      setPhone(tester);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.newSet();
+      await h.open(tester, set.id);
+
+      await _type(tester, _option(3), 'Cả A và B');
+      await _tapKey(tester, 'questionLockHintDismiss');
+      await _tapKey(tester, 'questionNext');
+      expect(find.text('Câu 2/20'), findsOneWidget);
+      await _type(tester, _option(2), 'A, B đều đúng');
+      expect(
+        find.text(
+          "Đáp án C nhắc tới vị trí đáp án khác. "
+          "Bật 'Không đảo thứ tự đáp án'?",
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('no hint when the order is already locked', (tester) async {
+      setPhone(tester);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.newSet();
+      await h.open(tester, set.id);
+
+      await _tapKey(tester, 'questionLockOptionOrder');
+      await _type(tester, _option(3), 'Cả A và B đều đúng');
+      expect(hint, findsNothing);
+    });
+
+    testWidgets('a locked set shows the switches but they cannot change', (
+      tester,
+    ) async {
+      setPhone(tester);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.newSet(planned: 1);
+      await h.repo.addQuestion(
+        set.id,
+        content: 'Câu đã trộn',
+        keepPosition: true,
+        options: const [
+          OptionDraft(content: 'a', isCorrect: true),
+          OptionDraft(content: 'b'),
+          OptionDraft(content: 'c'),
+          OptionDraft(content: 'Cả A và B'),
+        ],
+      );
+      await h.repo.updateExamSet(set.copyWith(status: ExamSetStatus.locked));
+      await h.open(tester, set.id);
+
+      expect(switchValue(tester, 'questionKeepPosition'), isTrue);
+      await _tapKey(tester, 'questionLockOptionOrder');
+      expect(switchValue(tester, 'questionLockOptionOrder'), isFalse);
+      expect(hint, findsNothing);
+    });
   });
 }
