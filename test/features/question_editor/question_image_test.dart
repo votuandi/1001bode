@@ -320,7 +320,7 @@ void main() {
     expect(h.cropper.opened, isEmpty);
   });
 
-  testWidgets('S-AC1 a picked picture opens the crop screen and "Xong" '
+  testWidgets('S2-1-AC1 a picked picture opens the crop screen and "Xong" '
       'stores the cropped picture through the compressor', (tester) async {
     setPhone(tester);
     final h = _Harness();
@@ -343,7 +343,7 @@ void main() {
     expect(find.byKey(const Key('questionImage')), findsOneWidget);
   });
 
-  testWidgets('S-AC1 cancelling the crop keeps the old picture and stores '
+  testWidgets('S2-1-AC1 cancelling the crop keeps the old picture and stores '
       'nothing', (tester) async {
     setPhone(tester);
     final h = _Harness();
@@ -367,7 +367,7 @@ void main() {
     expect(stored.question.imagePath, '$questionImagesFolder/picture0.jpg');
   });
 
-  testWidgets('S-AC1 cancelling the crop of a new picture adds none', (
+  testWidgets('S2-1-AC1 cancelling the crop of a new picture adds none', (
     tester,
   ) async {
     setPhone(tester);
@@ -386,32 +386,33 @@ void main() {
     expect(find.byKey(const Key('questionOptionAddImage1')), findsOneWidget);
   });
 
-  testWidgets('S-AC2 "Thay ảnh" in the viewer goes through the crop screen', (
-    tester,
-  ) async {
-    setPhone(tester);
-    final h = _Harness();
-    addTearDown(h.db.close);
-    final set = await h.repo.createExamSet(title: 'Đề', questionCount: 5);
-    await h.open(tester, set.id);
-    await _tapKey(tester, 'questionOptionAddImage2');
-    await _tapText(tester, 'Chọn từ thư viện');
+  testWidgets(
+    'S2-1-AC2 "Thay ảnh" in the viewer goes through the crop screen',
+    (tester) async {
+      setPhone(tester);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.repo.createExamSet(title: 'Đề', questionCount: 5);
+      await h.open(tester, set.id);
+      await _tapKey(tester, 'questionOptionAddImage2');
+      await _tapText(tester, 'Chọn từ thư viện');
 
-    await _tapKey(tester, 'questionOptionImage2');
-    await _tapKey(tester, 'illustrationViewerReplace');
-    await _tapText(tester, 'Chụp ảnh');
-    await _saved(tester);
+      await _tapKey(tester, 'questionOptionImage2');
+      await _tapKey(tester, 'illustrationViewerReplace');
+      await _tapText(tester, 'Chụp ảnh');
+      await _saved(tester);
 
-    expect(h.picker.picked, [
-      IllustrationSource.gallery,
-      IllustrationSource.camera,
-    ]);
-    expect(h.cropper.opened, hasLength(2));
-    final [stored] = await h.questions(tester, set.id);
-    expect(stored.options[2].imagePath, '$questionImagesFolder/picture1.jpg');
-  });
+      expect(h.picker.picked, [
+        IllustrationSource.gallery,
+        IllustrationSource.camera,
+      ]);
+      expect(h.cropper.opened, hasLength(2));
+      final [stored] = await h.questions(tester, set.id);
+      expect(stored.options[2].imagePath, '$questionImagesFolder/picture1.jpg');
+    },
+  );
 
-  testWidgets('S-AC3 the crop screen gets Vietnamese labels from l10n and '
+  testWidgets('S2-1-AC3 the crop screen gets Vietnamese labels from l10n and '
       'the theme colours', (tester) async {
     setPhone(tester);
     final h = _Harness();

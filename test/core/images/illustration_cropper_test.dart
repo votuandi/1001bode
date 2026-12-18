@@ -19,7 +19,7 @@ void main() {
   setUp(() async => temp = await Directory.systemTemp.createTemp('crop'));
   tearDown(() => temp.delete(recursive: true));
 
-  test('S-AC1 the picture reaches the crop screen as a file and the cropped '
+  test('S2-1-AC1 the picture reaches the crop screen as a file and the cropped '
       'file comes back as bytes; no temporary file is left', () async {
     var source = '';
     final cropper = DeviceIllustrationCropper(
@@ -40,7 +40,7 @@ void main() {
     expect(temp.listSync(), isEmpty);
   });
 
-  test('S-AC1 cancelling the crop returns null and cleans up', () async {
+  test('S2-1-AC1 cancelling the crop returns null and cleans up', () async {
     final cropper = DeviceIllustrationCropper(
       temporaryDirectory: () async => temp,
       cropImage: (sourcePath, ui) async => null,
@@ -63,7 +63,7 @@ void main() {
     addTearDown(() => expect(temp.listSync(), isEmpty));
   });
 
-  test('S-AC3 Android and iOS labels come from the style, colours from the '
+  test('S2-1-AC3 Android and iOS labels come from the style, colours from the '
       'theme; only controls without English labels are shown', () {
     final [android as AndroidUiSettings, ios as IOSUiSettings] =
         DeviceIllustrationCropper.uiSettings(style);
