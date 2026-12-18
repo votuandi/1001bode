@@ -1,8 +1,6 @@
-/// Support for doing something awesome.
-///
-/// More dartdocs go here.
+/// Exam shuffling for 1001 bộ đề (US-16): seeded, pure Dart, no Flutter.
 library;
 
-export 'src/shuffler_base.dart';
-
-// TODO: Export any libraries intended for clients of this package.
+export 'src/model.dart';
+export 'src/prng.dart' show Prng, deriveSeed;
+export 'src/shuffle.dart';

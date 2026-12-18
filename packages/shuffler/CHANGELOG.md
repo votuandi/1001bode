@@ -1,3 +1,3 @@
 ## 1.0.0
 
-- Initial version.
+- US-16: generateVariants, buildVariant, similarity, Prng.

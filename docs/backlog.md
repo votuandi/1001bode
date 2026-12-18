@@ -54,6 +54,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 
 - [ ] [US-15](stories/US-15.md) Dán nhanh khối văn bản để tạo nhiều câu (4 giờ, Should)
 - [ ] [US-16](stories/US-16.md) Thư viện trộn đề và unit test (6 giờ, Must)
+  - Ghi chú (agent/us-16): `packages/shuffler` có `generateVariants(examSet, count, startCode, {baseSeed})`, `buildVariant`, `similarity`. Đầu vào là `ShuffleExamSet` chỉ chứa chỉ số (đáp án đúng gốc, `keepPosition`, `lockOptionOrder`); US-17 chuyển từ `Question` theo thứ tự `position`. PRNG Mulberry32 viết trong package (không dùng `Random` của SDK); seed mỗi mã suy từ `baseSeed`, mã và lần thử, lưu vào kết quả; `baseSeed` mặc định 0 nên US-17 phải truyền seed ngẫu nhiên. Độ giống = tỉ lệ vị trí cùng câu hoặc cùng chữ đáp án (theo kế hoạch), ngưỡng 35%, thử tối đa 50 lần; mã nào vẫn vượt ngưỡng vào một cảnh báo `LOW_DIVERSITY` (danh sách mã, mức trùng cao nhất). Câu khoá thứ tự đáp án giữ chữ của nó và được trừ khỏi hạn mức trước khi chia chữ; khi các câu khoá tự tạo chuỗi dài thì giữ bản có chuỗi ngắn nhất. Đề 40 câu × 24 mã cảnh báo khoảng 1% seed. US-14-AC1 phần trộn đã có property test. Demo: `cd packages/shuffler && dart run tool/shuffle_demo.dart --questions 40 --variants 8 --seed 1`.
 - [ ] [US-17](stories/US-17.md) Sinh mã đề và khóa bộ đề (4 giờ, Must)
 - [ ] [US-18](stories/US-18.md) Xem trước mã đề và bảng đáp án (3 giờ, Must)
 
