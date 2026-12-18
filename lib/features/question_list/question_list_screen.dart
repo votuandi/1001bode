@@ -32,7 +32,13 @@ class QuestionListScreen extends ConsumerStatefulWidget {
   ConsumerState<QuestionListScreen> createState() => _QuestionListScreenState();
 }
 
-class _QuestionListScreenState extends ConsumerState<QuestionListScreen> {
+class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
+    with SingleTickerProviderStateMixin {
+  late final _tabs = TabController(length: 3, vsync: this)..addListener(_onTab);
+
+  /// The tab shown; the action bar belongs to the questions tab only.
+  var _tab = 0;
+
   /// Order shown right after a drag, until the database emits it.
   List<String>? _order;
 
@@ -40,6 +46,21 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen> {
   final _hidden = <String>{};
 
   var _duplicating = false;
+
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  /// Context under this screen's [ScaffoldMessenger], for its snackbars.
+  BuildContext get _snack => _scaffoldKey.currentContext ?? context;
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  void _onTab() {
+    if (_tabs.index != _tab) setState(() => _tab = _tabs.index);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -91,9 +112,12 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen> {
     final shown = _shown(questions);
     final status = QuestionListStatus.of(shown, planned: set.questionCount);
     final planned = set.questionCount;
-    return DefaultTabController(
-      length: 3,
+    final locked = set.status == ExamSetStatus.locked;
+    // Its own messenger: snackbars of this screen sit above its action bar,
+    // not above the tab bar of the app shell (which would cover the buttons).
+    return ScaffoldMessenger(
       child: Scaffold(
+        key: _scaffoldKey,
         appBar: AppBar(
           titleSpacing: 0,
           title: _Title(set: set),
@@ -105,6 +129,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen> {
             ),
           ],
           bottom: TabBar(
+            controller: _tabs,
             tabs: [
               Tab(
                 text: planned == null
@@ -116,7 +141,20 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen> {
             ],
           ),
         ),
+        // A Scaffold slot, so snackbars appear above the buttons.
+        bottomNavigationBar: _tab != 0
+            ? null
+            : _BottomBar(
+                locked: locked,
+                status: status,
+                duplicating: _duplicating,
+                onAdd: () => _openQuestion(status.written),
+                onDuplicate: () => unawaited(_duplicateToEdit(set)),
+                onShuffle: _shuffle,
+                onExplain: _explain,
+              ),
         body: TabBarView(
+          controller: _tabs,
           children: [
             _questionsTab(l10n, set, shown, status),
             for (final icon in [Icons.qr_code_2, Icons.bar_chart])
@@ -228,20 +266,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen> {
             );
     }
 
-    return Column(
-      children: [
-        Expanded(child: list),
-        _BottomBar(
-          locked: locked,
-          status: status,
-          duplicating: _duplicating,
-          onAdd: () => _openQuestion(status.written),
-          onDuplicate: () => unawaited(_duplicateToEdit(set)),
-          onShuffle: _shuffle,
-          onExplain: _explain,
-        ),
-      ],
-    );
+    return list;
   }
 
   Widget _dismissible(
@@ -315,7 +340,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen> {
       if (!mounted) return;
       setState(() => _order = null);
       showInfoSnackBar(
-        context,
+        _snack,
         AppLocalizations.of(context)!.examSetActionFailed,
       );
     }
@@ -324,7 +349,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen> {
   Future<void> _delete(QuestionWithOptions question, int number) async {
     final l10n = AppLocalizations.of(context)!;
     final repo = ref.read(examSetRepositoryProvider);
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = ScaffoldMessenger.of(_snack);
     final id = question.question.id;
     setState(() {
       _hidden.add(id);
@@ -336,12 +361,12 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _hidden.remove(id));
-      showInfoSnackBar(context, l10n.examSetActionFailed);
+      showInfoSnackBar(_snack, l10n.examSetActionFailed);
       return;
     }
     if (deleted == null || !mounted) return;
     showUndoSnackBar(
-      context,
+      _snack,
       message: l10n.questionListDeleted(number),
       onUndo: () async {
         try {
@@ -362,7 +387,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen> {
 
   void _shuffle() {
     showInfoSnackBar(
-      context,
+      _snack,
       AppLocalizations.of(context)!.questionListShuffleComingSoon,
     );
   }
@@ -370,7 +395,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen> {
   /// "Trộn đề" or "Thêm câu" tapped while off: say why.
   void _explain(String message, int? goTo) {
     final l10n = AppLocalizations.of(context)!;
-    ScaffoldMessenger.of(context)
+    ScaffoldMessenger.of(_snack)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
@@ -413,12 +438,12 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen> {
           .read(examSetRepositoryProvider)
           .duplicateExamSet(set.id, title: l10n.examSetCopyTitle(set.title));
       if (!mounted) return;
-      showInfoSnackBar(context, l10n.examSetDuplicated);
+      // The copy's list, titled "… (bản sao)", is the confirmation.
       context.pushReplacement(AppRoutes.examSetQuestions(copy.id));
     } catch (_) {
       if (!mounted) return;
       setState(() => _duplicating = false);
-      showInfoSnackBar(context, l10n.examSetActionFailed);
+      showInfoSnackBar(_snack, l10n.examSetActionFailed);
     }
   }
 }

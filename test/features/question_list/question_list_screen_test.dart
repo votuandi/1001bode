@@ -217,6 +217,13 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Câu 4/4'), findsNothing);
+    // The snackbar sits above the action bar, never over its buttons.
+    expect(
+      tester.getRect(find.byType(SnackBar)).bottom,
+      lessThanOrEqualTo(
+        tester.getRect(find.byKey(const Key('questionListAdd'))).top,
+      ),
+    );
     expect(await h.contents(tester, set.id), hasLength(3));
   });
 
