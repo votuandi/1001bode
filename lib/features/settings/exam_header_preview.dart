@@ -18,6 +18,9 @@ class ExamHeaderPreview extends StatelessWidget {
   final ExamHeader header;
   final int variantCode;
 
+  /// Width, in unscaled logical pixels, below which the two columns stack.
+  static const _minSideBySideWidth = 280.0;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -42,25 +45,43 @@ class ExamHeaderPreview extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (!header.isEmpty)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: _Column(
-                    key: const Key('examHeaderLeft'),
-                    lines: header.left,
-                    base: base,
-                  ),
-                ),
-                SizedBox(width: spacing.xs),
-                Expanded(
-                  child: _Column(
-                    key: const Key('examHeaderRight'),
-                    lines: header.right,
-                    base: base,
-                  ),
-                ),
-              ],
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final left = _Column(
+                  key: const Key('examHeaderLeft'),
+                  lines: header.left,
+                  base: base,
+                );
+                final right = _Column(
+                  key: const Key('examHeaderRight'),
+                  lines: header.right,
+                  base: base,
+                );
+                final scale = MediaQuery.textScalerOf(context).scale(1);
+                // Side by side as on paper; stacked when a narrow screen or
+                // large system text would leave a column too thin for one
+                // uppercased word (US-19-AC2).
+                if (constraints.maxWidth / scale < _minSideBySideWidth) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      left,
+                      if (header.left.isNotEmpty && header.right.isNotEmpty)
+                        SizedBox(height: spacing.xs),
+                      right,
+                    ],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: left),
+                    SizedBox(width: spacing.xs),
+                    Expanded(child: right),
+                  ],
+                );
+              },
             ),
           if (!header.isEmpty) SizedBox(height: spacing.sm),
           Wrap(

@@ -39,7 +39,21 @@ Future<void> _open(WidgetTester tester) async {
 Finder _field(String key) =>
     find.descendant(of: find.byKey(Key(key)), matching: find.byType(TextField));
 
+final _formScroll = find.descendant(
+  of: find.byKey(const Key('printHeaderForm')),
+  matching: find.byType(Scrollable),
+);
+
+/// Brings [finder] into view, scrolling the form down (fields) or up
+/// (preview); with large text a long preview pushes fields out of the
+/// list's built range.
+Future<void> _reveal(WidgetTester tester, Finder finder, double delta) async {
+  await tester.scrollUntilVisible(finder, delta, scrollable: _formScroll.first);
+  await tester.pump();
+}
+
 Future<void> _enter(WidgetTester tester, String key, String text) async {
+  await _reveal(tester, _field(key), 100);
   await tester.enterText(_field(key), text);
   await tester.pump();
 }
@@ -194,8 +208,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       final preview = find.byKey(const Key('examHeaderPreview'));
-      await tester.ensureVisible(preview);
-      await tester.pump();
+      await _reveal(tester, preview, -100);
       expectNoClippedText(tester, within: preview);
 
       final school = _inPreview(_longSchool.toUpperCase());

@@ -309,6 +309,11 @@ void main() {
       (await runDb(tester, () => h.set(draft.id))).examPeriod,
       'Kiểm tra giữa kỳ I',
     );
+    // The "Đã lưu" snackbar would sit over the save button of the next form.
+    tester
+        .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+        .removeCurrentSnackBar();
+    await settle(tester);
 
     await _openEdit(tester, 'Đề nháp');
     expect(
