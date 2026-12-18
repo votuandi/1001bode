@@ -102,6 +102,7 @@ class _ExamPdfScreenState extends ConsumerState<ExamPdfScreen> {
           Material(
             color: tokens.surface,
             child: Container(
+              key: const Key('examPdfOptions'),
               decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: tokens.border)),
               ),

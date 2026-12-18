@@ -1,128 +1,21 @@
-import 'dart:io';
-import 'dart:typed_data';
-
 import 'package:bode1001/core/pdf/exam_paper_pdf.dart';
-import 'package:bode1001/domain/exam_header.dart';
-import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/domain/question.dart';
 import 'package:bode1001/domain/variant.dart';
 import 'package:bode1001/domain/variant_preview.dart';
 import 'package:bode1001/features/pdf/exam_paper_data.dart';
-import 'package:bode1001/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:material_ui/material_ui.dart';
 
+import 'exam_paper_test_support.dart';
 import 'pdf_text.dart';
-
-final _l10n = lookupAppLocalizations(const Locale('vi'));
-
-ExamPaperFonts _fonts() {
-  ByteData read(String path) =>
-      File(path).readAsBytesSync().buffer.asByteData();
-  return ExamPaperFonts(
-    regular: read(ExamPaperFonts.regularAsset),
-    bold: read(ExamPaperFonts.boldAsset),
-    math: read(ExamPaperFonts.mathAsset),
-  );
-}
-
-final _examSet = ExamSet(
-  id: 'set-1',
-  shortId: 'ABC123',
-  title: 'Kiểm tra 15 phút',
-  subject: 'Toán',
-  grade: 10,
-  durationMin: 45,
-  maxScore: 10,
-  roundingStep: 0.25,
-  status: ExamSetStatus.locked,
-  createdAt: DateTime(2026),
-  updatedAt: DateTime(2026),
-  examPeriod: 'Kiểm tra giữa kỳ I',
-);
-
-const _printHeader = PrintHeader(
-  department: 'Sở GD&ĐT Hà Nội',
-  school: 'Trường THPT Chu Văn An',
-  group: 'Tổ Toán – Tin',
-  schoolYear: '2026–2027',
-);
-
-/// Question [position] with options "Đáp án `position`-`k`"; option 0 is
-/// correct. [content] and [option] override the text.
-QuestionWithOptions _question(
-  int position, {
-  String? content,
-  String Function(int k)? option,
-  String? imagePath,
-}) {
-  final id = 'q$position';
-  return QuestionWithOptions(
-    Question(
-      id: id,
-      examSetId: 'set-1',
-      position: position,
-      type: QuestionType.mcq4,
-      content: content ?? 'Nội dung câu gốc số $position',
-      imagePath: imagePath,
-      lockOptionOrder: false,
-    ),
-    [
-      for (var k = 0; k < 4; k++)
-        AnswerOption(
-          id: '$id-$k',
-          questionId: id,
-          originalIndex: k,
-          content: option?.call(k) ?? 'Đáp án $position-$k',
-          isCorrect: k == 0,
-        ),
-    ],
-  );
-}
-
-/// A variant that prints the questions back to front with each option list
-/// rotated by the printed index, so nothing stays in authoring order.
-Variant _variant(int count, {int code = 101}) {
-  final order = [for (var i = count - 1; i >= 0; i--) i];
-  final options = [
-    for (var i = 0; i < count; i++) [for (var k = 0; k < 4; k++) (k + i) % 4],
-  ];
-  return Variant(
-    id: 'v$code',
-    examSetId: 'set-1',
-    code: code,
-    seed: 7,
-    questionOrder: order,
-    optionOrders: options,
-    answerKey: [for (final o in options) o.indexOf(0)],
-    contentHash: 'hash',
-  );
-}
-
-ExamPaper _paper(
-  List<QuestionWithOptions> questions,
-  Variant variant, {
-  Map<String, Uint8List> images = const {},
-  double fontSize = examPaperDefaultFontSize,
-}) => examPaperFor(
-  examSet: _examSet,
-  printHeader: _printHeader,
-  variant: variant,
-  questions: questions,
-  images: images,
-  l10n: _l10n,
-  fontSize: fontSize,
-);
-
-Future<Uint8List> _build(ExamPaper paper) =>
-    buildExamPaperPdf(paper, _fonts(), compress: false);
 
 void main() {
   test('US-20-AC1: questions and options print in the stored order', () async {
-    final questions = [for (var i = 0; i < 40; i++) _question(i)];
-    final variant = _variant(40);
-    final pages = readPdfPages(await _build(_paper(questions, variant)));
+    final questions = [for (var i = 0; i < 40; i++) sampleQuestion(i)];
+    final variant = sampleVariant(40);
+    final pages = readPdfPages(
+      await buildSample(samplePaper(questions, variant)),
+    );
     final text = compact(pages.expand((p) => p).join());
 
     // Walk the paper once: every printed question, then its options, must
@@ -153,9 +46,9 @@ void main() {
   test(
     'US-20-AC1: a variant that does not fit its questions is not printed',
     () {
-      final questions = [for (var i = 0; i < 3; i++) _question(i)];
+      final questions = [for (var i = 0; i < 3; i++) sampleQuestion(i)];
       expect(
-        () => _paper(questions, _variant(4)),
+        () => samplePaper(questions, sampleVariant(4)),
         throwsA(isA<VariantMismatch>()),
       );
     },
@@ -166,7 +59,7 @@ void main() {
         'Đường thẳng đi qua điểm Ỹ, ữ, ạ, ơ, ư, ă: x ≤ 5; y ≥ 2; góc 30°; '
         'x² = ½; khoảng (2; +∞); số π; √2; x ∈ ℝ';
     final questions = [
-      _question(
+      sampleQuestion(
         0,
         content: content,
         option: (k) => ['≤ 1', '≥ 2', '90°', '¾'][k],
@@ -184,7 +77,9 @@ void main() {
       answerKey: const [0],
       contentHash: 'h',
     );
-    final runs = readPdfPages(await _build(_paper(questions, variant)));
+    final runs = readPdfPages(
+      await buildSample(samplePaper(questions, variant)),
+    );
     final text = compact(runs.expand((p) => p).join());
     // A character no embedded font has is drawn as an empty box and left
     // out of the text, so it would be missing here.
@@ -201,7 +96,7 @@ void main() {
     () async {
       final questions = [
         for (var i = 0; i < 40; i++)
-          _question(
+          sampleQuestion(
             i,
             content:
                 'Câu hỏi số $i: cho hàm số y = x² − 4x + 5. Giá trị nhỏ nhất '
@@ -211,8 +106,8 @@ void main() {
                 : 'Một đáp án dài hơn để buộc xuống dòng số $k của câu $i',
           ),
       ];
-      final paper = _paper(questions, _variant(40));
-      final fonts = _fonts();
+      final paper = samplePaper(questions, sampleVariant(40));
+      final fonts = examFonts();
       final watch = Stopwatch()..start();
       final bytes = await buildExamPaperPdf(paper, fonts);
       watch.stop();
@@ -225,7 +120,7 @@ void main() {
     // Questions of very different heights so breaks fall everywhere.
     List<QuestionWithOptions> mixed(int count) => [
       for (var i = 0; i < count; i++)
-        _question(
+        sampleQuestion(
           i,
           content: [
             'Câu ngắn $i',
@@ -241,9 +136,9 @@ void main() {
     for (final size in examPaperFontSizes) {
       test('no question is split across pages at $size pt', () async {
         final questions = mixed(60);
-        final variant = _variant(60);
+        final variant = sampleVariant(60);
         final pages = readPdfPages(
-          await _build(_paper(questions, variant, fontSize: size)),
+          await buildSample(samplePaper(questions, variant, fontSize: size)),
         );
         expect(pages.length, greaterThan(2));
         final compactPages = [for (final p in pages) compact(p.join())];
@@ -270,19 +165,23 @@ void main() {
 
     test('a question taller than a page may continue on the next', () async {
       final questions = [
-        _question(0),
-        _question(1, content: 'Câu rất dài\n${'dòng\n' * 120}'),
-        _question(2),
+        sampleQuestion(0),
+        sampleQuestion(1, content: 'Câu rất dài\n${'dòng\n' * 120}'),
+        sampleQuestion(2),
       ];
-      final pages = readPdfPages(await _build(_paper(questions, _variant(3))));
+      final pages = readPdfPages(
+        await buildSample(samplePaper(questions, sampleVariant(3))),
+      );
       expect(pages.length, greaterThanOrEqualTo(2));
       expect(compact(pages.last.join()), contains(compact('----- HẾT -----')));
     });
   });
 
   test('header, page count and footer on every page', () async {
-    final questions = [for (var i = 0; i < 60; i++) _question(i)];
-    final pages = readPdfPages(await _build(_paper(questions, _variant(60))));
+    final questions = [for (var i = 0; i < 60; i++) sampleQuestion(i)];
+    final pages = readPdfPages(
+      await buildSample(samplePaper(questions, sampleVariant(60))),
+    );
     final n = pages.length;
     expect(n, greaterThan(1));
     final first = compact(pages.first.join());
@@ -312,7 +211,7 @@ void main() {
   test('a larger font size fits fewer questions on a page', () async {
     final questions = [
       for (var i = 0; i < 80; i++)
-        _question(
+        sampleQuestion(
           i,
           content:
               'Câu hỏi $i: trong mặt phẳng toạ độ Oxy, cho hai điểm A và B. '
@@ -321,7 +220,9 @@ void main() {
         ),
     ];
     Future<List<List<String>>> pages(double size) async => readPdfPages(
-      await _build(_paper(questions, _variant(80), fontSize: size)),
+      await buildSample(
+        samplePaper(questions, sampleVariant(80), fontSize: size),
+      ),
     );
     // Questions on a full page (page 2: no header).
     int onPage2(List<List<String>> p) =>
@@ -334,13 +235,16 @@ void main() {
 
   test('pictures are embedded; a missing one stops the build', () async {
     final png = img.encodePng(img.Image(width: 400, height: 200));
-    final questions = [_question(0, imagePath: 'a.jpg'), _question(1)];
-    final bytes = await _build(
-      _paper(questions, _variant(2), images: {'a.jpg': png}),
+    final questions = [
+      sampleQuestion(0, imagePath: 'a.jpg'),
+      sampleQuestion(1),
+    ];
+    final bytes = await buildSample(
+      samplePaper(questions, sampleVariant(2), images: {'a.jpg': png}),
     );
     expect(String.fromCharCodes(bytes), contains('/Subtype/Image'));
     expect(
-      () => _paper(questions, _variant(2)),
+      () => samplePaper(questions, sampleVariant(2)),
       throwsA(isA<MissingPaperImage>()),
     );
   });
