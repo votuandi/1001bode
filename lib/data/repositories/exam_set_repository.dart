@@ -110,6 +110,15 @@ class ExamSetRepository {
     return row;
   });
 
+  /// Records the first PDF export of [id]'s variants ("đã phát hành",
+  /// US-21-AC4). Later exports keep the first date; the edit time is not
+  /// touched since nothing in the set changed.
+  Future<void> markPublished(String id) async {
+    await (_db.update(_db.examSets)
+          ..where((t) => t.id.equals(id) & t.publishedAt.isNull()))
+        .write(ExamSetsCompanion(publishedAt: Value(_clock())));
+  }
+
   /// Saves the editable fields of [examSet] (not id, short id or created-at).
   Future<void> updateExamSet(ExamSet examSet) => _db.transaction(() async {
     final updated =
@@ -754,6 +763,7 @@ class ExamSetRepository {
         questionCount: Value(e.questionCount),
         updatedAt: e.updatedAt,
         examPeriod: Value(e.examPeriod),
+        publishedAt: Value(e.publishedAt),
       );
 
   static QuestionsCompanion _questionCompanion(Question q) =>

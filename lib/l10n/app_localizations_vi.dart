@@ -1601,4 +1601,205 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get examPdfFailedMessage =>
       'Có ảnh minh hoạ không mở được hoặc dữ liệu đề bị lỗi. Hãy quay lại rồi thử lại.';
+
+  @override
+  String get shuffleReshufflePublishedTitle =>
+      'Đề đã phát hành. Trộn lại toàn bộ?';
+
+  @override
+  String shuffleReshufflePublishedMessage(int count, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$count mã đề hiện có sẽ bị xoá và tạo lại. Bộ đề đã xuất PDF từ ngày $dateString: các bản đã in sẽ không chấm được nữa.';
+  }
+
+  @override
+  String get variantListExport => 'Xuất PDF';
+
+  @override
+  String get exportSheetTitle => 'Xuất PDF';
+
+  @override
+  String get exportSheetCodes => 'Mã đề';
+
+  @override
+  String get exportSheetKind => 'Kiểu xuất';
+
+  @override
+  String get exportKindPerVariant => 'Mỗi mã một file';
+
+  @override
+  String get exportKindPerVariantHint => 'Đề + 1 trang phiếu trả lời có QR';
+
+  @override
+  String get exportKindCombined => 'Gộp để in';
+
+  @override
+  String get exportKindCombinedHint => 'Một file, mỗi mã lặp theo số bản';
+
+  @override
+  String get exportKindSheets => 'Chỉ phiếu trả lời';
+
+  @override
+  String get exportKindSheetsHint => 'Khi đề đã in sẵn hoặc chiếu lên bảng';
+
+  @override
+  String get exportCopies => 'Số bản mỗi mã';
+
+  @override
+  String get exportCopiesDecrease => 'Giảm';
+
+  @override
+  String get exportCopiesIncrease => 'Tăng';
+
+  @override
+  String exportCopiesRange(int max) {
+    return 'Từ 1 đến $max bản';
+  }
+
+  @override
+  String get exportInterleave => 'Xếp xen kẽ mã đề';
+
+  @override
+  String exportInterleaveHint(String sample) {
+    return '$sample… để em ngồi cạnh khác mã';
+  }
+
+  @override
+  String get exportAnswerKey => 'Kèm file đáp án cho giáo viên';
+
+  @override
+  String get exportNoCode => 'Chọn ít nhất một mã đề';
+
+  @override
+  String get exportCreate => 'Tạo file PDF';
+
+  @override
+  String get exportScreenTitle => 'Xuất PDF';
+
+  @override
+  String exportBuilding(int done, int total) {
+    return 'Đang tạo $done/$total mã…';
+  }
+
+  @override
+  String get exportSaving => 'Đang lưu file…';
+
+  @override
+  String get exportFailed => 'Không tạo được file PDF';
+
+  @override
+  String get exportRetry => 'Thử lại';
+
+  @override
+  String exportDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã tạo xong $count file',
+      one: 'Đã tạo xong 1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportSummaryPerVariant(int codes) {
+    return '$codes mã đề, mỗi mã một file';
+  }
+
+  @override
+  String exportSummaryCombined(int codes, int copies) {
+    return '$codes mã đề × $copies bản';
+  }
+
+  @override
+  String exportSummaryCombinedInterleaved(int codes, int copies) {
+    return '$codes mã đề × $copies bản, xếp xen kẽ';
+  }
+
+  @override
+  String exportSummarySheets(int codes) {
+    return 'Phiếu trả lời của $codes mã đề';
+  }
+
+  @override
+  String exportFileCombined(int copies, int pages, String size) {
+    return '$copies bản · $pages trang · $size';
+  }
+
+  @override
+  String exportFilePages(int pages, String size) {
+    return '$pages trang · $size';
+  }
+
+  @override
+  String exportFileAnswerKey(int pages, int codes) {
+    return '$pages trang · bảng đáp án $codes mã';
+  }
+
+  @override
+  String exportSizeKb(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String exportSizeMb(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String exportOpenFile(String name) {
+    return 'Mở $name';
+  }
+
+  @override
+  String get exportPrintNote =>
+      'Khi in, chọn tỷ lệ 100% và tắt “Vừa trang” để app chấm phiếu chính xác.';
+
+  @override
+  String get exportPrint => 'In ngay';
+
+  @override
+  String get exportShare => 'Chia sẻ';
+
+  @override
+  String get exportSave => 'Lưu vào máy';
+
+  @override
+  String exportSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã lưu $count file vào Download',
+      one: 'Đã lưu 1 file vào Download',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportActionFailed => 'Không thực hiện được. Hãy thử lại.';
+
+  @override
+  String exportAnswerKeyTitle(String title) {
+    return 'Đáp án – $title';
+  }
+
+  @override
+  String exportAnswerKeyGrade(int grade) {
+    return 'Lớp $grade';
+  }
+
+  @override
+  String exportAnswerKeyCodes(int count) {
+    return '$count mã đề';
+  }
+
+  @override
+  String get exportAnswerKeyQuestion => 'Câu';
+
+  @override
+  String exportAnswerKeyFooter(int page, int pages) {
+    return 'Trang $page/$pages';
+  }
 }

@@ -45,6 +45,10 @@ class ExamSets extends Table {
   /// v5 (US-19): "Kỳ kiểm tra" printed in the header, e.g. "Kiểm tra 15 phút".
   TextColumn get examPeriod => text().nullable()();
 
+  /// v6 (US-21): when the variants were first exported as PDF ("đã phát
+  /// hành"); null until then and again after "Trộn lại toàn bộ".
+  DateTimeColumn get publishedAt => dateTime().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -338,7 +342,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -380,11 +384,13 @@ class AppDatabase extends _$AppDatabase {
           TableMigration(
             examSets,
             // The rebuild uses today's table, so it also brings the v5
-            // exam_period column (empty); the v5 step then skips it.
+            // exam_period and v6 published_at columns (empty); the v5 and
+            // v6 steps then skip them.
             newColumns: [
               examSets.questionCount,
               examSets.updatedAt,
               examSets.examPeriod,
+              examSets.publishedAt,
             ],
             columnTransformer: {examSets.updatedAt: examSets.createdAt},
           ),
@@ -401,6 +407,11 @@ class AppDatabase extends _$AppDatabase {
         // older than v3 already got the column from the rebuild above.
         if (from >= 3) await m.addColumn(examSets, examSets.examPeriod);
         await m.createTable(printHeaders);
+      }
+      if (from < 6) {
+        // US-21: no set has been exported yet. Databases older than v3 got
+        // the column from the rebuild above.
+        if (from >= 3) await m.addColumn(examSets, examSets.publishedAt);
       }
     },
     beforeOpen: (details) async {

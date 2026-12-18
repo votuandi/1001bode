@@ -15,6 +15,7 @@ import '../../domain/variant_preview.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
 import '../../ui/empty_state.dart';
+import '../pdf/export/export_sheet.dart';
 import 'answer_table_image.dart';
 import 'answer_table_view.dart';
 
@@ -98,17 +99,12 @@ class _VariantListTabState extends ConsumerState<VariantListTab> {
         ),
         SizedBox(height: spacing.md),
         if (_view == _View.list) ...[
-          if (widget.onAddVariants case final onAdd?) ...[
-            AppButton(
-              key: const Key('variantListAdd'),
-              label: l10n.variantListAdd,
-              icon: Icons.add,
-              variant: AppButtonVariant.secondary,
-              expand: true,
-              onPressed: onAdd,
-            ),
-            SizedBox(height: spacing.md),
-          ],
+          // S12 (US-21): "Xuất PDF" beside "Thêm mã đề".
+          _ListActions(
+            onExport: () => unawaited(_export(variants)),
+            onAdd: widget.onAddVariants,
+          ),
+          SizedBox(height: spacing.md),
           _VariantGrid(
             variants: variants,
             onOpen: (code) => unawaited(
@@ -133,6 +129,15 @@ class _VariantListTabState extends ConsumerState<VariantListTab> {
         ),
       ],
     );
+  }
+
+  Future<void> _export(List<Variant> variants) async {
+    final options = await showExportSheet(
+      context,
+      codes: [for (final v in variants) v.code]..sort(),
+    );
+    if (options == null || !mounted) return;
+    await context.push(AppRoutes.exportPdf(widget.examSetId), extra: options);
   }
 
   Widget _error(AppLocalizations l10n) => SafeArea(
@@ -503,6 +508,78 @@ class _ShareBar extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "Xuất PDF" and "Thêm mã đề" side by side (S09), one above the other
+/// when half the width cannot hold a label at the current text size.
+class _ListActions extends StatelessWidget {
+  const _ListActions({required this.onExport, this.onAdd});
+
+  final VoidCallback onExport;
+  final VoidCallback? onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final spacing = BodeSpacing.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final export = AppButton(
+      key: const Key('variantListExport'),
+      label: l10n.variantListExport,
+      icon: Icons.download,
+      expand: true,
+      onPressed: onExport,
+    );
+    final add = switch (onAdd) {
+      final onAdd? => AppButton(
+        key: const Key('variantListAdd'),
+        label: l10n.variantListAdd,
+        icon: Icons.add,
+        variant: AppButtonVariant.secondary,
+        expand: true,
+        onPressed: onAdd,
+      ),
+      null => null,
+    };
+    if (add == null) return export;
+
+    double labelWidth(String label) => (TextPainter(
+      text: TextSpan(text: label, style: theme.textTheme.labelLarge),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout()).width;
+    // Text, icon, the gap between them and the button's side padding.
+    final needed =
+        [
+          labelWidth(l10n.variantListExport),
+          labelWidth(l10n.variantListAdd),
+        ].reduce((a, b) => a > b ? a : b) +
+        scaler.scale(spacing.md + spacing.xxs) +
+        spacing.xs +
+        2 * spacing.lg;
+
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          constraints.maxWidth >= 2 * needed + spacing.sm
+          ? Row(
+              children: [
+                Expanded(child: export),
+                SizedBox(width: spacing.sm),
+                Expanded(child: add),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                export,
+                SizedBox(height: spacing.sm),
+                add,
+              ],
+            ),
     );
   }
 }

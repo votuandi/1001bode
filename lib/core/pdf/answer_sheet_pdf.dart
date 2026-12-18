@@ -47,54 +47,70 @@ Future<Uint8List> buildAnswerSheetPdf({
   required AnswerSheetFonts fonts,
   @visibleForTesting bool compress = true,
 }) {
-  final ops = answerSheetOps(layout: layout, payload: payload, texts: texts);
-  final width = _pt(layout.pageWidth);
-  final height = _pt(layout.pageHeight);
-
   final doc = pw.Document(
     theme: pw.ThemeData.withFont(base: fonts.regular, bold: fonts.bold),
     title: payload.encode(),
     compress: compress,
   );
   doc.addPage(
-    pw.Page(
-      pageFormat: PdfPageFormat(width, height),
-      margin: pw.EdgeInsets.zero,
-      build: (context) => pw.SizedBox(
-        width: width,
-        height: height,
-        child: pw.Stack(
-          children: [
-            pw.Positioned(
-              left: 0,
-              top: 0,
-              child: pw.CustomPaint(
-                size: PdfPoint(width, height),
-                painter: (canvas, size) => _paintShapes(canvas, size, ops),
-              ),
-            ),
-            for (final op in ops)
-              if (op case TextOp()) _text(op, fonts),
-            for (final op in ops)
-              if (op case QrOp(:final rect, :final data))
-                _box(
-                  rect,
-                  pw.BarcodeWidget(
-                    data: data,
-                    barcode: pw.Barcode.qrCode(
-                      errorCorrectLevel: answerSheetQrCorrection,
-                    ),
-                    width: _pt(rect.width),
-                    height: _pt(rect.height),
-                    drawText: false,
-                  ),
-                ),
-          ],
-        ),
-      ),
+    answerSheetPage(
+      layout: layout,
+      payload: payload,
+      texts: texts,
+      fonts: fonts,
     ),
   );
   return doc.save();
+}
+
+/// Trang phiếu trả lời của [payload], để thêm vào một tài liệu nhiều trang
+/// (gói PDF, US-21). Mọi toạ độ đến từ [layout].
+pw.Page answerSheetPage({
+  required SheetLayout layout,
+  required SheetQrPayload payload,
+  required AnswerSheetTexts texts,
+  required AnswerSheetFonts fonts,
+}) {
+  final ops = answerSheetOps(layout: layout, payload: payload, texts: texts);
+  final width = _pt(layout.pageWidth);
+  final height = _pt(layout.pageHeight);
+  return pw.Page(
+    pageFormat: PdfPageFormat(width, height),
+    margin: pw.EdgeInsets.zero,
+    theme: pw.ThemeData.withFont(base: fonts.regular, bold: fonts.bold),
+    build: (context) => pw.SizedBox(
+      width: width,
+      height: height,
+      child: pw.Stack(
+        children: [
+          pw.Positioned(
+            left: 0,
+            top: 0,
+            child: pw.CustomPaint(
+              size: PdfPoint(width, height),
+              painter: (canvas, size) => _paintShapes(canvas, size, ops),
+            ),
+          ),
+          for (final op in ops)
+            if (op case TextOp()) _text(op, fonts),
+          for (final op in ops)
+            if (op case QrOp(:final rect, :final data))
+              _box(
+                rect,
+                pw.BarcodeWidget(
+                  data: data,
+                  barcode: pw.Barcode.qrCode(
+                    errorCorrectLevel: answerSheetQrCorrection,
+                  ),
+                  width: _pt(rect.width),
+                  height: _pt(rect.height),
+                  drawText: false,
+                ),
+              ),
+        ],
+      ),
+    ),
+  );
 }
 
 double _pt(double mm) => mm * PdfPageFormat.mm;

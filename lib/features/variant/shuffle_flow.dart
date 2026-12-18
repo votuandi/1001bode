@@ -20,7 +20,7 @@ import 'shuffle_sheet.dart';
 /// 4. the variants are stored and the set is locked.
 ///
 /// "Trộn lại toàn bộ" asks first, warning that exported PDFs stop matching
-/// (US-17-AC4). Returns the number of variants created, or null when the
+/// (US-17-AC4), more firmly once the set was exported (US-21-AC4). Returns the number of variants created, or null when the
 /// teacher stopped. Throws when planning or saving fails.
 Future<int?> runShuffleFlow(
   BuildContext context,
@@ -37,8 +37,14 @@ Future<int?> runShuffleFlow(
   if (replace) {
     final go = await showConfirmDialog(
       context,
-      title: l10n.shuffleReshuffleTitle,
-      message: l10n.shuffleReshuffleMessage(codes.length),
+      title: examSet.published
+          ? l10n.shuffleReshufflePublishedTitle
+          : l10n.shuffleReshuffleTitle,
+      // Once the PDFs were handed out (US-21-AC4) the warning says so.
+      message: switch (examSet.publishedAt) {
+        final at? => l10n.shuffleReshufflePublishedMessage(codes.length, at),
+        null => l10n.shuffleReshuffleMessage(codes.length),
+      },
       confirmLabel: l10n.shuffleReshuffleConfirm,
       icon: Icons.warning_amber_rounded,
       destructive: true,

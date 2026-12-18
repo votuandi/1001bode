@@ -11,6 +11,8 @@ import '../features/pdf/exam_pdf_screen.dart';
 import '../features/pdf/sample_sheet_screen.dart';
 import '../features/scan/opencv_check_screen.dart';
 import '../features/paste_questions/paste_questions_screen.dart';
+import '../features/pdf/export/export_options.dart';
+import '../features/pdf/export/export_screen.dart';
 import '../features/scan/static_scan_screen.dart';
 import '../features/settings/print_header_screen.dart';
 import '../features/settings/settings_home_screen.dart';
@@ -47,6 +49,10 @@ abstract final class AppRoutes {
   /// Preview of one variant ("mã đề") of an exam set (S10, US-18).
   static String variantPreview(String id, int code) =>
       '$examSets/$id/variants/$code';
+
+  /// Building and handing out the PDF package of an exam set (S13, US-21);
+  /// the [ExportOptions] picked in S12 travel as `extra`.
+  static String exportPdf(String id) => '$examSets/$id/export';
 
   /// PDF of the exam paper of one variant (US-20).
   static String variantPdf(String id, int code) =>
@@ -120,6 +126,16 @@ GoRouter createAppRouter() {
                         path: 'paste',
                         builder: (context, state) => PasteQuestionsScreen(
                           examSetId: state.pathParameters['examSetId']!,
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'export',
+                        builder: (context, state) => ExportScreen(
+                          examSetId: state.pathParameters['examSetId']!,
+                          options: switch (state.extra) {
+                            final ExportOptions o => o,
+                            _ => null,
+                          },
                         ),
                       ),
                       GoRoute(

@@ -218,6 +218,37 @@ void main() {
     }
   });
 
+  testWidgets('US-21-AC4: once exported, "Trộn lại toàn bộ" says the set '
+      'was handed out', (tester) async {
+    setPhone(tester);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    final set = await h.seed(tester);
+    await h.open(tester, set.id);
+    await _tapKey(tester, 'questionListShuffle');
+    await _tapKey(tester, 'shuffleCreate');
+    await _tap(tester, _inDialog('Trộn đề'));
+    await runDb(tester, () => h.repo.markPublished(set.id));
+    await settle(tester);
+
+    await _tap(tester, find.byTooltip('Thêm thao tác'));
+    await _tapKey(tester, 'examSetActionReshuffle');
+    expect(find.text('Đề đã phát hành. Trộn lại toàn bộ?'), findsOneWidget);
+    expect(
+      find.textContaining(
+        RegExp(
+          r'^4 mã đề hiện có sẽ bị xoá và tạo lại\. Bộ đề đã xuất PDF từ ngày '
+          r'\d{1,2}/\d{1,2}/\d{4}: các bản đã in sẽ không chấm được nữa\.$',
+        ),
+      ),
+      findsOneWidget,
+    );
+    await _tap(tester, _inDialog('Trộn lại'));
+    await _tapKey(tester, 'shuffleCreate');
+    final after = await runDb(tester, () => h.repo.getExamSet(set.id));
+    expect(after!.published, isFalse);
+  });
+
   testWidgets('US-17-AC4 "Trộn lại toàn bộ" warns about exported PDFs and '
       'replaces every variant', (tester) async {
     setPhone(tester);

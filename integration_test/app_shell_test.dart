@@ -42,10 +42,8 @@ void main() {
     expect(find.text('Sắp có'), findsOneWidget);
     await tester.tap(_tab('Cài đặt'));
     await _settle(tester);
-    expect(
-      find.text('Các tuỳ chọn cài đặt sẽ có ở bản cập nhật tới.'),
-      findsOneWidget,
-    );
+    // Cài đặt has its first option since US-19.
+    expect(find.byKey(const Key('settingsPrintHeader')), findsOneWidget);
     await tester.tap(_tab('Bộ đề'));
     await _settle(tester);
     expect(find.text('Component gallery'), findsOneWidget);
