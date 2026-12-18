@@ -779,12 +779,308 @@
   "@examSetQuestionsTitle": {
     "description": "Tiêu đề màn danh sách câu hỏi của bộ đề"
   },
-  "examSetFormComingSoon": "Form tạo bộ đề sẽ có ở bản cập nhật tới.",
-  "@examSetFormComingSoon": {
-    "description": "Màn tạm của form tạo bộ đề (US-10)"
-  },
   "examSetQuestionsComingSoon": "Danh sách câu hỏi của bộ đề sẽ có ở bản cập nhật tới.",
   "@examSetQuestionsComingSoon": {
     "description": "Màn tạm của danh sách câu hỏi (US-13)"
+  },
+  "actionSave": "Lưu",
+  "@actionSave": {
+    "description": "Nút lưu chung"
+  },
+  "actionDecrease": "Giảm",
+  "@actionDecrease": {
+    "description": "Nhãn đọc màn hình của nút trừ trong ô số"
+  },
+  "actionIncrease": "Tăng",
+  "@actionIncrease": {
+    "description": "Nhãn đọc màn hình của nút cộng trong ô số"
+  },
+  "actionAgree": "Đồng ý",
+  "@actionAgree": {
+    "description": "Nút đồng ý của hộp thoại xác nhận"
+  },
+  "examSetActionEdit": "Sửa thông tin",
+  "@examSetActionEdit": {
+    "description": "Mục sửa thông tin trong bảng thao tác của bộ đề"
+  },
+  "examSetEditTitle": "Sửa thông tin bộ đề",
+  "@examSetEditTitle": {
+    "description": "Tiêu đề form sửa bộ đề (S03)"
+  },
+  "examSetFieldTitle": "Tên bài kiểm tra",
+  "@examSetFieldTitle": {
+    "description": "Nhãn ô tên bộ đề"
+  },
+  "examSetFieldTitleHint": "Ví dụ: Kiểm tra 15 phút – Chương 1",
+  "@examSetFieldTitleHint": {
+    "description": "Gợi ý ô tên bộ đề"
+  },
+  "examSetFieldSubject": "Môn",
+  "@examSetFieldSubject": {
+    "description": "Nhãn ô chọn môn"
+  },
+  "examSetFieldSubjectHint": "Chọn môn",
+  "@examSetFieldSubjectHint": {
+    "description": "Gợi ý ô chọn môn khi chưa chọn"
+  },
+  "examSetFieldGrade": "Lớp",
+  "@examSetFieldGrade": {
+    "description": "Nhãn ô chọn lớp"
+  },
+  "examSetGradeNone": "Không chọn",
+  "@examSetGradeNone": {
+    "description": "Mục bỏ chọn lớp"
+  },
+  "examSetFieldDuration": "Thời gian (phút)",
+  "@examSetFieldDuration": {
+    "description": "Nhãn ô thời gian làm bài"
+  },
+  "examSetFieldQuestionCount": "Số câu",
+  "@examSetFieldQuestionCount": {
+    "description": "Nhãn ô số câu"
+  },
+  "examSetFieldMaxScore": "Điểm tối đa",
+  "@examSetFieldMaxScore": {
+    "description": "Nhãn ô điểm tối đa"
+  },
+  "examSetFieldRounding": "Làm tròn điểm",
+  "@examSetFieldRounding": {
+    "description": "Nhãn chọn cách làm tròn điểm"
+  },
+  "examSetRoundingQuarter": "0,25",
+  "@examSetRoundingQuarter": {
+    "description": "Làm tròn tới 0,25 điểm"
+  },
+  "examSetRoundingTenth": "0,1",
+  "@examSetRoundingTenth": {
+    "description": "Làm tròn tới 0,1 điểm"
+  },
+  "examSetRoundingNone": "Không",
+  "@examSetRoundingNone": {
+    "description": "Không làm tròn điểm (nút phân đoạn)"
+  },
+  "examSetRoundingNoneLong": "không làm tròn",
+  "@examSetRoundingNoneLong": {
+    "description": "Không làm tròn, dùng trong câu của hộp thoại tính lại điểm"
+  },
+  "examSetQuestionCountHint": "1 – 60 câu",
+  "@examSetQuestionCountHint": {
+    "description": "Gợi ý dưới ô số câu"
+  },
+  "examSetPointsPerQuestion": "{points} điểm mỗi câu",
+  "@examSetPointsPerQuestion": {
+    "description": "Điểm mỗi câu dưới ô điểm tối đa",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "examSetQuestionCountLocked": "Bộ đề đã trộn, không đổi được số câu",
+  "@examSetQuestionCountLocked": {
+    "description": "Chú thích khi ô số câu bị khoá"
+  },
+  "examSetTitleRequired": "Vui lòng nhập tên bài kiểm tra",
+  "@examSetTitleRequired": {
+    "description": "Lỗi khi bỏ trống tên"
+  },
+  "examSetSubjectRequired": "Vui lòng chọn môn",
+  "@examSetSubjectRequired": {
+    "description": "Lỗi khi chưa chọn môn"
+  },
+  "examSetQuestionCountRequired": "Vui lòng nhập số câu",
+  "@examSetQuestionCountRequired": {
+    "description": "Lỗi khi bỏ trống số câu"
+  },
+  "examSetQuestionCountTooFew": "Ít nhất 1 câu",
+  "@examSetQuestionCountTooFew": {
+    "description": "Lỗi khi số câu nhỏ hơn 1"
+  },
+  "examSetQuestionCountTooMany": "Tối đa 60 câu",
+  "@examSetQuestionCountTooMany": {
+    "description": "Lỗi khi số câu lớn hơn 60"
+  },
+  "examSetMaxScoreRequired": "Vui lòng nhập điểm tối đa",
+  "@examSetMaxScoreRequired": {
+    "description": "Lỗi khi bỏ trống điểm tối đa"
+  },
+  "examSetMaxScoreRange": "Điểm tối đa phải lớn hơn 0 và không quá 100",
+  "@examSetMaxScoreRange": {
+    "description": "Lỗi điểm tối đa ngoài khoảng"
+  },
+  "examSetDurationRange": "Thời gian từ 1 đến 300 phút",
+  "@examSetDurationRange": {
+    "description": "Lỗi thời gian ngoài khoảng"
+  },
+  "examSetSaveAndWrite": "Lưu và soạn câu hỏi",
+  "@examSetSaveAndWrite": {
+    "description": "Nút lưu bộ đề mới rồi soạn câu"
+  },
+  "examSetSaved": "Đã lưu thông tin bộ đề",
+  "@examSetSaved": {
+    "description": "Thông báo sau khi sửa bộ đề"
+  },
+  "examSetSaveFailed": "Không lưu được bộ đề. Hãy thử lại.",
+  "@examSetSaveFailed": {
+    "description": "Thông báo khi lưu bộ đề lỗi"
+  },
+  "examSetLoadFailed": "Không mở được bộ đề",
+  "@examSetLoadFailed": {
+    "description": "Tiêu đề khi không đọc được bộ đề để sửa"
+  },
+  "examSetLoadFailedMessage": "Bộ đề có thể đã bị xoá. Quay lại danh sách để xem.",
+  "@examSetLoadFailedMessage": {
+    "description": "Gợi ý khi không đọc được bộ đề để sửa"
+  },
+  "discardChangesTitle": "Bỏ thay đổi?",
+  "@discardChangesTitle": {
+    "description": "Tiêu đề hộp thoại thoát form chưa lưu (DS-06)"
+  },
+  "discardChangesMessage": "Bạn chưa lưu thông tin bộ đề. Nếu thoát bây giờ, các thay đổi sẽ mất.",
+  "@discardChangesMessage": {
+    "description": "Nội dung hộp thoại thoát form chưa lưu"
+  },
+  "discardChangesStay": "Ở lại",
+  "@discardChangesStay": {
+    "description": "Nút ở lại form"
+  },
+  "discardChangesConfirm": "Bỏ thay đổi",
+  "@discardChangesConfirm": {
+    "description": "Nút bỏ thay đổi và thoát"
+  },
+  "examSetTrimTitle": "{count, plural, other{Xoá {count} câu ở cuối?}}",
+  "@examSetTrimTitle": {
+    "description": "Tiêu đề hộp thoại khi giảm số câu dưới số câu đã soạn",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examSetTrimMessage": "Bộ đề đã soạn {written} câu. Giảm còn {keep} câu sẽ xoá các câu từ câu {first} đến câu {written}.",
+  "@examSetTrimMessage": {
+    "description": "Nội dung hộp thoại xoá câu thừa",
+    "placeholders": {
+      "written": {
+        "type": "int"
+      },
+      "keep": {
+        "type": "int"
+      },
+      "first": {
+        "type": "int"
+      }
+    }
+  },
+  "examSetTrimConfirm": "Xoá câu thừa",
+  "@examSetTrimConfirm": {
+    "description": "Nút xác nhận xoá câu thừa"
+  },
+  "examSetRescoreTitle": "{count, plural, other{Tính lại điểm {count} bài?}}",
+  "@examSetRescoreTitle": {
+    "description": "Tiêu đề hộp thoại tính lại điểm (DS-06)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examSetRescoreMaxScore": "Điểm tối đa đổi từ {from} thành {to}. Điểm của mọi bài đã chấm sẽ được tính lại theo thang mới.",
+  "@examSetRescoreMaxScore": {
+    "description": "Khi đổi điểm tối đa",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "examSetRescoreRounding": "Làm tròn điểm đổi từ {from} thành {to}. Điểm của mọi bài đã chấm sẽ được tính lại.",
+  "@examSetRescoreRounding": {
+    "description": "Khi đổi cách làm tròn",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "examSetRescoreBoth": "Điểm tối đa đổi từ {from} thành {to}, làm tròn điểm đổi từ {roundFrom} thành {roundTo}. Điểm của mọi bài đã chấm sẽ được tính lại theo thang mới.",
+  "@examSetRescoreBoth": {
+    "description": "Khi đổi cả điểm tối đa và cách làm tròn",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "roundFrom": {
+        "type": "String"
+      },
+      "roundTo": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectMath": "Toán",
+  "@subjectMath": {
+    "description": "Môn học trong ô chọn môn của form bộ đề"
+  },
+  "subjectLiterature": "Ngữ văn",
+  "@subjectLiterature": {
+    "description": "Môn học trong ô chọn môn của form bộ đề"
+  },
+  "subjectEnglish": "Tiếng Anh",
+  "@subjectEnglish": {
+    "description": "Môn học trong ô chọn môn của form bộ đề"
+  },
+  "subjectPhysics": "Vật lý",
+  "@subjectPhysics": {
+    "description": "Môn học trong ô chọn môn của form bộ đề"
+  },
+  "subjectChemistry": "Hoá học",
+  "@subjectChemistry": {
+    "description": "Môn học trong ô chọn môn của form bộ đề"
+  },
+  "subjectBiology": "Sinh học",
+  "@subjectBiology": {
+    "description": "Môn học trong ô chọn môn của form bộ đề"
+  },
+  "subjectScience": "Khoa học tự nhiên",
+  "@subjectScience": {
+    "description": "Môn học trong ô chọn môn của form bộ đề"
+  },
+  "subjectHistory": "Lịch sử",
+  "@subjectHistory": {
+    "description": "Môn học trong ô chọn môn của form bộ đề"
+  },
+  "subjectGeography": "Địa lý",
+  "@subjectGeography": {
+    "description": "Môn học trong ô chọn môn của form bộ đề"
+  },
+  "subjectHistoryGeography": "Lịch sử và Địa lý",
+  "@subjectHistoryGeography": {
+    "description": "Môn học trong ô chọn môn của form bộ đề"
+  },
+  "subjectCivics": "Giáo dục công dân",
+  "@subjectCivics": {
+    "description": "Môn học trong ô chọn môn của form bộ đề"
+  },
+  "subjectEconomicsLaw": "Giáo dục kinh tế và pháp luật",
+  "@subjectEconomicsLaw": {
+    "description": "Môn học trong ô chọn môn của form bộ đề"
+  },
+  "subjectInformatics": "Tin học",
+  "@subjectInformatics": {
+    "description": "Môn học trong ô chọn môn của form bộ đề"
+  },
+  "subjectTechnology": "Công nghệ",
+  "@subjectTechnology": {
+    "description": "Môn học trong ô chọn môn của form bộ đề"
   }
 }

@@ -159,7 +159,7 @@ void main() {
     await tester.tap(find.text('Tạo bộ đề đầu tiên'));
     await settle(tester);
     expect(find.text('Bộ đề mới'), findsOneWidget);
-    expect(find.text('Sắp có'), findsOneWidget);
+    expect(find.text('Lưu và soạn câu hỏi'), findsOneWidget);
   });
 
   testWidgets('S02: cards show subject, grade, status, progress and last '

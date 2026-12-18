@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/theme.dart';
@@ -20,6 +21,12 @@ class LabeledTextField extends StatelessWidget {
     this.keyboardType,
     this.textInputAction,
     this.onChanged,
+    this.autofocus = false,
+    this.inputFormatters,
+    this.textAlign = TextAlign.start,
+    this.style,
+    this.prefixIcon,
+    this.suffixIcon,
   });
 
   final String label;
@@ -34,11 +41,18 @@ class LabeledTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onChanged;
+  final bool autofocus;
+  final List<TextInputFormatter>? inputFormatters;
+  final TextAlign textAlign;
+
+  /// Text style of the value; defaults to `bodyLarge`.
+  final TextStyle? style;
+  final Widget? prefixIcon;
+  final Widget? suffixIcon;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final tokens = BodeColorTokens.of(context);
     final spacing = BodeSpacing.of(context);
     final error = errorText;
     final l10n = AppLocalizations.of(context)!;
@@ -47,23 +61,7 @@ class LabeledTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // The field itself carries the label for screen readers (below), so
-        // the visual label is not read a second time.
-        ExcludeSemantics(
-          child: Text.rich(
-            TextSpan(
-              text: label,
-              children: [
-                if (isRequired)
-                  TextSpan(
-                    text: ' *',
-                    style: TextStyle(color: tokens.wrong),
-                  ),
-              ],
-            ),
-            style: theme.textTheme.titleSmall!.copyWith(color: tokens.text),
-          ),
-        ),
+        FieldLabel(label: label, isRequired: isRequired),
         SizedBox(height: spacing.xs),
         Semantics(
           label: isRequired ? l10n.fieldRequiredSemantics(label) : label,
@@ -75,32 +73,80 @@ class LabeledTextField extends StatelessWidget {
             keyboardType: keyboardType,
             textInputAction: textInputAction,
             onChanged: onChanged,
-            style: theme.textTheme.bodyLarge,
+            autofocus: autofocus,
+            inputFormatters: inputFormatters,
+            textAlign: textAlign,
+            style: style ?? theme.textTheme.bodyLarge,
             decoration: InputDecoration(
+              prefixIcon: prefixIcon,
+              suffixIcon: suffixIcon,
               hintText: hintText,
               hintMaxLines: 5,
               helperText: error == null ? helperText : null,
-              error: error == null
-                  ? null
-                  : Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.error_outline,
-                          size: spacing.md + spacing.xxs / 2,
-                          color: tokens.wrong,
-                        ),
-                        SizedBox(width: spacing.xxs + 2),
-                        Expanded(
-                          child: Text(
-                            error,
-                            style: theme.inputDecorationTheme.errorStyle,
-                          ),
-                        ),
-                      ],
-                    ),
+              helperMaxLines: 3,
+              error: error == null ? null : FieldError(error),
             ),
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Label above a form field: semibold, with a red star when required. The
+/// field itself carries the label for screen readers, so this one is hidden
+/// from them.
+class FieldLabel extends StatelessWidget {
+  const FieldLabel({super.key, required this.label, this.isRequired = false});
+
+  final String label;
+  final bool isRequired;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = BodeColorTokens.of(context);
+    return ExcludeSemantics(
+      child: Text.rich(
+        TextSpan(
+          text: label,
+          children: [
+            if (isRequired)
+              TextSpan(
+                text: ' *',
+                style: TextStyle(color: tokens.wrong),
+              ),
+          ],
+        ),
+        style: theme.textTheme.titleSmall!.copyWith(color: tokens.text),
+      ),
+    );
+  }
+}
+
+/// Error line under a field (DS-03): an icon and the message, so the error is
+/// never shown by color alone.
+class FieldError extends StatelessWidget {
+  const FieldError(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = BodeColorTokens.of(context);
+    final spacing = BodeSpacing.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          Icons.error_outline,
+          size: spacing.md + spacing.xxs / 2,
+          color: tokens.wrong,
+        ),
+        SizedBox(width: spacing.xxs + 2),
+        Expanded(
+          child: Text(message, style: theme.inputDecorationTheme.errorStyle),
         ),
       ],
     );

@@ -34,7 +34,7 @@ Future<void> _pickAction(
 }
 
 void main() {
-  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('US-09: duplicate, delete with undo, and the list follows '
       'data changes', (tester) async {
@@ -88,13 +88,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Tất cả 200'), findsOneWidget);
 
+    // AC3 is checked by behaviour: the list builds lazily and scrolls through
+    // 200 sets without a framework error. Frame timings on an emulator are not
+    // performance evidence; smoothness is checked on a real device with a
+    // profile build. watchPerformance is not used because, under
+    // `flutter test` with DDS, the app cannot reach the host's VM service URI.
     final list = find.byKey(const Key('examSetList'));
-    await binding.watchPerformance(() async {
-      for (var i = 0; i < 8; i++) {
-        await tester.fling(list, const Offset(0, -1500), 3000);
-        await tester.pumpAndSettle();
-      }
-    }, reportKey: 'exam_set_list_scroll');
+    for (var i = 0; i < 8; i++) {
+      await tester.fling(list, const Offset(0, -1500), 3000);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(tester.widgetList(find.byType(ExamSetCard)).length, lessThan(20));
+    }
     final last = (await repo.watchExamSetSummaries().first).last;
     final lastTitle = find.text(last.examSet.title);
     await tester.scrollUntilVisible(

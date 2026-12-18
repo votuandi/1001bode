@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../domain/exam_set.dart';
 import '../../domain/question.dart';
+import '../../domain/scoring.dart';
 import '../../domain/submission.dart';
 import '../../domain/variant.dart';
 import '../database.dart';
@@ -30,32 +31,39 @@ class ExamSetRepository {
   /// The exam-set list (S02): every set, most recently edited first, with
   /// its question, variant and graded-sheet counts. Emits again whenever any
   /// of those tables changes, wherever the change was made.
-  Stream<List<ExamSetSummary>> watchExamSetSummaries() => _db
-      .customSelect(
-        'SELECT e.*, '
-        '(SELECT COUNT(*) FROM question q WHERE q.exam_set_id = e.id) '
-        'AS question_total, '
-        '(SELECT COUNT(*) FROM variant v WHERE v.exam_set_id = e.id) '
-        'AS variant_total, '
-        '(SELECT COUNT(*) FROM submission s JOIN variant v '
-        'ON s.variant_id = v.id WHERE v.exam_set_id = e.id) '
-        'AS submission_total '
-        'FROM exam_set e '
-        'ORDER BY e.updated_at DESC, e.title ASC, e.id ASC',
-        readsFrom: {_db.examSets, _db.questions, _db.variants, _db.submissions},
-      )
+  Stream<List<ExamSetSummary>> watchExamSetSummaries() => _summaryQuery()
       .watch()
-      .map(
-        (rows) => [
-          for (final row in rows)
-            ExamSetSummary(
-              examSet: _db.examSets.map(row.data),
-              questionTotal: row.read<int>('question_total'),
-              variantTotal: row.read<int>('variant_total'),
-              submissionTotal: row.read<int>('submission_total'),
-            ),
-        ],
-      );
+      .map((rows) => [for (final row in rows) _summary(row)]);
+
+  /// One exam set with its counts (the form needs how many questions are
+  /// written and how many sheets are graded); null when no such set exists.
+  Future<ExamSetSummary?> getExamSetSummary(String id) async {
+    final row = await _summaryQuery(id: id).getSingleOrNull();
+    return row == null ? null : _summary(row);
+  }
+
+  Selectable<QueryRow> _summaryQuery({String? id}) => _db.customSelect(
+    'SELECT e.*, '
+    '(SELECT COUNT(*) FROM question q WHERE q.exam_set_id = e.id) '
+    'AS question_total, '
+    '(SELECT COUNT(*) FROM variant v WHERE v.exam_set_id = e.id) '
+    'AS variant_total, '
+    '(SELECT COUNT(*) FROM submission s JOIN variant v '
+    'ON s.variant_id = v.id WHERE v.exam_set_id = e.id) '
+    'AS submission_total '
+    'FROM exam_set e '
+    '${id == null ? '' : 'WHERE e.id = ? '}'
+    'ORDER BY e.updated_at DESC, e.title ASC, e.id ASC',
+    variables: [if (id != null) Variable.withString(id)],
+    readsFrom: {_db.examSets, _db.questions, _db.variants, _db.submissions},
+  );
+
+  ExamSetSummary _summary(QueryRow row) => ExamSetSummary(
+    examSet: _db.examSets.map(row.data),
+    questionTotal: row.read<int>('question_total'),
+    variantTotal: row.read<int>('variant_total'),
+    submissionTotal: row.read<int>('submission_total'),
+  );
 
   Stream<ExamSet?> watchExamSet(String id) => (_db.select(
     _db.examSets,
@@ -110,6 +118,73 @@ class ExamSetRepository {
         );
     if (updated == 0) throw StateError('Exam set ${examSet.id} not found');
   });
+
+  /// Saves the form of an exam set (US-10) in one transaction.
+  ///
+  /// [trimQuestions] deletes the written questions past
+  /// [ExamSet.questionCount] (only for a draft; a locked set keeps its
+  /// questions). [rescore] recomputes the score of every graded sheet from
+  /// its correct count with the set's max score and rounding step.
+  Future<void> saveExamSetInfo(
+    ExamSet examSet, {
+    bool trimQuestions = false,
+    bool rescore = false,
+  }) => _db.transaction(() async {
+    if (trimQuestions) {
+      final stored = await (_db.select(
+        _db.examSets,
+      )..where((t) => t.id.equals(examSet.id))).getSingleOrNull();
+      if (stored == null) throw StateError('Exam set ${examSet.id} not found');
+      if (stored.status == ExamSetStatus.locked) {
+        throw StateError('Exam set ${examSet.id} is locked');
+      }
+      final keep = examSet.questionCount;
+      if (keep == null) throw ArgumentError('questionCount is required');
+      await (_db.delete(_db.questions)..where(
+            (t) =>
+                t.examSetId.equals(examSet.id) &
+                t.position.isBiggerOrEqualValue(keep),
+          ))
+          .go();
+    }
+    await updateExamSet(examSet);
+    if (rescore) await _rescore(examSet);
+  });
+
+  Future<void> _rescore(ExamSet examSet) async {
+    final rounding = ScoreRounding.fromStep(examSet.roundingStep);
+    final rows =
+        await (_db.select(_db.submissions).join([
+              innerJoin(
+                _db.variants,
+                _db.variants.id.equalsExp(_db.submissions.variantId),
+              ),
+            ])..where(
+              _db.variants.examSetId.equals(examSet.id) &
+                  _db.submissions.correctCount.isNotNull(),
+            ))
+            .get();
+    for (final row in rows) {
+      final submission = row.readTable(_db.submissions);
+      final variant = row.readTable(_db.variants);
+      final questionCount = variant.answerKey.length;
+      if (questionCount == 0) continue;
+      await (_db.update(
+        _db.submissions,
+      )..where((t) => t.id.equals(submission.id))).write(
+        SubmissionsCompanion(
+          score: Value(
+            computeScore(
+              correct: submission.correctCount!,
+              questionCount: questionCount,
+              maxScore: examSet.maxScore,
+              rounding: rounding,
+            ),
+          ),
+        ),
+      );
+    }
+  }
 
   /// Deletes the exam set with its questions, options, variants, submissions
   /// and tag links (foreign-key cascade).

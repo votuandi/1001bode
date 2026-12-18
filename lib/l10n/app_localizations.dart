@@ -961,17 +961,382 @@ abstract class AppLocalizations {
   /// **'Câu hỏi'**
   String get examSetQuestionsTitle;
 
-  /// Màn tạm của form tạo bộ đề (US-10)
-  ///
-  /// In vi, this message translates to:
-  /// **'Form tạo bộ đề sẽ có ở bản cập nhật tới.'**
-  String get examSetFormComingSoon;
-
   /// Màn tạm của danh sách câu hỏi (US-13)
   ///
   /// In vi, this message translates to:
   /// **'Danh sách câu hỏi của bộ đề sẽ có ở bản cập nhật tới.'**
   String get examSetQuestionsComingSoon;
+
+  /// Nút lưu chung
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu'**
+  String get actionSave;
+
+  /// Nhãn đọc màn hình của nút trừ trong ô số
+  ///
+  /// In vi, this message translates to:
+  /// **'Giảm'**
+  String get actionDecrease;
+
+  /// Nhãn đọc màn hình của nút cộng trong ô số
+  ///
+  /// In vi, this message translates to:
+  /// **'Tăng'**
+  String get actionIncrease;
+
+  /// Nút đồng ý của hộp thoại xác nhận
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng ý'**
+  String get actionAgree;
+
+  /// Mục sửa thông tin trong bảng thao tác của bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa thông tin'**
+  String get examSetActionEdit;
+
+  /// Tiêu đề form sửa bộ đề (S03)
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa thông tin bộ đề'**
+  String get examSetEditTitle;
+
+  /// Nhãn ô tên bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên bài kiểm tra'**
+  String get examSetFieldTitle;
+
+  /// Gợi ý ô tên bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Kiểm tra 15 phút – Chương 1'**
+  String get examSetFieldTitleHint;
+
+  /// Nhãn ô chọn môn
+  ///
+  /// In vi, this message translates to:
+  /// **'Môn'**
+  String get examSetFieldSubject;
+
+  /// Gợi ý ô chọn môn khi chưa chọn
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn môn'**
+  String get examSetFieldSubjectHint;
+
+  /// Nhãn ô chọn lớp
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp'**
+  String get examSetFieldGrade;
+
+  /// Mục bỏ chọn lớp
+  ///
+  /// In vi, this message translates to:
+  /// **'Không chọn'**
+  String get examSetGradeNone;
+
+  /// Nhãn ô thời gian làm bài
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian (phút)'**
+  String get examSetFieldDuration;
+
+  /// Nhãn ô số câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Số câu'**
+  String get examSetFieldQuestionCount;
+
+  /// Nhãn ô điểm tối đa
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm tối đa'**
+  String get examSetFieldMaxScore;
+
+  /// Nhãn chọn cách làm tròn điểm
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm tròn điểm'**
+  String get examSetFieldRounding;
+
+  /// Làm tròn tới 0,25 điểm
+  ///
+  /// In vi, this message translates to:
+  /// **'0,25'**
+  String get examSetRoundingQuarter;
+
+  /// Làm tròn tới 0,1 điểm
+  ///
+  /// In vi, this message translates to:
+  /// **'0,1'**
+  String get examSetRoundingTenth;
+
+  /// Không làm tròn điểm (nút phân đoạn)
+  ///
+  /// In vi, this message translates to:
+  /// **'Không'**
+  String get examSetRoundingNone;
+
+  /// Không làm tròn, dùng trong câu của hộp thoại tính lại điểm
+  ///
+  /// In vi, this message translates to:
+  /// **'không làm tròn'**
+  String get examSetRoundingNoneLong;
+
+  /// Gợi ý dưới ô số câu
+  ///
+  /// In vi, this message translates to:
+  /// **'1 – 60 câu'**
+  String get examSetQuestionCountHint;
+
+  /// Điểm mỗi câu dưới ô điểm tối đa
+  ///
+  /// In vi, this message translates to:
+  /// **'{points} điểm mỗi câu'**
+  String examSetPointsPerQuestion(String points);
+
+  /// Chú thích khi ô số câu bị khoá
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề đã trộn, không đổi được số câu'**
+  String get examSetQuestionCountLocked;
+
+  /// Lỗi khi bỏ trống tên
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập tên bài kiểm tra'**
+  String get examSetTitleRequired;
+
+  /// Lỗi khi chưa chọn môn
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng chọn môn'**
+  String get examSetSubjectRequired;
+
+  /// Lỗi khi bỏ trống số câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập số câu'**
+  String get examSetQuestionCountRequired;
+
+  /// Lỗi khi số câu nhỏ hơn 1
+  ///
+  /// In vi, this message translates to:
+  /// **'Ít nhất 1 câu'**
+  String get examSetQuestionCountTooFew;
+
+  /// Lỗi khi số câu lớn hơn 60
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa 60 câu'**
+  String get examSetQuestionCountTooMany;
+
+  /// Lỗi khi bỏ trống điểm tối đa
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập điểm tối đa'**
+  String get examSetMaxScoreRequired;
+
+  /// Lỗi điểm tối đa ngoài khoảng
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm tối đa phải lớn hơn 0 và không quá 100'**
+  String get examSetMaxScoreRange;
+
+  /// Lỗi thời gian ngoài khoảng
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian từ 1 đến 300 phút'**
+  String get examSetDurationRange;
+
+  /// Nút lưu bộ đề mới rồi soạn câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu và soạn câu hỏi'**
+  String get examSetSaveAndWrite;
+
+  /// Thông báo sau khi sửa bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu thông tin bộ đề'**
+  String get examSetSaved;
+
+  /// Thông báo khi lưu bộ đề lỗi
+  ///
+  /// In vi, this message translates to:
+  /// **'Không lưu được bộ đề. Hãy thử lại.'**
+  String get examSetSaveFailed;
+
+  /// Tiêu đề khi không đọc được bộ đề để sửa
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được bộ đề'**
+  String get examSetLoadFailed;
+
+  /// Gợi ý khi không đọc được bộ đề để sửa
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề có thể đã bị xoá. Quay lại danh sách để xem.'**
+  String get examSetLoadFailedMessage;
+
+  /// Tiêu đề hộp thoại thoát form chưa lưu (DS-06)
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ thay đổi?'**
+  String get discardChangesTitle;
+
+  /// Nội dung hộp thoại thoát form chưa lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa lưu thông tin bộ đề. Nếu thoát bây giờ, các thay đổi sẽ mất.'**
+  String get discardChangesMessage;
+
+  /// Nút ở lại form
+  ///
+  /// In vi, this message translates to:
+  /// **'Ở lại'**
+  String get discardChangesStay;
+
+  /// Nút bỏ thay đổi và thoát
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ thay đổi'**
+  String get discardChangesConfirm;
+
+  /// Tiêu đề hộp thoại khi giảm số câu dưới số câu đã soạn
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, other{Xoá {count} câu ở cuối?}}'**
+  String examSetTrimTitle(int count);
+
+  /// Nội dung hộp thoại xoá câu thừa
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề đã soạn {written} câu. Giảm còn {keep} câu sẽ xoá các câu từ câu {first} đến câu {written}.'**
+  String examSetTrimMessage(int written, int keep, int first);
+
+  /// Nút xác nhận xoá câu thừa
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá câu thừa'**
+  String get examSetTrimConfirm;
+
+  /// Tiêu đề hộp thoại tính lại điểm (DS-06)
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, other{Tính lại điểm {count} bài?}}'**
+  String examSetRescoreTitle(int count);
+
+  /// Khi đổi điểm tối đa
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm tối đa đổi từ {from} thành {to}. Điểm của mọi bài đã chấm sẽ được tính lại theo thang mới.'**
+  String examSetRescoreMaxScore(String from, String to);
+
+  /// Khi đổi cách làm tròn
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm tròn điểm đổi từ {from} thành {to}. Điểm của mọi bài đã chấm sẽ được tính lại.'**
+  String examSetRescoreRounding(String from, String to);
+
+  /// Khi đổi cả điểm tối đa và cách làm tròn
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm tối đa đổi từ {from} thành {to}, làm tròn điểm đổi từ {roundFrom} thành {roundTo}. Điểm của mọi bài đã chấm sẽ được tính lại theo thang mới.'**
+  String examSetRescoreBoth(
+    String from,
+    String to,
+    String roundFrom,
+    String roundTo,
+  );
+
+  /// Môn học trong ô chọn môn của form bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Toán'**
+  String get subjectMath;
+
+  /// Môn học trong ô chọn môn của form bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngữ văn'**
+  String get subjectLiterature;
+
+  /// Môn học trong ô chọn môn của form bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếng Anh'**
+  String get subjectEnglish;
+
+  /// Môn học trong ô chọn môn của form bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Vật lý'**
+  String get subjectPhysics;
+
+  /// Môn học trong ô chọn môn của form bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoá học'**
+  String get subjectChemistry;
+
+  /// Môn học trong ô chọn môn của form bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Sinh học'**
+  String get subjectBiology;
+
+  /// Môn học trong ô chọn môn của form bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoa học tự nhiên'**
+  String get subjectScience;
+
+  /// Môn học trong ô chọn môn của form bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử'**
+  String get subjectHistory;
+
+  /// Môn học trong ô chọn môn của form bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa lý'**
+  String get subjectGeography;
+
+  /// Môn học trong ô chọn môn của form bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử và Địa lý'**
+  String get subjectHistoryGeography;
+
+  /// Môn học trong ô chọn môn của form bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Giáo dục công dân'**
+  String get subjectCivics;
+
+  /// Môn học trong ô chọn môn của form bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Giáo dục kinh tế và pháp luật'**
+  String get subjectEconomicsLaw;
+
+  /// Môn học trong ô chọn môn của form bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin học'**
+  String get subjectInformatics;
+
+  /// Môn học trong ô chọn môn của form bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Công nghệ'**
+  String get subjectTechnology;
 }
 
 class _AppLocalizationsDelegate
