@@ -51,6 +51,8 @@ dependencies:
   path_provider: ^2.1.6
   uuid: ^4.7.0
   crypto: ^3.0.8
+  image: ^4.13.1
+  permission_handler: ^13.1.1
 
 hooks:
   user_defines:
