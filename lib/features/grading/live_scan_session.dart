@@ -1,0 +1,284 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:omr/omr.dart';
+
+import '../../core/camera/scan_camera.dart';
+import '../../core/vision/live_frame_analyzer.dart';
+
+/// Giai đoạn của màn camera.
+enum LiveScanPhase {
+  /// Đang hỏi quyền hoặc mở camera.
+  starting,
+
+  /// Quyền camera bị từ chối: màn giải thích kèm "Mở Cài đặt".
+  denied,
+
+  /// Không mở được camera (máy không có camera, camera đang bận).
+  unavailable,
+
+  /// Camera đang chạy, đang tìm phiếu.
+  scanning,
+}
+
+/// Điều màn camera hiển thị.
+@immutable
+class LiveScanView {
+  const LiveScanView({
+    this.phase = LiveScanPhase.starting,
+    this.tracking = LiveScanState.initial,
+    this.torchOn = false,
+    this.capturing = false,
+    this.captureCount = 0,
+    this.lastCapture,
+  });
+
+  final LiveScanPhase phase;
+  final LiveScanState tracking;
+  final bool torchOn;
+
+  /// Đang chụp và chấm một phiếu.
+  final bool capturing;
+
+  /// Số lần chụp; mỗi lần tăng thì khung chớp trắng.
+  final int captureCount;
+
+  /// Kết quả của phiếu vừa chụp; null khi chưa chụp phiếu nào.
+  final CaptureOutcome? lastCapture;
+
+  LiveScanView copyWith({
+    LiveScanPhase? phase,
+    LiveScanState? tracking,
+    bool? torchOn,
+    bool? capturing,
+    int? captureCount,
+    CaptureOutcome? lastCapture,
+  }) => LiveScanView(
+    phase: phase ?? this.phase,
+    tracking: tracking ?? this.tracking,
+    torchOn: torchOn ?? this.torchOn,
+    capturing: capturing ?? this.capturing,
+    captureCount: captureCount ?? this.captureCount,
+    lastCapture: lastCapture ?? this.lastCapture,
+  );
+}
+
+/// Kết quả xử lý một phiếu vừa chụp.
+sealed class CaptureOutcome {
+  const CaptureOutcome();
+}
+
+/// Bộ chấm đọc được phiếu.
+final class CaptureRead extends CaptureOutcome {
+  const CaptureRead(this.result);
+
+  final ScanSuccess result;
+}
+
+/// Bộ chấm từ chối ảnh với lý do cụ thể (không đoán, quy tắc 2).
+final class CaptureRejected extends CaptureOutcome {
+  const CaptureRejected(this.failure);
+
+  final ScanFailure failure;
+}
+
+/// Không chụp được ảnh hoặc bộ chấm gặp lỗi.
+final class CaptureFailed extends CaptureOutcome {
+  const CaptureFailed();
+}
+
+/// Chấm ảnh phiếu vừa chụp (US-24 thay bằng pipeline production).
+typedef CaptureHandler = Future<ScanResult> Function(Uint8List jpeg);
+
+/// Một phiên camera chấm bài (C02, US-23): hỏi quyền, mở camera, giữ màn hình
+/// sáng, gửi tối đa 8 khung/giây sang isolate (bỏ khung khi isolate còn bận),
+/// gộp kết quả thành dòng trạng thái, tự chụp khi phiếu giữ yên 0,5 giây.
+///
+/// Không ghi log ảnh, SBD hay điểm (quy tắc 7).
+class LiveScanSession extends ChangeNotifier {
+  LiveScanSession({
+    required this._cameraFactory,
+    required this._analyzerFactory,
+    required this._permission,
+    required this._screenAwake,
+    required this._onCapture,
+    Duration Function()? clock,
+  }) : _clock = clock ?? _monotonic;
+
+  static final _stopwatch = Stopwatch()..start();
+  static Duration _monotonic() => _stopwatch.elapsed;
+
+  final ScanCamera Function() _cameraFactory;
+  final LiveFrameAnalyzerFactory _analyzerFactory;
+  final CameraPermission _permission;
+  final ScreenAwake _screenAwake;
+  final CaptureHandler _onCapture;
+  final Duration Function() _clock;
+  final _tracker = LiveScanTracker();
+
+  ScanCamera? _camera;
+  LiveFrameAnalyzer? _analyzer;
+  bool _busy = false;
+  Duration? _lastSent;
+  bool _disposed = false;
+
+  /// Tăng mỗi lần mở hoặc đóng camera: việc bất đồng bộ của lần mở cũ thấy
+  /// số khác thì dừng.
+  int _generation = 0;
+
+  LiveScanView _view = const LiveScanView();
+  LiveScanView get view => _view;
+
+  /// Camera đang mở; màn hình dùng để dựng khung xem trước.
+  ScanCamera? get camera =>
+      _view.phase == LiveScanPhase.scanning ? _camera : null;
+
+  void _emit(LiveScanView next) {
+    if (_disposed) return;
+    _view = next;
+    notifyListeners();
+  }
+
+  /// Hỏi quyền (lần đầu là hộp thoại hệ thống) rồi mở camera.
+  Future<void> start() async {
+    final generation = ++_generation;
+    _emit(_view.copyWith(phase: LiveScanPhase.starting));
+    final started = _clock();
+    var access = await _permission.status();
+    if (access == CameraAccess.denied) access = await _permission.request();
+    if (generation != _generation) return;
+    if (access != CameraAccess.granted) {
+      _emit(_view.copyWith(phase: LiveScanPhase.denied));
+      return;
+    }
+    final camera = _cameraFactory();
+    try {
+      _analyzer ??= await _analyzerFactory();
+      await camera.open();
+    } on ScanCameraException {
+      await camera.close();
+      if (generation == _generation) {
+        _emit(_view.copyWith(phase: LiveScanPhase.unavailable));
+      }
+      return;
+    }
+    if (generation != _generation) {
+      await camera.close();
+      return;
+    }
+    _camera = camera;
+    _tracker.reset();
+    _lastSent = null;
+    await _screenAwake.keepOn(true);
+    if (_view.torchOn) await _setTorchSafely(camera, true);
+    _emit(
+      _view.copyWith(
+        phase: LiveScanPhase.scanning,
+        tracking: LiveScanState.initial,
+      ),
+    );
+    debugLogCameraTiming('preview ready', _clock() - started);
+    await camera.startFrames(_onFrame);
+  }
+
+  /// Đóng camera khi app ra nền; [start] mở lại khi quay về.
+  Future<void> stop() async {
+    _generation++;
+    final camera = _camera;
+    _camera = null;
+    _busy = false;
+    if (_view.phase == LiveScanPhase.scanning) {
+      _emit(_view.copyWith(phase: LiveScanPhase.starting, capturing: false));
+    }
+    await _screenAwake.keepOn(false);
+    await camera?.close();
+  }
+
+  /// Quay về từ Cài đặt: thử lại nếu quyền đã được cho.
+  Future<void> retryAfterSettings() async {
+    if (_view.phase != LiveScanPhase.denied) return;
+    if (await _permission.status() == CameraAccess.granted) await start();
+  }
+
+  Future<void> openSettings() => _permission.openSettings();
+
+  Future<void> toggleTorch() async {
+    final on = !_view.torchOn;
+    final camera = _camera;
+    if (camera != null && !await _setTorchSafely(camera, on)) return;
+    _emit(_view.copyWith(torchOn: on));
+  }
+
+  Future<bool> _setTorchSafely(ScanCamera camera, bool on) async {
+    try {
+      await camera.setTorch(on);
+      return true;
+    } on ScanCameraException {
+      return false;
+    }
+  }
+
+  /// Nút chụp thủ công.
+  Future<void> captureNow() async {
+    if (_camera == null || _view.capturing) return;
+    _tracker.markCaptured();
+    await _capture();
+  }
+
+  void _onFrame(LumaFrame frame) {
+    final analyzer = _analyzer;
+    if (analyzer == null || _busy || _view.capturing) return;
+    final now = _clock();
+    final last = _lastSent;
+    if (last != null && now - last < LiveScanTuning.minFrameInterval) return;
+    _busy = true;
+    _lastSent = now;
+    final generation = _generation;
+    analyzer.analyze(frame).then((analysis) {
+      _busy = false;
+      if (analysis == null || generation != _generation || _disposed) return;
+      if (_view.capturing) return;
+      final tracking = _tracker.update(analysis, now);
+      _emit(_view.copyWith(tracking: tracking));
+      if (tracking.capture) unawaited(_capture());
+    });
+  }
+
+  Future<void> _capture() async {
+    final camera = _camera;
+    if (camera == null) return;
+    final generation = _generation;
+    _emit(
+      _view.copyWith(capturing: true, captureCount: _view.captureCount + 1),
+    );
+    CaptureOutcome outcome;
+    try {
+      final jpeg = await camera.takePicture();
+      outcome = switch (await _onCapture(jpeg)) {
+        final ScanSuccess s => CaptureRead(s),
+        final ScanFailure f => CaptureRejected(f),
+      };
+    } on Object {
+      outcome = const CaptureFailed();
+    }
+    if (generation != _generation) return;
+    _emit(_view.copyWith(capturing: false, lastCapture: outcome));
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _generation++;
+    final camera = _camera;
+    _camera = null;
+    unawaited(_screenAwake.keepOn(false));
+    unawaited(camera?.close());
+    unawaited(_analyzer?.close());
+    _analyzer = null;
+    super.dispose();
+  }
+}
+
+/// Đồng hồ đơn điệu của phiên camera; null là đồng hồ thật (test ghi đè).
+final liveScanClockProvider = Provider<Duration Function()?>((ref) => null);

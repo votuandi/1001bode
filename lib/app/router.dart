@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../features/dev/component_gallery_screen.dart';
 import '../features/exam_set/exam_set_form_screen.dart';
 import '../features/exam_set/exam_sets_home_screen.dart';
+import '../features/grading/grading_camera_screen.dart';
 import '../features/grading/grading_home_screen.dart';
 import '../features/question_editor/question_editor_screen.dart';
 import '../features/question_list/question_list_screen.dart';
@@ -58,6 +59,9 @@ abstract final class AppRoutes {
   static String variantPdf(String id, int code) =>
       '$examSets/$id/variants/$code/pdf';
 
+  /// Full-screen camera grading one exam set (C02, US-23), above the tabs.
+  static String gradingCamera(String id) => '/scan/$id';
+
   /// Dev screens live under the first tab (debug builds only reach them).
   static const devGallery = '$examSets/dev/gallery';
   static const devOpenCvCheck = '$examSets/dev/opencv-check';
@@ -70,6 +74,11 @@ GoRouter createAppRouter() {
   return GoRouter(
     initialLocation: AppRoutes.examSets,
     routes: [
+      GoRoute(
+        path: '/scan/:examSetId',
+        builder: (context, state) =>
+            GradingCameraScreen(examSetId: state.pathParameters['examSetId']!),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             AppShell(navigationShell: navigationShell),

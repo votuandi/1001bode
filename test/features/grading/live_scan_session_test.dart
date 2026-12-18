@@ -1,0 +1,226 @@
+import 'dart:typed_data';
+
+import 'package:bode1001/core/camera/scan_camera.dart';
+import 'package:bode1001/features/grading/live_scan_session.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:omr/omr.dart';
+
+import '../../support/fake_scan_camera.dart';
+
+const _failure = ScanFailure(
+  error: ScanErrorCode.markerNotFound,
+  detail: 'test',
+  missingMarkerIds: [2],
+  elapsedMs: 1,
+);
+
+class _Harness {
+  _Harness({
+    CameraAccess access = CameraAccess.granted,
+    CameraAccess? onRequest,
+    String? openError,
+  }) : permission = FakeCameraPermission(access, onRequest: onRequest),
+       camera = FakeScanCamera(openError: openError) {
+    session = LiveScanSession(
+      cameraFactory: () => camera,
+      analyzerFactory: () async => analyzer,
+      permission: permission,
+      screenAwake: awake,
+      onCapture: (jpeg) async {
+        captured.add(jpeg);
+        return _failure;
+      },
+      clock: () => now,
+    );
+  }
+
+  final FakeCameraPermission permission;
+  final FakeScanCamera camera;
+  final analyzer = FakeFrameAnalyzer();
+  final awake = FakeScreenAwake();
+  final captured = <Uint8List>[];
+  late final LiveScanSession session;
+  Duration now = Duration.zero;
+
+  /// Một khung camera tới sau [after], rồi chờ kết quả phân tích.
+  Future<void> frame(FrameAnalysis a, {int after = 125}) async {
+    now += Duration(milliseconds: after);
+    analyzer.next = a;
+    camera.emit();
+    await pumpEventQueue();
+  }
+}
+
+void main() {
+  test('asks for the camera, opens it and keeps the screen on', () async {
+    final h = _Harness(
+      access: CameraAccess.denied,
+      onRequest: CameraAccess.granted,
+    );
+    await h.session.start();
+    expect(h.permission.requests, 1);
+    expect(h.session.view.phase, LiveScanPhase.scanning);
+    expect(h.camera.log, ['open', 'startFrames']);
+    expect(h.awake.on, isTrue);
+    expect(h.session.camera, same(h.camera));
+  });
+
+  test(
+    'a refusal shows the explanation, Settings can allow it later',
+    () async {
+      final h = _Harness(access: CameraAccess.denied);
+      await h.session.start();
+      expect(h.session.view.phase, LiveScanPhase.denied);
+      expect(h.camera.log, isEmpty);
+      expect(h.awake.on, isFalse);
+
+      await h.session.openSettings();
+      expect(h.permission.settingsOpened, 1);
+      h.permission.current = CameraAccess.granted;
+      await h.session.retryAfterSettings();
+      expect(h.session.view.phase, LiveScanPhase.scanning);
+    },
+  );
+
+  test('a permanent refusal does not ask again', () async {
+    final h = _Harness(access: CameraAccess.permanentlyDenied);
+    await h.session.start();
+    expect(h.permission.requests, 0);
+    expect(h.session.view.phase, LiveScanPhase.denied);
+  });
+
+  test('a busy camera is reported, not left black', () async {
+    final h = _Harness(openError: 'CameraAccessDenied');
+    await h.session.start();
+    expect(h.session.view.phase, LiveScanPhase.unavailable);
+    expect(h.camera.log, ['open', 'close']);
+  });
+
+  test(
+    'sends at most 8 frames a second and none while one is analysed',
+    () async {
+      final h = _Harness();
+      await h.session.start();
+      // 30 khung/giây trong 1 giây.
+      for (var i = 0; i < 30; i++) {
+        await h.frame(frameWith(const {}), after: 33);
+      }
+      expect(h.analyzer.calls, inInclusiveRange(5, 8));
+
+      h.analyzer
+        ..calls = 0
+        ..hold = true;
+      for (var i = 0; i < 10; i++) {
+        await h.frame(frameWith(const {}), after: 200);
+      }
+      expect(h.analyzer.calls, 1, reason: 'khung đến khi isolate bận bị bỏ');
+      h.analyzer
+        ..hold = false
+        ..release();
+    },
+  );
+
+  test('maps frames to the status line and the lit corners', () async {
+    final h = _Harness();
+    await h.session.start();
+    Future<LiveScanStatus> status(FrameAnalysis a) async {
+      await h.frame(a);
+      return h.session.view.tracking.status;
+    }
+
+    expect(await status(frameWith(const {})), LiveScanStatus.noSheet);
+    expect(
+      await status(frameWith({MarkerCorner.topLeft, MarkerCorner.topRight})),
+      LiveScanStatus.partialSheet,
+    );
+    expect(h.session.view.tracking.foundCorners, {
+      MarkerCorner.topLeft,
+      MarkerCorner.topRight,
+    });
+    expect(
+      await status(frameWith(allCorners, spread: 0.25)),
+      LiveScanStatus.tooFar,
+    );
+    expect(
+      await status(frameWith(allCorners, meanLuma: 20)),
+      LiveScanStatus.tooDark,
+    );
+    expect(
+      await status(frameWith(allCorners, sharpness: 0.1)),
+      LiveScanStatus.blurry,
+    );
+    expect(
+      await status(frameWith(allCorners, dx: 0.05)),
+      LiveScanStatus.shaking,
+    );
+  });
+
+  test(
+    'captures by itself after half a second still, once per sheet',
+    () async {
+      final h = _Harness();
+      await h.session.start();
+      for (var i = 0; i < 8; i++) {
+        await h.frame(frameWith(allCorners));
+      }
+      expect(h.camera.pictures, 1);
+      expect(h.captured, hasLength(1));
+      expect(h.session.view.captureCount, 1);
+      expect(h.session.view.lastCapture, isA<CaptureRejected>());
+      expect(h.session.view.capturing, isFalse);
+      expect(h.session.view.tracking.status, LiveScanStatus.awaitingNextSheet);
+
+      await h.frame(frameWith(const {}));
+      for (var i = 0; i < 8; i++) {
+        await h.frame(frameWith(allCorners));
+      }
+      expect(h.camera.pictures, 2);
+    },
+  );
+
+  test('the shutter captures at once', () async {
+    final h = _Harness();
+    await h.session.start();
+    await h.session.captureNow();
+    expect(h.camera.pictures, 1);
+    expect(h.session.view.lastCapture, isA<CaptureRejected>());
+  });
+
+  test('torch follows the button and survives a camera restart', () async {
+    final h = _Harness();
+    await h.session.start();
+    await h.session.toggleTorch();
+    expect(h.camera.torch, isTrue);
+    expect(h.session.view.torchOn, isTrue);
+    await h.session.stop();
+    await h.session.start();
+    expect(h.camera.torch, isTrue);
+    await h.session.toggleTorch();
+    expect(h.camera.torch, isFalse);
+  });
+
+  test(
+    'going to the background frees the camera and lets the screen sleep',
+    () async {
+      final h = _Harness();
+      await h.session.start();
+      await h.session.stop();
+      expect(h.camera.log.last, 'close');
+      expect(h.awake.on, isFalse);
+      expect(h.session.camera, isNull);
+      // Khung muộn sau khi đóng không đổi gì.
+      await h.frame(frameWith(allCorners));
+      expect(h.analyzer.calls, 0);
+    },
+  );
+
+  test('dispose closes camera, analyzer and the wake lock', () async {
+    final h = _Harness();
+    await h.session.start();
+    h.session.dispose();
+    await pumpEventQueue();
+    expect(h.camera.log.last, 'close');
+    expect(h.analyzer.closed, isTrue);
+    expect(h.awake.on, isFalse);
+  });
+}

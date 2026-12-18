@@ -87,6 +87,21 @@ final examSetSummariesProvider = StreamProvider<List<ExamSetSummary>>(
   (ref) => ref.watch(examSetRepositoryProvider).watchExamSetSummaries(),
 );
 
+/// Shuffled exam sets for the "Chấm bài" tab (C01), most recently graded
+/// first.
+final gradableExamSetsProvider = StreamProvider<List<ExamSetSummary>>(
+  (ref) => ref.watch(examSetRepositoryProvider).watchGradableExamSets(),
+);
+
+/// One shuffled exam set with its counts; null when it is gone or a draft.
+final gradableExamSetProvider = StreamProvider.autoDispose
+    .family<ExamSetSummary?, String>(
+      (ref, id) => ref
+          .watch(examSetRepositoryProvider)
+          .watchGradableExamSets()
+          .map((sets) => sets.where((s) => s.examSet.id == id).firstOrNull),
+    );
+
 /// One exam set; null once it is gone.
 final examSetProvider = StreamProvider.autoDispose.family<ExamSet?, String>(
   (ref, id) => ref.watch(examSetRepositoryProvider).watchExamSet(id),
