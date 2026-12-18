@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:bode1001/core/pdf/answer_sheet_pdf.dart';
@@ -295,6 +296,30 @@ void main() {
       expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
     },
   );
+
+  test('in an isolate: progress reaches a listener that cannot cross '
+      'isolates', () async {
+    // A ReceivePort cannot be sent; a screen's state behaves the same.
+    final unsendable = ReceivePort();
+    addTearDown(unsendable.close);
+    final progress = <int>[];
+    final files = await buildExamPackageInIsolate(
+      _request(ExamPackageKind.perVariant, questions: 10),
+      examFonts(),
+      onProgress: (done, total) {
+        unsendable.hashCode;
+        progress.add(done);
+      },
+    );
+    expect(files.map((f) => f.kind), [
+      ExportedPdfKind.variant,
+      ExportedPdfKind.variant,
+      ExportedPdfKind.variant,
+      ExportedPdfKind.answerKey,
+    ]);
+    await pumpEventQueue();
+    expect(progress, [1, 2, 3]);
+  });
 
   test('answer key: a column per code, a row per question', () async {
     final files = await _build(_request(ExamPackageKind.sheetsOnly));

@@ -161,24 +161,32 @@ Future<List<ExportedPdf>> buildExamPackageInIsolate(
   void Function(int done, int total)? onProgress,
 }) async {
   final port = ReceivePort();
-  final send = port.sendPort;
   port.listen((message) {
     if (message case (final int done, final int total)) {
       onProgress?.call(done, total);
     }
   });
   try {
-    return await Isolate.run(
-      () => buildExamPackage(
-        request,
-        fonts,
-        onProgress: (done, total) => send.send((done, total)),
-      ),
-    );
+    return await _buildInIsolate(request, fonts, port.sendPort);
   } finally {
     port.close();
   }
 }
+
+/// Kept apart from [buildExamPackageInIsolate] so the closure sent to the
+/// isolate captures only these arguments, never [onProgress] (which may
+/// hold a screen's state and cannot cross isolates).
+Future<List<ExportedPdf>> _buildInIsolate(
+  ExamPackageRequest request,
+  ExamPaperFonts fonts,
+  SendPort progress,
+) => Isolate.run(
+  () => buildExamPackage(
+    request,
+    fonts,
+    onProgress: (done, total) => progress.send((done, total)),
+  ),
+);
 
 /// Builds every file of [request]: the student file(s), then the answer key.
 ///
