@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 343,
+  "generation": 344,
   "active": {
     "run_id": "689eedfc-323e-42f3-8e97-cf74731d4713",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "5e625f5351540d554d2bd0a318ab8994261f05f9",
     "branch": "agent/us-19-c6db7a3e3b",
-    "phase": "scope",
+    "phase": "blocked",
     "pr_number": null,
     "head_sha": null,
     "evidence_version": 2,
@@ -23,11 +23,10 @@
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "fc705b42-847c-4874-ae6a-5145e1e4303e",
-      "expires_at": 1797595317.8221245
-    },
-    "updated_at": 1797593517.8221245
+    "lease": null,
+    "updated_at": 1797594133.1870248,
+    "next_action": "usage limit: local head 906585a on agent/us-19-c6db7a3e3b not pushed; fix AC2 widget tests in print_header_screen_test, run exam_set_form test, then run-check, push, draft PR",
+    "unresolved_failures": []
   },
   "history": [
     {
