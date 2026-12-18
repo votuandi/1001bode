@@ -4,6 +4,7 @@ import '../core/images/illustration_cropper.dart';
 import '../core/images/illustration_picker.dart';
 import '../domain/exam_set.dart';
 import '../domain/question.dart';
+import '../domain/variant.dart';
 import 'database.dart';
 import 'question_images.dart';
 import 'repositories/dev_data_repository.dart';
@@ -84,6 +85,19 @@ final examSetProvider = StreamProvider.autoDispose.family<ExamSet?, String>(
 final examSetQuestionsProvider = StreamProvider.autoDispose
     .family<List<QuestionWithOptions>, String>(
       (ref, id) => ref.watch(examSetRepositoryProvider).watchQuestions(id),
+    );
+
+/// Stored variants ("mã đề") of one exam set, by code.
+final examSetVariantsProvider = StreamProvider.autoDispose
+    .family<List<Variant>, String>(
+      (ref, id) => ref.watch(variantRepositoryProvider).watchVariants(id),
+    );
+
+/// Graded sheets over every variant of one exam set.
+final examSetSubmissionCountProvider = StreamProvider.autoDispose
+    .family<int, String>(
+      (ref, id) =>
+          ref.watch(variantRepositoryProvider).watchSubmissionCount(id),
     );
 
 /// Current time; tests override it to fix "sửa 2 giờ trước" style labels.

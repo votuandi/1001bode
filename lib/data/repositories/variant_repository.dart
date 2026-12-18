@@ -46,7 +46,10 @@ class VariantRepository {
           .getSingleOrNull();
 
   /// Graded sheets over every variant of an exam set.
-  Stream<int> watchSubmissionCount(String examSetId) {
+  Stream<int> watchSubmissionCount(String examSetId) =>
+      _submissionCount(examSetId).watchSingle();
+
+  Selectable<int> _submissionCount(String examSetId) {
     final count = _db.submissions.id.count();
     final query =
         _db.selectOnly(_db.submissions).join([
@@ -58,7 +61,7 @@ class VariantRepository {
           ])
           ..addColumns([count])
           ..where(_db.variants.examSetId.equals(examSetId));
-    return query.watchSingle().map((row) => row.read(count)!);
+    return query.map((row) => row.read(count)!);
   }
 
   /// Shuffles the questions of [examSetId] into the variants of [settings]
@@ -99,7 +102,7 @@ class VariantRepository {
       throw StateError('Exam set $examSetId changed since it was shuffled');
     }
     if (replace) {
-      final graded = await watchSubmissionCount(examSetId).first;
+      final graded = await _submissionCount(examSetId).getSingle();
       if (graded > 0) {
         throw StateError('Exam set $examSetId has $graded graded sheets');
       }

@@ -78,7 +78,7 @@ class ExamSetCard extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               _StatusBadge(
-                icon: shuffled ? Icons.shuffle : Icons.edit_outlined,
+                icon: shuffled ? Icons.lock_outline : Icons.edit_outlined,
                 label: shuffled
                     ? l10n.examSetStatusShuffled(summary.variantTotal)
                     : l10n.examSetStatusDraft,

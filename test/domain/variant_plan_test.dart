@@ -4,7 +4,7 @@ import 'package:bode1001/domain/question.dart';
 import 'package:bode1001/domain/variant_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Question [n] at [position] with options "q<n>-0" … "q<n>-3".
+/// Question at [position] with options `q<position>-0` … `q<position>-3`.
 QuestionWithOptions _question(
   int position, {
   int correct = 0,

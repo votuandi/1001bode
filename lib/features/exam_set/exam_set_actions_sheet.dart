@@ -4,11 +4,12 @@ import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 
 /// What the teacher picked in the exam-set action sheet (DS-07).
-enum ExamSetAction { edit, paste, duplicate, delete }
+enum ExamSetAction { edit, paste, reshuffle, duplicate, delete }
 
 /// Bottom sheet opened from ⋮ on an exam-set card or the question list,
 /// offering [actions] (edit, duplicate and delete by default; "Dán nhiều câu"
-/// only from the question list). Later stories add "Gắn tag", "Xuất PDF" and
+/// only from the question list). "Trộn lại toàn bộ" (US-17) is greyed out
+/// with the reason once [gradedCount] sheets are graded. Later stories add "Gắn tag", "Xuất PDF" and
 /// "Chấm bài".
 Future<ExamSetAction?> showExamSetActionsSheet(
   BuildContext context, {
@@ -18,6 +19,7 @@ Future<ExamSetAction?> showExamSetActionsSheet(
     ExamSetAction.duplicate,
     ExamSetAction.delete,
   ],
+  int gradedCount = 0,
 }) => showModalBottomSheet<ExamSetAction>(
   context: context,
   // Above the bottom navigation and any snackbar, like the dialogs.
@@ -55,6 +57,17 @@ Future<ExamSetAction?> showExamSetActionsSheet(
                 leading: const Icon(Icons.content_paste_outlined),
                 title: Text(l10n.examSetActionPaste),
                 onTap: () => Navigator.of(context).pop(ExamSetAction.paste),
+              ),
+            if (actions.contains(ExamSetAction.reshuffle))
+              ListTile(
+                key: const Key('examSetActionReshuffle'),
+                enabled: gradedCount == 0,
+                leading: const Icon(Icons.shuffle),
+                title: Text(l10n.examSetActionReshuffle),
+                subtitle: gradedCount == 0
+                    ? null
+                    : Text(l10n.examSetActionReshuffleGraded(gradedCount)),
+                onTap: () => Navigator.of(context).pop(ExamSetAction.reshuffle),
               ),
             if (actions.contains(ExamSetAction.duplicate))
               ListTile(
