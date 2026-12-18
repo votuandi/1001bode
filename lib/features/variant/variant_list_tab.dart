@@ -15,6 +15,7 @@ import '../../domain/variant_preview.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
 import '../../ui/empty_state.dart';
+import '../pdf/export/export_sheet.dart';
 import 'answer_table_image.dart';
 import 'answer_table_view.dart';
 
@@ -98,17 +99,34 @@ class _VariantListTabState extends ConsumerState<VariantListTab> {
         ),
         SizedBox(height: spacing.md),
         if (_view == _View.list) ...[
-          if (widget.onAddVariants case final onAdd?) ...[
-            AppButton(
-              key: const Key('variantListAdd'),
-              label: l10n.variantListAdd,
-              icon: Icons.add,
-              variant: AppButtonVariant.secondary,
-              expand: true,
-              onPressed: onAdd,
-            ),
-            SizedBox(height: spacing.md),
-          ],
+          // S12 (US-21): "Xuất PDF" beside "Thêm mã đề".
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  key: const Key('variantListExport'),
+                  label: l10n.variantListExport,
+                  icon: Icons.download,
+                  expand: true,
+                  onPressed: () => unawaited(_export(variants)),
+                ),
+              ),
+              if (widget.onAddVariants case final onAdd?) ...[
+                SizedBox(width: spacing.sm),
+                Expanded(
+                  child: AppButton(
+                    key: const Key('variantListAdd'),
+                    label: l10n.variantListAdd,
+                    icon: Icons.add,
+                    variant: AppButtonVariant.secondary,
+                    expand: true,
+                    onPressed: onAdd,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          SizedBox(height: spacing.md),
           _VariantGrid(
             variants: variants,
             onOpen: (code) => unawaited(
@@ -133,6 +151,15 @@ class _VariantListTabState extends ConsumerState<VariantListTab> {
         ),
       ],
     );
+  }
+
+  Future<void> _export(List<Variant> variants) async {
+    final options = await showExportSheet(
+      context,
+      codes: [for (final v in variants) v.code]..sort(),
+    );
+    if (options == null || !mounted) return;
+    await context.push(AppRoutes.exportPdf(widget.examSetId), extra: options);
   }
 
   Widget _error(AppLocalizations l10n) => SafeArea(

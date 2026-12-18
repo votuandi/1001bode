@@ -2418,17 +2418,35 @@
   "examPaperQuestionLabel": "Câu {number}.",
   "@examPaperQuestionLabel": {
     "description": "Số câu in đậm đầu mỗi câu trên đề thi (PDF)",
-    "placeholders": {"number": {"type": "int"}}
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   },
   "examPaperPageCount": "(Đề có {count} trang)",
   "@examPaperPageCount": {
     "description": "Dòng số trang dưới cột phải đầu đề thi (PDF)",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "examPaperFooter": "Mã đề {code} – Trang {page}/{pages}",
   "@examPaperFooter": {
     "description": "Chân mỗi trang đề thi (PDF)",
-    "placeholders": {"code": {"type": "int"}, "page": {"type": "int"}, "pages": {"type": "int"}}
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
   },
   "examPaperEnd": "----- HẾT -----",
   "@examPaperEnd": {
@@ -2445,7 +2463,11 @@
   "examPdfFontSizeValue": "{size} pt",
   "@examPdfFontSizeValue": {
     "description": "Một lựa chọn cỡ chữ của đề (11/12/13)",
-    "placeholders": {"size": {"type": "int"}}
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
   },
   "examPdfBuilding": "Đang tạo PDF…",
   "@examPdfBuilding": {
@@ -2458,5 +2480,325 @@
   "examPdfFailedMessage": "Có ảnh minh hoạ không mở được hoặc dữ liệu đề bị lỗi. Hãy quay lại rồi thử lại.",
   "@examPdfFailedMessage": {
     "description": "Giải thích lỗi dựng PDF đề"
+  },
+  "shuffleReshufflePublishedTitle": "Đề đã phát hành. Trộn lại toàn bộ?",
+  "@shuffleReshufflePublishedTitle": {
+    "description": "US-21-AC4: tiêu đề xác nhận trộn lại khi đã xuất PDF"
+  },
+  "shuffleReshufflePublishedMessage": "{count} mã đề hiện có sẽ bị xoá và tạo lại. Bộ đề đã xuất PDF từ ngày {date}: các bản đã in sẽ không chấm được nữa.",
+  "@shuffleReshufflePublishedMessage": {
+    "description": "US-21-AC4: cảnh báo trộn lại khi đã xuất PDF",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "DateTime",
+        "format": "yMd"
+      }
+    }
+  },
+  "variantListExport": "Xuất PDF",
+  "@variantListExport": {
+    "description": "S09: nút mở bảng xuất PDF"
+  },
+  "exportSheetTitle": "Xuất PDF",
+  "@exportSheetTitle": {
+    "description": "S12: tiêu đề bảng"
+  },
+  "exportSheetCodes": "Mã đề",
+  "@exportSheetCodes": {
+    "description": "S12: nhãn danh sách mã"
+  },
+  "exportSheetKind": "Kiểu xuất",
+  "@exportSheetKind": {
+    "description": "S12: nhãn nhóm kiểu xuất"
+  },
+  "exportKindPerVariant": "Mỗi mã một file",
+  "@exportKindPerVariant": {
+    "description": "S12: kiểu xuất 1"
+  },
+  "exportKindPerVariantHint": "Đề + 1 trang phiếu trả lời có QR",
+  "@exportKindPerVariantHint": {
+    "description": "S12: mô tả kiểu xuất 1"
+  },
+  "exportKindCombined": "Gộp để in",
+  "@exportKindCombined": {
+    "description": "S12: kiểu xuất 2"
+  },
+  "exportKindCombinedHint": "Một file, mỗi mã lặp theo số bản",
+  "@exportKindCombinedHint": {
+    "description": "S12: mô tả kiểu xuất 2"
+  },
+  "exportKindSheets": "Chỉ phiếu trả lời",
+  "@exportKindSheets": {
+    "description": "S12: kiểu xuất 3"
+  },
+  "exportKindSheetsHint": "Khi đề đã in sẵn hoặc chiếu lên bảng",
+  "@exportKindSheetsHint": {
+    "description": "S12: mô tả kiểu xuất 3"
+  },
+  "exportCopies": "Số bản mỗi mã",
+  "@exportCopies": {
+    "description": "S12: ô số bản"
+  },
+  "exportCopiesDecrease": "Giảm",
+  "@exportCopiesDecrease": {
+    "description": "S12: nút giảm số bản"
+  },
+  "exportCopiesIncrease": "Tăng",
+  "@exportCopiesIncrease": {
+    "description": "S12: nút tăng số bản"
+  },
+  "exportCopiesRange": "Từ 1 đến {max} bản",
+  "@exportCopiesRange": {
+    "description": "S12: lỗi số bản",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "exportInterleave": "Xếp xen kẽ mã đề",
+  "@exportInterleave": {
+    "description": "S12: công tắc xen kẽ"
+  },
+  "exportInterleaveHint": "{sample}… để em ngồi cạnh khác mã",
+  "@exportInterleaveHint": {
+    "description": "S12: mô tả xen kẽ, ví dụ 101, 102, 101",
+    "placeholders": {
+      "sample": {
+        "type": "String"
+      }
+    }
+  },
+  "exportAnswerKey": "Kèm file đáp án cho giáo viên",
+  "@exportAnswerKey": {
+    "description": "S12: ô kèm đáp án"
+  },
+  "exportNoCode": "Chọn ít nhất một mã đề",
+  "@exportNoCode": {
+    "description": "S12: lỗi chưa chọn mã"
+  },
+  "exportCreate": "Tạo file PDF",
+  "@exportCreate": {
+    "description": "S12: nút tạo file"
+  },
+  "exportScreenTitle": "Xuất PDF",
+  "@exportScreenTitle": {
+    "description": "S13: tiêu đề màn"
+  },
+  "exportBuilding": "Đang tạo {done}/{total} mã…",
+  "@exportBuilding": {
+    "description": "S13: tiến trình",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSaving": "Đang lưu file…",
+  "@exportSaving": {
+    "description": "S13: ghi file sau khi dựng xong"
+  },
+  "exportFailed": "Không tạo được file PDF",
+  "@exportFailed": {
+    "description": "S13: lỗi"
+  },
+  "exportRetry": "Thử lại",
+  "@exportRetry": {
+    "description": "S13: nút thử lại"
+  },
+  "exportDoneTitle": "{count, plural, =1{Đã tạo xong 1 file} other{Đã tạo xong {count} file}}",
+  "@exportDoneTitle": {
+    "description": "S13: tiêu đề hoàn tất",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSummaryPerVariant": "{codes} mã đề, mỗi mã một file",
+  "@exportSummaryPerVariant": {
+    "description": "S13: tóm tắt kiểu 1",
+    "placeholders": {
+      "codes": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSummaryCombined": "{codes} mã đề × {copies} bản",
+  "@exportSummaryCombined": {
+    "description": "S13: tóm tắt kiểu 2",
+    "placeholders": {
+      "codes": {
+        "type": "int"
+      },
+      "copies": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSummaryCombinedInterleaved": "{codes} mã đề × {copies} bản, xếp xen kẽ",
+  "@exportSummaryCombinedInterleaved": {
+    "description": "S13: tóm tắt kiểu 2 xen kẽ",
+    "placeholders": {
+      "codes": {
+        "type": "int"
+      },
+      "copies": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSummarySheets": "Phiếu trả lời của {codes} mã đề",
+  "@exportSummarySheets": {
+    "description": "S13: tóm tắt kiểu 3",
+    "placeholders": {
+      "codes": {
+        "type": "int"
+      }
+    }
+  },
+  "exportFileCombined": "{copies} bản · {pages} trang · {size}",
+  "@exportFileCombined": {
+    "description": "S13: dòng phụ file gộp",
+    "placeholders": {
+      "copies": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFilePages": "{pages} trang · {size}",
+  "@exportFilePages": {
+    "description": "S13: dòng phụ một file",
+    "placeholders": {
+      "pages": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFileAnswerKey": "{pages} trang · bảng đáp án {codes} mã",
+  "@exportFileAnswerKey": {
+    "description": "S13: dòng phụ file đáp án",
+    "placeholders": {
+      "pages": {
+        "type": "int"
+      },
+      "codes": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSizeKb": "{size} KB",
+  "@exportSizeKb": {
+    "description": "Cỡ file",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "exportSizeMb": "{size} MB",
+  "@exportSizeMb": {
+    "description": "Cỡ file",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "exportOpenFile": "Mở {name}",
+  "@exportOpenFile": {
+    "description": "S13: nút xem file",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exportPrintNote": "Khi in, chọn tỷ lệ 100% và tắt “Vừa trang” để app chấm phiếu chính xác.",
+  "@exportPrintNote": {
+    "description": "S13: lưu ý khi in"
+  },
+  "exportPrint": "In ngay",
+  "@exportPrint": {
+    "description": "S13: nút in"
+  },
+  "exportShare": "Chia sẻ",
+  "@exportShare": {
+    "description": "S13: nút chia sẻ"
+  },
+  "exportSave": "Lưu vào máy",
+  "@exportSave": {
+    "description": "S13: nút lưu"
+  },
+  "exportSaved": "{count, plural, =1{Đã lưu 1 file vào Download} other{Đã lưu {count} file vào Download}}",
+  "@exportSaved": {
+    "description": "S13: đã lưu",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportActionFailed": "Không thực hiện được. Hãy thử lại.",
+  "@exportActionFailed": {
+    "description": "S13: in, chia sẻ hoặc lưu lỗi"
+  },
+  "exportAnswerKeyTitle": "Đáp án – {title}",
+  "@exportAnswerKeyTitle": {
+    "description": "File đáp án: tiêu đề",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "exportAnswerKeyGrade": "Lớp {grade}",
+  "@exportAnswerKeyGrade": {
+    "description": "File đáp án: lớp",
+    "placeholders": {
+      "grade": {
+        "type": "int"
+      }
+    }
+  },
+  "exportAnswerKeyCodes": "{count} mã đề",
+  "@exportAnswerKeyCodes": {
+    "description": "File đáp án: số mã",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportAnswerKeyQuestion": "Câu",
+  "@exportAnswerKeyQuestion": {
+    "description": "File đáp án: cột câu"
+  },
+  "exportAnswerKeyFooter": "Trang {page}/{pages}",
+  "@exportAnswerKeyFooter": {
+    "description": "File đáp án: chân trang",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
   }
 }

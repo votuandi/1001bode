@@ -2693,6 +2693,294 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Có ảnh minh hoạ không mở được hoặc dữ liệu đề bị lỗi. Hãy quay lại rồi thử lại.'**
   String get examPdfFailedMessage;
+
+  /// US-21-AC4: tiêu đề xác nhận trộn lại khi đã xuất PDF
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề đã phát hành. Trộn lại toàn bộ?'**
+  String get shuffleReshufflePublishedTitle;
+
+  /// US-21-AC4: cảnh báo trộn lại khi đã xuất PDF
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} mã đề hiện có sẽ bị xoá và tạo lại. Bộ đề đã xuất PDF từ ngày {date}: các bản đã in sẽ không chấm được nữa.'**
+  String shuffleReshufflePublishedMessage(int count, DateTime date);
+
+  /// S09: nút mở bảng xuất PDF
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất PDF'**
+  String get variantListExport;
+
+  /// S12: tiêu đề bảng
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất PDF'**
+  String get exportSheetTitle;
+
+  /// S12: nhãn danh sách mã
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề'**
+  String get exportSheetCodes;
+
+  /// S12: nhãn nhóm kiểu xuất
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểu xuất'**
+  String get exportSheetKind;
+
+  /// S12: kiểu xuất 1
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi mã một file'**
+  String get exportKindPerVariant;
+
+  /// S12: mô tả kiểu xuất 1
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề + 1 trang phiếu trả lời có QR'**
+  String get exportKindPerVariantHint;
+
+  /// S12: kiểu xuất 2
+  ///
+  /// In vi, this message translates to:
+  /// **'Gộp để in'**
+  String get exportKindCombined;
+
+  /// S12: mô tả kiểu xuất 2
+  ///
+  /// In vi, this message translates to:
+  /// **'Một file, mỗi mã lặp theo số bản'**
+  String get exportKindCombinedHint;
+
+  /// S12: kiểu xuất 3
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ phiếu trả lời'**
+  String get exportKindSheets;
+
+  /// S12: mô tả kiểu xuất 3
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi đề đã in sẵn hoặc chiếu lên bảng'**
+  String get exportKindSheetsHint;
+
+  /// S12: ô số bản
+  ///
+  /// In vi, this message translates to:
+  /// **'Số bản mỗi mã'**
+  String get exportCopies;
+
+  /// S12: nút giảm số bản
+  ///
+  /// In vi, this message translates to:
+  /// **'Giảm'**
+  String get exportCopiesDecrease;
+
+  /// S12: nút tăng số bản
+  ///
+  /// In vi, this message translates to:
+  /// **'Tăng'**
+  String get exportCopiesIncrease;
+
+  /// S12: lỗi số bản
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ 1 đến {max} bản'**
+  String exportCopiesRange(int max);
+
+  /// S12: công tắc xen kẽ
+  ///
+  /// In vi, this message translates to:
+  /// **'Xếp xen kẽ mã đề'**
+  String get exportInterleave;
+
+  /// S12: mô tả xen kẽ, ví dụ 101, 102, 101
+  ///
+  /// In vi, this message translates to:
+  /// **'{sample}… để em ngồi cạnh khác mã'**
+  String exportInterleaveHint(String sample);
+
+  /// S12: ô kèm đáp án
+  ///
+  /// In vi, this message translates to:
+  /// **'Kèm file đáp án cho giáo viên'**
+  String get exportAnswerKey;
+
+  /// S12: lỗi chưa chọn mã
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ít nhất một mã đề'**
+  String get exportNoCode;
+
+  /// S12: nút tạo file
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo file PDF'**
+  String get exportCreate;
+
+  /// S13: tiêu đề màn
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất PDF'**
+  String get exportScreenTitle;
+
+  /// S13: tiến trình
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tạo {done}/{total} mã…'**
+  String exportBuilding(int done, int total);
+
+  /// S13: ghi file sau khi dựng xong
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang lưu file…'**
+  String get exportSaving;
+
+  /// S13: lỗi
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tạo được file PDF'**
+  String get exportFailed;
+
+  /// S13: nút thử lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get exportRetry;
+
+  /// S13: tiêu đề hoàn tất
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, =1{Đã tạo xong 1 file} other{Đã tạo xong {count} file}}'**
+  String exportDoneTitle(int count);
+
+  /// S13: tóm tắt kiểu 1
+  ///
+  /// In vi, this message translates to:
+  /// **'{codes} mã đề, mỗi mã một file'**
+  String exportSummaryPerVariant(int codes);
+
+  /// S13: tóm tắt kiểu 2
+  ///
+  /// In vi, this message translates to:
+  /// **'{codes} mã đề × {copies} bản'**
+  String exportSummaryCombined(int codes, int copies);
+
+  /// S13: tóm tắt kiểu 2 xen kẽ
+  ///
+  /// In vi, this message translates to:
+  /// **'{codes} mã đề × {copies} bản, xếp xen kẽ'**
+  String exportSummaryCombinedInterleaved(int codes, int copies);
+
+  /// S13: tóm tắt kiểu 3
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu trả lời của {codes} mã đề'**
+  String exportSummarySheets(int codes);
+
+  /// S13: dòng phụ file gộp
+  ///
+  /// In vi, this message translates to:
+  /// **'{copies} bản · {pages} trang · {size}'**
+  String exportFileCombined(int copies, int pages, String size);
+
+  /// S13: dòng phụ một file
+  ///
+  /// In vi, this message translates to:
+  /// **'{pages} trang · {size}'**
+  String exportFilePages(int pages, String size);
+
+  /// S13: dòng phụ file đáp án
+  ///
+  /// In vi, this message translates to:
+  /// **'{pages} trang · bảng đáp án {codes} mã'**
+  String exportFileAnswerKey(int pages, int codes);
+
+  /// Cỡ file
+  ///
+  /// In vi, this message translates to:
+  /// **'{size} KB'**
+  String exportSizeKb(String size);
+
+  /// Cỡ file
+  ///
+  /// In vi, this message translates to:
+  /// **'{size} MB'**
+  String exportSizeMb(String size);
+
+  /// S13: nút xem file
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở {name}'**
+  String exportOpenFile(String name);
+
+  /// S13: lưu ý khi in
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi in, chọn tỷ lệ 100% và tắt “Vừa trang” để app chấm phiếu chính xác.'**
+  String get exportPrintNote;
+
+  /// S13: nút in
+  ///
+  /// In vi, this message translates to:
+  /// **'In ngay'**
+  String get exportPrint;
+
+  /// S13: nút chia sẻ
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ'**
+  String get exportShare;
+
+  /// S13: nút lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu vào máy'**
+  String get exportSave;
+
+  /// S13: đã lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, =1{Đã lưu 1 file vào Download} other{Đã lưu {count} file vào Download}}'**
+  String exportSaved(int count);
+
+  /// S13: in, chia sẻ hoặc lưu lỗi
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thực hiện được. Hãy thử lại.'**
+  String get exportActionFailed;
+
+  /// File đáp án: tiêu đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án – {title}'**
+  String exportAnswerKeyTitle(String title);
+
+  /// File đáp án: lớp
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp {grade}'**
+  String exportAnswerKeyGrade(int grade);
+
+  /// File đáp án: số mã
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} mã đề'**
+  String exportAnswerKeyCodes(int count);
+
+  /// File đáp án: cột câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu'**
+  String get exportAnswerKeyQuestion;
+
+  /// File đáp án: chân trang
+  ///
+  /// In vi, this message translates to:
+  /// **'Trang {page}/{pages}'**
+  String exportAnswerKeyFooter(int page, int pages);
 }
 
 class _AppLocalizationsDelegate

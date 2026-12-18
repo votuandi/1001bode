@@ -122,6 +122,8 @@ class VariantRepository {
       ExamSetsCompanion(
         status: const Value(ExamSetStatus.locked),
         updatedAt: Value(_clock()),
+        // New codes after "Trộn lại toàn bộ" have not been handed out.
+        publishedAt: replace ? const Value(null) : const Value.absent(),
       ),
     );
     return saved;

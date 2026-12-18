@@ -150,6 +150,17 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _publishedAtMeta = const VerificationMeta(
+    'publishedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> publishedAt = GeneratedColumn<DateTime>(
+    'published_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -165,6 +176,7 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
     questionCount,
     updatedAt,
     examPeriod,
+    publishedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -266,6 +278,15 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
         examPeriod.isAcceptableOrUnknown(data['exam_period']!, _examPeriodMeta),
       );
     }
+    if (data.containsKey('published_at')) {
+      context.handle(
+        _publishedAtMeta,
+        publishedAt.isAcceptableOrUnknown(
+          data['published_at']!,
+          _publishedAtMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -329,6 +350,10 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
         DriftSqlType.string,
         data['${effectivePrefix}exam_period'],
       ),
+      publishedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}published_at'],
+      ),
     );
   }
 
@@ -355,6 +380,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
   final Value<int?> questionCount;
   final Value<DateTime> updatedAt;
   final Value<String?> examPeriod;
+  final Value<DateTime?> publishedAt;
   final Value<int> rowid;
   const ExamSetsCompanion({
     this.id = const Value.absent(),
@@ -370,6 +396,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     this.questionCount = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.examPeriod = const Value.absent(),
+    this.publishedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExamSetsCompanion.insert({
@@ -386,6 +413,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     this.questionCount = const Value.absent(),
     required DateTime updatedAt,
     this.examPeriod = const Value.absent(),
+    this.publishedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        shortId = Value(shortId),
@@ -407,6 +435,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     Expression<int>? questionCount,
     Expression<DateTime>? updatedAt,
     Expression<String>? examPeriod,
+    Expression<DateTime>? publishedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -423,6 +452,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
       if (questionCount != null) 'question_count': questionCount,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (examPeriod != null) 'exam_period': examPeriod,
+      if (publishedAt != null) 'published_at': publishedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -441,6 +471,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     Value<int?>? questionCount,
     Value<DateTime>? updatedAt,
     Value<String?>? examPeriod,
+    Value<DateTime?>? publishedAt,
     Value<int>? rowid,
   }) {
     return ExamSetsCompanion(
@@ -457,6 +488,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
       questionCount: questionCount ?? this.questionCount,
       updatedAt: updatedAt ?? this.updatedAt,
       examPeriod: examPeriod ?? this.examPeriod,
+      publishedAt: publishedAt ?? this.publishedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -505,6 +537,9 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     if (examPeriod.present) {
       map['exam_period'] = Variable<String>(examPeriod.value);
     }
+    if (publishedAt.present) {
+      map['published_at'] = Variable<DateTime>(publishedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -527,6 +562,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
           ..write('questionCount: $questionCount, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('examPeriod: $examPeriod, ')
+          ..write('publishedAt: $publishedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4207,6 +4243,7 @@ typedef $$ExamSetsTableCreateCompanionBuilder = ExamSetsCompanion Function({
   Value<int?> questionCount,
   required DateTime updatedAt,
   Value<String?> examPeriod,
+  Value<DateTime?> publishedAt,
   Value<int> rowid,
 });
 typedef $$ExamSetsTableUpdateCompanionBuilder = ExamSetsCompanion Function({
@@ -4223,6 +4260,7 @@ typedef $$ExamSetsTableUpdateCompanionBuilder = ExamSetsCompanion Function({
   Value<int?> questionCount,
   Value<DateTime> updatedAt,
   Value<String?> examPeriod,
+  Value<DateTime?> publishedAt,
   Value<int> rowid,
 });
 
@@ -4358,6 +4396,11 @@ class $$ExamSetsTableFilterComposer
 
   ColumnFilters<String> get examPeriod => $composableBuilder(
     column: $table.examPeriod,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get publishedAt => $composableBuilder(
+    column: $table.publishedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4510,6 +4553,11 @@ class $$ExamSetsTableOrderingComposer
     column: $table.examPeriod,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get publishedAt => $composableBuilder(
+    column: $table.publishedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ExamSetsTableAnnotationComposer
@@ -4565,6 +4613,11 @@ class $$ExamSetsTableAnnotationComposer
 
   GeneratedColumn<String> get examPeriod => $composableBuilder(
     column: $table.examPeriod,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get publishedAt => $composableBuilder(
+    column: $table.publishedAt,
     builder: (column) => column,
   );
 
@@ -4689,6 +4742,7 @@ class $$ExamSetsTableTableManager
                 Value<int?> questionCount = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<String?> examPeriod = const Value.absent(),
+                Value<DateTime?> publishedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExamSetsCompanion(
                 id: id,
@@ -4704,6 +4758,7 @@ class $$ExamSetsTableTableManager
                 questionCount: questionCount,
                 updatedAt: updatedAt,
                 examPeriod: examPeriod,
+                publishedAt: publishedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4721,6 +4776,7 @@ class $$ExamSetsTableTableManager
                 Value<int?> questionCount = const Value.absent(),
                 required DateTime updatedAt,
                 Value<String?> examPeriod = const Value.absent(),
+                Value<DateTime?> publishedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExamSetsCompanion.insert(
                 id: id,
@@ -4736,6 +4792,7 @@ class $$ExamSetsTableTableManager
                 questionCount: questionCount,
                 updatedAt: updatedAt,
                 examPeriod: examPeriod,
+                publishedAt: publishedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

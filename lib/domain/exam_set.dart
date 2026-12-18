@@ -18,6 +18,7 @@ class ExamSet {
     this.questionCount,
     required this.updatedAt,
     this.examPeriod,
+    this.publishedAt,
   });
 
   /// UUID.
@@ -43,6 +44,12 @@ class ExamSet {
   /// "Kỳ kiểm tra" printed in the header (US-19); null when not set.
   final String? examPeriod;
 
+  /// First export of the variants as PDF (US-21-AC4); null while nothing
+  /// was handed out. "Trộn lại toàn bộ" warns harder once it is set.
+  final DateTime? publishedAt;
+
+  bool get published => publishedAt != null;
+
   ExamSet copyWith({
     String? title,
     String? subject,
@@ -67,6 +74,7 @@ class ExamSet {
     questionCount: questionCount ?? this.questionCount,
     updatedAt: updatedAt,
     examPeriod: examPeriod ?? this.examPeriod,
+    publishedAt: publishedAt,
   );
 }
 

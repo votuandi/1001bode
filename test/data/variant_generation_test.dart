@@ -236,6 +236,30 @@ void main() {
       expect((await examSets.getExamSet(set.id))!.status, ExamSetStatus.locked);
     });
 
+    test('US-21-AC4: first export marks the set published; reshuffling '
+        'clears it, adding codes keeps it', () async {
+      final set = await seedSet();
+      await shuffle(set, count: 2);
+      expect((await examSets.getExamSet(set.id))!.published, isFalse);
+
+      await examSets.markPublished(set.id);
+      final first = (await examSets.getExamSet(set.id))!.publishedAt;
+      expect(first, isNotNull);
+      await examSets.markPublished(set.id);
+      expect((await examSets.getExamSet(set.id))!.publishedAt, first);
+
+      await shuffle(set, count: 1, start: 200);
+      expect((await examSets.getExamSet(set.id))!.publishedAt, first);
+
+      final plan = await variants.planVariants(
+        set.id,
+        const ShuffleSettings(count: 2, startCode: 101),
+        replace: true,
+      );
+      await variants.saveVariants(set.id, plan, replace: true);
+      expect((await examSets.getExamSet(set.id))!.published, isFalse);
+    });
+
     test('is refused once a sheet is graded', () async {
       final set = await seedSet();
       await shuffle(set);

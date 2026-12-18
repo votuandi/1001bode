@@ -41,7 +41,7 @@ const answerKeyCodesPerTable = 8;
 Future<(Uint8List, int)> buildAnswerKeyPdf(
   AnswerKeyDoc key,
   ExamPaperPdfFonts fonts, {
-  @visibleForTesting bool compress = true,
+  bool compress = true,
 }) async {
   final rows = key.letters.isEmpty ? 0 : key.letters.first.length;
   for (final column in key.letters) {
