@@ -91,7 +91,7 @@ class AnswerTableImageLabels {
     required this.page,
   });
 
-  /// "Bảng đáp án – <tên bộ đề>".
+  /// "Bảng đáp án – `tên bộ đề`".
   final String title;
   final String subtitle;
 

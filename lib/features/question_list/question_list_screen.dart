@@ -167,25 +167,21 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
                 unawaited(_shuffle(set, status, ShuffleSheetMode.first, codes)),
             onExplain: _explain,
           ),
-          1 when codes.isNotEmpty => _ActionBar(
-            child: AppButton(
-              key: const Key('variantListAdd'),
-              label: l10n.variantListAdd,
-              icon: Icons.add,
-              variant: AppButtonVariant.secondary,
-              expand: true,
-              onPressed: () => unawaited(
-                _shuffle(set, status, ShuffleSheetMode.addMore, codes),
-              ),
-            ),
-          ),
           _ => null,
         },
         body: TabBarView(
           controller: _tabs,
           children: [
             _questionsTab(l10n, set, shown, status),
-            VariantListTab(examSetId: widget.examSetId),
+            VariantListTab(
+              examSetId: widget.examSetId,
+              onAddVariants: () => unawaited(
+                _shuffle(set, status, ShuffleSheetMode.addMore, codes),
+              ),
+              onDuplicate: _duplicating
+                  ? null
+                  : () => unawaited(_duplicateToEdit(set)),
+            ),
             SafeArea(
               child: EmptyState(
                 icon: Icons.bar_chart,
