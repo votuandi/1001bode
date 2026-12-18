@@ -48,35 +48,33 @@ class _Harness {
   Object? renderError;
   late GoRouter router;
 
-  Future<ExamSet> seed(WidgetTester tester) async =>
-      (await tester.runAsync(() async {
-        final repo = ExamSetRepository(db);
-        await SettingsRepository(db).savePrintHeader(
-          const PrintHeader(school: 'Trường THPT Chu Văn An'),
+  Future<ExamSet> seed(WidgetTester tester) async => (await tester.runAsync(
+    () async {
+      final repo = ExamSetRepository(db);
+      await SettingsRepository(db)
+          .savePrintHeader(const PrintHeader(school: 'Trường THPT Chu Văn An'));
+      final set = await repo.createExamSet(
+        title: 'Kiểm tra 15 phút – Chương 1',
+        subject: 'Toán',
+        grade: 10,
+        questionCount: _count,
+        examPeriod: 'Kiểm tra giữa kỳ I',
+      );
+      for (var i = 0; i < _count; i++) {
+        await repo.addQuestion(
+          set.id,
+          content: 'Nội dung câu gốc $i',
+          options: [
+            for (var k = 0; k < 4; k++)
+              OptionDraft(content: 'Đáp án $i-$k', isCorrect: k == 0),
+          ],
         );
-        final set = await repo.createExamSet(
-          title: 'Kiểm tra 15 phút – Chương 1',
-          subject: 'Toán',
-          grade: 10,
-          questionCount: _count,
-          examPeriod: 'Kiểm tra giữa kỳ I',
-        );
-        for (var i = 0; i < _count; i++) {
-          await repo.addQuestion(
-            set.id,
-            content: 'Nội dung câu gốc $i',
-            options: [
-              for (var k = 0; k < 4; k++)
-                OptionDraft(content: 'Đáp án $i-$k', isCorrect: k == 0),
-            ],
-          );
-        }
-        await VariantRepository(db).addVariants(set.id, [
-          _draft(101),
-          _draft(102),
-        ]);
-        return set;
-      }))!;
+      }
+      await VariantRepository(db)
+          .addVariants(set.id, [_draft(101), _draft(102)]);
+      return set;
+    },
+  ))!;
 
   Future<void> open(WidgetTester tester, String id, int code) async {
     await tester.pumpWidget(
@@ -96,9 +94,8 @@ class _Harness {
       ),
     );
     await settle(tester);
-    router = ProviderScope.containerOf(
-      tester.element(find.byType(BodeApp)),
-    ).read(appRouterProvider);
+    router = ProviderScope.containerOf(tester.element(find.byType(BodeApp)))
+        .read(appRouterProvider);
     router.push(AppRoutes.variantPreview(id, code));
     await settle(tester);
   }
