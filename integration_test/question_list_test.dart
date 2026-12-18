@@ -107,7 +107,14 @@ void main() {
     expect(find.text('Đã khoá'), findsOneWidget);
     expect(find.byKey(const Key('questionDragHandle1')), findsNothing);
     expect(find.byKey(const Key('questionListAdd')), findsNothing);
-    expect(find.byType(Dismissible), findsNothing);
+    // The snackbar is a Dismissible too: look only inside the list.
+    expect(
+      find.descendant(
+        of: find.byType(TabBarView),
+        matching: find.byType(Dismissible),
+      ),
+      findsNothing,
+    );
     await tester.tap(find.byKey(const Key('questionListDuplicate')));
     await tester.pumpAndSettle();
     expect(find.text('Kiểm tra 15 phút – Chương 1 (bản sao)'), findsOneWidget);
