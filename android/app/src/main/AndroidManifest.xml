@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- US-12: camera for question illustrations, asked for when "Chụp ảnh"
+         is tapped. Phones without a camera can still install the app. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <application
         android:label="1001 bộ đề"
         android:name="${applicationName}"

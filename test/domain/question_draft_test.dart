@@ -134,4 +134,67 @@ void main() {
       expect(draft.correctIndex, 0);
     });
   });
+
+  group('illustrations (US-12)', () {
+    test('a stored question brings its pictures into the draft and back', () {
+      final stored = QuestionWithOptions(
+        const Question(
+          id: 'q',
+          examSetId: 'e',
+          position: 0,
+          type: QuestionType.mcq4,
+          content: 'Cho hình vẽ',
+          imagePath: 'question_images/q.jpg',
+          lockOptionOrder: false,
+        ),
+        [
+          for (var i = 0; i < 4; i++)
+            AnswerOption(
+              id: 'o$i',
+              questionId: 'q',
+              originalIndex: i,
+              content: '$i',
+              imagePath: i == 1 ? 'question_images/b.jpg' : null,
+              isCorrect: i == 0,
+            ),
+        ],
+      );
+
+      final draft = QuestionDraft.fromQuestion(stored);
+
+      expect(draft.imagePath, 'question_images/q.jpg');
+      expect(draft.optionImages, [null, 'question_images/b.jpg', null, null]);
+      expect(draft.toOptionDrafts()[1].imagePath, 'question_images/b.jpg');
+      expect(draft.imagePaths, {
+        'question_images/q.jpg',
+        'question_images/b.jpg',
+      });
+    });
+
+    test('setting and removing a picture changes the draft', () {
+      const draft = QuestionDraft();
+      final withImage = draft.withImage('question_images/a.jpg');
+
+      expect(withImage, isNot(draft));
+      expect(withImage.isBlank, isFalse);
+      expect(withImage.withImage(null), draft);
+      expect(
+        draft.withOptionImage(2, 'question_images/c.jpg').optionImages[2],
+        'question_images/c.jpg',
+      );
+    });
+
+    test('an answer that is only a picture is not missing', () {
+      final draft =
+          const QuestionDraft(content: 'Biểu đồ nào đúng?', correctIndex: 0)
+              .withOptionImage(0, 'question_images/a.jpg')
+              .withOptionImage(1, 'question_images/b.jpg')
+              .withOptionImage(2, 'question_images/c.jpg')
+              .withOptionImage(3, 'question_images/d.jpg');
+
+      expect(draft.missingOptions, isEmpty);
+      expect(draft.isComplete, isTrue);
+      expect(draft.duplicateOf(1), isNull);
+    });
+  });
 }

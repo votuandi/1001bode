@@ -32,17 +32,20 @@ class Question {
   /// key: the copy stays as it is when the bank question changes or goes.
   final String? sourceBankId;
 
-  Question copyWith({String? content}) => Question(
-    id: id,
-    examSetId: examSetId,
-    position: position,
-    type: type,
-    content: content ?? this.content,
-    imagePath: imagePath,
-    lockOptionOrder: lockOptionOrder,
-    groupId: groupId,
-    sourceBankId: sourceBankId,
-  );
+  /// A copy with [content] and, when [imagePath] is given, the picture it
+  /// returns (null removes the picture).
+  Question copyWith({String? content, String? Function()? imagePath}) =>
+      Question(
+        id: id,
+        examSetId: examSetId,
+        position: position,
+        type: type,
+        content: content ?? this.content,
+        imagePath: imagePath == null ? this.imagePath : imagePath(),
+        lockOptionOrder: lockOptionOrder,
+        groupId: groupId,
+        sourceBankId: sourceBankId,
+      );
 }
 
 /// One answer choice of a [Question].

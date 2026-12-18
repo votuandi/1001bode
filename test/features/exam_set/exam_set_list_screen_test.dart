@@ -1,6 +1,10 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:bode1001/app/app.dart';
 import 'package:bode1001/data/database.dart';
 import 'package:bode1001/data/providers.dart';
+import 'package:bode1001/data/question_images.dart';
 import 'package:bode1001/data/repositories/exam_set_repository.dart';
 import 'package:bode1001/data/repositories/submission_repository.dart';
 import 'package:bode1001/data/repositories/variant_repository.dart';
@@ -9,6 +13,7 @@ import 'package:bode1001/domain/question.dart';
 import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/domain/variant.dart';
 import 'package:bode1001/features/exam_set/exam_set_card.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,14 +31,34 @@ const _options = [
 /// Fixed "now" for the app and for seeding: 17/12/2026 10:00 local time.
 final _now = DateTime(2026, 12, 17, 10);
 
+/// Records which illustration files would be deleted (no disk I/O).
+class _RecordingImages implements QuestionImageStore {
+  final deleted = <String>[];
+
+  @override
+  Future<String> importImage(Uint8List bytes) => throw UnimplementedError();
+
+  @override
+  Future<File> resolve(String path) async => File('/nonexistent/$path');
+
+  @override
+  Future<void> deleteUnused(Iterable<String?> paths) async {
+    deleted.addAll(paths.whereType<String>());
+  }
+
+  @override
+  Future<int> deleteOrphans() async => 0;
+}
+
 class _Harness {
   _Harness() : db = openTestDatabase() {
-    examSets = ExamSetRepository(db, clock: () => clock);
+    examSets = ExamSetRepository(db, clock: () => clock, images: images);
     variants = VariantRepository(db);
     submissions = SubmissionRepository(db);
   }
 
   final AppDatabase db;
+  final images = _RecordingImages();
   DateTime clock = _now;
   late final ExamSetRepository examSets;
   late final VariantRepository variants;
@@ -352,6 +377,10 @@ void main() {
 
     await tester.tap(find.text('Hoàn tác'));
     await settle(tester);
+    // US-12-AC3: an undone delete keeps the pictures.
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    expect(h.images.deleted, isEmpty);
     expect(_cardTitles(tester), ['Giữ lại', 'Giữa kỳ I']);
     expect(_inCard('Giữa kỳ I', find.text('Đã trộn 2 mã')), findsOneWidget);
     expect(
@@ -361,12 +390,25 @@ void main() {
     expect(await h.counts(), before);
   });
 
-  testWidgets('a draft delete names no variants; after 5 s the undo is gone', (
-    tester,
-  ) async {
+  testWidgets('a draft delete names no variants; after 5 s the undo is gone '
+      'and US-12-AC3 its pictures are deleted', (tester) async {
     setPhone(tester);
     final h = _Harness();
-    await h.draft('Nháp');
+    final set = await h.draft('Nháp');
+    await h.examSets.addQuestion(
+      set.id,
+      content: 'Cho hình vẽ',
+      imagePath: '$questionImagesFolder/q.jpg',
+      options: [
+        const OptionDraft(content: 'A', isCorrect: true),
+        const OptionDraft(
+          content: 'B',
+          imagePath: '$questionImagesFolder/b.jpg',
+        ),
+        const OptionDraft(content: 'C'),
+        const OptionDraft(content: 'D'),
+      ],
+    );
     await h.pump(tester);
 
     await _pickAction(tester, 'Nháp', 'Xoá bộ đề');
@@ -374,10 +416,20 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Xoá'));
     await settle(tester);
     expect(find.text('Hoàn tác'), findsOneWidget);
+    // Undo still possible: the pictures stay.
+    expect(h.images.deleted, isEmpty);
 
     await tester.pump(const Duration(seconds: 5));
     await settle(tester);
     expect(find.text('Hoàn tác'), findsNothing);
+    // US-12-AC3: the undo window closed, the set's pictures go.
+    expect(
+      h.images.deleted,
+      unorderedEquals([
+        '$questionImagesFolder/q.jpg',
+        '$questionImagesFolder/b.jpg',
+      ]),
+    );
     expect(find.text('Chưa có bộ đề nào'), findsOneWidget);
     expect((await h.counts())['exam_set'], 0);
   });

@@ -1233,5 +1233,87 @@
   "questionEditorLocked": "Bộ đề đã trộn nên không sửa được câu hỏi.",
   "@questionEditorLocked": {
     "description": "Thông báo khi mở màn soạn câu của bộ đề đã khoá"
+  },
+  "illustrationAdd": "Thêm ảnh minh hoạ",
+  "@illustrationAdd": {
+    "description": "Nút dưới ô nội dung câu hỏi mở bảng chọn ảnh"
+  },
+  "illustrationAddForOption": "Thêm ảnh cho đáp án {letter}",
+  "@illustrationAddForOption": {
+    "description": "Nhãn trợ năng của nút ảnh cạnh một đáp án",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "illustrationSheetTitle": "Ảnh minh hoạ",
+  "@illustrationSheetTitle": {
+    "description": "Tiêu đề bảng trượt chọn ảnh (DS-07)"
+  },
+  "illustrationTakePhoto": "Chụp ảnh",
+  "@illustrationTakePhoto": {
+    "description": "Mục bảng trượt: mở camera"
+  },
+  "illustrationChooseFromLibrary": "Chọn từ thư viện",
+  "@illustrationChooseFromLibrary": {
+    "description": "Mục bảng trượt: mở thư viện ảnh"
+  },
+  "illustrationRemove": "Xoá ảnh",
+  "@illustrationRemove": {
+    "description": "Mục bảng trượt và nút ở màn xem ảnh: bỏ ảnh"
+  },
+  "illustrationReplace": "Thay ảnh",
+  "@illustrationReplace": {
+    "description": "Nút ở màn xem ảnh: chọn ảnh khác"
+  },
+  "illustrationOfQuestion": "Ảnh minh hoạ câu hỏi",
+  "@illustrationOfQuestion": {
+    "description": "Nhãn trợ năng ảnh nhỏ của câu hỏi; chạm để xem"
+  },
+  "illustrationOfOption": "Ảnh minh hoạ đáp án {letter}",
+  "@illustrationOfOption": {
+    "description": "Nhãn trợ năng ảnh nhỏ của một đáp án; chạm để xem",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "illustrationViewerClose": "Đóng",
+  "@illustrationViewerClose": {
+    "description": "Nút đóng màn xem ảnh toàn màn hình"
+  },
+  "illustrationProcessing": "Đang xử lý ảnh…",
+  "@illustrationProcessing": {
+    "description": "Thông báo trong lúc nén ảnh vừa chọn"
+  },
+  "illustrationFailed": "Không dùng được ảnh này. Hãy thử ảnh khác.",
+  "@illustrationFailed": {
+    "description": "Báo lỗi khi ảnh không đọc hoặc lưu được"
+  },
+  "illustrationCameraDeniedTitle": "Chưa được dùng camera",
+  "@illustrationCameraDeniedTitle": {
+    "description": "Tiêu đề hộp thoại khi quyền camera bị từ chối"
+  },
+  "illustrationCameraDeniedMessage": "Để chụp ảnh minh hoạ, hãy mở Cài đặt và cho phép 1001 bộ đề dùng camera.",
+  "@illustrationCameraDeniedMessage": {
+    "description": "Hướng dẫn mở Cài đặt khi quyền camera bị từ chối"
+  },
+  "illustrationLibraryDeniedTitle": "Chưa được xem thư viện ảnh",
+  "@illustrationLibraryDeniedTitle": {
+    "description": "Tiêu đề hộp thoại khi quyền thư viện ảnh bị từ chối"
+  },
+  "illustrationLibraryDeniedMessage": "Để chọn ảnh minh hoạ, hãy mở Cài đặt và cho phép 1001 bộ đề xem ảnh.",
+  "@illustrationLibraryDeniedMessage": {
+    "description": "Hướng dẫn mở Cài đặt khi quyền thư viện ảnh bị từ chối"
+  },
+  "illustrationOpenSettings": "Mở Cài đặt",
+  "@illustrationOpenSettings": {
+    "description": "Nút mở trang Cài đặt của app"
+  },
+  "illustrationLater": "Để sau",
+  "@illustrationLater": {
+    "description": "Nút đóng hộp thoại xin quyền"
   }
 }

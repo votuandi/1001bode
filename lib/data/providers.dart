@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/images/illustration_picker.dart';
 import '../domain/exam_set.dart';
 import '../domain/question.dart';
 import 'database.dart';
@@ -23,6 +24,11 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
 /// to keep files in a temporary folder or in memory.
 final questionImageStoreProvider = Provider<QuestionImageStore>(
   (ref) => QuestionImageStore(ref.watch(appDatabaseProvider)),
+);
+
+/// Camera and photo library for illustrations; tests override it.
+final illustrationPickerProvider = Provider<IllustrationPicker>(
+  (ref) => DeviceIllustrationPicker(),
 );
 
 final examSetRepositoryProvider = Provider<ExamSetRepository>(
