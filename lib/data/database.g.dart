@@ -139,6 +139,17 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _examPeriodMeta = const VerificationMeta(
+    'examPeriod',
+  );
+  @override
+  late final GeneratedColumn<String> examPeriod = GeneratedColumn<String>(
+    'exam_period',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -153,6 +164,7 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
     createdAt,
     questionCount,
     updatedAt,
+    examPeriod,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -248,6 +260,12 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('exam_period')) {
+      context.handle(
+        _examPeriodMeta,
+        examPeriod.isAcceptableOrUnknown(data['exam_period']!, _examPeriodMeta),
+      );
+    }
     return context;
   }
 
@@ -307,6 +325,10 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      examPeriod: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exam_period'],
+      ),
     );
   }
 
@@ -332,6 +354,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
   final Value<DateTime> createdAt;
   final Value<int?> questionCount;
   final Value<DateTime> updatedAt;
+  final Value<String?> examPeriod;
   final Value<int> rowid;
   const ExamSetsCompanion({
     this.id = const Value.absent(),
@@ -346,6 +369,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     this.createdAt = const Value.absent(),
     this.questionCount = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.examPeriod = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExamSetsCompanion.insert({
@@ -361,6 +385,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     required DateTime createdAt,
     this.questionCount = const Value.absent(),
     required DateTime updatedAt,
+    this.examPeriod = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        shortId = Value(shortId),
@@ -381,6 +406,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     Expression<DateTime>? createdAt,
     Expression<int>? questionCount,
     Expression<DateTime>? updatedAt,
+    Expression<String>? examPeriod,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -396,6 +422,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
       if (createdAt != null) 'created_at': createdAt,
       if (questionCount != null) 'question_count': questionCount,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (examPeriod != null) 'exam_period': examPeriod,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -413,6 +440,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     Value<DateTime>? createdAt,
     Value<int?>? questionCount,
     Value<DateTime>? updatedAt,
+    Value<String?>? examPeriod,
     Value<int>? rowid,
   }) {
     return ExamSetsCompanion(
@@ -428,6 +456,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
       createdAt: createdAt ?? this.createdAt,
       questionCount: questionCount ?? this.questionCount,
       updatedAt: updatedAt ?? this.updatedAt,
+      examPeriod: examPeriod ?? this.examPeriod,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -473,6 +502,9 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (examPeriod.present) {
+      map['exam_period'] = Variable<String>(examPeriod.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -494,6 +526,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
           ..write('createdAt: $createdAt, ')
           ..write('questionCount: $questionCount, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('examPeriod: $examPeriod, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3654,6 +3687,362 @@ class ExamSetTagsCompanion extends UpdateCompanion<ExamSetTag> {
   }
 }
 
+class $PrintHeadersTable extends PrintHeaders
+    with TableInfo<$PrintHeadersTable, PrintHeaderRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PrintHeadersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _departmentMeta = const VerificationMeta(
+    'department',
+  );
+  @override
+  late final GeneratedColumn<String> department = GeneratedColumn<String>(
+    'department',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _schoolMeta = const VerificationMeta('school');
+  @override
+  late final GeneratedColumn<String> school = GeneratedColumn<String>(
+    'school',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _groupNameMeta = const VerificationMeta(
+    'groupName',
+  );
+  @override
+  late final GeneratedColumn<String> groupName = GeneratedColumn<String>(
+    'group_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _schoolYearMeta = const VerificationMeta(
+    'schoolYear',
+  );
+  @override
+  late final GeneratedColumn<String> schoolYear = GeneratedColumn<String>(
+    'school_year',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    department,
+    school,
+    groupName,
+    schoolYear,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'print_header';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PrintHeaderRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('department')) {
+      context.handle(
+        _departmentMeta,
+        department.isAcceptableOrUnknown(data['department']!, _departmentMeta),
+      );
+    }
+    if (data.containsKey('school')) {
+      context.handle(
+        _schoolMeta,
+        school.isAcceptableOrUnknown(data['school']!, _schoolMeta),
+      );
+    }
+    if (data.containsKey('group_name')) {
+      context.handle(
+        _groupNameMeta,
+        groupName.isAcceptableOrUnknown(data['group_name']!, _groupNameMeta),
+      );
+    }
+    if (data.containsKey('school_year')) {
+      context.handle(
+        _schoolYearMeta,
+        schoolYear.isAcceptableOrUnknown(data['school_year']!, _schoolYearMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PrintHeaderRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PrintHeaderRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      department: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}department'],
+      ),
+      school: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}school'],
+      ),
+      groupName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_name'],
+      ),
+      schoolYear: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}school_year'],
+      ),
+    );
+  }
+
+  @override
+  $PrintHeadersTable createAlias(String alias) {
+    return $PrintHeadersTable(attachedDatabase, alias);
+  }
+}
+
+class PrintHeaderRow extends DataClass implements Insertable<PrintHeaderRow> {
+  final int id;
+  final String? department;
+  final String? school;
+  final String? groupName;
+  final String? schoolYear;
+  const PrintHeaderRow({
+    required this.id,
+    this.department,
+    this.school,
+    this.groupName,
+    this.schoolYear,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || department != null) {
+      map['department'] = Variable<String>(department);
+    }
+    if (!nullToAbsent || school != null) {
+      map['school'] = Variable<String>(school);
+    }
+    if (!nullToAbsent || groupName != null) {
+      map['group_name'] = Variable<String>(groupName);
+    }
+    if (!nullToAbsent || schoolYear != null) {
+      map['school_year'] = Variable<String>(schoolYear);
+    }
+    return map;
+  }
+
+  PrintHeadersCompanion toCompanion(bool nullToAbsent) {
+    return PrintHeadersCompanion(
+      id: Value(id),
+      department: department == null && nullToAbsent
+          ? const Value.absent()
+          : Value(department),
+      school: school == null && nullToAbsent
+          ? const Value.absent()
+          : Value(school),
+      groupName: groupName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(groupName),
+      schoolYear: schoolYear == null && nullToAbsent
+          ? const Value.absent()
+          : Value(schoolYear),
+    );
+  }
+
+  factory PrintHeaderRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PrintHeaderRow(
+      id: serializer.fromJson<int>(json['id']),
+      department: serializer.fromJson<String?>(json['department']),
+      school: serializer.fromJson<String?>(json['school']),
+      groupName: serializer.fromJson<String?>(json['groupName']),
+      schoolYear: serializer.fromJson<String?>(json['schoolYear']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'department': serializer.toJson<String?>(department),
+      'school': serializer.toJson<String?>(school),
+      'groupName': serializer.toJson<String?>(groupName),
+      'schoolYear': serializer.toJson<String?>(schoolYear),
+    };
+  }
+
+  PrintHeaderRow copyWith({
+    int? id,
+    Value<String?> department = const Value.absent(),
+    Value<String?> school = const Value.absent(),
+    Value<String?> groupName = const Value.absent(),
+    Value<String?> schoolYear = const Value.absent(),
+  }) => PrintHeaderRow(
+    id: id ?? this.id,
+    department: department.present ? department.value : this.department,
+    school: school.present ? school.value : this.school,
+    groupName: groupName.present ? groupName.value : this.groupName,
+    schoolYear: schoolYear.present ? schoolYear.value : this.schoolYear,
+  );
+  PrintHeaderRow copyWithCompanion(PrintHeadersCompanion data) {
+    return PrintHeaderRow(
+      id: data.id.present ? data.id.value : this.id,
+      department: data.department.present
+          ? data.department.value
+          : this.department,
+      school: data.school.present ? data.school.value : this.school,
+      groupName: data.groupName.present ? data.groupName.value : this.groupName,
+      schoolYear: data.schoolYear.present
+          ? data.schoolYear.value
+          : this.schoolYear,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrintHeaderRow(')
+          ..write('id: $id, ')
+          ..write('department: $department, ')
+          ..write('school: $school, ')
+          ..write('groupName: $groupName, ')
+          ..write('schoolYear: $schoolYear')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, department, school, groupName, schoolYear);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PrintHeaderRow &&
+          other.id == this.id &&
+          other.department == this.department &&
+          other.school == this.school &&
+          other.groupName == this.groupName &&
+          other.schoolYear == this.schoolYear);
+}
+
+class PrintHeadersCompanion extends UpdateCompanion<PrintHeaderRow> {
+  final Value<int> id;
+  final Value<String?> department;
+  final Value<String?> school;
+  final Value<String?> groupName;
+  final Value<String?> schoolYear;
+  const PrintHeadersCompanion({
+    this.id = const Value.absent(),
+    this.department = const Value.absent(),
+    this.school = const Value.absent(),
+    this.groupName = const Value.absent(),
+    this.schoolYear = const Value.absent(),
+  });
+  PrintHeadersCompanion.insert({
+    this.id = const Value.absent(),
+    this.department = const Value.absent(),
+    this.school = const Value.absent(),
+    this.groupName = const Value.absent(),
+    this.schoolYear = const Value.absent(),
+  });
+  static Insertable<PrintHeaderRow> custom({
+    Expression<int>? id,
+    Expression<String>? department,
+    Expression<String>? school,
+    Expression<String>? groupName,
+    Expression<String>? schoolYear,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (department != null) 'department': department,
+      if (school != null) 'school': school,
+      if (groupName != null) 'group_name': groupName,
+      if (schoolYear != null) 'school_year': schoolYear,
+    });
+  }
+
+  PrintHeadersCompanion copyWith({
+    Value<int>? id,
+    Value<String?>? department,
+    Value<String?>? school,
+    Value<String?>? groupName,
+    Value<String?>? schoolYear,
+  }) {
+    return PrintHeadersCompanion(
+      id: id ?? this.id,
+      department: department ?? this.department,
+      school: school ?? this.school,
+      groupName: groupName ?? this.groupName,
+      schoolYear: schoolYear ?? this.schoolYear,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (department.present) {
+      map['department'] = Variable<String>(department.value);
+    }
+    if (school.present) {
+      map['school'] = Variable<String>(school.value);
+    }
+    if (groupName.present) {
+      map['group_name'] = Variable<String>(groupName.value);
+    }
+    if (schoolYear.present) {
+      map['school_year'] = Variable<String>(schoolYear.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrintHeadersCompanion(')
+          ..write('id: $id, ')
+          ..write('department: $department, ')
+          ..write('school: $school, ')
+          ..write('groupName: $groupName, ')
+          ..write('schoolYear: $schoolYear')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3670,6 +4059,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $ExamSetTagsTable examSetTags = $ExamSetTagsTable(this);
+  late final $PrintHeadersTable printHeaders = $PrintHeadersTable(this);
   late final Index examSetCreatedAt = Index(
     'exam_set_created_at',
     'CREATE INDEX exam_set_created_at ON exam_set (created_at)',
@@ -3718,6 +4108,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     tags,
     bankQuestionTags,
     examSetTags,
+    printHeaders,
     examSetCreatedAt,
     examSetUpdatedAt,
     questionExamSet,
@@ -3815,6 +4206,7 @@ typedef $$ExamSetsTableCreateCompanionBuilder = ExamSetsCompanion Function({
   required DateTime createdAt,
   Value<int?> questionCount,
   required DateTime updatedAt,
+  Value<String?> examPeriod,
   Value<int> rowid,
 });
 typedef $$ExamSetsTableUpdateCompanionBuilder = ExamSetsCompanion Function({
@@ -3830,6 +4222,7 @@ typedef $$ExamSetsTableUpdateCompanionBuilder = ExamSetsCompanion Function({
   Value<DateTime> createdAt,
   Value<int?> questionCount,
   Value<DateTime> updatedAt,
+  Value<String?> examPeriod,
   Value<int> rowid,
 });
 
@@ -3960,6 +4353,11 @@ class $$ExamSetsTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get examPeriod => $composableBuilder(
+    column: $table.examPeriod,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4107,6 +4505,11 @@ class $$ExamSetsTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get examPeriod => $composableBuilder(
+    column: $table.examPeriod,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ExamSetsTableAnnotationComposer
@@ -4159,6 +4562,11 @@ class $$ExamSetsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get examPeriod => $composableBuilder(
+    column: $table.examPeriod,
+    builder: (column) => column,
+  );
 
   Expression<T> questionsRefs<T extends Object>(
     Expression<T> Function($$QuestionsTableAnnotationComposer a) f,
@@ -4280,6 +4688,7 @@ class $$ExamSetsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int?> questionCount = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> examPeriod = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExamSetsCompanion(
                 id: id,
@@ -4294,6 +4703,7 @@ class $$ExamSetsTableTableManager
                 createdAt: createdAt,
                 questionCount: questionCount,
                 updatedAt: updatedAt,
+                examPeriod: examPeriod,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4310,6 +4720,7 @@ class $$ExamSetsTableTableManager
                 required DateTime createdAt,
                 Value<int?> questionCount = const Value.absent(),
                 required DateTime updatedAt,
+                Value<String?> examPeriod = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExamSetsCompanion.insert(
                 id: id,
@@ -4324,6 +4735,7 @@ class $$ExamSetsTableTableManager
                 createdAt: createdAt,
                 questionCount: questionCount,
                 updatedAt: updatedAt,
+                examPeriod: examPeriod,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -8476,6 +8888,213 @@ typedef $$ExamSetTagsTableProcessedTableManager =
       ExamSetTag,
       PrefetchHooks Function({bool examSetId, bool tagId})
     >;
+typedef $$PrintHeadersTableCreateCompanionBuilder =
+    PrintHeadersCompanion Function({
+      Value<int> id,
+      Value<String?> department,
+      Value<String?> school,
+      Value<String?> groupName,
+      Value<String?> schoolYear,
+    });
+typedef $$PrintHeadersTableUpdateCompanionBuilder =
+    PrintHeadersCompanion Function({
+      Value<int> id,
+      Value<String?> department,
+      Value<String?> school,
+      Value<String?> groupName,
+      Value<String?> schoolYear,
+    });
+
+class $$PrintHeadersTableFilterComposer
+    extends Composer<_$AppDatabase, $PrintHeadersTable> {
+  $$PrintHeadersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get department => $composableBuilder(
+    column: $table.department,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get school => $composableBuilder(
+    column: $table.school,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get groupName => $composableBuilder(
+    column: $table.groupName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get schoolYear => $composableBuilder(
+    column: $table.schoolYear,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PrintHeadersTableOrderingComposer
+    extends Composer<_$AppDatabase, $PrintHeadersTable> {
+  $$PrintHeadersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get department => $composableBuilder(
+    column: $table.department,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get school => $composableBuilder(
+    column: $table.school,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get groupName => $composableBuilder(
+    column: $table.groupName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get schoolYear => $composableBuilder(
+    column: $table.schoolYear,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PrintHeadersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PrintHeadersTable> {
+  $$PrintHeadersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get department => $composableBuilder(
+    column: $table.department,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get school =>
+      $composableBuilder(column: $table.school, builder: (column) => column);
+
+  GeneratedColumn<String> get groupName =>
+      $composableBuilder(column: $table.groupName, builder: (column) => column);
+
+  GeneratedColumn<String> get schoolYear => $composableBuilder(
+    column: $table.schoolYear,
+    builder: (column) => column,
+  );
+}
+
+class $$PrintHeadersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PrintHeadersTable,
+          PrintHeaderRow,
+          $$PrintHeadersTableFilterComposer,
+          $$PrintHeadersTableOrderingComposer,
+          $$PrintHeadersTableAnnotationComposer,
+          $$PrintHeadersTableCreateCompanionBuilder,
+          $$PrintHeadersTableUpdateCompanionBuilder,
+          (
+            PrintHeaderRow,
+            BaseReferences<_$AppDatabase, $PrintHeadersTable, PrintHeaderRow>,
+          ),
+          PrintHeaderRow,
+          PrefetchHooks Function()
+        > {
+  $$PrintHeadersTableTableManager(_$AppDatabase db, $PrintHeadersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PrintHeadersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PrintHeadersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PrintHeadersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String?> department = const Value.absent(),
+                Value<String?> school = const Value.absent(),
+                Value<String?> groupName = const Value.absent(),
+                Value<String?> schoolYear = const Value.absent(),
+              }) => PrintHeadersCompanion(
+                id: id,
+                department: department,
+                school: school,
+                groupName: groupName,
+                schoolYear: schoolYear,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String?> department = const Value.absent(),
+                Value<String?> school = const Value.absent(),
+                Value<String?> groupName = const Value.absent(),
+                Value<String?> schoolYear = const Value.absent(),
+              }) => PrintHeadersCompanion.insert(
+                id: id,
+                department: department,
+                school: school,
+                groupName: groupName,
+                schoolYear: schoolYear,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PrintHeadersTable, PrintHeaderRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PrintHeadersTable,
+                    PrintHeaderRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PrintHeadersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PrintHeadersTable,
+      PrintHeaderRow,
+      $$PrintHeadersTableFilterComposer,
+      $$PrintHeadersTableOrderingComposer,
+      $$PrintHeadersTableAnnotationComposer,
+      $$PrintHeadersTableCreateCompanionBuilder,
+      $$PrintHeadersTableUpdateCompanionBuilder,
+      (
+        PrintHeaderRow,
+        BaseReferences<_$AppDatabase, $PrintHeadersTable, PrintHeaderRow>,
+      ),
+      PrintHeaderRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -8501,4 +9120,6 @@ class $AppDatabaseManager {
       $$BankQuestionTagsTableTableManager(_db, _db.bankQuestionTags);
   $$ExamSetTagsTableTableManager get examSetTags =>
       $$ExamSetTagsTableTableManager(_db, _db.examSetTags);
+  $$PrintHeadersTableTableManager get printHeaders =>
+      $$PrintHeadersTableTableManager(_db, _db.printHeaders);
 }

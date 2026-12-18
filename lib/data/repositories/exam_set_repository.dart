@@ -87,6 +87,7 @@ class ExamSetRepository {
     double maxScore = 10,
     double roundingStep = 0.25,
     int? questionCount,
+    String? examPeriod,
   }) => _db.transaction(() async {
     final shortId = await _unusedShortId();
     final now = _clock();
@@ -103,6 +104,7 @@ class ExamSetRepository {
       createdAt: now,
       questionCount: questionCount,
       updatedAt: now,
+      examPeriod: examPeriod,
     );
     await _db.into(_db.examSets).insert(_examSetCompanion(row));
     return row;
@@ -123,6 +125,7 @@ class ExamSetRepository {
             roundingStep: Value(examSet.roundingStep),
             status: Value(examSet.status),
             questionCount: Value(examSet.questionCount),
+            examPeriod: Value(examSet.examPeriod),
             updatedAt: Value(_clock()),
           ),
         );
@@ -322,6 +325,7 @@ class ExamSetRepository {
           createdAt: now,
           questionCount: source.questionCount,
           updatedAt: now,
+          examPeriod: source.examPeriod,
         );
         await _db.into(_db.examSets).insert(_examSetCompanion(copy));
         final questions = _groupOptions(await _questionsQuery(id).get());
@@ -749,6 +753,7 @@ class ExamSetRepository {
         createdAt: e.createdAt,
         questionCount: Value(e.questionCount),
         updatedAt: e.updatedAt,
+        examPeriod: Value(e.examPeriod),
       );
 
   static QuestionsCompanion _questionCompanion(Question q) =>

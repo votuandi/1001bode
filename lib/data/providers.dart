@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/images/illustration_cropper.dart';
 import '../core/images/illustration_picker.dart';
+import '../domain/exam_header.dart';
 import '../domain/exam_set.dart';
 import '../domain/question.dart';
 import '../domain/variant.dart';
@@ -10,6 +11,7 @@ import 'question_images.dart';
 import 'repositories/dev_data_repository.dart';
 import 'repositories/exam_set_repository.dart';
 import 'repositories/question_bank_repository.dart';
+import 'repositories/settings_repository.dart';
 import 'repositories/submission_repository.dart';
 import 'repositories/tag_repository.dart';
 import 'repositories/variant_repository.dart';
@@ -59,6 +61,15 @@ final questionBankRepositoryProvider = Provider<QuestionBankRepository>(
 
 final tagRepositoryProvider = Provider<TagRepository>(
   (ref) => TagRepository(ref.watch(appDatabaseProvider)),
+);
+
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (ref) => SettingsRepository(ref.watch(appDatabaseProvider)),
+);
+
+/// School details printed on every exam (US-19); updates on save.
+final printHeaderProvider = StreamProvider<PrintHeader>(
+  (ref) => ref.watch(settingsRepositoryProvider).watchPrintHeader(),
 );
 
 final devDataRepositoryProvider = Provider<DevDataRepository>(

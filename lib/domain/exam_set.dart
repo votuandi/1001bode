@@ -17,6 +17,7 @@ class ExamSet {
     required this.createdAt,
     this.questionCount,
     required this.updatedAt,
+    this.examPeriod,
   });
 
   /// UUID.
@@ -39,6 +40,9 @@ class ExamSet {
   /// Last change to the set or to one of its questions.
   final DateTime updatedAt;
 
+  /// "Kỳ kiểm tra" printed in the header (US-19); null when not set.
+  final String? examPeriod;
+
   ExamSet copyWith({
     String? title,
     String? subject,
@@ -48,6 +52,7 @@ class ExamSet {
     double? roundingStep,
     ExamSetStatus? status,
     int? questionCount,
+    String? examPeriod,
   }) => ExamSet(
     id: id,
     shortId: shortId,
@@ -61,6 +66,7 @@ class ExamSet {
     createdAt: createdAt,
     questionCount: questionCount ?? this.questionCount,
     updatedAt: updatedAt,
+    examPeriod: examPeriod ?? this.examPeriod,
   );
 }
 
