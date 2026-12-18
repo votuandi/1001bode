@@ -6,6 +6,7 @@ import '../features/exam_set/exam_set_form_screen.dart';
 import '../features/exam_set/exam_set_placeholder_screen.dart';
 import '../features/exam_set/exam_sets_home_screen.dart';
 import '../features/grading/grading_home_screen.dart';
+import '../features/question_editor/question_editor_screen.dart';
 import '../features/pdf/sample_sheet_screen.dart';
 import '../features/scan/opencv_check_screen.dart';
 import '../features/scan/static_scan_screen.dart';
@@ -25,6 +26,10 @@ abstract final class AppRoutes {
 
   /// Questions of one exam set (US-13).
   static String examSetQuestions(String id) => '$examSets/$id';
+
+  /// Question editor of one exam set (S04, US-11), at 0-based [index].
+  static String questionEditor(String id, {int index = 0}) =>
+      '$examSets/$id/compose?q=$index';
 
   /// Edit form of one exam set (US-10).
   static String examSetEdit(String id) => '$examSets/$id/edit';
@@ -81,6 +86,17 @@ GoRouter createAppRouter() {
                     builder: (context, state) =>
                         const ExamSetPlaceholderScreen.questions(),
                     routes: [
+                      GoRoute(
+                        path: 'compose',
+                        builder: (context, state) => QuestionEditorScreen(
+                          examSetId: state.pathParameters['examSetId']!,
+                          initialIndex:
+                              int.tryParse(
+                                state.uri.queryParameters['q'] ?? '',
+                              ) ??
+                              0,
+                        ),
+                      ),
                       GoRoute(
                         path: 'edit',
                         builder: (context, state) => ExamSetFormScreen(

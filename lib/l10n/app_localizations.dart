@@ -1337,6 +1337,156 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Công nghệ'**
   String get subjectTechnology;
+
+  /// Tiêu đề màn soạn câu hỏi (S04): câu đang soạn trên tổng số câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {index}/{total}'**
+  String questionEditorTitle(int index, int total);
+
+  /// Chip trên thanh tiêu đề S04 khi câu đã được tự lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu'**
+  String get questionEditorSaved;
+
+  /// Chip trên thanh tiêu đề S04 khi đang chờ tự lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang lưu…'**
+  String get questionEditorSaving;
+
+  /// Chip trên thanh tiêu đề S04 khi tự lưu thất bại; chạm để lưu lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lưu được'**
+  String get questionEditorSaveFailed;
+
+  /// Nhãn ô nội dung câu hỏi (S04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung câu hỏi'**
+  String get questionEditorContentLabel;
+
+  /// Gợi ý trong ô nội dung câu hỏi (S04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập nội dung câu hỏi'**
+  String get questionEditorContentHint;
+
+  /// Nhãn nhóm 4 đáp án (S04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án'**
+  String get questionEditorAnswersLabel;
+
+  /// Hướng dẫn cạnh nhãn Đáp án (S04)
+  ///
+  /// In vi, this message translates to:
+  /// **'chạm vòng tròn để chọn đáp án đúng'**
+  String get questionEditorAnswersHelp;
+
+  /// Tên ô nhập một đáp án cho trình đọc màn hình (S04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án {letter}'**
+  String questionEditorOptionLabel(String letter);
+
+  /// Gợi ý trong ô nhập một đáp án (S04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập đáp án {letter}'**
+  String questionEditorOptionHint(String letter);
+
+  /// Nhãn nút tròn chọn đáp án đúng (S04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn {letter} là đáp án đúng'**
+  String questionEditorChooseCorrect(String letter);
+
+  /// Chip trên dòng đáp án đúng (S04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án đúng'**
+  String get questionEditorCorrectChip;
+
+  /// Cảnh báo hai đáp án giống hệt nhau (S04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án {letter} trùng với {other}'**
+  String questionEditorDuplicate(String letter, String other);
+
+  /// Nhắc khi câu chưa hoàn chỉnh vì chưa chọn đáp án đúng (S04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chọn đáp án đúng'**
+  String get questionEditorMissingCorrect;
+
+  /// Nhắc dưới ô còn trống của câu chưa hoàn chỉnh (S04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn thiếu'**
+  String get questionEditorMissingField;
+
+  /// Nút về câu trước (S04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu trước'**
+  String get questionEditorPrevious;
+
+  /// Nút sang câu tiếp (S04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu tiếp'**
+  String get questionEditorNext;
+
+  /// Nút ở câu cuối, về danh sách câu hỏi (S04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tất'**
+  String get questionEditorFinish;
+
+  /// Tên thanh tiến độ cho trình đọc màn hình (S04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiến độ soạn câu hỏi'**
+  String get questionEditorProgress;
+
+  /// Một chấm trên thanh tiến độ: câu đã hoàn chỉnh
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {index}, hoàn chỉnh'**
+  String questionEditorProgressDone(int index);
+
+  /// Một chấm trên thanh tiến độ: câu đã lưu nhưng thiếu thông tin
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {index}, chưa hoàn chỉnh'**
+  String questionEditorProgressIncomplete(int index);
+
+  /// Một chấm trên thanh tiến độ: câu đang mở
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {index}, đang soạn'**
+  String questionEditorProgressCurrent(int index);
+
+  /// Một chấm trên thanh tiến độ: câu chưa có
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {index}, chưa soạn'**
+  String questionEditorProgressEmpty(int index);
+
+  /// Nút mở danh sách câu hỏi trên thanh tiêu đề S04
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách câu hỏi'**
+  String get questionEditorQuestionList;
+
+  /// Thông báo khi mở màn soạn câu của bộ đề đã khoá
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề đã trộn nên không sửa được câu hỏi.'**
+  String get questionEditorLocked;
 }
 
 class _AppLocalizationsDelegate

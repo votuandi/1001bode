@@ -83,7 +83,7 @@ void main() {
     await _enter(tester, 'examSetQuestionCountField', '20');
     expect(find.text('0,5 điểm mỗi câu'), findsOneWidget); // AC2
     await _save(tester);
-    expect(find.text('Câu hỏi'), findsOneWidget);
+    expect(find.text('Câu 1/20'), findsOneWidget); // US-11 editor
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 

@@ -65,6 +65,10 @@ class ExamSetRepository {
     submissionTotal: row.read<int>('submission_total'),
   );
 
+  Future<ExamSet?> getExamSet(String id) => (_db.select(
+    _db.examSets,
+  )..where((t) => t.id.equals(id))).getSingleOrNull();
+
   Stream<ExamSet?> watchExamSet(String id) => (_db.select(
     _db.examSets,
   )..where((t) => t.id.equals(id))).watchSingleOrNull();
@@ -325,6 +329,10 @@ class ExamSetRepository {
   /// Questions of an exam set in [Question.position] order, with options A–D.
   Stream<List<QuestionWithOptions>> watchQuestions(String examSetId) =>
       _questionsQuery(examSetId).watch().map(_groupOptions);
+
+  /// Questions of an exam set as they are now; see [watchQuestions].
+  Future<List<QuestionWithOptions>> getQuestions(String examSetId) =>
+      _questionsQuery(examSetId).get().then(_groupOptions);
 
   JoinedSelectStatement<HasResultSet, dynamic> _questionsQuery(
     String examSetId,

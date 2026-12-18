@@ -578,7 +578,7 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
         );
         if (!mounted) return;
         setState(() => _leaving = true);
-        context.pushReplacement(AppRoutes.examSetQuestions(created.id));
+        context.pushReplacement(AppRoutes.questionEditor(created.id));
       } else {
         final before = original.examSet;
         await repo.saveExamSetInfo(

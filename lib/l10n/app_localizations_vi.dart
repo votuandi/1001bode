@@ -746,4 +746,98 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get subjectTechnology => 'Công nghệ';
+
+  @override
+  String questionEditorTitle(int index, int total) {
+    return 'Câu $index/$total';
+  }
+
+  @override
+  String get questionEditorSaved => 'Đã lưu';
+
+  @override
+  String get questionEditorSaving => 'Đang lưu…';
+
+  @override
+  String get questionEditorSaveFailed => 'Chưa lưu được';
+
+  @override
+  String get questionEditorContentLabel => 'Nội dung câu hỏi';
+
+  @override
+  String get questionEditorContentHint => 'Nhập nội dung câu hỏi';
+
+  @override
+  String get questionEditorAnswersLabel => 'Đáp án';
+
+  @override
+  String get questionEditorAnswersHelp => 'chạm vòng tròn để chọn đáp án đúng';
+
+  @override
+  String questionEditorOptionLabel(String letter) {
+    return 'Đáp án $letter';
+  }
+
+  @override
+  String questionEditorOptionHint(String letter) {
+    return 'Nhập đáp án $letter';
+  }
+
+  @override
+  String questionEditorChooseCorrect(String letter) {
+    return 'Chọn $letter là đáp án đúng';
+  }
+
+  @override
+  String get questionEditorCorrectChip => 'Đáp án đúng';
+
+  @override
+  String questionEditorDuplicate(String letter, String other) {
+    return 'Đáp án $letter trùng với $other';
+  }
+
+  @override
+  String get questionEditorMissingCorrect => 'Chưa chọn đáp án đúng';
+
+  @override
+  String get questionEditorMissingField => 'Còn thiếu';
+
+  @override
+  String get questionEditorPrevious => 'Câu trước';
+
+  @override
+  String get questionEditorNext => 'Câu tiếp';
+
+  @override
+  String get questionEditorFinish => 'Hoàn tất';
+
+  @override
+  String get questionEditorProgress => 'Tiến độ soạn câu hỏi';
+
+  @override
+  String questionEditorProgressDone(int index) {
+    return 'Câu $index, hoàn chỉnh';
+  }
+
+  @override
+  String questionEditorProgressIncomplete(int index) {
+    return 'Câu $index, chưa hoàn chỉnh';
+  }
+
+  @override
+  String questionEditorProgressCurrent(int index) {
+    return 'Câu $index, đang soạn';
+  }
+
+  @override
+  String questionEditorProgressEmpty(int index) {
+    return 'Câu $index, chưa soạn';
+  }
+
+  @override
+  String get questionEditorQuestionList => 'Danh sách câu hỏi';
+
+  @override
+  String get questionEditorLocked =>
+      'Bộ đề đã trộn nên không sửa được câu hỏi.';
 }

@@ -1,0 +1,137 @@
+import 'package:bode1001/domain/question.dart';
+import 'package:bode1001/domain/question_draft.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+QuestionWithOptions _stored({
+  String content = 'Câu hỏi',
+  List<String> options = const ['1', '2', '3', '4'],
+  Set<int> correct = const {0},
+}) {
+  const id = 'q';
+  return QuestionWithOptions(
+    const Question(
+      id: id,
+      examSetId: 'e',
+      position: 0,
+      type: QuestionType.mcq4,
+      content: '',
+      lockOptionOrder: false,
+    ).copyWith(content: content),
+    [
+      for (final (i, text) in options.indexed)
+        AnswerOption(
+          id: 'o$i',
+          questionId: id,
+          originalIndex: i,
+          content: text,
+          isCorrect: correct.contains(i),
+        ),
+    ],
+  );
+}
+
+void main() {
+  group('US-11-AC1: exactly one correct answer', () {
+    test('choosing another answer clears the previous one', () {
+      final draft = const QuestionDraft().withCorrect(2).withCorrect(1);
+      expect(draft.correctIndex, 1);
+      final saved = draft.toOptionDrafts();
+      expect(saved.where((o) => o.isCorrect), hasLength(1));
+      expect(saved[1].isCorrect, isTrue);
+    });
+
+    test('a stored question with two correct answers is not complete', () {
+      expect(isQuestionComplete(_stored(correct: {0, 2})), isFalse);
+    });
+
+    test('always saves four options A–D', () {
+      expect(const QuestionDraft().toOptionDrafts(), hasLength(4));
+    });
+  });
+
+  group('US-11-AC3: complete = content + 4 answers + 1 correct', () {
+    const full = QuestionDraft(
+      content: 'Nội dung',
+      options: ['a', 'b', 'c', 'd'],
+      correctIndex: 3,
+    );
+
+    test('everything filled in is complete', () {
+      expect(full.isComplete, isTrue);
+      expect(full.missingOptions, isEmpty);
+      expect(isQuestionComplete(_stored()), isTrue);
+    });
+
+    test('missing content', () {
+      final draft = full.withContent('   \n ');
+      expect(draft.isComplete, isFalse);
+      expect(draft.missingContent, isTrue);
+      expect(isQuestionComplete(_stored(content: ' ')), isFalse);
+    });
+
+    test('a blank answer', () {
+      final draft = full.withOption(1, ' ');
+      expect(draft.isComplete, isFalse);
+      expect(draft.missingOptions, {1});
+      expect(
+        isQuestionComplete(_stored(options: ['1', '', '3', '4'])),
+        isFalse,
+      );
+    });
+
+    test('fewer than four stored answers', () {
+      expect(isQuestionComplete(_stored(options: ['1', '2', '3'])), isFalse);
+    });
+
+    test('no correct answer', () {
+      const draft = QuestionDraft(
+        content: 'Nội dung',
+        options: ['a', 'b', 'c', 'd'],
+      );
+      expect(draft.isComplete, isFalse);
+      expect(draft.missingCorrect, isTrue);
+      expect(isQuestionComplete(_stored(correct: {})), isFalse);
+    });
+
+    test('only content (journey step 5) is saved but incomplete', () {
+      final draft = const QuestionDraft().withContent('Chỉ có nội dung');
+      expect(draft.isBlank, isFalse);
+      expect(draft.isComplete, isFalse);
+      expect(draft.missingOptions, {0, 1, 2, 3});
+    });
+  });
+
+  group('duplicate answers (journey step 7)', () {
+    test('points to the first earlier identical answer', () {
+      const draft = QuestionDraft(options: ['x + 1', ' x  +  1 ', 'y', 'y']);
+      expect(draft.duplicateOf(0), isNull);
+      expect(draft.duplicateOf(1), 0);
+      expect(draft.duplicateOf(2), isNull);
+      expect(draft.duplicateOf(3), 2);
+    });
+
+    test('blank answers are not duplicates', () {
+      const draft = QuestionDraft(options: ['', '', 'a', 'b']);
+      expect(draft.duplicateOf(1), isNull);
+    });
+  });
+
+  group('US-11-AC4: line breaks', () {
+    test('are kept in content and answers', () {
+      final draft = const QuestionDraft()
+          .withContent('Dòng 1\nDòng 2')
+          .withOption(0, 'a\nb');
+      expect(draft.content, 'Dòng 1\nDòng 2');
+      expect(draft.toOptionDrafts().first.content, 'a\nb');
+    });
+
+    test('round trip through a stored question', () {
+      final draft = QuestionDraft.fromQuestion(
+        _stored(content: 'A\nB', options: ['1\n2', '3', '4', '5']),
+      );
+      expect(draft.content, 'A\nB');
+      expect(draft.options.first, '1\n2');
+      expect(draft.correctIndex, 0);
+    });
+  });
+}
