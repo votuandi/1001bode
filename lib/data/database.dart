@@ -42,6 +42,9 @@ class ExamSets extends Table {
   /// v3 (US-09): last change to the set or its questions; the list sorts by it.
   DateTimeColumn get updatedAt => dateTime()();
 
+  /// v5 (US-19): "Kỳ kiểm tra" printed in the header, e.g. "Kiểm tra 15 phút".
+  TextColumn get examPeriod => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -256,6 +259,23 @@ class ExamSetTags extends Table {
 }
 
 /// JSON array of ints, e.g. an answer key `[2,1,1,0,3]`.
+/// v5 (US-19): school details printed on every exam (Cài đặt › Thông tin in
+/// trên đề). A single row with id 1; blank fields are stored as null.
+@DataClassName('PrintHeaderRow')
+class PrintHeaders extends Table {
+  @override
+  String get tableName => 'print_header';
+
+  IntColumn get id => integer()();
+  TextColumn get department => text().nullable()();
+  TextColumn get school => text().nullable()();
+  TextColumn get groupName => text().nullable()();
+  TextColumn get schoolYear => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 class IntListConverter extends TypeConverter<List<int>, String> {
   const IntListConverter();
 
@@ -308,6 +328,7 @@ class DoubleMatrixConverter extends TypeConverter<List<List<double>>, String> {
     Tags,
     BankQuestionTags,
     ExamSetTags,
+    PrintHeaders,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -317,7 +338,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -358,7 +379,13 @@ class AppDatabase extends _$AppDatabase {
         await m.alterTable(
           TableMigration(
             examSets,
-            newColumns: [examSets.questionCount, examSets.updatedAt],
+            // The rebuild uses today's table, so it also brings the v5
+            // exam_period column (empty); the v5 step then skips it.
+            newColumns: [
+              examSets.questionCount,
+              examSets.updatedAt,
+              examSets.examPeriod,
+            ],
             columnTransformer: {examSets.updatedAt: examSets.createdAt},
           ),
         );
@@ -368,6 +395,12 @@ class AppDatabase extends _$AppDatabase {
         // US-14: shuffle options of a question; both start off.
         await m.addColumn(questions, questions.keepPosition);
         await m.addColumn(questions, questions.optionLockHintDone);
+      }
+      if (from < 5) {
+        // US-19: header details; the exam period starts empty. Databases
+        // older than v3 already got the column from the rebuild above.
+        if (from >= 3) await m.addColumn(examSets, examSets.examPeriod);
+        await m.createTable(printHeaders);
       }
     },
     beforeOpen: (details) async {

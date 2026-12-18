@@ -247,10 +247,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chấm phiếu trả lời bằng camera sẽ có ở bản cập nhật tới.';
 
   @override
-  String get settingsComingSoonMessage =>
-      'Các tuỳ chọn cài đặt sẽ có ở bản cập nhật tới.';
-
-  @override
   String get actionCancel => 'Huỷ';
 
   @override
@@ -1470,4 +1466,100 @@ class AppLocalizationsVi extends AppLocalizations {
   String variantPreviewMismatchMessage(int code) {
     return 'Dữ liệu đã lưu của mã $code không khớp câu hỏi hiện có. Hãy trộn lại bộ đề.';
   }
+
+  @override
+  String get settingsSectionPrinting => 'IN ẤN VÀ PHÂN LOẠI';
+
+  @override
+  String get printHeaderTitle => 'Thông tin in trên đề';
+
+  @override
+  String get printHeaderPreviewLabel => 'Xem trước phần đầu đề';
+
+  @override
+  String get printHeaderFieldDepartment => 'Sở / Phòng GD&ĐT';
+
+  @override
+  String get printHeaderFieldDepartmentHint => 'Ví dụ: Sở GD&ĐT [Tỉnh]';
+
+  @override
+  String get printHeaderFieldSchool => 'Tên trường';
+
+  @override
+  String get printHeaderFieldSchoolHint => 'Ví dụ: Trường THPT [Tên trường]';
+
+  @override
+  String get printHeaderFieldGroup => 'Tổ chuyên môn';
+
+  @override
+  String get printHeaderFieldGroupHint => 'Ví dụ: Tổ Toán – Tin';
+
+  @override
+  String get printHeaderFieldSchoolYear => 'Năm học';
+
+  @override
+  String get printHeaderFieldSchoolYearHint => 'Ví dụ: 2026–2027';
+
+  @override
+  String get printHeaderNote =>
+      'Ô để trống sẽ không in lên đề. Kỳ kiểm tra, môn và lớp lấy từ từng bộ đề.';
+
+  @override
+  String get printHeaderSaved => 'Đã lưu';
+
+  @override
+  String get printHeaderSaveFailed =>
+      'Không lưu được thông tin in trên đề. Hãy thử lại.';
+
+  @override
+  String get printHeaderLoadFailed => 'Không mở được thông tin in trên đề';
+
+  @override
+  String get printHeaderLoadFailedMessage =>
+      'Hãy quay lại rồi mở lại màn hình này.';
+
+  @override
+  String get printHeaderSampleExamPeriod => 'Kiểm tra 15 phút';
+
+  @override
+  String get printHeaderSampleSubject => 'Toán';
+
+  @override
+  String examHeaderSubjectGrade(String subject, int grade) {
+    return 'Môn: $subject – Lớp $grade';
+  }
+
+  @override
+  String examHeaderSubject(String subject) {
+    return 'Môn: $subject';
+  }
+
+  @override
+  String examHeaderGrade(int grade) {
+    return 'Lớp $grade';
+  }
+
+  @override
+  String examHeaderSchoolYear(String year) {
+    return 'Năm học $year';
+  }
+
+  @override
+  String examHeaderDuration(String minutes) {
+    return 'Thời gian: $minutes phút';
+  }
+
+  @override
+  String get examHeaderStudent => 'Họ tên: ……………………… SBD: ………';
+
+  @override
+  String examHeaderVariantCode(int code) {
+    return 'Mã đề $code';
+  }
+
+  @override
+  String get examSetFieldExamPeriod => 'Kỳ kiểm tra';
+
+  @override
+  String get examSetFieldExamPeriodHint => 'Ví dụ: Kiểm tra giữa kỳ I';
 }

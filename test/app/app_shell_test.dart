@@ -28,40 +28,42 @@ void main() {
   setUpAll(loadAppFonts);
 
   group('US-07-AC1 three tabs keep their state', () {
-    testWidgets('opens on Bộ đề; Chấm bài and Cài đặt show placeholders', (
-      tester,
-    ) async {
-      setPhone(tester);
-      await _pumpApp(tester);
+    testWidgets(
+      'opens on Bộ đề; Chấm bài shows a placeholder, Cài đặt its list',
+      (tester) async {
+        setPhone(tester);
+        await _pumpApp(tester);
 
-      final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-      expect(bar.destinations, hasLength(3));
-      expect(bar.selectedIndex, 0);
-      expect(find.text('Chưa có bộ đề nào'), findsOneWidget);
+        final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+        expect(bar.destinations, hasLength(3));
+        expect(bar.selectedIndex, 0);
+        expect(find.text('Chưa có bộ đề nào'), findsOneWidget);
 
-      await tester.tap(_tab('Chấm bài'));
-      await settle(tester);
-      expect(
-        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        1,
-      );
-      expect(find.text('Sắp có'), findsOneWidget);
-      expect(
-        find.text('Chấm phiếu trả lời bằng camera sẽ có ở bản cập nhật tới.'),
-        findsOneWidget,
-      );
+        await tester.tap(_tab('Chấm bài'));
+        await settle(tester);
+        expect(
+          tester
+              .widget<NavigationBar>(find.byType(NavigationBar))
+              .selectedIndex,
+          1,
+        );
+        expect(find.text('Sắp có'), findsOneWidget);
+        expect(
+          find.text('Chấm phiếu trả lời bằng camera sẽ có ở bản cập nhật tới.'),
+          findsOneWidget,
+        );
 
-      await tester.tap(_tab('Cài đặt'));
-      await settle(tester);
-      expect(
-        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        2,
-      );
-      expect(
-        find.text('Các tuỳ chọn cài đặt sẽ có ở bản cập nhật tới.'),
-        findsOneWidget,
-      );
-    });
+        await tester.tap(_tab('Cài đặt'));
+        await settle(tester);
+        expect(
+          tester
+              .widget<NavigationBar>(find.byType(NavigationBar))
+              .selectedIndex,
+          2,
+        );
+        expect(find.text('Thông tin in trên đề'), findsOneWidget);
+      },
+    );
 
     testWidgets('a tab keeps its sub-screen and widget state across switches', (
       tester,

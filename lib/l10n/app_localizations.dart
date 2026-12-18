@@ -487,12 +487,6 @@ abstract class AppLocalizations {
   /// **'Chấm phiếu trả lời bằng camera sẽ có ở bản cập nhật tới.'**
   String get gradingComingSoonMessage;
 
-  /// Mô tả màn hình tạm tab Cài đặt
-  ///
-  /// In vi, this message translates to:
-  /// **'Các tuỳ chọn cài đặt sẽ có ở bản cập nhật tới.'**
-  String get settingsComingSoonMessage;
-
   /// Nút huỷ trong hộp thoại
   ///
   /// In vi, this message translates to:
@@ -2477,6 +2471,168 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Dữ liệu đã lưu của mã {code} không khớp câu hỏi hiện có. Hãy trộn lại bộ đề.'**
   String variantPreviewMismatchMessage(int code);
+
+  /// Tiêu đề nhóm trong tab Cài đặt (T01)
+  ///
+  /// In vi, this message translates to:
+  /// **'IN ẤN VÀ PHÂN LOẠI'**
+  String get settingsSectionPrinting;
+
+  /// Mục trong Cài đặt và tiêu đề màn hình T02 (US-19)
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin in trên đề'**
+  String get printHeaderTitle;
+
+  /// Nhãn khung xem trước đầu đề (T02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trước phần đầu đề'**
+  String get printHeaderPreviewLabel;
+
+  /// Nhãn ô Sở/Phòng (T02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Sở / Phòng GD&ĐT'**
+  String get printHeaderFieldDepartment;
+
+  /// Gợi ý ô Sở/Phòng (T02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Sở GD&ĐT [Tỉnh]'**
+  String get printHeaderFieldDepartmentHint;
+
+  /// Nhãn ô tên trường (T02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên trường'**
+  String get printHeaderFieldSchool;
+
+  /// Gợi ý ô tên trường (T02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Trường THPT [Tên trường]'**
+  String get printHeaderFieldSchoolHint;
+
+  /// Nhãn ô tổ chuyên môn (T02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổ chuyên môn'**
+  String get printHeaderFieldGroup;
+
+  /// Gợi ý ô tổ chuyên môn (T02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Tổ Toán – Tin'**
+  String get printHeaderFieldGroupHint;
+
+  /// Nhãn ô năm học (T02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Năm học'**
+  String get printHeaderFieldSchoolYear;
+
+  /// Gợi ý ô năm học (T02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: 2026–2027'**
+  String get printHeaderFieldSchoolYearHint;
+
+  /// Ghi chú dưới form T02
+  ///
+  /// In vi, this message translates to:
+  /// **'Ô để trống sẽ không in lên đề. Kỳ kiểm tra, môn và lớp lấy từ từng bộ đề.'**
+  String get printHeaderNote;
+
+  /// Snackbar sau khi lưu thông tin in trên đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu'**
+  String get printHeaderSaved;
+
+  /// Snackbar khi lưu thất bại (T02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Không lưu được thông tin in trên đề. Hãy thử lại.'**
+  String get printHeaderSaveFailed;
+
+  /// Tiêu đề lỗi khi đọc cài đặt (T02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được thông tin in trên đề'**
+  String get printHeaderLoadFailed;
+
+  /// Mô tả lỗi khi đọc cài đặt (T02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy quay lại rồi mở lại màn hình này.'**
+  String get printHeaderLoadFailedMessage;
+
+  /// Kỳ kiểm tra mẫu trong khung xem trước (T02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra 15 phút'**
+  String get printHeaderSampleExamPeriod;
+
+  /// Môn mẫu trong khung xem trước (T02)
+  ///
+  /// In vi, this message translates to:
+  /// **'Toán'**
+  String get printHeaderSampleSubject;
+
+  /// Dòng môn và lớp trên đầu đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Môn: {subject} – Lớp {grade}'**
+  String examHeaderSubjectGrade(String subject, int grade);
+
+  /// Dòng môn trên đầu đề khi bộ đề chưa có lớp
+  ///
+  /// In vi, this message translates to:
+  /// **'Môn: {subject}'**
+  String examHeaderSubject(String subject);
+
+  /// Dòng lớp trên đầu đề khi không có môn
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp {grade}'**
+  String examHeaderGrade(int grade);
+
+  /// Dòng năm học trên đầu đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Năm học {year}'**
+  String examHeaderSchoolYear(String year);
+
+  /// Dòng thời gian làm bài trên đầu đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian: {minutes} phút'**
+  String examHeaderDuration(String minutes);
+
+  /// Dòng điền họ tên và số báo danh dưới đầu đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Họ tên: ……………………… SBD: ………'**
+  String get examHeaderStudent;
+
+  /// Ô mã đề ở đầu đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề {code}'**
+  String examHeaderVariantCode(int code);
+
+  /// Nhãn ô kỳ kiểm tra trong form bộ đề (S03, US-19)
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ kiểm tra'**
+  String get examSetFieldExamPeriod;
+
+  /// Gợi ý ô kỳ kiểm tra (S03)
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Kiểm tra giữa kỳ I'**
+  String get examSetFieldExamPeriodHint;
 }
 
 class _AppLocalizationsDelegate

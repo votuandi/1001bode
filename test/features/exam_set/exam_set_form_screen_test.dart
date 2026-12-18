@@ -192,6 +192,7 @@ void main() {
 
     await _enter(tester, 'examSetTitleField', 'Kiểm tra 15 phút – Chương 1');
     await _pickSubject(tester, 'Toán');
+    await _enter(tester, 'examSetExamPeriodField', ' Kiểm tra 15 phút ');
     await _enter(tester, 'examSetDurationField', '15');
     await _enter(tester, 'examSetQuestionCountField', '20');
     await _save(tester);
@@ -202,6 +203,7 @@ void main() {
     expect(saved.title, 'Kiểm tra 15 phút – Chương 1');
     expect(saved.subject, 'Toán');
     expect(saved.durationMin, 15);
+    expect(saved.examPeriod, 'Kiểm tra 15 phút');
     expect(saved.questionCount, 20);
     expect(saved.maxScore, 10);
     expect(saved.roundingStep, 0.25);
@@ -288,6 +290,42 @@ void main() {
     expect(find.text('Bộ đề'), findsWidgets);
     expect(find.text('Đề chương 2'), findsOneWidget);
     expect(find.text('Đề nháp'), findsNothing);
+  });
+
+  testWidgets('US-19 "Kỳ kiểm tra" is saved, prefilled, and cleared to empty', (
+    tester,
+  ) async {
+    setPhone(tester);
+    final h = _Harness();
+    final draft = await h.draft(planned: 5, written: 2);
+    await h.pump(tester);
+
+    await _openEdit(tester, 'Đề nháp');
+    expect(find.text('Kỳ kiểm tra'), findsOneWidget);
+    expect(find.text('Ví dụ: Kiểm tra giữa kỳ I'), findsOneWidget);
+    await _enter(tester, 'examSetExamPeriodField', 'Kiểm tra giữa kỳ I');
+    await _save(tester);
+    expect(
+      (await runDb(tester, () => h.set(draft.id))).examPeriod,
+      'Kiểm tra giữa kỳ I',
+    );
+    // The "Đã lưu" snackbar would sit over the save button of the next form.
+    tester
+        .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+        .removeCurrentSnackBar();
+    await settle(tester);
+
+    await _openEdit(tester, 'Đề nháp');
+    expect(
+      tester
+          .widget<TextField>(_field('examSetExamPeriodField'))
+          .controller!
+          .text,
+      'Kiểm tra giữa kỳ I',
+    );
+    await _enter(tester, 'examSetExamPeriodField', '   ');
+    await _save(tester);
+    expect((await runDb(tester, () => h.set(draft.id))).examPeriod, isNull);
   });
 
   testWidgets('US-10-AC3 lowering the count below written questions asks to '

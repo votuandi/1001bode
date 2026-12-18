@@ -35,6 +35,7 @@ typedef _Values = ({
   String title,
   String? subject,
   int? grade,
+  String examPeriod,
   String duration,
   String questionCount,
   String maxScore,
@@ -43,6 +44,7 @@ typedef _Values = ({
 
 class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
   final _title = TextEditingController();
+  final _examPeriod = TextEditingController();
   final _duration = TextEditingController();
   final _questionCount = TextEditingController();
   final _maxScore = TextEditingController(text: '10');
@@ -93,6 +95,7 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
       _title.text = set.title;
       _subject = set.subject;
       _grade = set.grade;
+      _examPeriod.text = set.examPeriod ?? '';
       _duration.text = set.durationMin?.toString() ?? '';
       _questionCount.text = set.questionCount?.toString() ?? '';
       _maxScore.text = formatScore(set.maxScore);
@@ -114,6 +117,7 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
   @override
   void dispose() {
     _title.dispose();
+    _examPeriod.dispose();
     _duration.dispose();
     _questionCount.dispose();
     _maxScore.dispose();
@@ -124,6 +128,7 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
     title: _title.text.trim(),
     subject: _subject,
     grade: _grade,
+    examPeriod: _examPeriod.text.trim(),
     duration: _duration.text.trim(),
     questionCount: _questionCount.text.trim(),
     maxScore: _maxScore.text.trim(),
@@ -238,6 +243,15 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
         SizedBox(height: spacing.md),
         _Pair(
           first: LabeledTextField(
+            key: const Key('examSetExamPeriodField'),
+            label: l10n.examSetFieldExamPeriod,
+            controller: _examPeriod,
+            hintText: l10n.examSetFieldExamPeriodHint,
+            maxLines: null,
+            textInputAction: TextInputAction.next,
+            onChanged: (_) => setState(() {}),
+          ),
+          second: LabeledTextField(
             key: const Key('examSetDurationField'),
             label: l10n.examSetFieldDuration,
             controller: _duration,
@@ -246,7 +260,6 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
             errorText: _durationError(l10n),
             onChanged: (_) => setState(() {}),
           ),
-          second: const SizedBox.shrink(),
         ),
         SizedBox(height: spacing.md),
         _Pair(
@@ -513,6 +526,7 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
     final maxScore = parseDecimal(_maxScore.text)!;
     final duration = parseWhole(_duration.text);
     final title = _title.text.trim();
+    final examPeriod = _examPeriod.text.trim();
     final repo = ref.read(examSetRepositoryProvider);
     final original = _original;
 
@@ -575,6 +589,7 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
           maxScore: maxScore,
           roundingStep: _rounding.step,
           questionCount: questionCount,
+          examPeriod: examPeriod.isEmpty ? null : examPeriod,
         );
         if (!mounted) return;
         setState(() => _leaving = true);
@@ -596,6 +611,7 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
             createdAt: before.createdAt,
             questionCount: _locked ? before.questionCount : questionCount,
             updatedAt: before.updatedAt,
+            examPeriod: examPeriod.isEmpty ? null : examPeriod,
           ),
           trimQuestions: trim,
           rescore: rescore,
