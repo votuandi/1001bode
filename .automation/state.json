@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 315,
-  "active": null,
+  "generation": 316,
+  "active": {
+    "run_id": "75034cd0-f572-4b55-828b-f3b12245b06d",
+    "task": {
+      "id": "us-16-d61053dedb",
+      "title": "[US-16](stories/US-16.md) Thư viện trộn đề và unit test (6 giờ, Must)",
+      "section": "M3 · Trộn đề (tuần 4, 17 giờ)",
+      "release": "MVP",
+      "line": 56,
+      "done": false
+    },
+    "base_sha": "0e29085e622062d46417e3668f71a725a98f0ae9",
+    "branch": "agent/us-16-d61053dedb",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "fc705b42-847c-4874-ae6a-5145e1e4303e",
+      "expires_at": 1797589142.8299422
+    },
+    "updated_at": 1797587342.8299422
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
