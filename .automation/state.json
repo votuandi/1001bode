@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 576,
-  "active": null,
+  "generation": 577,
+  "active": {
+    "run_id": "ef1f6a6f-a5eb-4a2e-b646-ad898d8074f1",
+    "task": {
+      "id": "us-33-37d6ec48b1",
+      "title": "[US-33](stories/US-33.md) Onboarding và bộ đề mẫu (3 giờ, Should)",
+      "section": "M6 · Hiệu chỉnh độ chính xác (tuần 8, 17 giờ)",
+      "release": "MVP",
+      "line": 104,
+      "done": false
+    },
+    "base_sha": "af37a0448b27069b04dc50e62481abda6bd9a23b",
+    "branch": "agent/us-33-37d6ec48b1",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "8ee218cf-5de2-4df5-8c1e-37204196f134",
+      "expires_at": 1797676162.5490296
+    },
+    "updated_at": 1797674362.5490296
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
