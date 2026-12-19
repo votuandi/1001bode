@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 613,
+  "generation": 614,
   "active": {
     "run_id": "2913adb0-3f83-40af-9016-124f774ad886",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "dc49d8bb364d9469485726f67d0368f0e6476fea",
     "branch": "agent/us-35-f6f2cc2c3f",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 45,
     "head_sha": "246380710dbdc73f7a78ea3108aa097a5684b5dd",
     "evidence_version": 2,
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "fe890e0c-9a1b-402c-bf7e-8f48b54d8060",
-      "expires_at": 1797686068.4608407
+      "expires_at": 1797686127.1207664
     },
-    "updated_at": 1797684268.46084,
+    "updated_at": 1797684327.1207654,
     "unresolved_failures": [],
     "next_action": "Chủ dự án chốt 2026-12-19: Sentry; DSN qua --dart-define SENTRY_DSN (CI secret), DSN rỗng thì tắt; công tắc trong Cài đặt, bật mặc định. Worker làm AC1-AC3.",
     "plan": {
@@ -429,6 +429,12 @@
           "build_kind": "development"
         }
       ]
+    },
+    "review": {
+      "head_sha": "246380710dbdc73f7a78ea3108aa097a5684b5dd",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
     }
   },
   "history": [
