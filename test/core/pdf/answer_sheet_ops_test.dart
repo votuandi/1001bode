@@ -45,7 +45,7 @@ void main() {
             StrokeRectOp(:final rect) => rect,
             UnderlineOp(:final rect) => rect,
             QrOp(:final rect) => rect,
-            FillRectsOp() || StrokeCircleOp() => null,
+            FillRectsOp() || StrokeCircleOp() || FillCircleOp() => null,
           };
           if (rect != null) {
             expect(allowed, contains(rect), reason: '$op ngoài layout');
@@ -191,6 +191,97 @@ void main() {
         expect(zone.top, greaterThanOrEqualTo(0));
         expect(zone.right, lessThanOrEqualTo(layout.pageWidth));
       }
+    });
+  });
+
+  group('US-33: phiếu mẫu tô sẵn', () {
+    List<SheetOp> filled({String? studentId = '123456'}) => answerSheetOps(
+      layout: layoutFor(questionCount: 10),
+      payload: SheetQrPayload(
+        shortId: 'ABC123',
+        variantCode: '102',
+        questionCount: 10,
+      ),
+      texts: viTexts(),
+      fill: SheetFill(
+        choices: const [0, 1, 2, 3, null, 0, 1, 2, 3, 0],
+        studentId: studentId,
+      ),
+    );
+
+    test('tô đúng ô của layout: câu, SBD và mã đề', () {
+      final layout = layoutFor(questionCount: 10);
+      final fills = {
+        for (final op in filled().whereType<FillCircleOp>()) op.name: op,
+      };
+      final expected = <String>{
+        for (final (q, c) in [
+          (1, 'A'),
+          (2, 'B'),
+          (3, 'C'),
+          (4, 'D'),
+          (6, 'A'),
+          (7, 'B'),
+          (8, 'C'),
+          (9, 'D'),
+          (10, 'A'),
+        ])
+          'answer.q$q.$c.fill',
+        for (final (c, d) in '123456'.split('').indexed)
+          '${layout.studentIdGrid.name}.c$c.d$d.fill',
+        for (final (c, d) in '102'.split('').indexed)
+          '${layout.variantCodeGrid.name}.c$c.d$d.fill',
+      };
+      expect(fills.keys.toSet(), expected);
+      for (final b in layout.allBubbles) {
+        final op = fills['${b.name}.fill'];
+        if (op == null) continue;
+        expect(op.center, b.center);
+        expect(op.radius, b.radius);
+      }
+    });
+
+    test('ô đã tô không in chữ A–D, ô trống vẫn in', () {
+      final names = {for (final op in filled().whereType<TextOp>()) op.name};
+      expect(names, isNot(contains('answer.q1.A.letter')));
+      expect(names, contains('answer.q1.B.letter'));
+      expect(names, contains('answer.q5.A.letter'));
+    });
+
+    test('không có fill thì phiếu trống như cũ', () {
+      expect(_ops(10).whereType<FillCircleOp>(), isEmpty);
+    });
+
+    test('SBD sai số cột hoặc quá nhiều câu bị từ chối', () {
+      expect(() => filled(studentId: '12'), throwsArgumentError);
+      expect(
+        () => answerSheetOps(
+          layout: layoutFor(questionCount: 2),
+          payload: SheetQrPayload(
+            shortId: 'ABC123',
+            variantCode: '101',
+            questionCount: 2,
+          ),
+          texts: viTexts(),
+          fill: const SheetFill(choices: [0, 1, 2]),
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('PDF phiếu mẫu dựng được', () async {
+      final bytes = await buildAnswerSheetPdf(
+        layout: layoutFor(questionCount: 10),
+        payload: SheetQrPayload(
+          shortId: 'ABC123',
+          variantCode: '101',
+          questionCount: 10,
+        ),
+        texts: viTexts(),
+        fonts: await AnswerSheetFonts.load(),
+        fill: const SheetFill(choices: [0, 1, 2, 3, 0, 1, 2, 3, 0, 1]),
+      );
+      expect(bytes.length, greaterThan(1000));
     });
   });
 }

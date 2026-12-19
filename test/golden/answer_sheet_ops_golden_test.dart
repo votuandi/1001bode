@@ -28,6 +28,11 @@ Object _op(SheetOp op) => switch (op) {
     'center': center.toJson(),
     'radius': radius,
   },
+  FillCircleOp(:final name, :final center, :final radius) => {
+    'filledCircle': name,
+    'center': center.toJson(),
+    'radius': radius,
+  },
   UnderlineOp(:final name, :final rect) => {
     'underline': name,
     'rect': _rect(rect),

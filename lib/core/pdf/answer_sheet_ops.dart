@@ -22,6 +22,17 @@ class AnswerSheetTexts {
   final String instructions;
 }
 
+/// Ô tô sẵn của phiếu mẫu (US-33): như học sinh đã tô bằng bút chì.
+class SheetFill {
+  const SheetFill({required this.choices, this.studentId});
+
+  /// Lựa chọn (0 = A … 3 = D) của câu 1, 2…; null là bỏ trống.
+  final List<int?> choices;
+
+  /// Số báo danh, đúng số cột của lưới SBD; null là không tô.
+  final String? studentId;
+}
+
 enum SheetTextAlign { left, center }
 
 enum SheetTextWeight { regular, bold }
@@ -48,6 +59,14 @@ final class StrokeRectOp extends SheetOp {
 
 final class StrokeCircleOp extends SheetOp {
   const StrokeCircleOp(this.name, this.center, this.radius);
+  final String name;
+  final MmPoint center;
+  final double radius;
+}
+
+/// Ô tròn đã tô kín (phiếu mẫu).
+final class FillCircleOp extends SheetOp {
+  const FillCircleOp(this.name, this.center, this.radius);
   final String name;
   final MmPoint center;
   final double radius;
@@ -97,10 +116,14 @@ final class QrOp extends SheetOp {
 ///
 /// Mọi toạ độ lấy từ [layout]; tệp này không chứa số đo (test kiểm chỉ có
 /// 0, 1, 2). Ném [ArgumentError] khi QR không khớp layout.
+///
+/// [fill] tô sẵn các ô của phiếu mẫu (US-33): câu trả lời, SBD và mã đề của
+/// [payload]; ô đã tô không in chữ A–D bên trong.
 List<SheetOp> answerSheetOps({
   required SheetLayout layout,
   required SheetQrPayload payload,
   required AnswerSheetTexts texts,
+  SheetFill? fill,
 }) {
   if (payload.version != layout.version) {
     throw ArgumentError.value(payload.version, 'payload.version');
@@ -108,6 +131,31 @@ List<SheetOp> answerSheetOps({
   if (payload.questionCount != layout.questionCount) {
     throw ArgumentError.value(payload.questionCount, 'payload.questionCount');
   }
+
+  if (fill != null) {
+    if (fill.choices.length > layout.questionCount) {
+      throw ArgumentError.value(fill.choices.length, 'fill.choices');
+    }
+    final id = fill.studentId;
+    if (id != null &&
+        (id.length != layout.studentIdGrid.columns ||
+            int.tryParse(id) == null)) {
+      throw ArgumentError.value(id, 'fill.studentId');
+    }
+  }
+  final filledDigits = <String, String>{
+    if (fill?.studentId case final id?) layout.studentIdGrid.name: id,
+    if (fill != null) layout.variantCodeGrid.name: payload.variantCode,
+  };
+  bool isFilled(Bubble bubble) => switch (bubble) {
+    AnswerBubble(:final question, :final choice) =>
+      fill != null &&
+          question <= fill.choices.length &&
+          fill.choices[question - 1] == choice,
+    DigitBubble(:final gridName, :final column, :final digit) =>
+      filledDigits[gridName]?[column] == '$digit',
+    _ => false,
+  };
 
   final ops = <SheetOp>[];
 
@@ -211,6 +259,11 @@ List<SheetOp> answerSheetOps({
     }
     for (final bubble in grid.bubbles) {
       ops.add(StrokeCircleOp(bubble.name, bubble.center, bubble.radius));
+      if (isFilled(bubble)) {
+        ops.add(
+          FillCircleOp('${bubble.name}.fill', bubble.center, bubble.radius),
+        );
+      }
     }
   }
 
@@ -240,17 +293,22 @@ List<SheetOp> answerSheetOps({
       );
     }
     for (final bubble in block.bubbles) {
-      ops
-        ..add(StrokeCircleOp(bubble.name, bubble.center, bubble.radius))
-        ..add(
-          TextOp(
-            '${bubble.name}.letter',
-            bubble.bounds,
-            bubble.choiceLetter,
-            size: SheetPdfStyle.bubbleLetterSize,
-            gray: SheetPdfStyle.bubbleLetterGray,
-          ),
+      ops.add(StrokeCircleOp(bubble.name, bubble.center, bubble.radius));
+      if (isFilled(bubble)) {
+        ops.add(
+          FillCircleOp('${bubble.name}.fill', bubble.center, bubble.radius),
         );
+        continue;
+      }
+      ops.add(
+        TextOp(
+          '${bubble.name}.letter',
+          bubble.bounds,
+          bubble.choiceLetter,
+          size: SheetPdfStyle.bubbleLetterSize,
+          gray: SheetPdfStyle.bubbleLetterGray,
+        ),
+      );
     }
   }
 
