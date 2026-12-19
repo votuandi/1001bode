@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../data/providers.dart';
 import '../../domain/results.dart';
@@ -191,6 +193,11 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
                   maxScore: widget.maxScore,
                   now: now,
                   onDelete: () => unawaited(_delete(shown[i])),
+                  onOpen: () => unawaited(
+                    context.push(
+                      AppRoutes.sheetReview(widget.examSetId, shown[i].id),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -598,12 +605,14 @@ class _DismissibleRow extends StatelessWidget {
     required this.maxScore,
     required this.now,
     required this.onDelete,
+    required this.onOpen,
   });
 
   final GradedSubmission sheet;
   final double maxScore;
   final DateTime now;
   final VoidCallback onDelete;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -639,7 +648,12 @@ class _DismissibleRow extends StatelessWidget {
         ),
       ),
       onDismissed: (_) => onDelete(),
-      child: _ResultRow(sheet: sheet, maxScore: maxScore, now: now),
+      child: _ResultRow(
+        sheet: sheet,
+        maxScore: maxScore,
+        now: now,
+        onOpen: onOpen,
+      ),
     );
   }
 }
@@ -651,11 +665,15 @@ class _ResultRow extends StatelessWidget {
     required this.sheet,
     required this.maxScore,
     required this.now,
+    required this.onOpen,
   });
 
   final GradedSubmission sheet;
   final double maxScore;
   final DateTime now;
+
+  /// Opens the sheet for review (C05, US-27).
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -711,106 +729,112 @@ class _ResultRow extends StatelessWidget {
         statusText,
       ),
       excludeSemantics: true,
+      button: true,
+      onTap: onOpen,
       child: Material(
         color: tokens.surface,
+        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(spacing.radiusControl),
           side: BorderSide(color: tokens.border),
         ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: spacing.sm,
-            vertical: spacing.sm,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(student, style: theme.textTheme.titleMedium),
-                    SizedBox(height: spacing.xxs),
-                    Wrap(
-                      spacing: spacing.xs,
-                      runSpacing: spacing.xxs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          l10n.resultsRowMeta(
-                            sheet.variantCode,
-                            _time(s.scannedAt),
-                          ),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: tokens.textMuted,
-                          ),
-                        ),
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: statusTint,
-                            borderRadius: BorderRadius.circular(
-                              spacing.radiusChip,
+        child: InkWell(
+          onTap: onOpen,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: spacing.sm,
+              vertical: spacing.sm,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(student, style: theme.textTheme.titleMedium),
+                      SizedBox(height: spacing.xxs),
+                      Wrap(
+                        spacing: spacing.xs,
+                        runSpacing: spacing.xxs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            l10n.resultsRowMeta(
+                              sheet.variantCode,
+                              _time(s.scannedAt),
+                            ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: tokens.textMuted,
                             ),
                           ),
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: spacing.xs,
-                              vertical: spacing.xxs / 2,
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: statusTint,
+                              borderRadius: BorderRadius.circular(
+                                spacing.radiusChip,
+                              ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  statusIcon,
-                                  size: spacing.md - 2,
-                                  color: statusColor,
-                                ),
-                                SizedBox(width: spacing.xxs),
-                                Flexible(
-                                  child: Text(
-                                    statusText,
-                                    style: theme.textTheme.labelMedium
-                                        ?.copyWith(color: statusColor),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: spacing.xs,
+                                vertical: spacing.xxs / 2,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    statusIcon,
+                                    size: spacing.md - 2,
+                                    color: statusColor,
                                   ),
-                                ),
-                              ],
+                                  SizedBox(width: spacing.xxs),
+                                  Flexible(
+                                    child: Text(
+                                      statusText,
+                                      style: theme.textTheme.labelMedium
+                                          ?.copyWith(color: statusColor),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(width: spacing.sm),
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  minWidth: spacing.xxl + spacing.xs,
-                  minHeight: spacing.xl + spacing.xxs,
-                ),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: scoreTint,
-                    borderRadius: BorderRadius.circular(spacing.radiusChip),
+                        ],
+                      ),
+                    ],
                   ),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: spacing.xs,
-                      vertical: spacing.xxs,
+                ),
+                SizedBox(width: spacing.sm),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: spacing.xxl + spacing.xs,
+                    minHeight: spacing.xl + spacing.xxs,
+                  ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: scoreTint,
+                      borderRadius: BorderRadius.circular(spacing.radiusChip),
                     ),
-                    child: Center(
-                      widthFactor: 1,
-                      heightFactor: 1,
-                      child: Text(
-                        scoreText,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: scoreColor,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: spacing.xs,
+                        vertical: spacing.xxs,
+                      ),
+                      child: Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: Text(
+                          scoreText,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: scoreColor,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

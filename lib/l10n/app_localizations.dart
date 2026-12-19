@@ -3622,6 +3622,180 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chấm tiếp'**
   String get resultsGradeMore;
+
+  /// Dòng phụ của C05
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề {code} · {status}'**
+  String reviewSubtitle(int code, String status);
+
+  /// Nhãn điểm của C05
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm'**
+  String get reviewScoreLabel;
+
+  /// Điểm tối đa cạnh điểm C05
+  ///
+  /// In vi, this message translates to:
+  /// **'/{max}'**
+  String reviewMaxScore(String max);
+
+  /// Đọc điểm C05
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm {score} trên {max}'**
+  String reviewScoreSemantics(String score, String max);
+
+  /// Đọc điểm C05 sau khi sửa
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm cũ {old}, điểm mới {score} trên {max}'**
+  String reviewScoreChangedSemantics(String old, String score, String max);
+
+  /// Số câu đúng C05
+  ///
+  /// In vi, this message translates to:
+  /// **'{correct}/{total} câu đúng'**
+  String reviewCorrectCount(int correct, int total);
+
+  /// Nhãn ô SBD C05
+  ///
+  /// In vi, this message translates to:
+  /// **'Số báo danh'**
+  String get reviewStudentCode;
+
+  /// Lỗi SBD sai định dạng
+  ///
+  /// In vi, this message translates to:
+  /// **'Số báo danh gồm 6 chữ số'**
+  String get reviewStudentCodeFormat;
+
+  /// Lỗi SBD trùng
+  ///
+  /// In vi, this message translates to:
+  /// **'SBD {code} đã có trong bộ đề này'**
+  String reviewStudentCodeTaken(String code);
+
+  /// Tiêu đề khối câu cần xem lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần xem lại · {count} câu'**
+  String reviewNeedsReviewTitle(int count);
+
+  /// Hướng dẫn khối cần xem lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chưa chắc ô nào được tô. Xem ảnh phiếu rồi chạm để chọn; chạm lại để bỏ trống.'**
+  String get reviewNeedsReviewHint;
+
+  /// Tiêu đề lưới câu khi không có câu cần xem lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả câu'**
+  String get reviewAllQuestions;
+
+  /// Tiêu đề lưới câu dưới khối cần xem lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Các câu còn lại'**
+  String get reviewOtherQuestions;
+
+  /// Nhãn hàng câu C05
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}'**
+  String reviewQuestion(int number);
+
+  /// Đọc chip đáp án C05
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}, đáp án {option}'**
+  String reviewOptionSemantics(int number, String option);
+
+  /// Kết quả câu đúng
+  ///
+  /// In vi, this message translates to:
+  /// **'Đúng'**
+  String get reviewOutcomeCorrect;
+
+  /// Kết quả câu sai
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai'**
+  String get reviewOutcomeWrong;
+
+  /// Kết quả câu bỏ trống
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ trống'**
+  String get reviewOutcomeBlank;
+
+  /// Kết quả câu máy chưa chắc
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần xem lại'**
+  String get reviewOutcomeReview;
+
+  /// Nút khôi phục kết quả máy (nhãn ngắn)
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục'**
+  String get reviewRestore;
+
+  /// Tên đầy đủ của nút khôi phục
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục kết quả máy'**
+  String get reviewRestoreFull;
+
+  /// Nút lưu C05
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu thay đổi'**
+  String get reviewSave;
+
+  /// Nút xác nhận máy đọc đúng
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận đúng'**
+  String get reviewConfirm;
+
+  /// Hỏi khi rời C05 chưa lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Các câu đã sửa chưa được lưu. Nếu thoát bây giờ, thay đổi sẽ mất.'**
+  String get reviewDiscardMessage;
+
+  /// Nút phóng to ảnh phiếu
+  ///
+  /// In vi, this message translates to:
+  /// **'Phóng to ảnh phiếu'**
+  String get reviewZoom;
+
+  /// Tiêu đề màn xem ảnh phiếu
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh phiếu'**
+  String get reviewImageTitle;
+
+  /// Khi bài không lưu ảnh
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có ảnh phiếu'**
+  String get reviewNoImage;
+
+  /// Lỗi tải C05
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được bài này'**
+  String get reviewLoadFailed;
+
+  /// Giải thích khi bài không còn
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài đã bị xoá hoặc bộ đề không còn.'**
+  String get reviewGoneMessage;
 }
 
 class _AppLocalizationsDelegate

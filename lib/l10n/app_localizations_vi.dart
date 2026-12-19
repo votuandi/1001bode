@@ -2197,4 +2197,111 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get resultsGradeMore => 'Chấm tiếp';
+
+  @override
+  String reviewSubtitle(int code, String status) {
+    return 'Mã đề $code · $status';
+  }
+
+  @override
+  String get reviewScoreLabel => 'Điểm';
+
+  @override
+  String reviewMaxScore(String max) {
+    return '/$max';
+  }
+
+  @override
+  String reviewScoreSemantics(String score, String max) {
+    return 'Điểm $score trên $max';
+  }
+
+  @override
+  String reviewScoreChangedSemantics(String old, String score, String max) {
+    return 'Điểm cũ $old, điểm mới $score trên $max';
+  }
+
+  @override
+  String reviewCorrectCount(int correct, int total) {
+    return '$correct/$total câu đúng';
+  }
+
+  @override
+  String get reviewStudentCode => 'Số báo danh';
+
+  @override
+  String get reviewStudentCodeFormat => 'Số báo danh gồm 6 chữ số';
+
+  @override
+  String reviewStudentCodeTaken(String code) {
+    return 'SBD $code đã có trong bộ đề này';
+  }
+
+  @override
+  String reviewNeedsReviewTitle(int count) {
+    return 'Cần xem lại · $count câu';
+  }
+
+  @override
+  String get reviewNeedsReviewHint =>
+      'Máy chưa chắc ô nào được tô. Xem ảnh phiếu rồi chạm để chọn; chạm lại để bỏ trống.';
+
+  @override
+  String get reviewAllQuestions => 'Tất cả câu';
+
+  @override
+  String get reviewOtherQuestions => 'Các câu còn lại';
+
+  @override
+  String reviewQuestion(int number) {
+    return 'Câu $number';
+  }
+
+  @override
+  String reviewOptionSemantics(int number, String option) {
+    return 'Câu $number, đáp án $option';
+  }
+
+  @override
+  String get reviewOutcomeCorrect => 'Đúng';
+
+  @override
+  String get reviewOutcomeWrong => 'Sai';
+
+  @override
+  String get reviewOutcomeBlank => 'Bỏ trống';
+
+  @override
+  String get reviewOutcomeReview => 'Cần xem lại';
+
+  @override
+  String get reviewRestore => 'Khôi phục';
+
+  @override
+  String get reviewRestoreFull => 'Khôi phục kết quả máy';
+
+  @override
+  String get reviewSave => 'Lưu thay đổi';
+
+  @override
+  String get reviewConfirm => 'Xác nhận đúng';
+
+  @override
+  String get reviewDiscardMessage =>
+      'Các câu đã sửa chưa được lưu. Nếu thoát bây giờ, thay đổi sẽ mất.';
+
+  @override
+  String get reviewZoom => 'Phóng to ảnh phiếu';
+
+  @override
+  String get reviewImageTitle => 'Ảnh phiếu';
+
+  @override
+  String get reviewNoImage => 'Không có ảnh phiếu';
+
+  @override
+  String get reviewLoadFailed => 'Không mở được bài này';
+
+  @override
+  String get reviewGoneMessage => 'Bài đã bị xoá hoặc bộ đề không còn.';
 }
