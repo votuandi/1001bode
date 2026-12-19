@@ -3131,4 +3131,54 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tagGroupsRetry => 'Thử lại';
+
+  @override
+  String get tagPickerTitle => 'Gắn tag';
+
+  @override
+  String get tagPickerManage => 'Quản lý tag';
+
+  @override
+  String get tagPickerSearchHint => 'Tìm hoặc tạo tag mới';
+
+  @override
+  String get tagPickerSingle => 'Chọn 1 tag';
+
+  @override
+  String get tagPickerMultiple => 'Chọn nhiều';
+
+  @override
+  String tagPickerDone(int count) {
+    return 'Xong · $count tag';
+  }
+
+  @override
+  String tagPickerCreate(String name) {
+    return 'Tạo tag ‘$name’ trong nhóm…';
+  }
+
+  @override
+  String tagPickerChooseGroup(String name) {
+    return 'Tạo tag ‘$name’ trong nhóm';
+  }
+
+  @override
+  String tagPickerPartial(String name) {
+    return '$name, có ở một số mục';
+  }
+
+  @override
+  String tagPickerSelected(String name) {
+    return '$name, đã chọn';
+  }
+
+  @override
+  String get tagPickerNoMatch => 'Không có tag nào khớp';
+
+  @override
+  String get tagPickerEmpty =>
+      'Chưa có nhóm tag nào dùng cho mục này. Mở Quản lý tag để tạo nhóm.';
+
+  @override
+  String get tagPickerCreateFailed => 'Không tạo được tag. Hãy thử lại.';
 }
