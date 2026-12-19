@@ -82,10 +82,26 @@ final sampleExamSetRepositoryProvider = Provider<SampleExamSetRepository>(
   (ref) => SampleExamSetRepository(ref.watch(appDatabaseProvider)),
 );
 
-/// Whether the intro screens open by themselves at start (US-33-AC1). Read
+/// Whether the intro screens open by themselves at start (US-33-AC1). Set
 /// from the database before the app starts (see `main.dart`); false
 /// elsewhere, so tests start on the exam-set tab.
-final showOnboardingAtStartProvider = Provider<bool>((ref) => false);
+final showOnboardingAtStartProvider =
+    NotifierProvider<ShowOnboardingAtStart, bool>(ShowOnboardingAtStart.new);
+
+class ShowOnboardingAtStart extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Reads the stored flag; open the intro unless it was seen. When the
+  /// flag cannot be read the app starts on the exam sets.
+  Future<void> load() async {
+    try {
+      state = !await ref.read(settingsRepositoryProvider).isOnboardingDone();
+    } catch (_) {
+      state = false;
+    }
+  }
+}
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
   (ref) => SettingsRepository(ref.watch(appDatabaseProvider)),

@@ -9,6 +9,7 @@ import '../../app/theme.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/exam_set_repository.dart';
 import '../../domain/exam_set.dart';
+import '../../domain/sample_exam_set.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
 import '../../ui/app_top_bar.dart';
@@ -32,6 +33,7 @@ class ExamSetsHomeScreen extends ConsumerStatefulWidget {
 class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
   final _search = TextEditingController();
   var _filter = ExamSetFilter.all;
+  var _creatingSample = false;
 
   @override
   void dispose() {
@@ -78,6 +80,13 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
               variant: AppButtonVariant.accent,
               onPressed: _create,
             ),
+            secondaryAction: AppButton(
+              key: const Key('examSetTrySample'),
+              label: l10n.examSetTrySample,
+              variant: AppButtonVariant.text,
+              loading: _creatingSample,
+              onPressed: _creatingSample ? null : _trySample,
+            ),
           ),
           _ => const Center(child: CircularProgressIndicator()),
         },
@@ -92,6 +101,7 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
     final visible = filterExamSets(all, query: _search.text, filter: _filter);
     final now = ref.watch(clockProvider)();
     final px = spacing.screenPaddingX;
+    final sample = all.where((s) => s.examSet.isSample).firstOrNull;
 
     return CustomScrollView(
       key: const Key('examSetList'),
@@ -103,6 +113,13 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (sample != null) ...[
+                  _SampleHint(
+                    onTap: () =>
+                        context.push(AppRoutes.sampleSheet(sample.examSet.id)),
+                  ),
+                  SizedBox(height: spacing.sm),
+                ],
                 TextField(
                   controller: _search,
                   textInputAction: TextInputAction.search,
@@ -190,6 +207,22 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
 
   void _create() => context.push(AppRoutes.examSetNew);
 
+  /// "Dùng thử bộ đề mẫu" (S01, US-33): the sample appears in the list with
+  /// its hint.
+  Future<void> _trySample() async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _creatingSample = true);
+    try {
+      await ref
+          .read(sampleExamSetRepositoryProvider)
+          .ensureSampleExamSet(title: l10n.sampleExamSetTitle);
+    } catch (_) {
+      if (mounted) showInfoSnackBar(context, l10n.onboardingSampleFailed);
+    } finally {
+      if (mounted) setState(() => _creatingSample = false);
+    }
+  }
+
   Future<void> _showActions(ExamSetSummary summary) async {
     final action = await showExamSetActionsSheet(
       context,
@@ -275,6 +308,63 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
       // A failure leaves them to the sweep at the next start.
       onExpired: () => unawaited(
         repo.discardDeleted(deleted!).then((_) {}, onError: (Object _) {}),
+      ),
+    );
+  }
+}
+
+/// "In phiếu mẫu rồi thử chấm" (US-33): opens the filled sample sheet.
+class _SampleHint extends StatelessWidget {
+  const _SampleHint({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final tokens = BodeColorTokens.of(context);
+    final spacing = BodeSpacing.of(context);
+    return Material(
+      key: const Key('sampleHint'),
+      color: tokens.accentTint,
+      borderRadius: BorderRadius.circular(spacing.radiusCard),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.all(spacing.md),
+          child: Row(
+            children: [
+              Icon(Icons.print_outlined, color: tokens.onAccentTint),
+              SizedBox(width: spacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.sampleHintTitle,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: tokens.onAccentTint,
+                      ),
+                    ),
+                    SizedBox(height: spacing.xxs),
+                    Text(
+                      l10n.sampleHintBody(
+                        sampleCorrectCount,
+                        sampleQuestions.length,
+                      ),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: tokens.onAccentTint,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: tokens.onAccentTint),
+            ],
+          ),
+        ),
       ),
     );
   }

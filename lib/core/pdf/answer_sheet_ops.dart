@@ -139,12 +139,12 @@ List<SheetOp> answerSheetOps({
     final id = fill.studentId;
     if (id != null &&
         (id.length != layout.studentIdGrid.columns ||
-            int.tryParse(id) == null)) {
+            !RegExp(r'^\d+$').hasMatch(id))) {
       throw ArgumentError.value(id, 'fill.studentId');
     }
   }
   final filledDigits = <String, String>{
-    if (fill?.studentId case final id?) layout.studentIdGrid.name: id,
+    layout.studentIdGrid.name: ?fill?.studentId,
     if (fill != null) layout.variantCodeGrid.name: payload.variantCode,
   };
   bool isFilled(Bubble bubble) => switch (bubble) {
@@ -154,7 +154,6 @@ List<SheetOp> answerSheetOps({
           fill.choices[question - 1] == choice,
     DigitBubble(:final gridName, :final column, :final digit) =>
       filledDigits[gridName]?[column] == '$digit',
-    _ => false,
   };
 
   final ops = <SheetOp>[];

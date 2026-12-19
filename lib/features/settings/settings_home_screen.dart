@@ -46,6 +46,18 @@ class SettingsHomeScreen extends ConsumerWidget {
             SizedBox(height: spacing.lg),
             _SectionHeader(l10n.settingsSectionData),
             const _BackupEntry(),
+            SizedBox(height: spacing.lg),
+            _SectionHeader(l10n.settingsSectionHelp),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: ListTile(
+                key: const Key('settingsViewGuide'),
+                leading: Icon(Icons.help_outline, color: tokens.primary),
+                title: Text(l10n.settingsViewGuide),
+                trailing: Icon(Icons.chevron_right, color: tokens.textMuted),
+                onTap: () => context.push(AppRoutes.onboarding),
+              ),
+            ),
           ],
         ),
       ),

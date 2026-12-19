@@ -4438,6 +4438,185 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thử lại'**
   String get backupRetry;
+
+  /// O01: vị trí màn giới thiệu, ví dụ 1/3
+  ///
+  /// In vi, this message translates to:
+  /// **'{current}/{total}'**
+  String onboardingProgress(int current, int total);
+
+  /// O01: bỏ qua giới thiệu
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua'**
+  String get onboardingSkip;
+
+  /// O01: sang màn giới thiệu kế tiếp
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục'**
+  String get onboardingNext;
+
+  /// O01 màn 1/3: tiêu đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Soạn và trộn đề trong vài phút'**
+  String get onboardingComposeTitle;
+
+  /// O01 màn 1/3: mô tả
+  ///
+  /// In vi, this message translates to:
+  /// **'Gõ hoặc dán câu hỏi, chọn đáp án đúng. App trộn thành nhiều mã đề, mỗi mã có sẵn bảng đáp án.'**
+  String get onboardingComposeBody;
+
+  /// O01 màn 2/3: tiêu đề
+  ///
+  /// In vi, this message translates to:
+  /// **'In đề kèm phiếu trả lời'**
+  String get onboardingPrintTitle;
+
+  /// O01 màn 2/3: mô tả
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất PDF đề cho từng mã kèm phiếu trả lời có mã QR, in ngay trên máy in của trường.'**
+  String get onboardingPrintBody;
+
+  /// O01 màn 3/3: tiêu đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm cả lớp bằng camera'**
+  String get onboardingGradeTitle;
+
+  /// O01 màn 3/3: mô tả
+  ///
+  /// In vi, this message translates to:
+  /// **'Đưa lần lượt từng phiếu vào khung. App tự đọc mã đề, số báo danh và cho điểm chỉ trong 1–2 giây mỗi bài.'**
+  String get onboardingGradeBody;
+
+  /// O01: tạo bộ đề mẫu rồi vào tab Bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng thử với bộ đề mẫu'**
+  String get onboardingTrySample;
+
+  /// O01: vào form tạo bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo bộ đề của tôi'**
+  String get onboardingCreateOwn;
+
+  /// O01: lỗi khi tạo bộ đề mẫu
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tạo được bộ đề mẫu. Hãy thử lại.'**
+  String get onboardingSampleFailed;
+
+  /// US-33: tên bộ đề mẫu
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề mẫu – Toán 10'**
+  String get sampleExamSetTitle;
+
+  /// S02: nhãn trên thẻ bộ đề mẫu
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu'**
+  String get examSetSampleLabel;
+
+  /// S01: nút phụ ở trạng thái rỗng
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng thử bộ đề mẫu'**
+  String get examSetTrySample;
+
+  /// S02: gợi ý trên danh sách khi có bộ đề mẫu
+  ///
+  /// In vi, this message translates to:
+  /// **'In phiếu mẫu rồi thử chấm'**
+  String get sampleHintTitle;
+
+  /// S02: mô tả gợi ý bộ đề mẫu
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu đã tô sẵn {correct}/{total} câu đúng. In ra hoặc mở trên máy tính, rồi chấm bằng camera.'**
+  String sampleHintBody(int correct, int total);
+
+  /// Màn PDF phiếu mẫu: tiêu đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu mẫu đã tô'**
+  String get sampleSheetScreenTitle;
+
+  /// Màn PDF phiếu mẫu: hướng dẫn
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở phiếu này trên màn hình máy tính hoặc in ra, rồi vào Chấm bài › {title}. Kết quả đúng là {correct}/{total} câu, SBD {studentCode}.'**
+  String sampleSheetScreenHint(
+    String title,
+    int correct,
+    int total,
+    String studentCode,
+  );
+
+  /// Màn PDF phiếu mẫu: nút In
+  ///
+  /// In vi, this message translates to:
+  /// **'In'**
+  String get sampleSheetPrint;
+
+  /// Màn PDF phiếu mẫu: nút Chia sẻ
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ'**
+  String get sampleSheetShareAction;
+
+  /// Màn PDF phiếu mẫu: lỗi
+  ///
+  /// In vi, this message translates to:
+  /// **'Không dựng được phiếu mẫu.'**
+  String get sampleSheetLoadError;
+
+  /// Màn PDF phiếu mẫu: bộ đề không còn
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề mẫu đã bị xoá.'**
+  String get sampleSheetMissing;
+
+  /// Tên tệp PDF phiếu mẫu
+  ///
+  /// In vi, this message translates to:
+  /// **'phieu-mau-{shortId}.pdf'**
+  String sampleSheetFileName(String shortId);
+
+  /// T01: tiêu đề nhóm Trợ giúp
+  ///
+  /// In vi, this message translates to:
+  /// **'TRỢ GIÚP'**
+  String get settingsSectionHelp;
+
+  /// T01: mở lại 3 màn giới thiệu
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem hướng dẫn'**
+  String get settingsViewGuide;
+
+  /// Màn PDF phiếu mẫu: mô tả khi bộ đề không còn
+  ///
+  /// In vi, this message translates to:
+  /// **'Có thể tạo lại bộ đề mẫu ở Cài đặt › Xem hướng dẫn.'**
+  String get sampleSheetMissingMessage;
+
+  /// Màn PDF phiếu mẫu: mô tả lỗi
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy thử lại sau giây lát.'**
+  String get sampleSheetLoadErrorMessage;
+
+  /// Màn PDF phiếu mẫu: dựng lại phiếu
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get sampleSheetRetry;
 }
 
 class _AppLocalizationsDelegate
