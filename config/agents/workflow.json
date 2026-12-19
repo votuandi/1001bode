@@ -135,7 +135,8 @@
         "owner_deferral": {
           "decision_ref": "docs/gates.md",
           "stories": [
-            "US-06"
+            "US-06",
+            "US-31"
           ]
         }
       },

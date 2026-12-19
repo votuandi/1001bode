@@ -5,7 +5,7 @@ import 'dart:io';
 
 import 'package:omr/regression.dart';
 
-void main(List<String> args) {
+Future<void> main(List<String> args) async {
   if (args.contains('--help') || args.contains('-h')) {
     stdout.write(usage);
     return;
@@ -15,5 +15,5 @@ void main(List<String> args) {
     exitCode = RegressExit.badFixtures;
     return;
   }
-  exitCode = runRegression(options).exitCode;
+  exitCode = (await runRegressionAsync(options)).exitCode;
 }

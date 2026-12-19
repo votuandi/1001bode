@@ -94,6 +94,8 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 
 - [ ] [US-31](stories/US-31.md) Hiệu chỉnh OMR và Gate 2 (10 giờ, Must)
   - Gate 2: ≥ 99,5% ô đọc đúng và 0 lỗi im lặng. Chưa đạt thì không phát hành.
+  - Tiến độ (2026-12-19, agent): bộ sinh 2.000 ca tổng hợp (`tool/omr_synth.dart`), `tool/omr_eval.dart --all` báo cáo theo nguồn và tỉ lệ phiếu cần xem lại, báo cáo HTML lọc lỗi im lặng, CI so bộ tổng hợp với `packages/omr/tool/omr_synth_baseline.json` (AC4). Bộ tổng hợp: 0 lỗi im lặng. Chưa xong: AC1–AC3 và AC5 cần ≥ 200 ảnh chụp thật trên ≥ 3 máy (chủ dự án, `test/fixtures/omr/README.md` mục Gate 2).
+  - Quyết định chủ dự án 2026-12-19: hoãn đo Gate 2 trên ảnh thật (AC1, phần ảnh thật của AC2, AC3, AC5 và thời gian chấm 40 phiếu) đến trước phát hành như Gate 1; merge US-31, tiếp tục US-53 và US-32. Ngưỡng không đổi, Gate 2 vẫn chặn phát hành (`docs/gates.md`); không tick US-31 khi Gate 2 chưa đạt.
 - [ ] [US-32](stories/US-32.md) Sao lưu và khôi phục dữ liệu (4 giờ, Should)
 - [ ] [US-33](stories/US-33.md) Onboarding và bộ đề mẫu (3 giờ, Should)
 
@@ -103,6 +105,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 - [ ] [US-35](stories/US-35.md) Báo lỗi crash và nhật ký (2 giờ, Should)
 - [ ] [US-36](stories/US-36.md) Chuẩn bị phát hành lên store (8 giờ, Must)
   - Trước phát hành: đo Gate 1 (hoãn từ US-06 theo quyết định chủ dự án 2026-12-16, `docs/gates.md`) trên 30 ảnh thật; chưa đạt thì không phát hành.
+  - Trước phát hành: đo Gate 2 (hoãn từ US-31 theo quyết định chủ dự án 2026-12-19, `docs/gates.md`) trên ≥ 200 ảnh thật; chưa đạt thì không phát hành.
 - [ ] [US-37](stories/US-37.md) Beta với giáo viên và xử lý phản hồi (16 giờ, Must)
 
 ## Phase 2 · sau MVP (93 giờ)

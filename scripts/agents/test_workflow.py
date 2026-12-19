@@ -120,11 +120,11 @@ class WorkflowTests(unittest.TestCase):
     def test_owner_deferral_needs_reason_decision_and_named_story(self):
         refused = [owner_deferred(defer_reason=None), owner_deferred(defer_reason='release_validation'),
                    owner_deferred(decision_ref=None), owner_deferred(decision_ref='docs/backlog.md'),
-                   owner_deferred(story='US-31'), owner_deferred(reason=''), owner_deferred(method=' '),
+                   owner_deferred(story='US-30'), owner_deferred(reason=''), owner_deferred(method=' '),
                    owner_deferred(completion_condition=None), owner_deferred(deadline='later')]
         value = owner_deferred()
-        value['plan']['ac_ids'].append('US-31-AC1')
-        value['plan']['checks'][0]['ac_ids'].append('US-31-AC1')
+        value['plan']['ac_ids'].append('US-30-AC1')
+        value['plan']['checks'][0]['ac_ids'].append('US-30-AC1')
         refused.append(value)
         for value in refused:
             self.assertFalse(evidence_gate(value, CONFIG, self.now)['ready'])

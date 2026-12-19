@@ -103,6 +103,14 @@ class PhotoEvaluation {
       (studentId == FieldOutcome.silentError ? 1 : 0) +
       (variantCode == FieldOutcome.silentError ? 1 : 0);
 
+  /// Bộ chấm báo "cần xem lại" cho nội dung rõ ràng của phiếu (câu, SBD hoặc
+  /// mã đề): giáo viên phải mở phiếu ra sửa. Không tính ảnh không chấm được.
+  bool get needsTeacherReview =>
+      scanError == null &&
+      (count(QuestionOutcome.review) > 0 ||
+          studentId == FieldOutcome.review ||
+          variantCode == FieldOutcome.review);
+
   /// Phiếu đọc đúng hoàn toàn: mọi câu, SBD và mã đề đúng, không cần xem lại.
   bool get fullyCorrect =>
       scanError == null &&
@@ -163,10 +171,15 @@ PhotoEvaluation _evaluateSuccess(PhotoFixture fixture, ScanSuccess r) {
   for (var q = 1; q <= sheet.questionCount; q++) {
     final expected = sheet.answers[q]!;
     final reading = readings[q];
-    final filledRead = {
+    // Ô đọc chắc chắn ngược với mong đợi (trống thành tô, tô thành trống).
+    final anyWrongBubble = [
       for (var c = 0; c < 4; c++)
-        if (classes[(q, c)] == FillClass.filled) c,
-    };
+        switch (classes[(q, c)]) {
+          FillClass.filled => !expected.filled.contains(c),
+          FillClass.empty => expected.filled.contains(c),
+          _ => false,
+        },
+    ].any((w) => w);
     final (String read, QuestionOutcome outcome) = switch (reading?.status) {
       // Bộ chấm (không có QR) đọc ít câu hơn phiếu: câu thiếu là chưa đọc,
       // phiên gọi sẽ cắt theo số câu của mã đề.
@@ -189,9 +202,12 @@ PhotoEvaluation _evaluateSuccess(PhotoFixture fixture, ScanSuccess r) {
             ? QuestionOutcome.correct
             : QuestionOutcome.silentError,
       ),
+      // Câu tô nhiều luôn không có điểm, dù ô nào tô: đúng khi mong đợi là
+      // tô nhiều và không ô nào đọc ngược. Ô tô sát ngưỡng ("xem lại") trong
+      // câu tô nhiều không đổi kết quả chấm, đã tính vào tỉ lệ ô (US-31).
       MarkStatus.multiple => (
         'nhiều',
-        expected is MultipleAnswer && _sameSet(expected.choices, filledRead)
+        expected is MultipleAnswer && !anyWrongBubble
             ? QuestionOutcome.correct
             : QuestionOutcome.silentError,
       ),
@@ -255,6 +271,3 @@ PhotoEvaluation _evaluateSuccess(PhotoFixture fixture, ScanSuccess r) {
     elapsedMs: r.elapsedMs,
   );
 }
-
-bool _sameSet(Set<int> a, Set<int> b) =>
-    a.length == b.length && a.containsAll(b);

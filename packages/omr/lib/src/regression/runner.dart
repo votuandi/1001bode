@@ -2,8 +2,10 @@
 /// ghi báo cáo JSON và HTML. Dùng cho `tool/regress.dart` (US-06).
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:dartcv4/dartcv.dart' as cv;
 
@@ -13,6 +15,7 @@ import 'evaluate.dart';
 import 'fixture.dart';
 import 'html_report.dart';
 import 'report.dart';
+import 'synth_baseline.dart';
 
 /// Mã thoát của CLI.
 abstract final class RegressExit {
@@ -46,6 +49,11 @@ class RegressOptions {
     this.requireGate,
     this.minBubbleRate = 0.98,
     this.writeStubs = false,
+    this.synthDirs = const [],
+    this.baselinePath,
+    this.writeBaselinePath,
+    this.tolerance = SynthBaseline.defaultTolerance,
+    this.jobs,
   });
 
   final String fixturesDir;
@@ -67,9 +75,30 @@ class RegressOptions {
 
   /// Tạo JSON cho ảnh chưa có, suy từ tên tệp theo [photoNamePattern].
   final bool writeStubs;
+
+  /// Thư mục bộ tổng hợp (`tool/omr_synth.dart`, US-31), chấm chung với
+  /// [fixturesDir]; mọi ảnh trong đó phải ghi `"source": "synthetic"`.
+  final List<String> synthDirs;
+
+  /// So số liệu bộ tổng hợp với baseline này; giảm quá [tolerance] thì thoát
+  /// [RegressExit.regression] (CI, US-31).
+  final String? baselinePath;
+
+  /// Ghi số liệu bộ tổng hợp lần này thành baseline.
+  final String? writeBaselinePath;
+
+  /// Mức giảm cho phép khi so với baseline.
+  final SynthTolerance tolerance;
+
+  /// Số isolate chấm song song (bản async); mặc định số nhân CPU.
+  final int? jobs;
 }
 
-const usage = '''
+/// Thư mục bộ tổng hợp mặc định của `--all`.
+const defaultSynthDir = 'test_assets/omr_synth';
+
+const usage =
+    '''
 Chấm toàn bộ bộ ảnh hồi quy OMR và in báo cáo.
 
   dart run packages/omr/tool/regress.dart [tuỳ chọn]
@@ -83,6 +112,14 @@ Chấm toàn bộ bộ ảnh hồi quy OMR và in báo cáo.
                           thoát 1 khi gate không đạt, 3 khi chưa đủ ảnh thật
   --min-rate <0..1>       ngưỡng hồi quy (mặc định 0.98)
   --write-stubs           tạo JSON cho ảnh đặt tên theo kịch bản chụp
+  --synth <dir>           chấm thêm bộ tổng hợp ở thư mục này (lặp được)
+  --all                   bộ ảnh thật cộng bộ tổng hợp ở $defaultSynthDir
+  --baseline <tệp.json>   so bộ tổng hợp với baseline; giảm thì thoát 1
+  --write-baseline <tệp.json>
+                          ghi số liệu bộ tổng hợp lần này thành baseline
+  --tolerance <0..1>      mức giảm tỉ lệ ô đọc đúng cho phép so với baseline
+                          (mặc định 0.0005)
+  --jobs <n>              số isolate chấm song song (mặc định số nhân CPU)
 ''';
 
 /// Phân tích tham số dòng lệnh; trả `null` và in [usage] khi sai.
@@ -98,6 +135,11 @@ RegressOptions? parseRegressArgs(
   var minRate = 0.98;
   var failOnDecrease = false;
   var stubs = false;
+  final synth = <String>[];
+  String? baseline;
+  String? writeBaseline;
+  var tolerance = SynthBaseline.defaultTolerance;
+  int? jobs;
   for (var i = 0; i < args.length; i++) {
     String value() {
       if (i + 1 >= args.length) {
@@ -125,6 +167,19 @@ RegressOptions? parseRegressArgs(
           minRate = double.parse(value());
         case '--write-stubs':
           stubs = true;
+        case '--synth':
+          synth.add(value());
+        case '--all':
+          synth.add(defaultSynthDir);
+        case '--baseline':
+          baseline = value();
+        case '--write-baseline':
+          writeBaseline = value();
+        case '--tolerance':
+          tolerance = tolerance.withBubbleRate(double.parse(value()));
+        case '--jobs':
+          jobs = int.parse(value());
+          if (jobs < 1) throw FormatException('--jobs phải ≥ 1: $jobs');
         default:
           throw FormatException('tham số lạ: ${args[i]}');
       }
@@ -143,6 +198,11 @@ RegressOptions? parseRegressArgs(
     requireGate: gate,
     minBubbleRate: minRate,
     writeStubs: stubs,
+    synthDirs: {...synth}.toList(),
+    baselinePath: baseline,
+    writeBaselinePath: writeBaseline,
+    tolerance: tolerance,
+    jobs: jobs,
   );
 }
 
@@ -157,11 +217,61 @@ class RegressRun {
   final List<String> problems;
 }
 
-/// Chạy bộ ảnh theo [options]; in tóm tắt qua [log].
+/// Chạy bộ ảnh theo [options], chấm tuần tự; in tóm tắt qua [log].
 RegressRun runRegression(
   RegressOptions options, {
   void Function(String line) log = print,
 }) {
+  final prepared = _prepare(options, log);
+  if (prepared is RegressRun) return prepared;
+  final loaded = prepared as List<_Loaded>;
+  final results = [
+    for (final l in loaded) scanImage(l.image.readAsBytesSync()),
+  ];
+  return _finish(options, loaded, results, log);
+}
+
+/// Như [runRegression] nhưng chấm song song trên [RegressOptions.jobs]
+/// isolate (bộ tổng hợp 2.000 ảnh, US-31).
+Future<RegressRun> runRegressionAsync(
+  RegressOptions options, {
+  void Function(String line) log = print,
+}) async {
+  final prepared = _prepare(options, log);
+  if (prepared is RegressRun) return prepared;
+  final loaded = prepared as List<_Loaded>;
+  final jobs = options.jobs ?? Platform.numberOfProcessors;
+  final results = List<ScanResult?>.filled(loaded.length, null);
+  var next = 0;
+  var done = 0;
+  Future<void> worker() async {
+    while (next < loaded.length) {
+      final i = next++;
+      final path = loaded[i].image.path;
+      results[i] = await _scanInIsolate(path);
+      done++;
+      if (loaded.length >= 200 && done % 200 == 0) {
+        log('Đã chấm $done/${loaded.length} ảnh');
+      }
+    }
+  }
+
+  await Future.wait([for (var j = 0; j < jobs; j++) worker()]);
+  return _finish(options, loaded, results.cast<ScanResult>(), log);
+}
+
+// Hàm cấp cao nhất: closure gửi sang isolate chỉ mang [path].
+Future<ScanResult> _scanInIsolate(String path) =>
+    Isolate.run(() => scanImage(File(path).readAsBytesSync()));
+
+class _Loaded {
+  const _Loaded(this.fixture, this.image);
+  final PhotoFixture fixture;
+  final File image;
+}
+
+/// Đọc và kiểm định dạng mọi bộ ảnh; trả [RegressRun] khi phải dừng sớm.
+Object _prepare(RegressOptions options, void Function(String) log) {
   final dir = Directory(options.fixturesDir);
   if (!dir.existsSync()) {
     log('Không thấy thư mục ${options.fixturesDir}');
@@ -169,16 +279,51 @@ RegressRun runRegression(
   }
   if (options.writeStubs) _writeStubs(dir, log);
 
-  final (pairs, problems) = _pairFiles(dir);
-  final fixtures = <(PhotoFixture, File)>[];
-  for (final (image, json) in pairs) {
-    try {
-      fixtures.add((_loadFixture(dir, image, json), image));
-    } on FixtureFormatException catch (e) {
-      problems.add('${e.file}: ${e.message}');
-    } on FormatException catch (e) {
-      problems.add('${_base(json.path)}: JSON hỏng (${e.message})');
+  final problems = <String>[];
+  final fixtures = <_Loaded>[];
+  void load(Directory d, {required bool synthetic}) {
+    final (pairs, pairProblems) = _pairFiles(d);
+    problems.addAll(pairProblems);
+    for (final (image, json) in pairs) {
+      try {
+        final f = _loadFixture(d, image, json);
+        if (synthetic && f.source != FixtureSource.synthetic) {
+          problems.add(
+            '${_base(json.path)}: ảnh trong bộ tổng hợp ${d.path} phải ghi '
+            '"source": "synthetic"',
+          );
+          continue;
+        }
+        fixtures.add(_Loaded(f, image));
+      } on FixtureFormatException catch (e) {
+        problems.add('${e.file}: ${e.message}');
+      } on FormatException catch (e) {
+        problems.add('${_base(json.path)}: JSON hỏng (${e.message})');
+      }
     }
+  }
+
+  load(dir, synthetic: false);
+  for (final path in options.synthDirs) {
+    final d = Directory(path);
+    if (!d.existsSync()) {
+      problems.add(
+        '$path: chưa có bộ tổng hợp; chạy '
+        '`dart run tool/omr_synth.dart --out $path` trước',
+      );
+      continue;
+    }
+    load(d, synthetic: true);
+  }
+  final seen = <String>{};
+  for (final l in fixtures) {
+    if (!seen.add(l.fixture.name)) {
+      problems.add('${l.fixture.name}: trùng tên ảnh giữa các thư mục');
+    }
+  }
+  if ((options.baselinePath != null || options.writeBaselinePath != null) &&
+      options.synthDirs.length != 1) {
+    problems.add('--baseline/--write-baseline cần đúng một bộ tổng hợp');
   }
   if (problems.isNotEmpty) {
     for (final p in problems) {
@@ -186,14 +331,29 @@ RegressRun runRegression(
     }
     return RegressRun(RegressExit.badFixtures, null, problems);
   }
+  return fixtures;
+}
 
+RegressRun _finish(
+  RegressOptions options,
+  List<_Loaded> loaded,
+  List<ScanResult> results,
+  void Function(String) log,
+) {
   final evaluations = <PhotoEvaluation>[];
   final overlays = <String, List<int>>{};
-  for (final (fixture, image) in fixtures) {
-    final result = scanImage(image.readAsBytesSync());
+  for (final (i, l) in loaded.indexed) {
+    final fixture = l.fixture;
+    final result = results[i];
     final evaluation = evaluatePhoto(fixture, result);
     evaluations.add(evaluation);
-    if (!evaluation.fullyCorrect && result is ScanSuccess) {
+    // Ảnh tổng hợp chỉ khoanh khi có lỗi im lặng hoặc ô đọc sai, để báo cáo
+    // 2.000 ảnh không phình.
+    final wantOverlay = fixture.source == FixtureSource.real
+        ? !evaluation.fullyCorrect
+        : evaluation.silentErrors > 0 ||
+              evaluation.countBubbles(BubbleOutcome.wrong) > 0;
+    if (wantOverlay && result is ScanSuccess) {
       final overlay = drawOverlay(result, evaluation);
       if (overlay != null) overlays[fixture.name] = overlay;
     }
@@ -220,14 +380,68 @@ RegressRun runRegression(
   log('Báo cáo: ${reportFile.path}, ${htmlFile.path}');
 
   final s = report.summary;
-  final rate = s.bubbleRate;
   var exit = RegressExit.ok;
-  if (s.silentErrors > 0 || (rate != null && rate < options.minBubbleRate)) {
+  // Ngưỡng hồi quy áp riêng cho ảnh thật và ảnh tổng hợp.
+  final belowMin = [
+    report.realSummary,
+    report.syntheticSummary,
+  ].any((x) => x.bubbleRate != null && x.bubbleRate! < options.minBubbleRate);
+  if (s.silentErrors > 0 || belowMin) {
     exit = RegressExit.regression;
   }
   if (options.failOnDecrease && (report.comparison?.regressed ?? false)) {
     exit = RegressExit.regression;
   }
+
+  final synthDir = options.synthDirs.length == 1
+      ? options.synthDirs.single
+      : null;
+  final baselinePath = options.baselinePath;
+  if (synthDir != null && baselinePath != null) {
+    final path = baselinePath;
+    final manifest = SynthManifest.read(synthDir);
+    final file = File(path);
+    if (!file.existsSync()) {
+      log('Không thấy baseline $path');
+      return RegressRun(RegressExit.badFixtures, report, ['thiếu $path']);
+    }
+    final baseline = SynthBaseline.fromJson(
+      (jsonDecode(file.readAsStringSync()) as Map).cast<String, Object?>(),
+    );
+    if (manifest == null || !baseline.matches(manifest)) {
+      final msg =
+          'bộ tổng hợp ở $synthDir (${manifest ?? 'thiếu manifest'}) khác '
+          'bộ của baseline (${baseline.synth}); sinh lại đúng tham số';
+      log('Lỗi bộ ảnh: $msg');
+      return RegressRun(RegressExit.badFixtures, report, [msg]);
+    }
+    final drops = baseline.compare(report.syntheticSummary, options.tolerance);
+    log('So với baseline bộ tổng hợp ($path):');
+    for (final line in baseline.describe(report.syntheticSummary)) {
+      log('  $line');
+    }
+    if (drops.isNotEmpty) {
+      for (final d in drops) {
+        log('  ✗ $d');
+      }
+      exit = RegressExit.regression;
+    }
+  }
+  final writeBaselinePath = options.writeBaselinePath;
+  if (synthDir != null && writeBaselinePath != null) {
+    final path = writeBaselinePath;
+    final manifest = SynthManifest.read(synthDir);
+    if (manifest == null) {
+      log('Lỗi bộ ảnh: $synthDir thiếu manifest, không ghi baseline');
+      return RegressRun(RegressExit.badFixtures, report, ['thiếu manifest']);
+    }
+    final out = File(path)..parent.createSync(recursive: true);
+    out.writeAsStringSync(
+      SynthBaseline(synth: manifest, summary: report.syntheticSummary).encode(),
+    );
+    log('Đã ghi baseline: $path');
+  }
+
   if (options.requireGate case final id?) {
     final verdict = report.gate(id);
     if (verdict.status == GateStatus.failed) exit = RegressExit.regression;

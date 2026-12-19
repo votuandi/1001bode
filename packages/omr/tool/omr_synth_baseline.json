@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "note": "Baseline bộ tổng hợp OMR (US-31). Không phải số đo gate: gate chỉ tính trên ảnh chụp thật. Cập nhật bằng --write-baseline khi PR cải thiện bộ chấm hoặc đổi bộ sinh.",
+  "synth": {
+    "generator": 1,
+    "count": 2000,
+    "seedStart": 1
+  },
+  "summary": {
+    "photos": 2000,
+    "realPhotos": 0,
+    "syntheticPhotos": 2000,
+    "unreadablePhotos": 8,
+    "bubbles": 282348,
+    "correctBubbles": 278505,
+    "uncertainBubbles": 2923,
+    "wrongBubbles": 0,
+    "bubbleRate": 0.9863891368098942,
+    "questions": 70587,
+    "correctQuestions": 67699,
+    "reviewQuestions": 2658,
+    "silentErrors": 0,
+    "fullyCorrectPhotos": 740,
+    "fullyCorrectRate": 0.37,
+    "reviewPhotos": 1252,
+    "reviewPhotoRate": 0.626,
+    "realPhones": 0,
+    "realLights": 0
+  }
+}

@@ -98,7 +98,7 @@ Statuses are distinct:
   It permits development merge only, never release. No failed check may become a
   deferral; the helper retains failure memory even across head changes.
   A development check may be deferred only where its spec has `owner_deferral`
-  (today `omr-fixtures`, Gate 1, US-06 only): `defer_reason: owner_decision`,
+  (today `omr-fixtures`: Gate 1 for US-06, Gate 2 for US-31): `defer_reason: owner_decision`,
   `decision_ref` equal to the spec's (`docs/gates.md`) and every plan AC from a
   named story. It stays release debt.
 - `not_applicable`: only when the configured check explicitly permits the scopes;
