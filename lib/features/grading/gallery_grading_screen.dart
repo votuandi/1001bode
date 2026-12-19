@@ -459,10 +459,25 @@ class _BottomBar extends StatelessWidget {
 
 /// "N SBD đã có bài" (DS-06): one question for every repeated student
 /// number of the batch, answered once (US-30-AC2). Pops the choice.
+///
+/// [DuplicateStudentsDialog.camera] asks about the one sheet the camera
+/// just saved (US-53): "SBD 012345 đã có bài" with both scores; closing it
+/// pops null, which keeps both sheets.
 class DuplicateStudentsDialog extends StatelessWidget {
-  const DuplicateStudentsDialog({super.key, required this.conflicts});
+  const DuplicateStudentsDialog({super.key, required this.conflicts})
+    : dismissible = false;
+
+  DuplicateStudentsDialog.camera({
+    super.key,
+    required StudentCodeConflict conflict,
+  }) : conflicts = [conflict],
+       dismissible = true;
 
   final List<StudentCodeConflict> conflicts;
+
+  /// Back and a tap outside close it (camera); the batch dialog needs a
+  /// choice.
+  final bool dismissible;
 
   static String _scores(AppLocalizations l10n, List<Submission> sheets) =>
       sheets.isEmpty
@@ -480,31 +495,44 @@ class DuplicateStudentsDialog extends StatelessWidget {
     final theme = Theme.of(context);
     final spacing = BodeSpacing.of(context);
     void choose(DuplicateStudentChoice c) => Navigator.of(context).pop(c);
+    final one = dismissible ? conflicts.single : null;
     return PopScope(
-      canPop: false,
+      canPop: dismissible,
       child: AlertDialog(
-        key: const Key('galleryDuplicateDialog'),
+        key: Key(
+          one == null ? 'galleryDuplicateDialog' : 'scanDuplicateDialog',
+        ),
         scrollable: true,
         icon: const Icon(Icons.badge_outlined),
-        title: Text(l10n.galleryDuplicateTitle(conflicts.length)),
+        title: Text(
+          one == null
+              ? l10n.galleryDuplicateTitle(conflicts.length)
+              : l10n.duplicateOneTitle(one.studentCode),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.galleryDuplicateMessage),
-            SizedBox(height: spacing.sm),
-            for (final c in conflicts)
-              Padding(
-                padding: EdgeInsets.only(bottom: spacing.xxs),
-                child: Text(
-                  l10n.galleryDuplicateLine(
-                    c.studentCode,
-                    _scores(l10n, c.earlier),
-                    _scores(l10n, c.added),
+            if (one != null) ...[
+              Text(l10n.duplicateOneEarlier(_scores(l10n, one.earlier))),
+              SizedBox(height: spacing.xxs),
+              Text(l10n.duplicateOneAdded(_scores(l10n, one.added))),
+            ] else ...[
+              Text(l10n.galleryDuplicateMessage),
+              SizedBox(height: spacing.sm),
+              for (final c in conflicts)
+                Padding(
+                  padding: EdgeInsets.only(bottom: spacing.xxs),
+                  child: Text(
+                    l10n.galleryDuplicateLine(
+                      c.studentCode,
+                      _scores(l10n, c.earlier),
+                      _scores(l10n, c.added),
+                    ),
+                    style: theme.textTheme.bodyMedium,
                   ),
-                  style: theme.textTheme.bodyMedium,
                 ),
-              ),
+            ],
             SizedBox(height: spacing.md),
             AppButton(
               key: const Key('duplicateReplace'),

@@ -2590,4 +2590,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get duplicateKeepBoth => 'Lưu cả hai';
+
+  @override
+  String duplicateOneTitle(String code) {
+    return 'SBD $code đã có bài';
+  }
+
+  @override
+  String duplicateOneEarlier(String scores) {
+    return 'Bài cũ: $scores điểm';
+  }
+
+  @override
+  String duplicateOneAdded(String score) {
+    return 'Bài mới: $score điểm · vừa chấm';
+  }
 }

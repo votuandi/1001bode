@@ -4258,6 +4258,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Lưu cả hai'**
   String get duplicateKeepBoth;
+
+  /// Tiêu đề hộp thoại trùng SBD ngay sau khi camera chấm một phiếu (DS-06, US-53)
+  ///
+  /// In vi, this message translates to:
+  /// **'SBD {code} đã có bài'**
+  String duplicateOneTitle(String code);
+
+  /// Điểm các bài đã có của SBD trùng, cách nhau dấu phẩy
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài cũ: {scores} điểm'**
+  String duplicateOneEarlier(String scores);
+
+  /// Điểm của bài camera vừa chấm có SBD trùng
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài mới: {score} điểm · vừa chấm'**
+  String duplicateOneAdded(String score);
 }
 
 class _AppLocalizationsDelegate

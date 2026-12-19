@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:bode1001/core/camera/scan_camera.dart';
+import 'package:bode1001/domain/student_code_conflicts.dart';
+import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/features/grading/live_scan_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omr/omr.dart';
@@ -23,6 +25,8 @@ class _Harness {
     String? openError,
     ScanResult result = _failure,
     ReadHandler? onRead,
+    ConflictFinder? findConflict,
+    SubmissionsDeleter? deleteSubmissions,
   }) : permission = FakeCameraPermission(access, onRequest: onRequest),
        camera = FakeScanCamera(openError: openError) {
     session = LiveScanSession(
@@ -35,6 +39,8 @@ class _Harness {
         return result;
       },
       onRead: onRead,
+      findConflict: findConflict,
+      deleteSubmissions: deleteSubmissions,
       clock: () => now,
       resultDuration: const Duration(milliseconds: 50),
     );
@@ -256,6 +262,112 @@ void main() {
       expect(h.analyzer.calls, 0);
     },
   );
+
+  group('US-53 repeated student number', () {
+    final old = Submission(
+      id: 'old',
+      variantId: 'v1',
+      studentCode: '012345',
+      rawMarks: const [],
+      score: 7.5,
+      status: SubmissionStatus.auto,
+      scannedAt: DateTime(2026, 12, 19),
+    );
+
+    _Harness harness({
+      required List<String> deleted,
+      Future<StudentCodeConflict?> Function(Submission)? find,
+    }) => _Harness(
+      result: fakeScanSuccess(),
+      onRead: (read) async => fakeGraded(read: read, id: 'new'),
+      findConflict:
+          find ??
+          (saved) async => StudentCodeConflict(
+            studentCode: '012345',
+            earlier: [old],
+            added: [saved],
+          ),
+      deleteSubmissions: (ids) async => deleted.addAll(ids),
+    );
+
+    test('a saved sheet whose number has a sheet pauses the camera until '
+        'answered', () async {
+      final deleted = <String>[];
+      final h = harness(deleted: deleted);
+      await h.session.start();
+      await h.session.captureNow();
+      final view = h.session.view;
+      expect(view.lastCapture, isA<CaptureGraded>());
+      expect(view.showResult, isTrue, reason: 'thẻ kết quả hiện như thường');
+      expect(view.conflict?.studentCode, '012345');
+      expect(view.conflict?.earlier, [old]);
+
+      // Paused: no frame analysed, the shutter does nothing.
+      for (var i = 0; i < 8; i++) {
+        await h.frame(frameWith(allCorners));
+      }
+      expect(h.analyzer.calls, 0);
+      await h.session.captureNow();
+      expect(h.captured, hasLength(1));
+
+      await h.session.resolveConflict(DuplicateStudentChoice.keepBoth);
+      expect(deleted, isEmpty);
+      expect(h.session.view.conflict, isNull);
+      await h.frame(frameWith(allCorners));
+      expect(h.analyzer.calls, 1, reason: 'đóng hộp thoại thì chấm tiếp');
+    });
+
+    test('"Thay bằng bài mới" drops the old sheet', () async {
+      final deleted = <String>[];
+      final h = harness(deleted: deleted);
+      await h.session.start();
+      await h.session.captureNow();
+      await h.session.resolveConflict(DuplicateStudentChoice.replaceWithNew);
+      expect(deleted, ['old']);
+      expect(h.session.view.showResult, isTrue);
+    });
+
+    test('"Giữ bài cũ" drops the new sheet and folds its card', () async {
+      final deleted = <String>[];
+      final h = harness(deleted: deleted);
+      await h.session.start();
+      await h.session.captureNow();
+      await h.session.resolveConflict(DuplicateStudentChoice.keepOld);
+      expect(deleted, ['new']);
+      expect(h.session.view.showResult, isFalse);
+      expect(h.session.view.conflict, isNull);
+    });
+
+    test(
+      'no question when nothing shares the number or the lookup fails',
+      () async {
+        final h = harness(deleted: [], find: (_) async => null);
+        await h.session.start();
+        await h.session.captureNow();
+        expect(h.session.view.conflict, isNull);
+
+        final failing = harness(
+          deleted: [],
+          find: (_) async => throw StateError('db'),
+        );
+        await failing.session.start();
+        await failing.session.captureNow();
+        expect(failing.session.view.lastCapture, isA<CaptureGraded>());
+        expect(failing.session.view.conflict, isNull);
+      },
+    );
+
+    test('the question survives the app going to the background', () async {
+      final h = harness(deleted: []);
+      await h.session.start();
+      await h.session.captureNow();
+      await h.session.stop();
+      await h.session.start();
+      expect(h.session.view.conflict, isNotNull);
+      await h.frame(frameWith(allCorners));
+      expect(h.analyzer.calls, 0);
+    });
+  });
 
   test('dispose closes camera, analyzer and the wake lock', () async {
     final h = _Harness();

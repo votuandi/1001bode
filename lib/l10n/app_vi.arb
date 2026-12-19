@@ -4072,5 +4072,32 @@
   "duplicateKeepBoth": "Lưu cả hai",
   "@duplicateKeepBoth": {
     "description": "Trùng SBD: giữ mọi bài"
+  },
+  "duplicateOneTitle": "SBD {code} đã có bài",
+  "@duplicateOneTitle": {
+    "description": "Tiêu đề hộp thoại trùng SBD ngay sau khi camera chấm một phiếu (DS-06, US-53)",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicateOneEarlier": "Bài cũ: {scores} điểm",
+  "@duplicateOneEarlier": {
+    "description": "Điểm các bài đã có của SBD trùng, cách nhau dấu phẩy",
+    "placeholders": {
+      "scores": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicateOneAdded": "Bài mới: {score} điểm · vừa chấm",
+  "@duplicateOneAdded": {
+    "description": "Điểm của bài camera vừa chấm có SBD trùng",
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
   }
 }

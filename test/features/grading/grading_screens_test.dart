@@ -14,6 +14,7 @@ import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/domain/question.dart';
 import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/domain/variant.dart';
+import 'package:bode1001/features/grading/gallery_grading_screen.dart';
 import 'package:bode1001/features/grading/grading_camera_screen.dart';
 import 'package:bode1001/features/grading/live_scan_session.dart';
 import 'package:bode1001/features/grading/scan_guide_overlay.dart';
@@ -40,6 +41,26 @@ const _options = [
 ];
 
 final _now = DateTime(2026, 12, 17, 10);
+
+/// Sheets of the set for the repeated-number question (Drift I/O hangs on
+/// the fake clock).
+class _FakeStore implements GalleryBatchStore {
+  final sheets = <Submission>[];
+  final deleted = <String>{};
+  int loads = 0;
+
+  @override
+  Future<List<Submission>> load(String examSetId) async {
+    loads++;
+    return [...sheets];
+  }
+
+  @override
+  Future<void> delete(Set<String> ids) async {
+    deleted.addAll(ids);
+    sheets.removeWhere((s) => ids.contains(s.id));
+  }
+}
 
 class _Harness {
   _Harness({CameraAccess access = CameraAccess.granted, FakeScanCamera? camera})
@@ -80,6 +101,7 @@ class _Harness {
       fakeGraded(read: read);
   int records = 0;
   final feedback = _FakeFeedback();
+  final store = _FakeStore();
 
   Future<void> pump(
     WidgetTester tester, {
@@ -116,6 +138,7 @@ class _Harness {
             return record(read);
           }),
           gradingFeedbackProvider.overrideWithValue(feedback),
+          galleryBatchStoreProvider.overrideWithValue(store),
         ],
         child: const BodeApp(),
       ),
@@ -660,6 +683,144 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('scanResultContinue')));
       expect(continued, 1);
+    });
+
+    group('US-53 repeated student number', () {
+      Submission sheet(String id, String? code, double score) => Submission(
+        id: id,
+        variantId: 'v1',
+        studentCode: code,
+        rawMarks: const [],
+        score: score,
+        status: SubmissionStatus.auto,
+        scannedAt: _now,
+      );
+
+      /// Bộ đề đã có bài 7,5 điểm của SBD [earlier]; camera đọc SBD
+      /// [student] và lưu bài 8,5 điểm.
+      Future<_Harness> withEarlier(
+        WidgetTester tester, {
+        String? earlier = '012345',
+        String? student = '012345',
+      }) async {
+        final h = _Harness();
+        await runDb(tester, () => h.shuffled('Bộ A'));
+        h.store.sheets.add(sheet('old', earlier, 7.5));
+        h.scanResult = (_) => fakeScanSuccess(student: student);
+        h.record = (read) {
+          final id = 'new${h.records}';
+          h.store.sheets.add(sheet(id, read.studentId.value, 8.5));
+          return fakeGraded(read: read, id: id, score: 8.5);
+        };
+        await _openCamera(tester, h, 'Bộ A');
+        await captureOnce(tester, h);
+        await tester.pump();
+        return h;
+      }
+
+      final dialog = find.byKey(const Key('scanDuplicateDialog'));
+
+      testWidgets('AC1: the card shows, then DS-06 with the number and the '
+          'old score', (tester) async {
+        final h = await withEarlier(tester);
+        expect(h.records, 1);
+        expect(find.byKey(const Key('scanResultCard')), findsOneWidget);
+        expect(dialog, findsOneWidget);
+        expect(find.text('SBD 012345 đã có bài'), findsOneWidget);
+        expect(find.text('Bài cũ: 7,5 điểm'), findsOneWidget);
+        expect(find.text('Bài mới: 8,5 điểm · vừa chấm'), findsOneWidget);
+        expect(find.byKey(const Key('duplicateReplace')), findsOneWidget);
+        expect(find.byKey(const Key('duplicateKeepOld')), findsOneWidget);
+        expect(find.byKey(const Key('duplicateKeepBoth')), findsOneWidget);
+        expectNoClippedText(tester, within: dialog);
+      });
+
+      testWidgets('AC1: no question for a number without another '
+          'sheet', (tester) async {
+        final other = await withEarlier(tester, student: '000001');
+        expect(other.store.loads, 1);
+        expect(dialog, findsNothing);
+      });
+
+      testWidgets('AC1: an unread number is not looked up', (tester) async {
+        final h = await withEarlier(tester, earlier: null, student: null);
+        expect(h.store.loads, 0);
+        expect(dialog, findsNothing);
+      });
+
+      testWidgets('AC2/AC4 "Thay bằng bài mới" keeps only the new sheet', (
+        tester,
+      ) async {
+        final h = await withEarlier(tester);
+        await tester.tap(find.byKey(const Key('duplicateReplace')));
+        await tester.pump();
+        await tester.pump();
+        expect(dialog, findsNothing);
+        expect(h.store.deleted, {'old'});
+        expect([for (final s in h.store.sheets) s.id], ['new1']);
+      });
+
+      testWidgets('AC2/AC4 "Giữ bài cũ" drops the new sheet and its card', (
+        tester,
+      ) async {
+        final h = await withEarlier(tester);
+        await tester.tap(find.byKey(const Key('duplicateKeepOld')));
+        await tester.pump();
+        await tester.pump();
+        expect(dialog, findsNothing);
+        expect(h.store.deleted, {'new1'});
+        expect([for (final s in h.store.sheets) s.id], ['old']);
+        expect(find.byKey(const Key('scanResultCard')), findsNothing);
+      });
+
+      testWidgets('AC2/AC4 "Lưu cả hai" or closing the dialog keeps both', (
+        tester,
+      ) async {
+        final h = await withEarlier(tester);
+        await tester.tap(find.byKey(const Key('duplicateKeepBoth')));
+        await tester.pump();
+        await tester.pump();
+        expect(dialog, findsNothing);
+        expect(h.store.deleted, isEmpty);
+
+        // The next sheet of the same number asks again; back closes it.
+        await h.frame(tester, frameWith(const {}));
+        await captureOnce(tester, h);
+        await tester.pump();
+        expect(dialog, findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pump();
+        await tester.pump();
+        expect(dialog, findsNothing);
+        expect(find.byType(GradingCameraScreen), findsOneWidget);
+        expect(h.store.deleted, isEmpty);
+        expect(h.store.sheets, hasLength(3));
+      });
+
+      testWidgets('AC3: the camera waits while the dialog is open, then goes '
+          'on; the sheet still under it is not graded again', (tester) async {
+        final h = await withEarlier(tester);
+        final analysed = h.analyzer.calls;
+        for (var i = 0; i < 10; i++) {
+          await h.frame(tester, frameWith(allCorners));
+        }
+        expect(h.analyzer.calls, analysed);
+        expect(h.scans, 1);
+
+        await tester.tap(find.byKey(const Key('duplicateKeepBoth')));
+        await tester.pump();
+        await tester.pump();
+        for (var i = 0; i < 10; i++) {
+          await h.frame(tester, frameWith(allCorners));
+        }
+        expect(h.analyzer.calls, greaterThan(analysed));
+        expect(h.scans, 1, reason: 'phiếu chưa rời khung thì không chụp lại');
+
+        // A new sheet after the old one leaves is graded.
+        await h.frame(tester, frameWith(const {}));
+        await captureOnce(tester, h);
+        expect(h.scans, 2);
+      });
     });
 
     testWidgets('journey 8: back asks before stopping, then frees the camera', (

@@ -16,6 +16,8 @@ import '../../domain/exam_set.dart';
 import '../../domain/grading.dart';
 import '../../domain/grading_feedback_settings.dart';
 import '../../domain/scoring.dart';
+import '../../domain/student_code_conflicts.dart';
+import '../../domain/submission.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/confirm_dialog.dart';
 import 'gallery_grading_screen.dart';
@@ -44,6 +46,9 @@ class _GradingCameraScreenState extends ConsumerState<GradingCameraScreen> {
 
   /// Màn chấm ảnh thư viện đang mở phía trên: không mở lại camera.
   bool _galleryOpen = false;
+
+  /// Câu hỏi trùng SBD đang hiện (US-53); mỗi câu hỏi chỉ hiện một lần.
+  StudentCodeConflict? _asked;
 
   @override
   void initState() {
@@ -76,6 +81,16 @@ class _GradingCameraScreenState extends ConsumerState<GradingCameraScreen> {
       return outcome;
     }
 
+    // Trùng SBD dùng chung quy tắc và kho với chấm ảnh thư viện (US-30).
+    final store = ref.read(galleryBatchStoreProvider);
+    Future<StudentCodeConflict?> findConflict(Submission saved) async {
+      if (saved.studentCode == null) return null;
+      return findStudentCodeConflicts(
+        all: await store.load(widget.examSetId),
+        batchIds: [saved.id],
+      ).firstOrNull;
+    }
+
     _session = LiveScanSession(
       cameraFactory: ref.read(scanCameraFactoryProvider),
       analyzerFactory: ref.read(liveFrameAnalyzerFactoryProvider),
@@ -83,8 +98,10 @@ class _GradingCameraScreenState extends ConsumerState<GradingCameraScreen> {
       screenAwake: ref.read(screenAwakeProvider),
       onCapture: onCapture,
       onRead: onRead,
+      findConflict: findConflict,
+      deleteSubmissions: store.delete,
       clock: ref.read(liveScanClockProvider),
-    );
+    )..addListener(_onSessionChange);
     // Camera chỉ giữ khi màn hình đang hiện: ra nền thì trả camera và tắt
     // giữ sáng (hộp thoại xin quyền chỉ làm app "inactive", không ẩn).
     _lifecycle = AppLifecycleListener(
@@ -104,6 +121,23 @@ class _GradingCameraScreenState extends ConsumerState<GradingCameraScreen> {
       },
     );
     unawaited(_session.start());
+  }
+
+  void _onSessionChange() {
+    final conflict = _session.view.conflict;
+    if (conflict == null || identical(conflict, _asked)) return;
+    _asked = conflict;
+    unawaited(_askDuplicate(conflict));
+  }
+
+  /// DS-06 cho phiếu vừa chấm (US-53); đóng hộp thoại là "Lưu cả hai".
+  Future<void> _askDuplicate(StudentCodeConflict conflict) async {
+    final choice = await showDialog<DuplicateStudentChoice>(
+      context: context,
+      builder: (context) => DuplicateStudentsDialog.camera(conflict: conflict),
+    );
+    if (!mounted) return;
+    await _session.resolveConflict(choice ?? DuplicateStudentChoice.keepBoth);
   }
 
   @override
