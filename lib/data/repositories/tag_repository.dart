@@ -146,10 +146,7 @@ class TagRepository {
         } else {
           groupId = editId;
           final existing = await _tagIdsOf(groupId);
-          final kept = {
-            for (final t in edit.tags)
-              if (t.id case final id?) id,
-          };
+          final kept = {for (final t in edit.tags) ?t.id};
           if (!existing.containsAll(kept)) {
             throw StateError('Tags ${kept.difference(existing)} not in group');
           }

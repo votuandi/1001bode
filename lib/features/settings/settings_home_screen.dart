@@ -43,6 +43,7 @@ class SettingsHomeScreen extends ConsumerWidget {
                   title: l10n.printHeaderTitle,
                   onTap: () => context.push(AppRoutes.printHeader),
                 ),
+                const _TagGroupsTile(),
               ],
             ),
             SizedBox(height: spacing.lg),
@@ -201,6 +202,24 @@ class _TileCard extends StatelessWidget {
   );
 }
 
+/// "Nhóm tag và tag" with the number of groups (T01, US-46).
+class _TagGroupsTile extends ConsumerWidget {
+  const _TagGroupsTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final count = ref.watch(tagGroupsProvider).value?.length;
+    return _LinkTile(
+      tileKey: 'settingsTagGroups',
+      icon: Icons.sell_outlined,
+      title: l10n.settingsTagGroups,
+      value: count == null ? null : l10n.settingsTagGroupCount(count),
+      onTap: () => context.push(AppRoutes.tagGroups),
+    );
+  }
+}
+
 /// A row that opens something: icon, title, optional value, chevron.
 class _LinkTile extends StatelessWidget {
   const _LinkTile({
@@ -232,26 +251,66 @@ class _LinkTile extends StatelessWidget {
               color: tokens.textMuted,
             ),
           );
-    // Very large system text: the value moves under the title so neither
-    // is cut.
-    final stacked = _narrow(context);
-    return ListTile(
-      key: Key(tileKey),
-      leading: Icon(icon, color: tokens.primary),
-      title: Text(title),
-      subtitle: stacked ? valueText : null,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (!stacked && valueText != null) ...[
-            valueText,
-            SizedBox(width: spacing.xxs),
-          ],
-          Icon(Icons.chevron_right, color: tokens.textMuted),
-        ],
-      ),
-      onTap: onTap,
+    // Very large system text, or a value that leaves the title less room
+    // than its longest word: the value moves under the title so neither is
+    // cut.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stacked =
+            _narrow(context) ||
+            (value != null &&
+                !_titleFitsBeside(context, value, constraints.maxWidth));
+        return ListTile(
+          key: Key(tileKey),
+          leading: Icon(icon, color: tokens.primary),
+          title: Text(title),
+          subtitle: stacked ? valueText : null,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!stacked && valueText != null) ...[
+                valueText,
+                SizedBox(width: spacing.xxs),
+              ],
+              Icon(Icons.chevron_right, color: tokens.textMuted),
+            ],
+          ),
+          onTap: onTap,
+        );
+      },
     );
+  }
+
+  /// Whether the title's longest word fits next to [value]: tile padding,
+  /// leading icon and gap, value, gap and chevron taken from [width].
+  bool _titleFitsBeside(BuildContext context, String value, double width) {
+    final theme = Theme.of(context);
+    final spacing = BodeSpacing.of(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+    double measure(String text, TextStyle style, {bool longestWord = false}) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: textScaler,
+      )..layout();
+      final result = longestWord ? painter.minIntrinsicWidth : painter.width;
+      painter.dispose();
+      return result;
+    }
+
+    final iconSize = IconTheme.of(context).size ?? 24;
+    final reserved =
+        2 * spacing.md + // ListTile content padding
+        2 * iconSize + // leading icon, chevron
+        2 * spacing.md + // gaps around the title
+        spacing.xxs;
+    final valueWidth = measure(value, theme.textTheme.bodyMedium!);
+    final titleWord = measure(
+      title,
+      theme.textTheme.bodyLarge!,
+      longestWord: true,
+    );
+    return titleWord + valueWidth + reserved <= width;
   }
 
   /// Under 150 dp of width per unit of text scale (320 dp at 3×).

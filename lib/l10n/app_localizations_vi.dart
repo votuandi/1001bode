@@ -2905,4 +2905,230 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get devCrashUnavailable =>
       'Bản build chưa có SENTRY_DSN nên không gây crash native được.';
+
+  @override
+  String get settingsTagGroups => 'Nhóm tag và tag';
+
+  @override
+  String settingsTagGroupCount(int count) {
+    return '$count nhóm';
+  }
+
+  @override
+  String get tagGroupsTitle => 'Nhóm tag và tag';
+
+  @override
+  String get tagGroupsIntro =>
+      'Gắn tag cho câu hỏi và bộ đề để lọc, sắp xếp và nhóm. Kéo thẻ để đổi thứ tự nhóm.';
+
+  @override
+  String get tagGroupAdd => 'Thêm nhóm tag';
+
+  @override
+  String get tagGroupNew => 'Nhóm tag mới';
+
+  @override
+  String tagGroupSummarySingle(int count) {
+    return 'Chọn 1 tag · $count tag';
+  }
+
+  @override
+  String tagGroupSummaryMultiple(int count) {
+    return 'Chọn nhiều · $count tag';
+  }
+
+  @override
+  String tagGroupEditTooltip(String name) {
+    return 'Sửa nhóm $name';
+  }
+
+  @override
+  String get tagGroupsEmptyTitle => 'Chưa có nhóm tag';
+
+  @override
+  String get tagGroupsEmptyMessage =>
+      'Tạo nhóm như Khối lớp, Môn học, Chương để phân loại câu hỏi và bộ đề.';
+
+  @override
+  String get tagGroupsLoadFailed => 'Không tải được nhóm tag.';
+
+  @override
+  String get tagNewChip => 'Tag mới';
+
+  @override
+  String tagNewDialogTitle(String group) {
+    return 'Tag mới trong $group';
+  }
+
+  @override
+  String get tagNameLabel => 'Tên tag';
+
+  @override
+  String tagAdded(String name) {
+    return 'Đã thêm tag $name';
+  }
+
+  @override
+  String get tagGroupEditTitle => 'Sửa nhóm tag';
+
+  @override
+  String get tagGroupDelete => 'Xoá nhóm tag';
+
+  @override
+  String get tagGroupNameLabel => 'Tên nhóm';
+
+  @override
+  String get tagGroupColorLabel => 'Màu';
+
+  @override
+  String get tagColorBlue => 'Xanh dương';
+
+  @override
+  String get tagColorTeal => 'Xanh ngọc';
+
+  @override
+  String get tagColorPurple => 'Tím';
+
+  @override
+  String get tagColorAmber => 'Vàng đất';
+
+  @override
+  String get tagColorRose => 'Hồng';
+
+  @override
+  String get tagColorSlate => 'Xám';
+
+  @override
+  String get tagGroupSelectLabel => 'Mỗi câu hỏi / bộ đề được gắn';
+
+  @override
+  String get tagGroupSingle => 'Chỉ 1 tag';
+
+  @override
+  String get tagGroupMultiple => 'Nhiều tag';
+
+  @override
+  String get tagGroupUsedForLabel => 'Dùng cho';
+
+  @override
+  String get tagGroupForQuestions => 'Câu hỏi';
+
+  @override
+  String get tagGroupForExamSets => 'Bộ đề';
+
+  @override
+  String tagGroupTagsLabel(int count) {
+    return 'Tag trong nhóm · $count';
+  }
+
+  @override
+  String tagQuestionCount(int count) {
+    return '$count câu';
+  }
+
+  @override
+  String tagDragHandle(String name) {
+    return 'Kéo $name';
+  }
+
+  @override
+  String tagDelete(String name) {
+    return 'Xoá tag $name';
+  }
+
+  @override
+  String get tagAdd => 'Thêm tag';
+
+  @override
+  String get tagGroupNameRequired => 'Nhập tên nhóm';
+
+  @override
+  String get tagGroupNameTaken => 'Đã có nhóm tên này';
+
+  @override
+  String get tagNameRequired => 'Nhập tên tag';
+
+  @override
+  String get tagNameTaken => 'Nhóm đã có tag tên này';
+
+  @override
+  String tagGroupLimitReached(int max) {
+    return 'Đã đủ $max nhóm tag. Xoá bớt nhóm không dùng để thêm nhóm mới.';
+  }
+
+  @override
+  String tagLimitReached(int max) {
+    return 'Mỗi nhóm có tối đa $max tag.';
+  }
+
+  @override
+  String tagDeleteTitle(String name) {
+    return 'Xoá tag $name?';
+  }
+
+  @override
+  String tagDeleteMessageUsed(int questions, int examSets) {
+    return '$questions câu hỏi và $examSets bộ đề đang dùng tag này sẽ mất tag. Câu hỏi và bộ đề vẫn được giữ nguyên.';
+  }
+
+  @override
+  String get tagDeleteMessageUnused =>
+      'Chưa có câu hỏi hay bộ đề nào dùng tag này (0 câu hỏi, 0 bộ đề).';
+
+  @override
+  String tagGroupDeleteTitle(String name) {
+    return 'Xoá nhóm $name?';
+  }
+
+  @override
+  String tagGroupDeleteMessageUsed(int tags, int questions, int examSets) {
+    return '$tags tag của nhóm sẽ bị xoá và bỏ khỏi $questions câu hỏi và $examSets bộ đề. Câu hỏi và bộ đề vẫn được giữ nguyên.';
+  }
+
+  @override
+  String tagGroupDeleteMessageUnused(int tags) {
+    return '$tags tag của nhóm sẽ bị xoá. Chưa có câu hỏi hay bộ đề nào dùng các tag này (0 câu hỏi, 0 bộ đề).';
+  }
+
+  @override
+  String get actionDelete => 'Xoá';
+
+  @override
+  String get tagGroupSingleWarningTitle => 'Đổi sang Chỉ 1 tag?';
+
+  @override
+  String tagGroupSingleWarningMessage(int questions, int examSets) {
+    return '$questions câu hỏi và $examSets bộ đề đang có hơn 1 tag trong nhóm này. Giữ nguyên các mục đó, chỉ áp dụng cho lần gắn sau?';
+  }
+
+  @override
+  String get tagGroupSingleWarningConfirm => 'Giữ nguyên, áp dụng sau';
+
+  @override
+  String tagGroupScopeInUseQuestions(int count) {
+    return 'Tag của nhóm đang gắn trên $count câu hỏi. Bỏ tag khỏi các câu đó trước khi tắt.';
+  }
+
+  @override
+  String tagGroupScopeInUseExamSets(int count) {
+    return 'Tag của nhóm đang gắn trên $count bộ đề. Bỏ tag khỏi các bộ đề đó trước khi tắt.';
+  }
+
+  @override
+  String get tagGroupDiscardMessage =>
+      'Bạn chưa lưu nhóm tag. Nếu thoát bây giờ, các thay đổi sẽ mất.';
+
+  @override
+  String get tagGroupSaveFailed => 'Không lưu được nhóm tag. Hãy thử lại.';
+
+  @override
+  String tagGroupDeleted(String name) {
+    return 'Đã xoá nhóm $name';
+  }
+
+  @override
+  String get tagGroupsLoadFailedMessage => 'Hãy quay lại và mở lại màn hình.';
+
+  @override
+  String get tagGroupsRetry => 'Thử lại';
 }

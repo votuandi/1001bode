@@ -24,6 +24,8 @@ import '../features/paste_questions/paste_questions_screen.dart';
 import '../features/pdf/export/export_options.dart';
 import '../features/pdf/export/export_screen.dart';
 import '../features/scan/static_scan_screen.dart';
+import '../features/tags/tag_group_edit_screen.dart';
+import '../features/tags/tag_groups_screen.dart';
 import '../features/settings/backup_screen.dart';
 import '../features/settings/print_header_screen.dart';
 import '../features/settings/settings_home_screen.dart';
@@ -49,6 +51,15 @@ abstract final class AppRoutes {
 
   /// "Sao lưu và khôi phục" (T03, US-32).
   static const backup = '$settings/backup';
+
+  /// "Nhóm tag và tag" (K07, US-46).
+  static const tagGroups = '$settings/tag-groups';
+
+  /// New tag group (K08, US-46).
+  static const tagGroupNew = '$tagGroups/new';
+
+  /// Edit one tag group (K08, US-46).
+  static String tagGroupEdit(String id) => '$tagGroups/$id';
 
   /// New exam set form (US-10).
   static const examSetNew = '$examSets/new';
@@ -274,6 +285,22 @@ GoRouter createAppRouter({bool onboarding = false, bool devTools = false}) {
                   GoRoute(
                     path: 'backup',
                     builder: (context, state) => const BackupScreen(),
+                  ),
+                  GoRoute(
+                    path: 'tag-groups',
+                    builder: (context, state) => const TagGroupsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'new',
+                        builder: (context, state) => const TagGroupEditScreen(),
+                      ),
+                      GoRoute(
+                        path: ':groupId',
+                        builder: (context, state) => TagGroupEditScreen(
+                          groupId: state.pathParameters['groupId'],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

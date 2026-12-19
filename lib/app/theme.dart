@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/tag.dart';
+
 /// Font family name registered in `pubspec.yaml` (Be Vietnam Pro, bundled).
 const String bodeFontFamily = 'BeVietnamPro';
 
@@ -177,6 +179,67 @@ class BodeColorTokens extends ThemeExtension<BodeColorTokens> {
       reviewTint: l(reviewTint, other.reviewTint),
       cameraBackground: l(cameraBackground, other.cameraBackground),
     );
+  }
+}
+
+/// Foreground and background of one tag colour.
+@immutable
+class TagColorPair {
+  const TagColorPair(this.fg, this.bg);
+
+  /// Dot, chip text, swatch.
+  final Color fg;
+
+  /// Chip fill.
+  final Color bg;
+
+  static TagColorPair lerp(TagColorPair a, TagColorPair b, double t) =>
+      TagColorPair(Color.lerp(a.fg, b.fg, t)!, Color.lerp(a.bg, b.bg, t)!);
+}
+
+/// The six tag-group colours (`tagColor` in `design/tokens.json`), looked
+/// up by [TagColor]. `light` mirrors the tokens; `dark` keeps the hues with
+/// light text on a dark chip.
+@immutable
+class BodeTagColors extends ThemeExtension<BodeTagColors> {
+  const BodeTagColors(this.colors);
+
+  static const light = BodeTagColors({
+    TagColor.blue: TagColorPair(Color(0xFF1D4ED8), Color(0xFFDCE6FD)),
+    TagColor.teal: TagColorPair(Color(0xFF0F766E), Color(0xFFD5F2EE)),
+    TagColor.purple: TagColorPair(Color(0xFF6D28D9), Color(0xFFEDE7FD)),
+    TagColor.amber: TagColorPair(Color(0xFF7A5200), Color(0xFFFFF1CC)),
+    TagColor.rose: TagColorPair(Color(0xFFBE123C), Color(0xFFFDE4EA)),
+    TagColor.slate: TagColorPair(Color(0xFF334155), Color(0xFFE5E9F0)),
+  });
+
+  static const dark = BodeTagColors({
+    TagColor.blue: TagColorPair(Color(0xFF9DB8FF), Color(0xFF26386B)),
+    TagColor.teal: TagColorPair(Color(0xFF6EE7D8), Color(0xFF123B37)),
+    TagColor.purple: TagColorPair(Color(0xFFC9B8FF), Color(0xFF34245F)),
+    TagColor.amber: TagColorPair(Color(0xFFFFDE85), Color(0xFF3A3010)),
+    TagColor.rose: TagColorPair(Color(0xFFFDA4AF), Color(0xFF4A1A26)),
+    TagColor.slate: TagColorPair(Color(0xFFCBD5E1), Color(0xFF2A3650)),
+  });
+
+  final Map<TagColor, TagColorPair> colors;
+
+  TagColorPair operator [](TagColor color) => colors[color]!;
+
+  static BodeTagColors of(BuildContext context) =>
+      Theme.of(context).extension<BodeTagColors>() ?? light;
+
+  @override
+  BodeTagColors copyWith({Map<TagColor, TagColorPair>? colors}) =>
+      BodeTagColors(colors ?? this.colors);
+
+  @override
+  BodeTagColors lerp(BodeTagColors? other, double t) {
+    if (other is! BodeTagColors) return this;
+    return BodeTagColors({
+      for (final c in TagColor.values)
+        c: TagColorPair.lerp(this[c], other[c], t),
+    });
   }
 }
 
@@ -452,6 +515,6 @@ ThemeData buildBodeTheme({Brightness brightness = Brightness.light}) {
       titleTextStyle: textTheme.bodyLarge,
       subtitleTextStyle: textTheme.bodySmall,
     ),
-    extensions: [t, s],
+    extensions: [t, s, if (isDark) BodeTagColors.dark else BodeTagColors.light],
   );
 }
