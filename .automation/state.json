@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 605,
-  "active": null,
+  "generation": 606,
+  "active": {
+    "run_id": "2913adb0-3f83-40af-9016-124f774ad886",
+    "task": {
+      "id": "us-35-f6f2cc2c3f",
+      "title": "[US-35](stories/US-35.md) Báo lỗi crash và nhật ký (2 giờ, Should)",
+      "section": "M7 · Phát hành (tuần 9–10, 28 giờ)",
+      "release": "MVP",
+      "line": 111,
+      "done": false
+    },
+    "base_sha": "dc49d8bb364d9469485726f67d0368f0e6476fea",
+    "branch": "agent/us-35-f6f2cc2c3f",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "fe890e0c-9a1b-402c-bf7e-8f48b54d8060",
+      "expires_at": 1797683874.152319
+    },
+    "updated_at": 1797682074.152319
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
