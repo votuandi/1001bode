@@ -21,7 +21,9 @@ Cùng script, gọi trực tiếp trong package (bước `omr-fixtures` của b�
 
 Điều kiện: ≥ 200 ảnh chụp thật (tính cả 30 ảnh Gate 1), từ ≥ 3 điện thoại (có ít nhất một máy Android giá rẻ) dưới ≥ 3 kiểu ánh sáng; 0 lỗi im lặng trên cả ảnh thật lẫn bộ tổng hợp; mục tiêu ≤ 5% phiếu thật bị đánh dấu "cần xem lại". `GateSpec.gate2` kiểm số ảnh, số máy, số kiểu ánh sáng, tỉ lệ ô và lỗi im lặng; thiếu ảnh thì "chưa kết luận".
 
-Trạng thái: **chưa đo, chưa đạt**. Chưa có ảnh chụp thật; chủ dự án chụp theo mục Gate 2 trong `test/fixtures/omr/README.md`. Gate 2 chặn phát hành.
+Trạng thái: **chưa đo, hoãn đến trước phát hành**. Chưa có ảnh chụp thật; chủ dự án chụp theo mục Gate 2 trong `test/fixtures/omr/README.md`. Gate 2 chặn phát hành.
+
+Quyết định của chủ dự án ngày 2026-12-19: hoãn đo Gate 2 trên ảnh thật đến trước phát hành, cùng cách làm với Gate 1 (2026-12-16). US-31 (bộ sinh tổng hợp, báo cáo theo nguồn, CI so baseline) được merge; tiếp tục US-53 và US-32. Gate 2 vẫn bắt buộc trước phát hành, ngưỡng và điều kiện không đổi: ≥ 200 ảnh chụp thật từ ≥ 3 điện thoại (có một máy Android giá rẻ) dưới 3 kiểu ánh sáng, ≥ 99,5% ô đọc đúng, 0 lỗi im lặng, ≤ 5% phiếu cần xem lại, và đo thời gian chấm 40 phiếu trên máy thật. Kết quả trên bộ tổng hợp không bao giờ được ghi là đạt Gate 2. Trong bằng chứng của US-31, kiểm tra `omr-fixtures` ghi `deferred` với `defer_reason: owner_decision`, `decision_ref: docs/gates.md`, hạn `before_release` (phần ảnh thật của AC1, AC2, AC3 và AC5); đây là nợ phát hành, `release-status` vẫn chặn cho đến khi Gate 2 đạt.
 
 Mỗi lần đo ghi một dòng:
 
