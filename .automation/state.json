@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 629,
+  "generation": 630,
   "active": {
     "run_id": "5517b002-6dac-4ad6-97a9-5da59deb2cdf",
     "task": {
@@ -14,20 +14,78 @@
     },
     "base_sha": "d55da93d878f4fed77a372c09a9791f12d709e71",
     "branch": "agent/us-37-ba29843605",
-    "phase": "scope",
-    "pr_number": null,
-    "head_sha": null,
+    "phase": "review",
+    "pr_number": 47,
+    "head_sha": "23a7ec9dbc90bb692ededb62b96475d772b40767",
     "evidence_version": 2,
-    "pending": [],
+    "pending": [
+      "US-37-AC1: cần ≥12 tester thật liên tục 14 ngày trên closed test Play và ≥8 giáo viên dùng bài kiểm tra thật; chủ dự án chạy beta theo docs/release/beta.md",
+      "US-37-AC2: chưa có beta nên chưa có bảng lỗi để chứng minh không còn S1 mở; kiểm bằng gh issue list --label beta --label S1 sau beta",
+      "US-37-AC3: docs/beta-feedback.md mới là khung, chưa có phản hồi thật; điền từ Google Form và bảng lỗi",
+      "US-37-AC4: Apply for production (Play) và nộp App Store review cần tài khoản store của chủ dự án và AC1 xong"
+    ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
     "lease": {
       "owner": "fe890e0c-9a1b-402c-bf7e-8f48b54d8060",
-      "expires_at": 1797688851.9983065
+      "expires_at": 1797688998.5694351
     },
-    "updated_at": 1797687051.9983065
+    "updated_at": 1797687198.5694346,
+    "plan": {
+      "policy_version": 2,
+      "changed_files": [
+        "docs/backlog.md",
+        "docs/beta-feedback.md",
+        "docs/release/README.md",
+        "docs/release/beta.md"
+      ],
+      "scopes": [
+        "tooling"
+      ],
+      "ac_ids": [
+        "US-37-AC1",
+        "US-37-AC2",
+        "US-37-AC3",
+        "US-37-AC4"
+      ],
+      "checks": [
+        {
+          "id": "agent-tests",
+          "type": "agent-tests",
+          "gate": "development",
+          "platform": "host",
+          "ac_ids": [
+            "US-37-AC1",
+            "US-37-AC2",
+            "US-37-AC3",
+            "US-37-AC4"
+          ]
+        }
+      ]
+    },
+    "verification": {
+      "head_sha": "23a7ec9dbc90bb692ededb62b96475d772b40767",
+      "checks": [
+        {
+          "id": "agent-tests",
+          "status": "passed",
+          "tested_head_sha": "23a7ec9dbc90bb692ededb62b96475d772b40767",
+          "platform": "host",
+          "command": "python3 scripts/agents/verify.py && python3 scripts/agents/test_setup.py && python3 scripts/agents/test_workflow.py && python3 scripts/agents/test_evidence_tools.py && python3 scripts/agents/test_android.py",
+          "summary": "exit 0 in 22s; 79 log lines",
+          "timestamp": 1797687169.351449,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "host",
+          "build": "source@23a7ec9dbc90",
+          "artifacts": [
+            ".agents/evidence/logs/agent-tests-23a7ec9d-1797687147.log"
+          ]
+        }
+      ]
+    },
+    "unresolved_failures": []
   },
   "history": [
     {
