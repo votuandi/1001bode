@@ -310,7 +310,7 @@ void main() {
     final h = await _open(tester);
     await tester.tap(find.byKey(const Key('restorePick')));
     await settle(tester);
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await settle(tester);
     expect(h.backups.discarded, hasLength(1));
     expect(h.backups.restored, isEmpty);
