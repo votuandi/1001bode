@@ -3918,5 +3918,159 @@
   "scoreExportFileSuffix": "diem",
   "@scoreExportFileSuffix": {
     "description": "Đuôi tên file điểm, chữ không dấu, ví dụ KT15p_Toan_10A1_diem.xlsx"
+  },
+  "scanFromGallery": "Chấm từ ảnh",
+  "@scanFromGallery": {
+    "description": "Nút thư viện ảnh trên màn camera (C02, US-30)"
+  },
+  "gradingFromGallery": "Chấm từ ảnh trong thư viện",
+  "@gradingFromGallery": {
+    "description": "Nút dưới danh sách bộ đề ở tab Chấm bài (C01, US-30)"
+  },
+  "gradingPickSetTitle": "Chọn bộ đề để chấm",
+  "@gradingPickSetTitle": {
+    "description": "Tiêu đề bảng chọn bộ đề trước khi chấm từ ảnh (US-30)"
+  },
+  "galleryTitle": "Chấm từ ảnh",
+  "@galleryTitle": {
+    "description": "Tiêu đề màn chấm nhiều ảnh từ thư viện (US-30)"
+  },
+  "galleryProgress": "Đang chấm {done}/{total}",
+  "@galleryProgress": {
+    "description": "Tiến trình chấm ảnh thư viện",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryCancel": "Huỷ",
+  "@galleryCancel": {
+    "description": "Nút dừng chấm ảnh thư viện giữa chừng"
+  },
+  "galleryCancelling": "Đang dừng sau ảnh này…",
+  "@galleryCancelling": {
+    "description": "Đã chạm Huỷ, chờ ảnh đang chấm xong"
+  },
+  "gallerySummary": "{succeeded} thành công · {failed} lỗi",
+  "@gallerySummary": {
+    "description": "Tổng kết chấm ảnh thư viện",
+    "placeholders": {
+      "succeeded": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryCancelledNote": "Đã dừng sau {done}/{total} ảnh. Các bài đã chấm vẫn được lưu.",
+  "@galleryCancelledNote": {
+    "description": "Ghi chú khi giáo viên huỷ giữa chừng",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryOverLimit": "Mỗi lần chấm tối đa {max} ảnh. {count} ảnh chọn thêm không được chấm.",
+  "@galleryOverLimit": {
+    "description": "Đã chọn quá số ảnh cho phép",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryItemTitle": "Ảnh {number}",
+  "@galleryItemTitle": {
+    "description": "Tên dòng của một ảnh trong danh sách tổng kết",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryItemScore": "{score} điểm",
+  "@galleryItemScore": {
+    "description": "Điểm của bài chấm từ ảnh",
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryItemRepeated": "Trùng với ảnh trước, không lưu lại",
+  "@galleryItemRepeated": {
+    "description": "Ảnh là cùng phiếu với ảnh vừa chấm"
+  },
+  "galleryItemFailed": "Không mở hoặc không chấm được ảnh này",
+  "@galleryItemFailed": {
+    "description": "Ảnh không đọc được hoặc lỗi khi chấm"
+  },
+  "galleryItemDropped": "Đã bỏ, giữ bài khác cùng SBD",
+  "@galleryItemDropped": {
+    "description": "Bài bị xoá theo lựa chọn khi trùng SBD"
+  },
+  "galleryShowResults": "Xem kết quả",
+  "@galleryShowResults": {
+    "description": "Nút về tab Kết quả sau khi chấm ảnh thư viện"
+  },
+  "galleryPickFailed": "Không mở được thư viện ảnh. Kiểm tra quyền truy cập ảnh trong Cài đặt.",
+  "@galleryPickFailed": {
+    "description": "Lỗi khi mở thư viện ảnh"
+  },
+  "galleryDuplicateTitle": "{count} SBD đã có bài",
+  "@galleryDuplicateTitle": {
+    "description": "Tiêu đề hộp thoại trùng SBD sau khi chấm ảnh thư viện (DS-06)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryDuplicateMessage": "Mỗi SBD dưới đây có nhiều hơn một bài. Chọn một cách cho tất cả:",
+  "@galleryDuplicateMessage": {
+    "description": "Lời dẫn hộp thoại trùng SBD"
+  },
+  "galleryDuplicateLine": "SBD {code}: bài cũ {earlier} · bài mới {added}",
+  "@galleryDuplicateLine": {
+    "description": "Một SBD trùng; điểm các bài cũ và mới, cách nhau dấu phẩy",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "earlier": {
+        "type": "String"
+      },
+      "added": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryDuplicateNone": "–",
+  "@galleryDuplicateNone": {
+    "description": "Không có bài cũ trước lần chấm này"
+  },
+  "duplicateReplace": "Thay bằng bài mới",
+  "@duplicateReplace": {
+    "description": "Trùng SBD: giữ bài mới nhất"
+  },
+  "duplicateKeepOld": "Giữ bài cũ",
+  "@duplicateKeepOld": {
+    "description": "Trùng SBD: bỏ bài mới"
+  },
+  "duplicateKeepBoth": "Lưu cả hai",
+  "@duplicateKeepBoth": {
+    "description": "Trùng SBD: giữ mọi bài"
   }
 }

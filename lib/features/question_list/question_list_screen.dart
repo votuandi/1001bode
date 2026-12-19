@@ -29,9 +29,19 @@ import 'question_list_tile.dart';
 /// swiping left with undo, add the next question and see whether the set is
 /// ready to shuffle. A locked set shows its questions read-only.
 class QuestionListScreen extends ConsumerStatefulWidget {
-  const QuestionListScreen({super.key, required this.examSetId});
+  const QuestionListScreen({
+    super.key,
+    required this.examSetId,
+    this.initialTab = 0,
+  });
 
   final String examSetId;
+
+  /// Tab shown first: 0 questions, 1 variants, 2 results.
+  final int initialTab;
+
+  /// Index of the results tab (US-26).
+  static const resultsTab = 2;
 
   @override
   ConsumerState<QuestionListScreen> createState() => _QuestionListScreenState();
@@ -39,10 +49,14 @@ class QuestionListScreen extends ConsumerStatefulWidget {
 
 class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
     with SingleTickerProviderStateMixin {
-  late final _tabs = TabController(length: 3, vsync: this)..addListener(_onTab);
+  late final _tabs = TabController(
+    length: 3,
+    vsync: this,
+    initialIndex: widget.initialTab.clamp(0, 2),
+  )..addListener(_onTab);
 
   /// The tab shown; the action bar belongs to the questions tab only.
-  var _tab = 0;
+  late var _tab = _tabs.index;
 
   /// Order shown right after a drag, until the database emits it.
   List<String>? _order;

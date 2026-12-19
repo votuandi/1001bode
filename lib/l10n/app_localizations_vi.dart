@@ -2500,4 +2500,94 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scoreExportFileSuffix => 'diem';
+
+  @override
+  String get scanFromGallery => 'Chấm từ ảnh';
+
+  @override
+  String get gradingFromGallery => 'Chấm từ ảnh trong thư viện';
+
+  @override
+  String get gradingPickSetTitle => 'Chọn bộ đề để chấm';
+
+  @override
+  String get galleryTitle => 'Chấm từ ảnh';
+
+  @override
+  String galleryProgress(int done, int total) {
+    return 'Đang chấm $done/$total';
+  }
+
+  @override
+  String get galleryCancel => 'Huỷ';
+
+  @override
+  String get galleryCancelling => 'Đang dừng sau ảnh này…';
+
+  @override
+  String gallerySummary(int succeeded, int failed) {
+    return '$succeeded thành công · $failed lỗi';
+  }
+
+  @override
+  String galleryCancelledNote(int done, int total) {
+    return 'Đã dừng sau $done/$total ảnh. Các bài đã chấm vẫn được lưu.';
+  }
+
+  @override
+  String galleryOverLimit(int max, int count) {
+    return 'Mỗi lần chấm tối đa $max ảnh. $count ảnh chọn thêm không được chấm.';
+  }
+
+  @override
+  String galleryItemTitle(int number) {
+    return 'Ảnh $number';
+  }
+
+  @override
+  String galleryItemScore(String score) {
+    return '$score điểm';
+  }
+
+  @override
+  String get galleryItemRepeated => 'Trùng với ảnh trước, không lưu lại';
+
+  @override
+  String get galleryItemFailed => 'Không mở hoặc không chấm được ảnh này';
+
+  @override
+  String get galleryItemDropped => 'Đã bỏ, giữ bài khác cùng SBD';
+
+  @override
+  String get galleryShowResults => 'Xem kết quả';
+
+  @override
+  String get galleryPickFailed =>
+      'Không mở được thư viện ảnh. Kiểm tra quyền truy cập ảnh trong Cài đặt.';
+
+  @override
+  String galleryDuplicateTitle(int count) {
+    return '$count SBD đã có bài';
+  }
+
+  @override
+  String get galleryDuplicateMessage =>
+      'Mỗi SBD dưới đây có nhiều hơn một bài. Chọn một cách cho tất cả:';
+
+  @override
+  String galleryDuplicateLine(String code, String earlier, String added) {
+    return 'SBD $code: bài cũ $earlier · bài mới $added';
+  }
+
+  @override
+  String get galleryDuplicateNone => '–';
+
+  @override
+  String get duplicateReplace => 'Thay bằng bài mới';
+
+  @override
+  String get duplicateKeepOld => 'Giữ bài cũ';
+
+  @override
+  String get duplicateKeepBoth => 'Lưu cả hai';
 }

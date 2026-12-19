@@ -4114,6 +4114,150 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'diem'**
   String get scoreExportFileSuffix;
+
+  /// Nút thư viện ảnh trên màn camera (C02, US-30)
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm từ ảnh'**
+  String get scanFromGallery;
+
+  /// Nút dưới danh sách bộ đề ở tab Chấm bài (C01, US-30)
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm từ ảnh trong thư viện'**
+  String get gradingFromGallery;
+
+  /// Tiêu đề bảng chọn bộ đề trước khi chấm từ ảnh (US-30)
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn bộ đề để chấm'**
+  String get gradingPickSetTitle;
+
+  /// Tiêu đề màn chấm nhiều ảnh từ thư viện (US-30)
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm từ ảnh'**
+  String get galleryTitle;
+
+  /// Tiến trình chấm ảnh thư viện
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chấm {done}/{total}'**
+  String galleryProgress(int done, int total);
+
+  /// Nút dừng chấm ảnh thư viện giữa chừng
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ'**
+  String get galleryCancel;
+
+  /// Đã chạm Huỷ, chờ ảnh đang chấm xong
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dừng sau ảnh này…'**
+  String get galleryCancelling;
+
+  /// Tổng kết chấm ảnh thư viện
+  ///
+  /// In vi, this message translates to:
+  /// **'{succeeded} thành công · {failed} lỗi'**
+  String gallerySummary(int succeeded, int failed);
+
+  /// Ghi chú khi giáo viên huỷ giữa chừng
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã dừng sau {done}/{total} ảnh. Các bài đã chấm vẫn được lưu.'**
+  String galleryCancelledNote(int done, int total);
+
+  /// Đã chọn quá số ảnh cho phép
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi lần chấm tối đa {max} ảnh. {count} ảnh chọn thêm không được chấm.'**
+  String galleryOverLimit(int max, int count);
+
+  /// Tên dòng của một ảnh trong danh sách tổng kết
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh {number}'**
+  String galleryItemTitle(int number);
+
+  /// Điểm của bài chấm từ ảnh
+  ///
+  /// In vi, this message translates to:
+  /// **'{score} điểm'**
+  String galleryItemScore(String score);
+
+  /// Ảnh là cùng phiếu với ảnh vừa chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'Trùng với ảnh trước, không lưu lại'**
+  String get galleryItemRepeated;
+
+  /// Ảnh không đọc được hoặc lỗi khi chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở hoặc không chấm được ảnh này'**
+  String get galleryItemFailed;
+
+  /// Bài bị xoá theo lựa chọn khi trùng SBD
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ, giữ bài khác cùng SBD'**
+  String get galleryItemDropped;
+
+  /// Nút về tab Kết quả sau khi chấm ảnh thư viện
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem kết quả'**
+  String get galleryShowResults;
+
+  /// Lỗi khi mở thư viện ảnh
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được thư viện ảnh. Kiểm tra quyền truy cập ảnh trong Cài đặt.'**
+  String get galleryPickFailed;
+
+  /// Tiêu đề hộp thoại trùng SBD sau khi chấm ảnh thư viện (DS-06)
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} SBD đã có bài'**
+  String galleryDuplicateTitle(int count);
+
+  /// Lời dẫn hộp thoại trùng SBD
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi SBD dưới đây có nhiều hơn một bài. Chọn một cách cho tất cả:'**
+  String get galleryDuplicateMessage;
+
+  /// Một SBD trùng; điểm các bài cũ và mới, cách nhau dấu phẩy
+  ///
+  /// In vi, this message translates to:
+  /// **'SBD {code}: bài cũ {earlier} · bài mới {added}'**
+  String galleryDuplicateLine(String code, String earlier, String added);
+
+  /// Không có bài cũ trước lần chấm này
+  ///
+  /// In vi, this message translates to:
+  /// **'–'**
+  String get galleryDuplicateNone;
+
+  /// Trùng SBD: giữ bài mới nhất
+  ///
+  /// In vi, this message translates to:
+  /// **'Thay bằng bài mới'**
+  String get duplicateReplace;
+
+  /// Trùng SBD: bỏ bài mới
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ bài cũ'**
+  String get duplicateKeepOld;
+
+  /// Trùng SBD: giữ mọi bài
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu cả hai'**
+  String get duplicateKeepBoth;
 }
 
 class _AppLocalizationsDelegate
