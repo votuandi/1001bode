@@ -535,7 +535,8 @@ class AppDatabase extends _$AppDatabase {
         // US-33: sample set flag; the v3 rebuild above already brings it.
         if (from >= 3) await m.addColumn(examSets, examSets.isSample);
         // The v7 step above creates app_setting with today's columns.
-        if (from >= 7) await m.addColumn(appSettings, appSettings.onboardingDone);
+        if (from >= 7)
+          await m.addColumn(appSettings, appSettings.onboardingDone);
         // Someone upgrading already knows the app: no intro screens.
         await customStatement(
           'INSERT INTO app_setting (id, onboarding_done) VALUES (1, 1) '

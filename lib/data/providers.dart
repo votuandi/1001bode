@@ -17,6 +17,7 @@ import 'repositories/answer_fix_repository.dart';
 import 'repositories/dev_data_repository.dart';
 import 'repositories/exam_set_repository.dart';
 import 'repositories/question_bank_repository.dart';
+import 'repositories/sample_exam_set_repository.dart';
 import 'repositories/settings_repository.dart';
 import 'repositories/submission_repository.dart';
 import 'repositories/tag_repository.dart';
@@ -75,6 +76,16 @@ final questionBankRepositoryProvider = Provider<QuestionBankRepository>(
 final tagRepositoryProvider = Provider<TagRepository>(
   (ref) => TagRepository(ref.watch(appDatabaseProvider)),
 );
+
+/// Creates the onboarding sample set (US-33).
+final sampleExamSetRepositoryProvider = Provider<SampleExamSetRepository>(
+  (ref) => SampleExamSetRepository(ref.watch(appDatabaseProvider)),
+);
+
+/// Whether the intro screens open by themselves at start (US-33-AC1). Read
+/// from the database before the app starts (see `main.dart`); false
+/// elsewhere, so tests start on the exam-set tab.
+final showOnboardingAtStartProvider = Provider<bool>((ref) => false);
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
   (ref) => SettingsRepository(ref.watch(appDatabaseProvider)),
