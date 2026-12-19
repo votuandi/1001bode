@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 536,
+  "generation": 537,
   "active": {
     "run_id": "431cf301-d564-4637-ae3e-082a99149192",
     "task": {
@@ -18,23 +18,18 @@
     "pr_number": 40,
     "head_sha": "fe51fd3cee3314824d7b20071dee2518353bee9d",
     "evidence_version": 2,
-    "pending": [
-      "US-31-AC1",
-      "US-31-AC2-real",
-      "US-31-AC3",
-      "US-31-AC5"
-    ],
+    "pending": [],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
     "lease": {
       "owner": "8ee218cf-5de2-4df5-8c1e-37204196f134",
-      "expires_at": 1797669277.3218794
+      "expires_at": 1797669286.6537745
     },
-    "updated_at": 1797667477.3218787,
+    "updated_at": 1797667486.653774,
     "unresolved_failures": [],
-    "next_action": "Owner: supply ≥200 real sheet photos (≥3 phones incl. 1 cheap Android, 3 lights) + JSON in test/fixtures/omr/ and run `fvm dart run tool/omr_eval.dart --all --require-gate gate2` (see test/fixtures/omr/README.md, Gate 2), or decide to defer the Gate 2 measurement to before release (like Gate 1) so PR 40 can be reviewed and merged. PR 40 head 1dbf30f, host checks passed, not yet independently reviewed.",
+    "next_action": "Independent review of PR 40 at fe51fd3. Gate 2 real-photo measurement is owner-deferred release debt (omr-fixtures deferred, docs/gates.md); do not tick US-31 until Gate 2 passes.",
     "plan": {
       "policy_version": 2,
       "changed_files": [
