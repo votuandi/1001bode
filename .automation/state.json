@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 618,
-  "active": null,
+  "generation": 619,
+  "active": {
+    "run_id": "9c88fcc5-e038-4faa-ba4a-04b34c54ec04",
+    "task": {
+      "id": "us-36-192cffd49e",
+      "title": "[US-36](stories/US-36.md) Chuẩn bị phát hành lên store (8 giờ, Must)",
+      "section": "M7 · Phát hành (tuần 9–10, 28 giờ)",
+      "release": "MVP",
+      "line": 113,
+      "done": false
+    },
+    "base_sha": "59b119a65ada748bf324d29d59d6884786ade0cb",
+    "branch": "agent/us-36-192cffd49e",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "fe890e0c-9a1b-402c-bf7e-8f48b54d8060",
+      "expires_at": 1797686925.7776115
+    },
+    "updated_at": 1797685125.7776115
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
