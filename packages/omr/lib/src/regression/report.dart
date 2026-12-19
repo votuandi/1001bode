@@ -14,12 +14,20 @@ class GateSpec {
     required this.minBubbleRate,
     required this.minRealPhotos,
     required this.requireZeroSilentErrors,
+    this.minPhones = 0,
+    this.minLights = 0,
   });
 
   final String id;
   final double minBubbleRate;
   final int minRealPhotos;
   final bool requireZeroSilentErrors;
+
+  /// Số điện thoại khác nhau tối thiểu (`conditions.phone` của ảnh thật).
+  final int minPhones;
+
+  /// Số kiểu ánh sáng khác nhau tối thiểu (`conditions.light` của ảnh thật).
+  final int minLights;
 
   /// Gate 1 (US-06): ≥ 98% ô đọc đúng trên ≥ 30 phiếu thật và 0 lỗi im lặng
   /// (quy tắc "không có lỗi im lặng" áp cho mọi gate).
@@ -30,12 +38,16 @@ class GateSpec {
     requireZeroSilentErrors: true,
   );
 
-  /// Gate 2 (US-31): ≥ 99,5% ô đọc đúng và 0 lỗi im lặng.
+  /// Gate 2 (US-31): ≥ 99,5% ô đọc đúng và 0 lỗi im lặng trên bộ phiếu
+  /// thật: khoảng 200 phiếu, chụp trên 3–4 điện thoại dưới 3 kiểu ánh sáng
+  /// (`docs/01-ke-hoach-san-pham.md`, story US-31).
   static const gate2 = GateSpec(
     id: 'gate2',
     minBubbleRate: 0.995,
-    minRealPhotos: 30,
+    minRealPhotos: 200,
     requireZeroSilentErrors: true,
+    minPhones: 3,
+    minLights: 3,
   );
 
   static const all = [gate1, gate2];
@@ -63,6 +75,8 @@ class GateVerdict {
     'minBubbleRate': spec.minBubbleRate,
     'minRealPhotos': spec.minRealPhotos,
     'requireZeroSilentErrors': spec.requireZeroSilentErrors,
+    'minPhones': spec.minPhones,
+    'minLights': spec.minLights,
   };
 }
 
@@ -82,6 +96,9 @@ class RegressionSummary {
     required this.reviewQuestions,
     required this.silentErrors,
     required this.fullyCorrectPhotos,
+    required this.reviewPhotos,
+    this.realPhones = 0,
+    this.realLights = 0,
   });
 
   factory RegressionSummary.of(List<PhotoEvaluation> photos) {
@@ -105,6 +122,9 @@ class RegressionSummary {
       reviewQuestions: sum((p) => p.count(QuestionOutcome.review)),
       silentErrors: sum((p) => p.silentErrors),
       fullyCorrectPhotos: photos.where((p) => p.fullyCorrect).length,
+      reviewPhotos: photos.where((p) => p.needsTeacherReview).length,
+      realPhones: _distinct(photos, 'phone'),
+      realLights: _distinct(photos, 'light'),
     );
   }
 
@@ -123,6 +143,10 @@ class RegressionSummary {
         reviewQuestions: j['reviewQuestions']! as int,
         silentErrors: j['silentErrors']! as int,
         fullyCorrectPhotos: j['fullyCorrectPhotos']! as int,
+        // Báo cáo trước US-31 chưa có số này.
+        reviewPhotos: j['reviewPhotos'] as int? ?? 0,
+        realPhones: j['realPhones'] as int? ?? 0,
+        realLights: j['realLights'] as int? ?? 0,
       );
 
   final int photos;
@@ -145,12 +169,24 @@ class RegressionSummary {
   final int silentErrors;
   final int fullyCorrectPhotos;
 
+  /// Phiếu chấm được mà bộ chấm báo "cần xem lại" cho nội dung rõ ràng (câu,
+  /// SBD hoặc mã đề): giáo viên phải mở ra sửa. Câu cố ý mơ hồ được báo xem
+  /// lại là đúng, không tính. Ảnh không chấm được đếm ở [unreadablePhotos].
+  final int reviewPhotos;
+
+  /// Số điện thoại, kiểu ánh sáng khác nhau trong ảnh thật.
+  final int realPhones;
+  final int realLights;
+
   /// Tỉ lệ ô đọc đúng; `null` khi chưa có ô nào. Ảnh không chấm được tính
   /// mọi ô là không đọc đúng.
   double? get bubbleRate => bubbles == 0 ? null : correctBubbles / bubbles;
 
   double? get fullyCorrectRate =>
       photos == 0 ? null : fullyCorrectPhotos / photos;
+
+  /// Tỉ lệ phiếu bị đánh dấu "cần xem lại" ([reviewPhotos] / [photos]).
+  double? get reviewPhotoRate => photos == 0 ? null : reviewPhotos / photos;
 
   Map<String, Object?> toJson() => {
     'photos': photos,
@@ -168,8 +204,18 @@ class RegressionSummary {
     'silentErrors': silentErrors,
     'fullyCorrectPhotos': fullyCorrectPhotos,
     'fullyCorrectRate': fullyCorrectRate,
+    'reviewPhotos': reviewPhotos,
+    'reviewPhotoRate': reviewPhotoRate,
+    'realPhones': realPhones,
+    'realLights': realLights,
   };
 }
+
+int _distinct(List<PhotoEvaluation> photos, String key) => {
+  for (final p in photos)
+    if (p.fixture.source == FixtureSource.real)
+      if (p.fixture.conditions[key] case final v? when v.isNotEmpty) v,
+}.length;
 
 /// Kết luận gate. Không bao giờ [GateStatus.passed] khi bộ ảnh có ảnh tổng
 /// hợp hoặc có ít hơn [GateSpec.minRealPhotos] ảnh thật.
@@ -187,6 +233,19 @@ GateVerdict judgeGate(GateSpec spec, RegressionSummary s) {
       spec,
       GateStatus.pending,
       'mới có ${s.realPhotos}/${spec.minRealPhotos} ảnh thật',
+    );
+  }
+  final coverage = [
+    if (s.realPhones < spec.minPhones)
+      '${s.realPhones}/${spec.minPhones} điện thoại',
+    if (s.realLights < spec.minLights)
+      '${s.realLights}/${spec.minLights} kiểu ánh sáng',
+  ];
+  if (coverage.isNotEmpty) {
+    return GateVerdict(
+      spec,
+      GateStatus.pending,
+      'ảnh thật mới có ${coverage.join(', ')}',
     );
   }
   final rate = s.bubbleRate ?? 0;
@@ -243,16 +302,34 @@ class RunComparison {
   };
 }
 
+const _maxListedReviewPhotos = 30;
+
 /// Báo cáo một lần chạy.
 class RegressionReport {
   RegressionReport({required this.photos, this.previousJson})
-    : summary = RegressionSummary.of(photos) {
-    gates = [for (final g in GateSpec.all) judgeGate(g, summary)];
+    : summary = RegressionSummary.of(photos),
+      realSummary = RegressionSummary.of([
+        for (final p in photos)
+          if (p.fixture.source == FixtureSource.real) p,
+      ]),
+      syntheticSummary = RegressionSummary.of([
+        for (final p in photos)
+          if (p.fixture.source == FixtureSource.synthetic) p,
+      ]) {
+    // Gate chỉ tính trên ảnh chụp thật (US-31: `--all` chấm chung với bộ
+    // tổng hợp, ảnh tổng hợp không bao giờ được tính).
+    gates = [for (final g in GateSpec.all) judgeGate(g, realSummary)];
     comparison = previousJson == null ? null : _compare(previousJson!);
   }
 
   final List<PhotoEvaluation> photos;
   final RegressionSummary summary;
+
+  /// Số liệu riêng của ảnh chụp thật: nguồn duy nhất của gate.
+  final RegressionSummary realSummary;
+
+  /// Số liệu riêng của ảnh tổng hợp (bộ sinh ca test, US-31).
+  final RegressionSummary syntheticSummary;
 
   /// JSON báo cáo lần trước, nếu có.
   final Map<String, Object?>? previousJson;
@@ -283,6 +360,10 @@ class RegressionReport {
   Map<String, Object?> toJson() => {
     'schema': fixtureSchemaVersion,
     'summary': summary.toJson(),
+    'bySource': {
+      'real': realSummary.toJson(),
+      'synthetic': syntheticSummary.toJson(),
+    },
     'gates': [for (final g in gates) g.toJson()],
     'comparison': ?comparison?.toJson(),
     'photos': [
@@ -303,6 +384,7 @@ class RegressionReport {
           'studentId': p.studentId.name,
           'variantCode': p.variantCode.name,
           'fullyCorrect': p.fullyCorrect,
+          'needsReview': p.needsTeacherReview,
           'issues': [
             for (final q in p.questions)
               if (q.outcome != QuestionOutcome.correct)
@@ -331,17 +413,31 @@ class RegressionReport {
       '(thật ${s.realPhotos}, tổng hợp ${s.syntheticPhotos}, '
       'không chấm được ${s.unreadablePhotos})',
     );
-    b.writeln(
-      '  Ô đọc đúng:            ${rate(s.bubbleRate)} '
-      '(${s.correctBubbles}/${s.bubbles}; sát ngưỡng ${s.uncertainBubbles}, '
-      'sai ${s.wrongBubbles})',
-    );
-    b.writeln(
-      '  Phiếu đúng hoàn toàn:  ${rate(s.fullyCorrectRate)} '
-      '(${s.fullyCorrectPhotos}/${s.photos})',
-    );
-    b.writeln('  Câu cần xem lại:       ${s.reviewQuestions}');
-    b.writeln('  Lỗi im lặng:           ${s.silentErrors}');
+    void block(RegressionSummary s, String indent) {
+      b.writeln(
+        '$indent Ô đọc đúng:            ${rate(s.bubbleRate)} '
+        '(${s.correctBubbles}/${s.bubbles}; sát ngưỡng ${s.uncertainBubbles}, '
+        'sai ${s.wrongBubbles})',
+      );
+      b.writeln(
+        '$indent Phiếu đúng hoàn toàn:  ${rate(s.fullyCorrectRate)} '
+        '(${s.fullyCorrectPhotos}/${s.photos})',
+      );
+      b.writeln(
+        '$indent Phiếu cần xem lại:     ${rate(s.reviewPhotoRate)} '
+        '(${s.reviewPhotos}/${s.photos})',
+      );
+      b.writeln('$indent Câu cần xem lại:       ${s.reviewQuestions}');
+      b.writeln('$indent Lỗi im lặng:           ${s.silentErrors}');
+    }
+
+    block(s, ' ');
+    if (s.realPhotos > 0 && s.syntheticPhotos > 0) {
+      b.writeln('  Ảnh thật (${s.realPhotos}):');
+      block(realSummary, '   ');
+      b.writeln('  Ảnh tổng hợp (${s.syntheticPhotos}):');
+      block(syntheticSummary, '   ');
+    }
     for (final g in gates) {
       b.writeln('  ${g.spec.id}: ${g.status.name} — ${g.reason}');
     }
@@ -379,8 +475,19 @@ class RegressionReport {
         );
       }
     }
+    // Ảnh có lỗi im lặng hoặc không chấm được luôn in; ảnh chỉ có câu cần
+    // xem lại in tối đa [_maxListedReviewPhotos] dòng (bộ tổng hợp 2.000 ảnh).
+    var listedReview = 0;
+    var hiddenReview = 0;
     for (final p in photos) {
       if (p.fullyCorrect) continue;
+      if (p.silentErrors == 0 && p.scanError == null) {
+        if (listedReview >= _maxListedReviewPhotos) {
+          hiddenReview++;
+          continue;
+        }
+        listedReview++;
+      }
       final parts = [
         if (p.scanError != null) p.scanError!.code,
         if (p.silentErrors > 0) '${p.silentErrors} lỗi im lặng',
@@ -394,6 +501,11 @@ class RegressionReport {
           'mã đề ${p.variantCode.name}',
       ];
       b.writeln('  ✗ ${p.fixture.name}: ${parts.join(', ')}');
+    }
+    if (hiddenReview > 0) {
+      b.writeln(
+        '  … và $hiddenReview ảnh khác chỉ cần xem lại (xem report.html)',
+      );
     }
     return b.toString();
   }

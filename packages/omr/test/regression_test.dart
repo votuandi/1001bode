@@ -224,6 +224,31 @@ void main() {
       expect(e.questions.first.outcome, QuestionOutcome.correct);
     });
 
+    test('tô nhiều ô, một ô tô sát ngưỡng: câu đúng, ô đó chưa đúng', () {
+      // US-31: câu tô nhiều không có điểm dù ô nào tô; ô sát ngưỡng không
+      // đổi kết quả chấm nên không phải lỗi im lặng.
+      final e = evaluatePhoto(
+        _fixture({1: 'ABD'}),
+        _fakeScan({
+          1: (MarkStatus.multiple, {0, 1}, {3}),
+        }),
+      );
+      expect(e.questions.first.outcome, QuestionOutcome.correct);
+      expect(e.silentErrors, 0);
+      expect(e.countBubbles(BubbleOutcome.uncertain), 1);
+      expect(e.fullyCorrect, isTrue);
+    });
+
+    test('tô nhiều ô, đọc thêm một ô không tô là lỗi im lặng', () {
+      final e = evaluatePhoto(
+        _fixture({1: 'AB'}),
+        _fakeScan({
+          1: (MarkStatus.multiple, {0, 1, 2}, <int>{}),
+        }),
+      );
+      expect(e.questions.first.outcome, QuestionOutcome.silentError);
+    });
+
     test('cần xem lại cho câu rõ ràng là chưa đúng nhưng không im lặng', () {
       final e = evaluatePhoto(
         _fixture({1: 'A'}),
@@ -337,6 +362,8 @@ void main() {
       int bubbles = 10000,
       int correct = 10000,
       int silent = 0,
+      int phones = 4,
+      int lights = 3,
     }) => RegressionSummary(
       photos: real + synthetic,
       realPhotos: real,
@@ -351,6 +378,9 @@ void main() {
       reviewQuestions: 0,
       silentErrors: silent,
       fullyCorrectPhotos: 0,
+      reviewPhotos: 0,
+      realPhones: phones,
+      realLights: lights,
     );
 
     test('không bao giờ đạt khi bộ ảnh có ảnh tổng hợp', () {
@@ -381,7 +411,7 @@ void main() {
 
     test('Gate 1 và Gate 2 cần 0 lỗi im lặng', () {
       expect(
-        judgeGate(GateSpec.gate2, summary(silent: 1)).status,
+        judgeGate(GateSpec.gate2, summary(real: 200, silent: 1)).status,
         GateStatus.failed,
       );
       expect(
@@ -392,6 +422,52 @@ void main() {
         judgeGate(GateSpec.gate1, summary(silent: 0)).status,
         GateStatus.passed,
       );
+    });
+
+    test('Gate 2: 200 ảnh thật, 3 điện thoại, 3 kiểu ánh sáng, 99,5%', () {
+      expect(
+        judgeGate(GateSpec.gate2, summary(real: 200, correct: 9950)).status,
+        GateStatus.passed,
+      );
+      expect(
+        judgeGate(GateSpec.gate2, summary(real: 200, correct: 9949)).status,
+        GateStatus.failed,
+      );
+      final few = judgeGate(GateSpec.gate2, summary(real: 199));
+      expect(few.status, GateStatus.pending);
+      expect(few.reason, contains('199/200'));
+      final phones = judgeGate(GateSpec.gate2, summary(real: 200, phones: 2));
+      expect(phones.status, GateStatus.pending);
+      expect(phones.reason, contains('2/3 điện thoại'));
+      expect(
+        judgeGate(GateSpec.gate2, summary(real: 200, lights: 2)).status,
+        GateStatus.pending,
+      );
+      // Gate 1 không đòi số máy (kịch bản cho phép chỉ một máy).
+      expect(
+        judgeGate(GateSpec.gate1, summary(phones: 1, lights: 1)).status,
+        GateStatus.passed,
+      );
+    });
+
+    test('đếm điện thoại và ánh sáng chỉ trên ảnh thật', () {
+      PhotoEvaluation photo(String phone, String light, FixtureSource src) {
+        final f = PhotoFixture(
+          name: '$phone-$light-${src.name}',
+          source: src,
+          conditions: {'phone': phone, 'light': light},
+          sheet: _fixture({}).sheet,
+        );
+        return evaluatePhoto(f, _fakeScan({}));
+      }
+
+      final s = RegressionSummary.of([
+        photo('P1', 'HQ', FixtureSource.real),
+        photo('P2', 'HQ', FixtureSource.real),
+        photo('P3', 'NANG', FixtureSource.synthetic),
+      ]);
+      expect(s.realPhones, 2);
+      expect(s.realLights, 1);
     });
 
     test('phần trăm cắt, không làm tròn lên', () {
@@ -547,6 +623,191 @@ void main() {
       });
       // Ảnh tổng hợp dưới nhãn "real" ở đây chỉ để kiểm việc tạo stub.
       expect(r.report!.summary.realPhotos, 1);
+    });
+  });
+
+  group('bộ tổng hợp và baseline (US-31)', () {
+    late Directory dir;
+    late Directory synth;
+    late String reportPath;
+    final logs = <String>[];
+
+    setUp(() async {
+      dir = Directory.systemTemp.createTempSync('omr_us31_');
+      synth = Directory('${dir.path}/synth')..createSync();
+      reportPath = '${dir.path}/out/report.json';
+      logs.clear();
+      await writeSynthSet(
+        SynthOptions(count: 3, outDir: synth.path, jobs: 3),
+        log: (_) {},
+      );
+    });
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    RegressOptions options(List<String> extra) => parseRegressArgs([
+      '--fixtures',
+      dir.path,
+      '--report',
+      reportPath,
+      '--synth',
+      synth.path,
+      // 3 phiếu tổng hợp có câu cần xem lại: ngưỡng hồi quy 98% không áp ở
+      // đây, chỉ kiểm luồng.
+      '--min-rate',
+      '0.5',
+      ...extra,
+    ])!;
+
+    test('chấm chung ảnh thật và tổng hợp; gate chỉ tính ảnh thật', () async {
+      final r = await runRegressionAsync(options([]), log: logs.add);
+      expect(r.exitCode, RegressExit.ok, reason: logs.join('\n'));
+      final report = r.report!;
+      expect(report.syntheticSummary.photos, 3);
+      expect(report.realSummary.photos, 0);
+      expect(report.summary.silentErrors, 0);
+      expect(report.gate('gate2').status, GateStatus.pending);
+      expect(report.gate('gate2').reason, contains('0/200 ảnh thật'));
+      final json = jsonDecode(
+        File(reportPath).readAsStringSync(),
+      ) as Map<String, Object?>;
+      expect(
+        (json['bySource']! as Map).keys,
+        containsAll(['real', 'synthetic']),
+      );
+      final html = File('${dir.path}/out/report.html').readAsStringSync();
+      expect(html, contains('Chỉ lỗi im lặng'));
+      expect(html, contains('Lỗi im lặng (0 ảnh)'));
+    });
+
+    test('bản async cho cùng kết quả với bản tuần tự', () async {
+      final a = await runRegressionAsync(options(['--jobs', '2']), log: (_) {});
+      final b = runRegression(options([]), log: (_) {});
+      expect(a.report!.summary.toJson(), b.report!.summary.toJson());
+    });
+
+    test('ảnh ghi "real" trong bộ tổng hợp: thoát 2', () {
+      final json = File('${synth.path}/synth-000001.json');
+      json.writeAsStringSync(
+        json.readAsStringSync().replaceFirst('"synthetic"', '"real"'),
+      );
+      final r = runRegression(options([]), log: logs.add);
+      expect(r.exitCode, RegressExit.badFixtures);
+      expect(logs.join('\n'), contains('phải ghi "source": "synthetic"'));
+    });
+
+    test('--all khi chưa sinh bộ tổng hợp: thoát 2, chỉ cách sinh', () {
+      final r = runRegression(
+        parseRegressArgs([
+          '--fixtures',
+          dir.path,
+          '--report',
+          reportPath,
+          '--synth',
+          '${dir.path}/chua-co',
+        ])!,
+        log: logs.add,
+      );
+      expect(r.exitCode, RegressExit.badFixtures);
+      expect(logs.join('\n'), contains('omr_synth.dart'));
+      expect(parseRegressArgs(['--all'])!.synthDirs, [defaultSynthDir]);
+    });
+
+    test('ghi baseline rồi so: đạt; baseline tốt hơn: thoát 1', () {
+      final baseline = '${dir.path}/out/baseline.json';
+      expect(
+        runRegression(
+          options(['--write-baseline', baseline]),
+          log: logs.add,
+        ).exitCode,
+        RegressExit.ok,
+      );
+      expect(
+        runRegression(
+          options(['--baseline', baseline]),
+          log: logs.add,
+        ).exitCode,
+        RegressExit.ok,
+        reason: logs.join('\n'),
+      );
+
+      // Giả lập PR làm giảm độ chính xác: baseline đúng hết mọi ô.
+      final j = jsonDecode(File(baseline).readAsStringSync()) as Map;
+      final summary = (j['summary'] as Map).cast<String, Object?>();
+      summary['correctBubbles'] = summary['bubbles'];
+      summary['fullyCorrectPhotos'] = summary['photos'];
+      summary['reviewPhotos'] = 0;
+      File(baseline).writeAsStringSync(jsonEncode(j));
+      logs.clear();
+      final r = runRegression(options(['--baseline', baseline]), log: logs.add);
+      final s = r.report!.syntheticSummary;
+      if (s.correctBubbles < s.bubbles) {
+        expect(r.exitCode, RegressExit.regression);
+        expect(logs.join('\n'), contains('ô đọc đúng giảm'));
+      }
+    });
+
+    test('baseline của bộ ca khác: thoát 2', () async {
+      final baseline = '${dir.path}/out/baseline.json';
+      runRegression(options(['--write-baseline', baseline]), log: (_) {});
+      await writeSynthSet(
+        SynthOptions(count: 2, outDir: synth.path, jobs: 2),
+        log: (_) {},
+      );
+      final r = runRegression(options(['--baseline', baseline]), log: logs.add);
+      expect(r.exitCode, RegressExit.badFixtures);
+      expect(logs.join('\n'), contains('sinh lại đúng tham số'));
+    });
+  });
+
+  group('so với baseline', () {
+    RegressionSummary s({
+      int correct = 990,
+      int silent = 0,
+      int review = 10,
+      int full = 80,
+      int unreadable = 0,
+    }) => RegressionSummary(
+      photos: 100,
+      realPhotos: 0,
+      syntheticPhotos: 100,
+      unreadablePhotos: unreadable,
+      bubbles: 1000,
+      correctBubbles: correct,
+      uncertainBubbles: 1000 - correct,
+      wrongBubbles: 0,
+      questions: 250,
+      correctQuestions: 240,
+      reviewQuestions: 10,
+      silentErrors: silent,
+      fullyCorrectPhotos: full,
+      reviewPhotos: review,
+    );
+    const m = SynthManifest(generator: 1, count: 100, seedStart: 1);
+    final base = SynthBaseline(synth: m, summary: s());
+    const tol = SynthBaseline.defaultTolerance;
+
+    test('bằng hoặc tốt hơn: đạt', () {
+      expect(base.compare(s(), tol), isEmpty);
+      expect(
+        base.compare(s(correct: 1000, review: 0, full: 100), tol),
+        isEmpty,
+      );
+    });
+
+    test('mỗi chỉ số xấu đi đều làm đỏ', () {
+      expect(base.compare(s(correct: 989), tol), hasLength(1));
+      expect(base.compare(s(silent: 1), tol), hasLength(1));
+      expect(base.compare(s(review: 11), tol), hasLength(1));
+      expect(base.compare(s(full: 79), tol), hasLength(1));
+      expect(base.compare(s(unreadable: 1), tol), hasLength(1));
+    });
+
+    test('đọc lại từ JSON đã ghi', () {
+      final again = SynthBaseline.fromJson(
+        jsonDecode(base.encode()) as Map<String, Object?>,
+      );
+      expect(again.matches(m), isTrue);
+      expect(again.summary.toJson(), base.summary.toJson());
     });
   });
 

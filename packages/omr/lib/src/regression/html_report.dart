@@ -23,7 +23,8 @@ String renderHtmlReport(
       '<style>body{font-family:sans-serif;margin:24px;max-width:1100px}'
       'table{border-collapse:collapse}td,th{border:1px solid #ccc;'
       'padding:4px 8px;text-align:left}.bad{color:#b00020}'
-      'img{max-width:100%;border:1px solid #999}</style>',
+      'img{max-width:100%;border:1px solid #999}'
+      '.filters label{margin-right:16px}</style>',
     )
     ..writeln('</head><body>')
     ..writeln('<h1>Bộ ảnh hồi quy OMR</h1>')
@@ -42,6 +43,10 @@ String renderHtmlReport(
       '<tr><th>Phiếu đúng hoàn toàn</th><td>${rate(s.fullyCorrectRate)} '
       '(${s.fullyCorrectPhotos}/${s.photos})</td></tr>',
     )
+    ..writeln(
+      '<tr><th>Phiếu cần xem lại</th><td>${rate(s.reviewPhotoRate)} '
+      '(${s.reviewPhotos}/${s.photos})</td></tr>',
+    )
     ..writeln('<tr><th>Câu cần xem lại</th><td>${s.reviewQuestions}</td></tr>')
     ..writeln(
       '<tr><th>Lỗi im lặng</th><td class="${s.silentErrors > 0 ? 'bad' : ''}">'
@@ -54,6 +59,27 @@ String renderHtmlReport(
     );
   }
   b.writeln('</table>');
+
+  if (s.realPhotos > 0 && s.syntheticPhotos > 0) {
+    b.writeln(
+      '<h2>Theo nguồn ảnh</h2><table><tr><th></th><th>Ô đọc đúng</th>'
+      '<th>Phiếu đúng hoàn toàn</th><th>Phiếu cần xem lại</th>'
+      '<th>Lỗi im lặng</th></tr>',
+    );
+    for (final (label, x) in [
+      ('Ảnh thật', report.realSummary),
+      ('Ảnh tổng hợp', report.syntheticSummary),
+    ]) {
+      b.writeln(
+        '<tr><th>$label (${x.photos})</th><td>${rate(x.bubbleRate)}</td>'
+        '<td>${rate(x.fullyCorrectRate)}</td>'
+        '<td>${rate(x.reviewPhotoRate)}</td>'
+        '<td class="${x.silentErrors > 0 ? 'bad' : ''}">${x.silentErrors}'
+        '</td></tr>',
+      );
+    }
+    b.writeln('</table>');
+  }
 
   final c = report.comparison;
   if (c != null) {
@@ -76,11 +102,52 @@ String renderHtmlReport(
     b.writeln('</table>');
   }
 
-  b.writeln('<h2>Ảnh chưa đúng hoàn toàn</h2>');
+  final silent = [
+    for (final p in report.photos)
+      if (p.silentErrors > 0) p,
+  ];
+  b.writeln('<h2>Lỗi im lặng (${silent.length} ảnh)</h2>');
+  if (silent.isEmpty) {
+    b.writeln('<p>Không có.</p>');
+  } else {
+    b.writeln('<ul>');
+    for (final p in silent) {
+      b.writeln(
+        '<li class="bad"><a href="#${_anchor(p.fixture.name)}">'
+        '${e.convert(p.fixture.name)}</a>: ${p.silentErrors} lỗi im lặng</li>',
+      );
+    }
+    b.writeln('</ul>');
+  }
+
+  // Bộ lọc: sửa lỗi im lặng trước (US-31).
+  b
+    ..writeln('<h2>Ảnh chưa đúng hoàn toàn</h2>')
+    ..writeln(
+      '<p class="filters">'
+      '<label><input type="radio" name="f" value="all" checked> Tất cả</label>'
+      '<label><input type="radio" name="f" value="silent"> Chỉ lỗi im lặng'
+      '</label>'
+      '<label><input type="radio" name="f" value="real"> Chỉ ảnh thật</label>'
+      '<label><input type="radio" name="f" value="synthetic"> Chỉ ảnh tổng hợp'
+      '</label></p>',
+    )
+    ..writeln(
+      '<script>document.addEventListener("change",function(ev){'
+      'if(ev.target.name!=="f")return;var v=ev.target.value;'
+      'document.querySelectorAll("section.photo").forEach(function(s){'
+      'var show=v==="all"||(v==="silent"&&s.dataset.silent==="1")||'
+      's.dataset.source===v;s.style.display=show?"":"none";});});</script>',
+    );
   for (final p in report.photos) {
     if (p.fullyCorrect) continue;
     final f = p.fixture;
     b
+      ..writeln(
+        '<section class="photo" id="${_anchor(f.name)}" '
+        'data-source="${f.source.name}" '
+        'data-silent="${p.silentErrors > 0 ? 1 : 0}">',
+      )
       ..writeln('<h3>${e.convert(f.name)}</h3>')
       ..writeln(
         '<p>${e.convert(f.source.name)} · '
@@ -89,6 +156,7 @@ String renderHtmlReport(
       );
     if (p.scanError != null) {
       b.writeln('<p class="bad">Không chấm được: ${p.scanError!.code}</p>');
+      b.writeln('</section>');
       continue;
     }
     b.writeln('<p>SBD: ${p.studentId.name} · mã đề: ${p.variantCode.name}</p>');
@@ -116,7 +184,11 @@ String renderHtmlReport(
         'src="data:image/jpeg;base64,${base64Encode(img)}">',
       );
     }
+    b.writeln('</section>');
   }
   b.writeln('</body></html>');
   return b.toString();
 }
+
+String _anchor(String name) =>
+    'p-${name.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}';
