@@ -31,7 +31,7 @@ class _FakeBackups implements BackupService {
   );
   int sheetsSince = 0;
   int missingImages = 0;
-  final discardedBackups = <String>[];
+  var staleCleanups = 0;
   Object? prepareError;
   Object? restoreError;
   final restored = <PreparedRestore>[];
@@ -57,8 +57,7 @@ class _FakeBackups implements BackupService {
   );
 
   @override
-  Future<void> discardBackup(BackupFile backup) async =>
-      discardedBackups.add(backup.fileName);
+  Future<void> deleteStaleBackups() async => staleCleanups++;
 
   @override
   Future<PreparedRestore> prepareRestore(String zipPath) async {
@@ -172,22 +171,27 @@ void main() {
       _textOf(tester, 'backupLastDetail'),
       '19/12/2026 · 12,0 MB · 2 bộ đề, 40 bài',
     );
-    expect(h.backups.discardedBackups, ['1001bode_saoluu_2026-12-19.zip']);
+    // Kept: the app the teacher chose may still be reading it.
+    expect(h.backups.staleCleanups, 1);
   });
 
-  testWidgets('closing the share sheet records no backup, zip is deleted', (
+  testWidgets('opening the screen cleans backups left from earlier', (
     tester,
   ) async {
+    final h = await _open(tester);
+    expect(h.backups.staleCleanups, 1);
+  });
+
+  testWidgets('closing the share sheet records no backup', (tester) async {
     final h = await _open(tester, setup: (h) => h.shareResult = false);
     await tester.tap(find.byKey(const Key('backupNow')));
     await settle(tester);
     expect(h.shared, ['1001bode_saoluu_2026-12-19.zip']);
     expect(h.preferences.value.last, isNull);
     expect(_textOf(tester, 'backupLastDetail'), 'Chưa có');
-    expect(h.backups.discardedBackups, ['1001bode_saoluu_2026-12-19.zip']);
   });
 
-  testWidgets('a share that fails says so and deletes the zip', (tester) async {
+  testWidgets('a share that fails says so', (tester) async {
     final h = await _open(
       tester,
       setup: (h) => h.shareError = Exception('no share'),
@@ -196,7 +200,6 @@ void main() {
     await settle(tester);
     expect(find.text('Không sao lưu được. Hãy thử lại.'), findsOneWidget);
     expect(h.preferences.value.last, isNull);
-    expect(h.backups.discardedBackups, ['1001bode_saoluu_2026-12-19.zip']);
   });
 
   testWidgets('pictures missing from the phone are reported', (tester) async {

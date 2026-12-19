@@ -48,6 +48,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   void initState() {
     super.initState();
     _service = ref.read(backupServiceProvider);
+    _service.deleteStaleBackups().then((_) {}, onError: (Object _) {});
     _load();
   }
 
@@ -82,9 +83,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     final store = ref.read(backupPreferencesStoreProvider);
     final share = ref.read(backupSharerProvider);
     setState(() => _busy = _Busy.backingUp);
-    BackupFile? backup;
     try {
-      backup = await service.createBackup();
+      final backup = await service.createBackup();
       // Counted as a backup only once the teacher sent it somewhere.
       if (!await share(backup.path, backup.fileName, origin)) return;
       final preferences = (_preferences ?? const BackupPreferences()).copyWith(
@@ -106,8 +106,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     } catch (_) {
       if (mounted) showInfoSnackBar(context, l10n.backupFailed);
     } finally {
-      // The share sheet works on its own copy; ours holds pupils' data.
-      if (backup != null) await service.discardBackup(backup);
+      // The zip stays: the chosen app may still be reading it. The next
+      // backup or [BackupService.deleteStaleBackups] removes it.
       if (mounted) setState(() => _busy = _Busy.none);
     }
   }

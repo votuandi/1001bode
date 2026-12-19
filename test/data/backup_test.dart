@@ -224,12 +224,38 @@ void main() {
       expect(backup.missingImages, 0);
     });
 
-    test('the zip is gone from the temporary folder once shared', () async {
+    test('the zip stays after it was made: the share target may still read '
+        'it', () async {
       await _fill(source);
       final backup = await source.backups.createBackup();
-      await source.backups.discardBackup(backup);
+      await source.backups.deleteStaleBackups();
+      expect(File(backup.path).existsSync(), isTrue);
+    });
+
+    test('a zip older than an hour is cleaned, a recent one is kept', () async {
+      await _fill(source);
+      final backup = await source.backups.createBackup();
+      // The phone's clock reads 2026-12-14 09:30.
+      File(backup.path).setLastModifiedSync(DateTime(2026, 12, 14, 9, 30 - 20));
+      await source.backups.deleteStaleBackups();
+      expect(File(backup.path).existsSync(), isTrue);
+      File(backup.path).setLastModifiedSync(DateTime(2026, 12, 14, 8, 29));
+      await source.backups.deleteStaleBackups();
       expect(File(backup.path).existsSync(), isFalse);
+    });
+
+    test('cleaning with no backup folder does nothing', () async {
+      await source.backups.deleteStaleBackups();
       expect(Directory('${source.temp.path}/backup').existsSync(), isFalse);
+    });
+
+    test('the next backup replaces the previous zip', () async {
+      await _fill(source);
+      final first = await source.backups.createBackup();
+      final renamed = File(first.path).renameSync('${first.path}.old');
+      final second = await source.backups.createBackup();
+      expect(renamed.existsSync(), isFalse);
+      expect(File(second.path).existsSync(), isTrue);
     });
 
     test('the phone counts sheets graded after a moment', () async {

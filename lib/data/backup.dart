@@ -116,7 +116,7 @@ class BackupService {
   /// to and a manifest, in the temporary folder. The teacher shares it.
   Future<BackupFile> createBackup() async {
     final now = _clock();
-    final folder = Directory('${(await _temporaryDirectory()).path}/backup');
+    final folder = await _backupFolder();
     if (await folder.exists()) await folder.delete(recursive: true);
     await folder.create(recursive: true);
     final snapshot = File('${folder.path}/${BackupEntries.database}');
@@ -167,10 +167,27 @@ class BackupService {
     );
   }
 
-  /// Deletes [backup] from the temporary folder once it was shared or the
-  /// teacher gave up: the zip holds pupils' data (AGENTS.md rule 7).
-  Future<void> discardBackup(BackupFile backup) =>
-      _deleteQuietly(File(backup.path).parent);
+  /// How long a made backup stays in the temporary folder. The share sheet
+  /// returns when the teacher picks an app, before that app (Gmail, Drive,
+  /// Zalo) has read the file, so the zip cannot be deleted right then.
+  static const staleAfter = Duration(hours: 1);
+
+  /// Deletes backups made more than [staleAfter] ago: they hold pupils' data
+  /// (AGENTS.md rule 7) and every share has long finished. Run when the app
+  /// starts and when the backup screen opens; [createBackup] also replaces the
+  /// previous one.
+  Future<void> deleteStaleBackups() async {
+    final folder = await _backupFolder();
+    if (!await folder.exists()) return;
+    final cutoff = _clock().subtract(staleAfter);
+    await for (final entity in folder.list()) {
+      final modified = (await entity.stat()).modified;
+      if (modified.isBefore(cutoff)) await _deleteQuietly(entity);
+    }
+  }
+
+  Future<Directory> _backupFolder() async =>
+      Directory('${(await _temporaryDirectory()).path}/backup');
 
   /// Checks and unpacks the backup at [zipPath] and migrates its database to
   /// this app's schema. Throws [BackupInvalidException] for a file that is no
