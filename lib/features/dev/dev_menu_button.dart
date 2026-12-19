@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +8,7 @@ import '../../core/diagnostics/crash_reporting.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/confirm_dialog.dart';
+import 'dev_tools.dart';
 
 const _createSampleData = 'action:create-sample-data';
 const _deleteAllData = 'action:delete-all-data';
@@ -22,7 +22,7 @@ class DevMenuButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!kDebugMode) return const SizedBox.shrink();
+    if (!ref.watch(devToolsEnabledProvider)) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     final entries = <(String, String)>[
       (AppRoutes.devGallery, l10n.componentGalleryTitle),

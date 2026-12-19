@@ -27,7 +27,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Chụp ảnh minh hoạ cho câu hỏi và đáp án.</string>
+	<string>Chụp phiếu trả lời để chấm điểm và chụp ảnh minh hoạ cho câu hỏi, đáp án. Ảnh chỉ lưu trên máy.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Chọn ảnh minh hoạ cho câu hỏi, đáp án hoặc ảnh phiếu trả lời từ thư viện.</string>
 	<key>UIApplicationSceneManifest</key>
