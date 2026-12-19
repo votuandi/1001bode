@@ -363,6 +363,9 @@ class AppSettings extends Table {
       integer().withDefault(const Constant(4))();
   RealColumn get defaultPdfFontSize => real().withDefault(const Constant(12))();
 
+  /// v12 (US-35): "Gửi báo lỗi tự động"; on until the teacher turns it off.
+  BoolColumn get crashReports => boolean().withDefault(const Constant(true))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -461,7 +464,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -581,6 +584,12 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(appSettings, appSettings.defaultRoundingStep);
           await m.addColumn(appSettings, appSettings.defaultVariantCount);
           await m.addColumn(appSettings, appSettings.defaultPdfFontSize);
+        }
+      }
+      if (from < 12) {
+        // US-35: crash reports on, as for a fresh install.
+        if (from >= 7) {
+          await m.addColumn(appSettings, appSettings.crashReports);
         }
       }
     },

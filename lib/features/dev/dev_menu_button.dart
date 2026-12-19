@@ -2,14 +2,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 import '../../app/router.dart';
+import '../../core/diagnostics/crash_reporting.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/confirm_dialog.dart';
 
 const _createSampleData = 'action:create-sample-data';
 const _deleteAllData = 'action:delete-all-data';
+const _crashDart = 'action:crash-dart';
+const _crashNative = 'action:crash-native';
 
 /// Debug-only menu with developer screens and data actions. Renders nothing
 /// in release builds.
@@ -28,6 +32,8 @@ class DevMenuButton extends ConsumerWidget {
       (AppRoutes.devStaticScan, l10n.staticScanTitle),
       (_createSampleData, l10n.devCreateSampleData),
       (_deleteAllData, l10n.devDeleteAllData),
+      (_crashDart, l10n.devCrashDart),
+      (_crashNative, l10n.devCrashNative),
     ];
     return PopupMenuButton<String>(
       tooltip: l10n.devMenuTooltip,
@@ -35,6 +41,8 @@ class DevMenuButton extends ConsumerWidget {
       onSelected: (value) => switch (value) {
         _createSampleData => _createSamples(context, ref),
         _deleteAllData => _confirmDeleteAll(context, ref),
+        _crashDart => _crashInDart(),
+        _crashNative => _crashInNative(context, ref),
         _ => context.push(value),
       },
       itemBuilder: (context) => [
@@ -66,5 +74,25 @@ class DevMenuButton extends ConsumerWidget {
     if (!confirmed) return;
     await repository.deleteAllData();
     messenger.showSnackBar(SnackBar(content: Text(l10n.devAllDataDeleted)));
+  }
+
+  /// US-35 journey 1: an uncaught Dart error, as a bug in the app would
+  /// throw. It reaches the local log and, with a DSN, crash reporting.
+  void _crashInDart() {
+    Future<void>.microtask(
+      () => throw StateError('US-35 crash test from the dev menu'),
+    );
+  }
+
+  /// US-35 journey 1: a native crash, as OpenCV could cause; the app quits
+  /// and the report is sent on the next start.
+  Future<void> _crashInNative(BuildContext context, WidgetRef ref) async {
+    if (!ref.read(crashReporterProvider).available || !Sentry.isEnabled) {
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.devCrashUnavailable)));
+      return;
+    }
+    await SentryFlutter.nativeCrash();
   }
 }

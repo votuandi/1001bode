@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../data/providers.dart';
+import '../../core/diagnostics/crash_reporting.dart';
 import '../../core/links/external_links.dart';
 import '../../core/pdf/exam_paper_pdf.dart';
 import '../../domain/grading_feedback_settings.dart';
@@ -15,6 +16,7 @@ import '../exam_set/exam_set_form_logic.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_card.dart';
 import '../../ui/app_top_bar.dart';
+import '../../ui/confirm_dialog.dart';
 import 'settings_dialogs.dart';
 
 /// Root of the "Cài đặt" tab (T01, US-34): every setting in six groups,
@@ -66,10 +68,7 @@ class SettingsHomeScreen extends ConsumerWidget {
                   tileKey: 'settingsSendFeedback',
                   icon: Icons.mail_outline,
                   title: l10n.settingsSendFeedback,
-                  onTap: () => _open(context, ref, (links, info) {
-                    final subject = l10n.settingsFeedbackSubject(info.version);
-                    return links.openExternal(AppLinks.feedback(subject));
-                  }),
+                  onTap: () => _sendFeedback(context, ref),
                 ),
                 _LinkTile(
                   tileKey: 'settingsRateApp',
@@ -86,6 +85,7 @@ class SettingsHomeScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+                const _CrashReportsTile(),
               ],
             ),
             SizedBox(height: spacing.lg),
@@ -120,6 +120,42 @@ class SettingsHomeScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// "Gửi góp ý" (US-34, US-35): asks whether to attach the technical log;
+  /// yes shares `log.txt` for an email, no opens the plain email.
+  static Future<void> _sendFeedback(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    final attach = await showDialog<bool>(
+      context: context,
+      builder: (context) => ConfirmDialog(
+        title: l10n.feedbackAttachLogTitle,
+        message: l10n.feedbackAttachLogMessage,
+        confirmLabel: l10n.feedbackAttachLogYes,
+        cancelLabel: l10n.feedbackAttachLogNo,
+        icon: Icons.description_outlined,
+      ),
+    );
+    if (attach == null || !context.mounted) return;
+    await _open(context, ref, (links, info) async {
+      final subject = l10n.settingsFeedbackSubject(info.version);
+      if (!attach) return links.openExternal(AppLinks.feedback(subject));
+      final device = await ref.read(deviceDescriptionProvider.future);
+      final file = await ref
+          .read(techLogProvider)
+          .export(
+            header: [
+              '1001 bode ${info.version} (${info.packageName})',
+              'device: $device',
+            ],
+            directory: await ref.read(feedbackLogDirectoryProvider)(),
+          );
+      return ref.read(feedbackLogSharerProvider)(
+        file.path,
+        subject,
+        l10n.feedbackLogBody(AppLinks.feedbackEmail),
+      );
+    });
   }
 
   /// Runs [launch]; says so when nothing could open it (no silent errors).
@@ -427,6 +463,32 @@ class _GradingFeedbackCard extends ConsumerWidget {
               : (on) => save(settings.copyWith(autoAdvance: on)),
         ),
       ],
+    );
+  }
+}
+
+/// "Gửi báo lỗi tự động" (US-35), on by default. Turning it off stops
+/// crash reporting at once; nothing is sent while it is off.
+class _CrashReportsTile extends ConsumerWidget {
+  const _CrashReportsTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final enabled = ref.watch(crashReportsEnabledProvider).value;
+    return SwitchListTile(
+      key: const Key('settingsCrashReports'),
+      title: Text(l10n.settingsCrashReports),
+      subtitle: Text(l10n.settingsCrashReportsHint),
+      value: enabled ?? true,
+      onChanged: enabled == null
+          ? null
+          : (on) async {
+              await ref
+                  .read(settingsRepositoryProvider)
+                  .saveCrashReportsEnabled(on);
+              await ref.read(crashReporterProvider).setEnabled(on);
+            },
     );
   }
 }

@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'app/app.dart';
 import 'app/licenses.dart';
+import 'core/diagnostics/crash_reporting.dart';
 import 'data/providers.dart';
 import 'features/grading/submission_recorder.dart';
 
@@ -40,7 +42,30 @@ Future<void> main() async {
   );
   // The intro screens open by themselves once (US-33-AC1).
   await container.read(showOnboardingAtStartProvider.notifier).load();
-  runApp(
+  // US-35: uncaught errors go to the local technical log, then to crash
+  // reporting when the build has a DSN and the teacher left it on.
+  logUncaughtErrors(container.read(techLogProvider));
+  void run() => runApp(
     UncontrolledProviderScope(container: container, child: const BodeApp()),
   );
+  if (container.read(crashReporterProvider).available &&
+      await _crashReportsEnabled(container)) {
+    await SentryFlutter.init(
+      (options) => configureCrashReporting(options, dsn: sentryDsn),
+      appRunner: run,
+    );
+  } else {
+    run();
+  }
+}
+
+/// The stored setting; on when it cannot be read (the default).
+Future<bool> _crashReportsEnabled(ProviderContainer container) async {
+  try {
+    return await container
+        .read(settingsRepositoryProvider)
+        .getCrashReportsEnabled();
+  } on Object {
+    return true;
+  }
 }

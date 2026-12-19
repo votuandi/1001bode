@@ -67,6 +67,17 @@ class SettingsRepository {
         onConflict: DoUpdate((_) => row),
       );
 
+  /// "Gửi báo lỗi tự động" (US-35); on until the teacher turns it off.
+  Future<bool> getCrashReportsEnabled() async =>
+      (await _appQuery.getSingleOrNull())?.crashReports ?? true;
+
+  /// [getCrashReportsEnabled], updated on every save.
+  Stream<bool> watchCrashReportsEnabled() =>
+      _appQuery.watchSingleOrNull().map((row) => row?.crashReports ?? true);
+
+  Future<void> saveCrashReportsEnabled(bool enabled) =>
+      _saveAppSettings(AppSettingsCompanion(crashReports: Value(enabled)));
+
   /// Whether the intro screens were seen (finished or skipped, US-33-AC1);
   /// false on a fresh install.
   Future<bool> isOnboardingDone() async =>

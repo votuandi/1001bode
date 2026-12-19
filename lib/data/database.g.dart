@@ -4495,6 +4495,21 @@ class $AppSettingsTable extends AppSettings
         requiredDuringInsert: false,
         defaultValue: const Constant(12),
       );
+  static const VerificationMeta _crashReportsMeta = const VerificationMeta(
+    'crashReports',
+  );
+  @override
+  late final GeneratedColumn<bool> crashReports = GeneratedColumn<bool>(
+    'crash_reports',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("crash_reports" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4506,6 +4521,7 @@ class $AppSettingsTable extends AppSettings
     defaultRoundingStep,
     defaultVariantCount,
     defaultPdfFontSize,
+    crashReports,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4594,6 +4610,15 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('crash_reports')) {
+      context.handle(
+        _crashReportsMeta,
+        crashReports.isAcceptableOrUnknown(
+          data['crash_reports']!,
+          _crashReportsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4639,6 +4664,10 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.double,
         data['${effectivePrefix}default_pdf_font_size'],
       )!,
+      crashReports: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}crash_reports'],
+      )!,
     );
   }
 
@@ -4665,6 +4694,9 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
   final double defaultRoundingStep;
   final int defaultVariantCount;
   final double defaultPdfFontSize;
+
+  /// v12 (US-35): "Gửi báo lỗi tự động"; on until the teacher turns it off.
+  final bool crashReports;
   const AppSettingRow({
     required this.id,
     required this.gradingSound,
@@ -4675,6 +4707,7 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     required this.defaultRoundingStep,
     required this.defaultVariantCount,
     required this.defaultPdfFontSize,
+    required this.crashReports,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4688,6 +4721,7 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     map['default_rounding_step'] = Variable<double>(defaultRoundingStep);
     map['default_variant_count'] = Variable<int>(defaultVariantCount);
     map['default_pdf_font_size'] = Variable<double>(defaultPdfFontSize);
+    map['crash_reports'] = Variable<bool>(crashReports);
     return map;
   }
 
@@ -4702,6 +4736,7 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       defaultRoundingStep: Value(defaultRoundingStep),
       defaultVariantCount: Value(defaultVariantCount),
       defaultPdfFontSize: Value(defaultPdfFontSize),
+      crashReports: Value(crashReports),
     );
   }
 
@@ -4726,6 +4761,7 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       defaultPdfFontSize: serializer.fromJson<double>(
         json['defaultPdfFontSize'],
       ),
+      crashReports: serializer.fromJson<bool>(json['crashReports']),
     );
   }
   @override
@@ -4741,6 +4777,7 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       'defaultRoundingStep': serializer.toJson<double>(defaultRoundingStep),
       'defaultVariantCount': serializer.toJson<int>(defaultVariantCount),
       'defaultPdfFontSize': serializer.toJson<double>(defaultPdfFontSize),
+      'crashReports': serializer.toJson<bool>(crashReports),
     };
   }
 
@@ -4754,6 +4791,7 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     double? defaultRoundingStep,
     int? defaultVariantCount,
     double? defaultPdfFontSize,
+    bool? crashReports,
   }) => AppSettingRow(
     id: id ?? this.id,
     gradingSound: gradingSound ?? this.gradingSound,
@@ -4764,6 +4802,7 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     defaultRoundingStep: defaultRoundingStep ?? this.defaultRoundingStep,
     defaultVariantCount: defaultVariantCount ?? this.defaultVariantCount,
     defaultPdfFontSize: defaultPdfFontSize ?? this.defaultPdfFontSize,
+    crashReports: crashReports ?? this.crashReports,
   );
   AppSettingRow copyWithCompanion(AppSettingsCompanion data) {
     return AppSettingRow(
@@ -4792,6 +4831,9 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       defaultPdfFontSize: data.defaultPdfFontSize.present
           ? data.defaultPdfFontSize.value
           : this.defaultPdfFontSize,
+      crashReports: data.crashReports.present
+          ? data.crashReports.value
+          : this.crashReports,
     );
   }
 
@@ -4806,7 +4848,8 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
           ..write('defaultMaxScore: $defaultMaxScore, ')
           ..write('defaultRoundingStep: $defaultRoundingStep, ')
           ..write('defaultVariantCount: $defaultVariantCount, ')
-          ..write('defaultPdfFontSize: $defaultPdfFontSize')
+          ..write('defaultPdfFontSize: $defaultPdfFontSize, ')
+          ..write('crashReports: $crashReports')
           ..write(')'))
         .toString();
   }
@@ -4822,6 +4865,7 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     defaultRoundingStep,
     defaultVariantCount,
     defaultPdfFontSize,
+    crashReports,
   );
   @override
   bool operator ==(Object other) =>
@@ -4835,7 +4879,8 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
           other.defaultMaxScore == this.defaultMaxScore &&
           other.defaultRoundingStep == this.defaultRoundingStep &&
           other.defaultVariantCount == this.defaultVariantCount &&
-          other.defaultPdfFontSize == this.defaultPdfFontSize);
+          other.defaultPdfFontSize == this.defaultPdfFontSize &&
+          other.crashReports == this.crashReports);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
@@ -4848,6 +4893,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
   final Value<double> defaultRoundingStep;
   final Value<int> defaultVariantCount;
   final Value<double> defaultPdfFontSize;
+  final Value<bool> crashReports;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.gradingSound = const Value.absent(),
@@ -4858,6 +4904,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     this.defaultRoundingStep = const Value.absent(),
     this.defaultVariantCount = const Value.absent(),
     this.defaultPdfFontSize = const Value.absent(),
+    this.crashReports = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -4869,6 +4916,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     this.defaultRoundingStep = const Value.absent(),
     this.defaultVariantCount = const Value.absent(),
     this.defaultPdfFontSize = const Value.absent(),
+    this.crashReports = const Value.absent(),
   });
   static Insertable<AppSettingRow> custom({
     Expression<int>? id,
@@ -4880,6 +4928,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     Expression<double>? defaultRoundingStep,
     Expression<int>? defaultVariantCount,
     Expression<double>? defaultPdfFontSize,
+    Expression<bool>? crashReports,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4895,6 +4944,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
         'default_variant_count': defaultVariantCount,
       if (defaultPdfFontSize != null)
         'default_pdf_font_size': defaultPdfFontSize,
+      if (crashReports != null) 'crash_reports': crashReports,
     });
   }
 
@@ -4908,6 +4958,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     Value<double>? defaultRoundingStep,
     Value<int>? defaultVariantCount,
     Value<double>? defaultPdfFontSize,
+    Value<bool>? crashReports,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -4919,6 +4970,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
       defaultRoundingStep: defaultRoundingStep ?? this.defaultRoundingStep,
       defaultVariantCount: defaultVariantCount ?? this.defaultVariantCount,
       defaultPdfFontSize: defaultPdfFontSize ?? this.defaultPdfFontSize,
+      crashReports: crashReports ?? this.crashReports,
     );
   }
 
@@ -4954,6 +5006,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     if (defaultPdfFontSize.present) {
       map['default_pdf_font_size'] = Variable<double>(defaultPdfFontSize.value);
     }
+    if (crashReports.present) {
+      map['crash_reports'] = Variable<bool>(crashReports.value);
+    }
     return map;
   }
 
@@ -4968,7 +5023,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
           ..write('defaultMaxScore: $defaultMaxScore, ')
           ..write('defaultRoundingStep: $defaultRoundingStep, ')
           ..write('defaultVariantCount: $defaultVariantCount, ')
-          ..write('defaultPdfFontSize: $defaultPdfFontSize')
+          ..write('defaultPdfFontSize: $defaultPdfFontSize, ')
+          ..write('crashReports: $crashReports')
           ..write(')'))
         .toString();
   }
@@ -10855,6 +10911,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<double> defaultRoundingStep,
       Value<int> defaultVariantCount,
       Value<double> defaultPdfFontSize,
+      Value<bool> crashReports,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -10867,6 +10924,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<double> defaultRoundingStep,
       Value<int> defaultVariantCount,
       Value<double> defaultPdfFontSize,
+      Value<bool> crashReports,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -10920,6 +10978,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<double> get defaultPdfFontSize => $composableBuilder(
     column: $table.defaultPdfFontSize,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get crashReports => $composableBuilder(
+    column: $table.crashReports,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -10977,6 +11040,11 @@ class $$AppSettingsTableOrderingComposer
     column: $table.defaultPdfFontSize,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get crashReports => $composableBuilder(
+    column: $table.crashReports,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -11030,6 +11098,11 @@ class $$AppSettingsTableAnnotationComposer
     column: $table.defaultPdfFontSize,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get crashReports => $composableBuilder(
+    column: $table.crashReports,
+    builder: (column) => column,
+  );
 }
 
 class $$AppSettingsTableTableManager
@@ -11072,6 +11145,7 @@ class $$AppSettingsTableTableManager
                 Value<double> defaultRoundingStep = const Value.absent(),
                 Value<int> defaultVariantCount = const Value.absent(),
                 Value<double> defaultPdfFontSize = const Value.absent(),
+                Value<bool> crashReports = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 gradingSound: gradingSound,
@@ -11082,6 +11156,7 @@ class $$AppSettingsTableTableManager
                 defaultRoundingStep: defaultRoundingStep,
                 defaultVariantCount: defaultVariantCount,
                 defaultPdfFontSize: defaultPdfFontSize,
+                crashReports: crashReports,
               ),
           createCompanionCallback:
               ({
@@ -11094,6 +11169,7 @@ class $$AppSettingsTableTableManager
                 Value<double> defaultRoundingStep = const Value.absent(),
                 Value<int> defaultVariantCount = const Value.absent(),
                 Value<double> defaultPdfFontSize = const Value.absent(),
+                Value<bool> crashReports = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 gradingSound: gradingSound,
@@ -11104,6 +11180,7 @@ class $$AppSettingsTableTableManager
                 defaultRoundingStep: defaultRoundingStep,
                 defaultVariantCount: defaultVariantCount,
                 defaultPdfFontSize: defaultPdfFontSize,
+                crashReports: crashReports,
               ),
           withReferenceMapper: (p0) => p0
               .map(
