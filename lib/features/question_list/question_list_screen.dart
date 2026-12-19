@@ -174,6 +174,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
             onExplain: _explain,
           ),
           2 when graded > 0 => ResultsBottomBar(
+            set: set,
             onGrade: () =>
                 unawaited(context.push(AppRoutes.gradingCamera(set.id))),
           ),

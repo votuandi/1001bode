@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +8,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../data/providers.dart';
+import '../../domain/exam_set.dart';
 import '../../domain/results.dart';
+import '../../domain/score_export.dart';
 import '../../domain/scoring.dart';
 import '../../domain/submission.dart';
 import '../../l10n/app_localizations.dart';
@@ -15,6 +18,7 @@ import '../../ui/app_button.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/undo_snack_bar.dart';
 import '../grading/submission_recorder.dart';
+import 'score_export_sheet.dart';
 
 /// "Kết quả" tab of an exam set (C04, US-26): totals that follow every new
 /// or fixed sheet, then the sheets, filtered by variant and status, sorted
@@ -854,12 +858,57 @@ class _ResultRow extends StatelessWidget {
   }
 }
 
-/// "Chấm tiếp" under the results (C04), in the screen's bottom slot so
-/// snackbars sit above it.
-class ResultsBottomBar extends StatelessWidget {
-  const ResultsBottomBar({super.key, required this.onGrade});
+/// "Xuất Excel" and "Chấm tiếp" under the results (C04), in the screen's
+/// bottom slot so snackbars sit above them.
+class ResultsBottomBar extends ConsumerStatefulWidget {
+  const ResultsBottomBar({super.key, required this.set, required this.onGrade});
 
+  final ExamSet set;
   final VoidCallback onGrade;
+
+  @override
+  ConsumerState<ResultsBottomBar> createState() => _ResultsBottomBarState();
+}
+
+class _ResultsBottomBarState extends ConsumerState<ResultsBottomBar> {
+  final _exportKey = GlobalKey();
+  var _exporting = false;
+
+  /// Format and options, a warning when sheets still need review
+  /// (US-29-AC3), then the share sheet with the file.
+  Future<void> _export() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final sheets =
+        ref.read(examSetResultsProvider(widget.set.id)).value ?? const [];
+    if (sheets.isEmpty) return;
+    final questions = sheets.fold<int>(
+      0,
+      (most, s) => math.max(most, s.submission.answers.length),
+    );
+    final choice = await showScoreExportSheet(
+      context,
+      questionCount: questions,
+    );
+    if (choice == null || !mounted) return;
+    final review = reviewCountOf(sheets);
+    if (review > 0 && !await confirmExportWithReview(context, review)) return;
+    if (!mounted) return;
+    final box = _exportKey.currentContext?.findRenderObject() as RenderBox?;
+    final origin = box == null
+        ? null
+        : box.localToGlobal(Offset.zero) & box.size;
+    final sharer = ref.read(scoreFileSharerProvider);
+    setState(() => _exporting = true);
+    try {
+      final file = buildScoreFile(widget.set, sheets, choice, l10n);
+      await sharer(file.bytes, file.fileName, choice.format.mimeType, origin);
+    } on Object {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.scoreExportFailed)));
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -880,13 +929,45 @@ class ResultsBottomBar extends StatelessWidget {
             spacing.md,
             spacing.md,
           ),
-          child: AppButton(
-            key: const Key('resultsGradeMore'),
-            label: l10n.resultsGradeMore,
-            icon: Icons.photo_camera_outlined,
-            variant: AppButtonVariant.accent,
-            expand: true,
-            onPressed: onGrade,
+          // Side by side (C04) unless the labels would not fit at the
+          // current text size; then stacked.
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final export = AppButton(
+                key: _exportKey,
+                label: l10n.resultsExport,
+                icon: Icons.table_chart_outlined,
+                variant: AppButtonVariant.secondary,
+                expand: true,
+                onPressed: _exporting ? null : () => unawaited(_export()),
+              );
+              final grade = AppButton(
+                key: const Key('resultsGradeMore'),
+                label: l10n.resultsGradeMore,
+                icon: Icons.photo_camera_outlined,
+                variant: AppButtonVariant.accent,
+                expand: true,
+                onPressed: widget.onGrade,
+              );
+              final scaler = MediaQuery.textScalerOf(context);
+              if (constraints.maxWidth >= scaler.scale(spacing.xxl * 6)) {
+                return Row(
+                  children: [
+                    Expanded(child: export),
+                    SizedBox(width: spacing.sm),
+                    Expanded(child: grade),
+                  ],
+                );
+              }
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  export,
+                  SizedBox(height: spacing.xs),
+                  grade,
+                ],
+              );
+            },
           ),
         ),
       ),
