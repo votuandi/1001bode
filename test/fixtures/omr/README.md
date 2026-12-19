@@ -9,7 +9,7 @@ Trạng thái: **chưa có ảnh**. Chủ dự án chụp 30 ảnh theo [kịch 
 - Chỉ lưu ảnh chụp phiếu thật không chứa thông tin cá nhân học sinh (không tên thật, không số điện thoại). Dùng SBD giả như trong kế hoạch.
 - Không dùng ảnh tổng hợp để tuyên bố đạt Gate 1 hoặc Gate 2. Ảnh tổng hợp không được đặt ở thư mục này; test của script tự sinh ảnh tổng hợp trong thư mục tạm.
 - Ngưỡng Gate 1 (US-06): ≥ 98% ô đọc đúng trên ≥ 30 phiếu thật và 0 lỗi im lặng.
-- Ngưỡng Gate 2 (US-31): ≥ 99,5% ô đọc đúng và 0 lỗi im lặng.
+- Ngưỡng Gate 2 (US-31): ≥ 99,5% ô đọc đúng và 0 lỗi im lặng trên ≥ 200 ảnh thật, chụp bằng ≥ 3 điện thoại dưới ≥ 3 kiểu ánh sáng (`conditions.phone`, `conditions.light`). Kịch bản: [Gate 2](#gate-2-us-31).
 - Thêm ảnh là thay đổi có review. Không xoá ảnh khó để tăng tỉ lệ. Ảnh không chấm được vẫn giữ và tính mọi ô của nó là đọc sai.
 
 ## Chạy
@@ -30,16 +30,38 @@ Script in bảng tóm tắt và ghi `report.json` cùng `report.html` (mặc đ�
 | `--require-gate gate1\|gate2` | Thoát 1 khi gate không đạt, 3 khi chưa kết luận được |
 | `--min-rate 0.98` | Ngưỡng hồi quy |
 | `--write-stubs` | Tạo JSON cho ảnh đặt tên theo kịch bản chụp |
+| `--synth <dir>` | Chấm thêm bộ tổng hợp ở thư mục này; mọi ảnh trong đó phải ghi `"source": "synthetic"` |
+| `--all` | Bộ ảnh thật cộng bộ tổng hợp ở `test_assets/omr_synth` (US-31) |
+| `--baseline <tệp.json>` | So bộ tổng hợp với baseline (`tool/omr_synth_baseline.json`); xấu đi thì thoát 1 |
+| `--write-baseline <tệp.json>` | Ghi số liệu bộ tổng hợp lần này thành baseline |
+| `--tolerance 0.0005` | Mức giảm tỉ lệ ô đọc đúng cho phép so với baseline |
+| `--jobs <n>` | Số isolate chấm song song (mặc định số nhân CPU) |
 
 Mã thoát: 0 đạt; 1 có lỗi im lặng, tỉ lệ dưới ngưỡng, giảm so với lần trước (`--fail-on-decrease`) hoặc gate không đạt; 2 bộ ảnh sai định dạng (ảnh thiếu JSON, JSON thiếu ảnh, JSON hỏng); 3 gate chưa kết luận được.
+
+## Bộ tổng hợp (US-31)
+
+Bộ sinh ca test khép vòng: vẽ phiếu từ `SheetLayout` (cùng nguồn toạ độ với bộ vẽ PDF và bộ chấm), tô giả với 4 loại bút (bi, 2B, HB, rất nhạt), 4 hình dạng (kín, lệch, nửa ô, nguệch ngoạc), tô nhiều ô, vết tẩy dở; chụp giả với xoay 0/90/180/270°, nghiêng tới 30°, mờ, nhiễu, JPEG 70–95, ánh sáng lệch và bóng đổ. Cùng seed cho cùng ảnh từng bit.
+
+```bash
+fvm dart run tool/omr_synth.dart --count 2000      # ghi vào test_assets/omr_synth/ (git bỏ qua)
+fvm dart run tool/omr_eval.dart --all              # chấm ảnh thật + tổng hợp, báo cáo theo nguồn
+```
+
+- Ảnh tổng hợp không bao giờ được tính cho gate: gate chỉ tính trên ảnh `"source": "real"`, kể cả khi chấm chung bằng `--all`.
+- CI (`.github/workflows/app-checks.yml`) sinh lại 2.000 ca từ seed 1 rồi chấm với `--baseline tool/omr_synth_baseline.json`: đỏ khi có lỗi im lặng, tỉ lệ ô đọc đúng dưới 98%, hoặc xấu đi so với baseline (ô đọc đúng giảm quá 0,05 điểm; phiếu đúng hoàn toàn, phiếu cần xem lại, ảnh không chấm được xấu đi quá 0,5 điểm). Dung sai chỉ để chịu khác biệt dấu phẩy động giữa các CPU.
+- PR cải thiện bộ chấm hoặc đổi bộ sinh (tăng `synthGeneratorVersion`): chạy `fvm dart run tool/omr_eval.dart --synth test_assets/omr_synth --write-baseline tool/omr_synth_baseline.json` và commit baseline mới trong cùng PR, nêu lý do.
+- Báo cáo HTML có danh sách lỗi im lặng ở đầu và bộ lọc "Chỉ lỗi im lặng / Chỉ ảnh thật / Chỉ ảnh tổng hợp". Ảnh tổng hợp chỉ kèm ảnh khoanh ô khi có lỗi im lặng hoặc ô đọc sai.
 
 ## Số đo
 
 - **Ô đọc đúng**: mỗi câu có 4 ô. Ô mong đợi tô phải được đọc là tô rõ, ô mong đợi trống phải được đọc là trống rõ. Ô sát ngưỡng ("cần xem lại") không tính là đúng. Ảnh không chấm được (mã lỗi) tính mọi ô là không đúng. Câu cố ý mơ hồ (`?`) không tính ô.
 - **Phiếu đúng hoàn toàn**: mọi câu, SBD và mã đề đọc đúng, không có gì cần xem lại.
 - **Câu cần xem lại**: câu rõ ràng mà bộ chấm báo "cần xem lại". Không phải lỗi im lặng.
+- **Phiếu cần xem lại** (US-31-AC3, mục tiêu ≤ 5% trên ảnh thật): phiếu chấm được mà bộ chấm báo "cần xem lại" cho ít nhất một câu rõ ràng, SBD hoặc mã đề. Câu cố ý mơ hồ được báo xem lại là đúng, không tính. Ảnh không chấm được đếm riêng.
+- **Câu tô nhiều ô**: luôn không có điểm, nên đọc "nhiều" là đúng khi phiếu tô nhiều ô và không ô nào đọc ngược (trống thành tô, tô thành trống); ô tô sát ngưỡng trong câu đó vẫn tính là ô chưa đúng.
 - **Lỗi im lặng**: bộ chấm ra kết quả chắc chắn khác mong đợi mà không cảnh báo: đọc sai đáp án, tô thành trống, một ô thành nhiều ô, SBD đủ chữ số nhưng sai, SBD đã tô mà đọc ra trống, mã đề từ QR sai, hoặc chọn đáp án cho câu cố ý mơ hồ.
-- Gate chỉ kết luận khi bộ ảnh có ≥ 30 ảnh `"source": "real"` và không có ảnh tổng hợp. Phần trăm cắt ở 2 chữ số thập phân, không làm tròn lên.
+- Gate chỉ kết luận trên ảnh `"source": "real"`: Gate 1 cần ≥ 30 ảnh thật, Gate 2 cần ≥ 200 ảnh thật từ ≥ 3 điện thoại và ≥ 3 kiểu ánh sáng; thiếu thì "chưa kết luận" (mã thoát 3 với `--require-gate`). Phần trăm cắt ở 2 chữ số thập phân, không làm tròn lên.
 
 ## Định dạng
 
@@ -147,3 +169,14 @@ Phân bố: mỗi loại ánh sáng 10 ảnh; `P2` 10 ảnh; giấy cong 8 ảnh
 2. Tạo JSON cho từng ảnh từ tên tệp: `fvm dart run tool/omr_eval.dart --write-stubs`. Thêm `answersOverride` nếu phiếu giấy lệch kế hoạch.
 3. Chạy `fvm dart run tool/omr_eval.dart`, mở `build/omr_eval/report.html`, kiểm các ô sai có phải do phiếu giấy khác kế hoạch không (sửa JSON) hay do bộ chấm (giữ nguyên).
 4. Ghi số đo vào `docs/gates.md` và mở PR (ảnh và JSON cùng một commit).
+
+## Gate 2 (US-31)
+
+Việc của chủ dự án, trước phát hành. Gate 2 dùng chung định dạng và script với Gate 1; 30 ảnh của Gate 1 được tính vào.
+
+1. **Phiếu:** in thêm khoảng 50 phiếu (S11 trở đi, mỗi phiếu một `sheets/Sxx.json` cùng định dạng S01–S10), tô tay đủ kiểu: bút chì 2B/HB, bút bi xanh/đen, bút đỏ, tô lệch, tô nửa ô, tô rất nhạt, tẩy sạch, tẩy dở, tô nhiều ô, câu trống; vài phiếu photocopy mờ, vài phiếu nhàu. SBD giả.
+2. **Chụp:** tổng cộng ≥ 200 ảnh (kể cả 30 ảnh Gate 1), trên 3–4 điện thoại (`P1`…`P4`, ít nhất một máy Android giá rẻ), mỗi kiểu ánh sáng `HQ`, `NANG`, `VANG` khoảng một phần ba. Đặt tên như kịch bản Gate 1 (`S11-P3-VANG-NGHIENG-PHANG.jpg`), chép vào thư mục này, chạy `--write-stubs`, sửa `answersOverride` nếu phiếu giấy lệch kế hoạch.
+3. **Đo:** `fvm dart run tool/omr_eval.dart --require-gate gate2` (thêm `--all` để xem kèm bộ tổng hợp; gate vẫn chỉ tính ảnh thật). Kết quả mong đợi khi đạt: dòng `gate2: passed — ô đọc đúng ≥ 99,50% trên ≥ 200 ảnh thật, 0 lỗi im lặng`, mã thoát 0. Ghi tỉ lệ "Phiếu cần xem lại" của ảnh thật (US-31-AC3, ≤ 5%).
+4. **Bấm giờ trên máy thật:** chấm 40 phiếu thật bằng app (camera), kể cả sửa các bài cần xem lại; mục tiêu dưới 3 phút. Ghi máy, hệ điều hành, ánh sáng.
+5. Ghi một dòng vào bảng Gate 2 trong `docs/gates.md` (số thật, không làm tròn lên) và mở PR gồm ảnh, JSON và dòng kết quả.
+
