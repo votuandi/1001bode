@@ -1341,10 +1341,6 @@
   "@questionListTabResults": {
     "description": "Tab kết quả của S05"
   },
-  "questionListTabComingSoon": "Phần này sẽ có ở bản cập nhật tới.",
-  "@questionListTabComingSoon": {
-    "description": "Tab chưa làm của S05"
-  },
   "questionListMeta": "{meta} · {count} câu · {score} điểm",
   "@questionListMeta": {
     "description": "Dòng phụ trên thanh tiêu đề S05: môn và lớp, Số câu, điểm tối đa",
@@ -3190,5 +3186,234 @@
   "settingsGradingVibration": "Rung",
   "@settingsGradingVibration": {
     "description": "Công tắc rung khi chấm xong một phiếu"
+  },
+  "questionListTabResultsCount": "Kết quả {count}",
+  "@questionListTabResultsCount": {
+    "description": "Tab kết quả của S05 khi đã có bài chấm",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsSummaryCount": "bài",
+  "@resultsSummaryCount": {
+    "description": "Nhãn ô số bài của C04"
+  },
+  "resultsSummaryAverage": "trung bình",
+  "@resultsSummaryAverage": {
+    "description": "Nhãn ô điểm trung bình của C04"
+  },
+  "resultsSummaryHighest": "cao nhất",
+  "@resultsSummaryHighest": {
+    "description": "Nhãn ô điểm cao nhất của C04"
+  },
+  "resultsSummaryLowest": "thấp nhất",
+  "@resultsSummaryLowest": {
+    "description": "Nhãn ô điểm thấp nhất của C04"
+  },
+  "resultsSummarySemantics": "{count} bài · TB {average} · Cao nhất {highest} · Thấp nhất {lowest} · {review} bài cần xem lại",
+  "@resultsSummarySemantics": {
+    "description": "Đọc màn hình cho dòng tổng hợp C04",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "average": {
+        "type": "String"
+      },
+      "highest": {
+        "type": "String"
+      },
+      "lowest": {
+        "type": "String"
+      },
+      "review": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsNoScore": "–",
+  "@resultsNoScore": {
+    "description": "Ô điểm khi chưa có điểm (C04)"
+  },
+  "resultsReviewBanner": "{count} bài cần xem lại trước khi xuất điểm.",
+  "@resultsReviewBanner": {
+    "description": "Thông báo số bài cần xem lại trên C04",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsReviewBannerAction": "Xem",
+  "@resultsReviewBannerAction": {
+    "description": "Nút lọc bài cần xem lại trên thông báo C04"
+  },
+  "resultsSearchHint": "Tìm SBD",
+  "@resultsSearchHint": {
+    "description": "Gợi ý ô tìm của C04"
+  },
+  "resultsSearchLabel": "Tìm số báo danh",
+  "@resultsSearchLabel": {
+    "description": "Đọc màn hình cho ô tìm của C04"
+  },
+  "resultsSortTooltip": "Sắp xếp",
+  "@resultsSortTooltip": {
+    "description": "Chú thích nút sắp xếp của C04"
+  },
+  "resultsSortShortNewest": "Mới chấm",
+  "@resultsSortShortNewest": {
+    "description": "Nút sắp xếp C04 khi xếp mới chấm trước"
+  },
+  "resultsSortShortStudent": "SBD",
+  "@resultsSortShortStudent": {
+    "description": "Nút sắp xếp C04 khi xếp theo SBD"
+  },
+  "resultsSortShortScoreHigh": "Điểm cao",
+  "@resultsSortShortScoreHigh": {
+    "description": "Nút sắp xếp C04 khi xếp điểm cao trước"
+  },
+  "resultsSortShortScoreLow": "Điểm thấp",
+  "@resultsSortShortScoreLow": {
+    "description": "Nút sắp xếp C04 khi xếp điểm thấp trước"
+  },
+  "resultsSortNewest": "Mới chấm trước",
+  "@resultsSortNewest": {
+    "description": "Mục menu sắp xếp (DS-07)"
+  },
+  "resultsSortStudent": "SBD tăng dần",
+  "@resultsSortStudent": {
+    "description": "Mục menu sắp xếp (DS-07)"
+  },
+  "resultsSortScoreHigh": "Điểm cao → thấp",
+  "@resultsSortScoreHigh": {
+    "description": "Mục menu sắp xếp (DS-07)"
+  },
+  "resultsSortScoreLow": "Điểm thấp → cao",
+  "@resultsSortScoreLow": {
+    "description": "Mục menu sắp xếp (DS-07)"
+  },
+  "resultsFilterAll": "Tất cả {count}",
+  "@resultsFilterAll": {
+    "description": "Chip bỏ lọc của C04",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsFilterReview": "Cần xem lại {count}",
+  "@resultsFilterReview": {
+    "description": "Chip lọc bài cần xem lại của C04",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsFilterVariant": "Mã {code}",
+  "@resultsFilterVariant": {
+    "description": "Chip lọc theo mã đề của C04",
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsStatusAuto": "Tự động",
+  "@resultsStatusAuto": {
+    "description": "Nhãn bài chấm tự động"
+  },
+  "resultsStatusReview": "Cần xem lại",
+  "@resultsStatusReview": {
+    "description": "Nhãn bài cần xem lại"
+  },
+  "resultsStatusEdited": "Đã sửa",
+  "@resultsStatusEdited": {
+    "description": "Nhãn bài đã được sửa tay"
+  },
+  "resultsRowStudent": "SBD {code}",
+  "@resultsRowStudent": {
+    "description": "Dòng chính của một bài trong C04",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsRowNoStudent": "Chưa rõ SBD",
+  "@resultsRowNoStudent": {
+    "description": "Dòng chính khi không đọc được SBD"
+  },
+  "resultsRowMeta": "Mã {code} · {time}",
+  "@resultsRowMeta": {
+    "description": "Dòng phụ của một bài: mã đề và giờ chấm",
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsRowSemantics": "{student}, mã {code}, {score} điểm, {status}",
+  "@resultsRowSemantics": {
+    "description": "Đọc màn hình cho một bài trong C04",
+    "placeholders": {
+      "student": {
+        "type": "String"
+      },
+      "code": {
+        "type": "int"
+      },
+      "score": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsDelete": "Xoá",
+  "@resultsDelete": {
+    "description": "Nền khi vuốt trái để xoá một bài"
+  },
+  "resultsDeleted": "Đã xoá 1 bài",
+  "@resultsDeleted": {
+    "description": "Snackbar sau khi xoá một bài (DS-07)"
+  },
+  "resultsEmptyTitle": "Chưa có bài nào được chấm",
+  "@resultsEmptyTitle": {
+    "description": "Trạng thái rỗng của C04"
+  },
+  "resultsEmptyMessage": "Chụp phiếu trả lời của học sinh để chấm và xem điểm ở đây.",
+  "@resultsEmptyMessage": {
+    "description": "Giải thích trạng thái rỗng của C04"
+  },
+  "resultsStartGrading": "Bắt đầu chấm",
+  "@resultsStartGrading": {
+    "description": "Nút mở camera khi chưa có bài"
+  },
+  "resultsNoMatchTitle": "Không có bài phù hợp",
+  "@resultsNoMatchTitle": {
+    "description": "Danh sách C04 rỗng sau khi lọc"
+  },
+  "resultsNoMatchMessage": "Thử bỏ bộ lọc hoặc đổi số báo danh cần tìm.",
+  "@resultsNoMatchMessage": {
+    "description": "Giải thích khi lọc không còn bài"
+  },
+  "resultsClearFilters": "Bỏ lọc",
+  "@resultsClearFilters": {
+    "description": "Nút bỏ lọc và tìm của C04"
+  },
+  "resultsLoadFailed": "Không tải được kết quả",
+  "@resultsLoadFailed": {
+    "description": "Lỗi tải danh sách C04"
+  },
+  "resultsGradeMore": "Chấm tiếp",
+  "@resultsGradeMore": {
+    "description": "Nút mở camera ở cuối C04"
   }
 }

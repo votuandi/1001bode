@@ -6,6 +6,7 @@ import '../domain/exam_header.dart';
 import '../domain/exam_set.dart';
 import '../domain/grading_feedback_settings.dart';
 import '../domain/question.dart';
+import '../domain/results.dart';
 import '../domain/variant.dart';
 import 'database.dart';
 import 'question_images.dart';
@@ -130,6 +131,13 @@ final examSetSubmissionCountProvider = StreamProvider.autoDispose
     .family<int, String>(
       (ref, id) =>
           ref.watch(variantRepositoryProvider).watchSubmissionCount(id),
+    );
+
+/// Graded sheets of one exam set with their variant code, newest first
+/// (C04, US-26); updates on every new, fixed or deleted sheet.
+final examSetResultsProvider = StreamProvider.autoDispose
+    .family<List<GradedSubmission>, String>(
+      (ref, id) => ref.watch(submissionRepositoryProvider).watchResults(id),
     );
 
 /// Current time; tests override it to fix "sửa 2 giờ trước" style labels.

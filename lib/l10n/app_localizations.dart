@@ -1614,12 +1614,6 @@ abstract class AppLocalizations {
   /// **'Kết quả'**
   String get questionListTabResults;
 
-  /// Tab chưa làm của S05
-  ///
-  /// In vi, this message translates to:
-  /// **'Phần này sẽ có ở bản cập nhật tới.'**
-  String get questionListTabComingSoon;
-
   /// Dòng phụ trên thanh tiêu đề S05: môn và lớp, Số câu, điểm tối đa
   ///
   /// In vi, this message translates to:
@@ -3377,6 +3371,257 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Rung'**
   String get settingsGradingVibration;
+
+  /// Tab kết quả của S05 khi đã có bài chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả {count}'**
+  String questionListTabResultsCount(int count);
+
+  /// Nhãn ô số bài của C04
+  ///
+  /// In vi, this message translates to:
+  /// **'bài'**
+  String get resultsSummaryCount;
+
+  /// Nhãn ô điểm trung bình của C04
+  ///
+  /// In vi, this message translates to:
+  /// **'trung bình'**
+  String get resultsSummaryAverage;
+
+  /// Nhãn ô điểm cao nhất của C04
+  ///
+  /// In vi, this message translates to:
+  /// **'cao nhất'**
+  String get resultsSummaryHighest;
+
+  /// Nhãn ô điểm thấp nhất của C04
+  ///
+  /// In vi, this message translates to:
+  /// **'thấp nhất'**
+  String get resultsSummaryLowest;
+
+  /// Đọc màn hình cho dòng tổng hợp C04
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} bài · TB {average} · Cao nhất {highest} · Thấp nhất {lowest} · {review} bài cần xem lại'**
+  String resultsSummarySemantics(
+    int count,
+    String average,
+    String highest,
+    String lowest,
+    int review,
+  );
+
+  /// Ô điểm khi chưa có điểm (C04)
+  ///
+  /// In vi, this message translates to:
+  /// **'–'**
+  String get resultsNoScore;
+
+  /// Thông báo số bài cần xem lại trên C04
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} bài cần xem lại trước khi xuất điểm.'**
+  String resultsReviewBanner(int count);
+
+  /// Nút lọc bài cần xem lại trên thông báo C04
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem'**
+  String get resultsReviewBannerAction;
+
+  /// Gợi ý ô tìm của C04
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm SBD'**
+  String get resultsSearchHint;
+
+  /// Đọc màn hình cho ô tìm của C04
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm số báo danh'**
+  String get resultsSearchLabel;
+
+  /// Chú thích nút sắp xếp của C04
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp xếp'**
+  String get resultsSortTooltip;
+
+  /// Nút sắp xếp C04 khi xếp mới chấm trước
+  ///
+  /// In vi, this message translates to:
+  /// **'Mới chấm'**
+  String get resultsSortShortNewest;
+
+  /// Nút sắp xếp C04 khi xếp theo SBD
+  ///
+  /// In vi, this message translates to:
+  /// **'SBD'**
+  String get resultsSortShortStudent;
+
+  /// Nút sắp xếp C04 khi xếp điểm cao trước
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm cao'**
+  String get resultsSortShortScoreHigh;
+
+  /// Nút sắp xếp C04 khi xếp điểm thấp trước
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm thấp'**
+  String get resultsSortShortScoreLow;
+
+  /// Mục menu sắp xếp (DS-07)
+  ///
+  /// In vi, this message translates to:
+  /// **'Mới chấm trước'**
+  String get resultsSortNewest;
+
+  /// Mục menu sắp xếp (DS-07)
+  ///
+  /// In vi, this message translates to:
+  /// **'SBD tăng dần'**
+  String get resultsSortStudent;
+
+  /// Mục menu sắp xếp (DS-07)
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm cao → thấp'**
+  String get resultsSortScoreHigh;
+
+  /// Mục menu sắp xếp (DS-07)
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm thấp → cao'**
+  String get resultsSortScoreLow;
+
+  /// Chip bỏ lọc của C04
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả {count}'**
+  String resultsFilterAll(int count);
+
+  /// Chip lọc bài cần xem lại của C04
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần xem lại {count}'**
+  String resultsFilterReview(int count);
+
+  /// Chip lọc theo mã đề của C04
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã {code}'**
+  String resultsFilterVariant(int code);
+
+  /// Nhãn bài chấm tự động
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự động'**
+  String get resultsStatusAuto;
+
+  /// Nhãn bài cần xem lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần xem lại'**
+  String get resultsStatusReview;
+
+  /// Nhãn bài đã được sửa tay
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sửa'**
+  String get resultsStatusEdited;
+
+  /// Dòng chính của một bài trong C04
+  ///
+  /// In vi, this message translates to:
+  /// **'SBD {code}'**
+  String resultsRowStudent(String code);
+
+  /// Dòng chính khi không đọc được SBD
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa rõ SBD'**
+  String get resultsRowNoStudent;
+
+  /// Dòng phụ của một bài: mã đề và giờ chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã {code} · {time}'**
+  String resultsRowMeta(int code, String time);
+
+  /// Đọc màn hình cho một bài trong C04
+  ///
+  /// In vi, this message translates to:
+  /// **'{student}, mã {code}, {score} điểm, {status}'**
+  String resultsRowSemantics(
+    String student,
+    int code,
+    String score,
+    String status,
+  );
+
+  /// Nền khi vuốt trái để xoá một bài
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá'**
+  String get resultsDelete;
+
+  /// Snackbar sau khi xoá một bài (DS-07)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá 1 bài'**
+  String get resultsDeleted;
+
+  /// Trạng thái rỗng của C04
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bài nào được chấm'**
+  String get resultsEmptyTitle;
+
+  /// Giải thích trạng thái rỗng của C04
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp phiếu trả lời của học sinh để chấm và xem điểm ở đây.'**
+  String get resultsEmptyMessage;
+
+  /// Nút mở camera khi chưa có bài
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu chấm'**
+  String get resultsStartGrading;
+
+  /// Danh sách C04 rỗng sau khi lọc
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có bài phù hợp'**
+  String get resultsNoMatchTitle;
+
+  /// Giải thích khi lọc không còn bài
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử bỏ bộ lọc hoặc đổi số báo danh cần tìm.'**
+  String get resultsNoMatchMessage;
+
+  /// Nút bỏ lọc và tìm của C04
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ lọc'**
+  String get resultsClearFilters;
+
+  /// Lỗi tải danh sách C04
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được kết quả'**
+  String get resultsLoadFailed;
+
+  /// Nút mở camera ở cuối C04
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm tiếp'**
+  String get resultsGradeMore;
 }
 
 class _AppLocalizationsDelegate

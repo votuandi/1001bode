@@ -98,5 +98,11 @@
     "lib/data/repositories/exam_set_repository.dart",
     "packages/omr/lib/src/live/",
     "packages/omr/lib/src/scan/"
+  ],
+  "results_list_test.dart": [
+    "lib/data/",
+    "lib/domain/results.dart",
+    "lib/features/results/",
+    "lib/features/question_list/"
   ]
 }

@@ -18,6 +18,7 @@ import '../../ui/app_button.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/undo_snack_bar.dart';
 import '../exam_set/exam_set_actions_sheet.dart';
+import '../results/results_tab.dart';
 import '../variant/shuffle_flow.dart';
 import '../variant/shuffle_sheet.dart';
 import '../variant/variant_list_tab.dart';
@@ -151,7 +152,11 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
                     : l10n.questionListTabQuestions(status.written, planned),
               ),
               Tab(text: l10n.questionListTabVariants),
-              Tab(text: l10n.questionListTabResults),
+              Tab(
+                text: graded == 0
+                    ? l10n.questionListTabResults
+                    : l10n.questionListTabResultsCount(graded),
+              ),
             ],
           ),
         ),
@@ -166,6 +171,10 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
             onShuffle: () =>
                 unawaited(_shuffle(set, status, ShuffleSheetMode.first, codes)),
             onExplain: _explain,
+          ),
+          2 when graded > 0 => ResultsBottomBar(
+            onGrade: () =>
+                unawaited(context.push(AppRoutes.gradingCamera(set.id))),
           ),
           _ => null,
         },
@@ -182,12 +191,14 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
                   ? null
                   : () => unawaited(_duplicateToEdit(set)),
             ),
-            SafeArea(
-              child: EmptyState(
-                icon: Icons.bar_chart,
-                title: l10n.comingSoonTitle,
-                message: l10n.questionListTabComingSoon,
-              ),
+            ResultsTab(
+              examSetId: widget.examSetId,
+              maxScore: set.maxScore,
+              onStartGrading: codes.isEmpty
+                  ? null
+                  : () => unawaited(
+                      context.push(AppRoutes.gradingCamera(set.id)),
+                    ),
             ),
           ],
         ),
