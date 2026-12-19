@@ -3162,6 +3162,36 @@ abstract class AppLocalizations {
   /// **'Đã đọc phiếu mã đề {code}'**
   String scanResultRead(String code);
 
+  /// Phiếu của bộ đề khác (WRONG_EXAM_SET)
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu thuộc bộ đề \'{title}\', không phải bộ đề đang chấm'**
+  String scanRejectWrongExamSet(String title);
+
+  /// Phiếu của bộ đề khác không có trên máy (WRONG_EXAM_SET)
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu thuộc một bộ đề khác, không phải bộ đề đang chấm'**
+  String get scanRejectWrongExamSetUnknown;
+
+  /// VARIANT_NOT_FOUND
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề trên phiếu không có trong bộ đề này. Phiếu không được chấm.'**
+  String get scanRejectVariantNotFound;
+
+  /// QUESTION_COUNT_MISMATCH
+  ///
+  /// In vi, this message translates to:
+  /// **'Số câu trên phiếu không khớp mã đề của bộ đề này. Phiếu không được chấm.'**
+  String get scanRejectQuestionCountMismatch;
+
+  /// Ghi chú khi QR không đọc được, mã đề lấy từ lưới tô tay
+  ///
+  /// In vi, this message translates to:
+  /// **'Đọc mã đề từ ô tô'**
+  String get scanNoteVariantFromGrid;
+
   /// Lỗi khi chụp phiếu
   ///
   /// In vi, this message translates to:

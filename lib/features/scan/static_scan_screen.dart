@@ -160,6 +160,13 @@ String _failureMessage(AppLocalizations l10n, ScanFailure failure) {
       return l10n.staticScanImageTooBlurry;
     case ScanErrorCode.imageUnreadable:
       return l10n.staticScanImageUnreadable;
+    // Màn dev chấm không theo bộ đề; các mã này chỉ có ở pipeline US-24.
+    case ScanErrorCode.wrongExamSet:
+      return l10n.scanRejectWrongExamSetUnknown;
+    case ScanErrorCode.variantNotFound:
+      return l10n.scanRejectVariantNotFound;
+    case ScanErrorCode.questionCountMismatch:
+      return l10n.scanRejectQuestionCountMismatch;
   }
 }
 

@@ -17,3 +17,22 @@ Future<ScanResult> scanImageInIsolate(Uint8List imageBytes) {
 final sheetScannerProvider = Provider<SheetScannerFn>(
   (ref) => scanImageInIsolate,
 );
+
+/// Chấm một ảnh phiếu theo bộ đề đang chấm, ngoài isolate giao diện (US-24).
+typedef ExamSetScannerFn = Future<ScanResult> Function(
+  ExamSetTarget target,
+  Uint8List imageBytes,
+);
+
+/// Chạy [ScanPipeline] trong isolate nền.
+Future<ScanResult> scanForExamSetInIsolate(
+  ExamSetTarget target,
+  Uint8List imageBytes,
+) {
+  return Isolate.run(() => ScanPipeline(target).process(imageBytes));
+}
+
+/// Pipeline chấm theo bộ đề của màn camera (ghi đè được trong test).
+final examSetScannerProvider = Provider<ExamSetScannerFn>(
+  (ref) => scanForExamSetInIsolate,
+);

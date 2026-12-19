@@ -14,6 +14,7 @@ import 'package:bode1001/domain/variant.dart';
 import 'package:bode1001/features/grading/grading_camera_screen.dart';
 import 'package:bode1001/features/grading/live_scan_session.dart';
 import 'package:bode1001/features/grading/scan_guide_overlay.dart';
+import 'package:bode1001/features/grading/scan_target.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,6 +57,14 @@ class _Harness {
   final awake = FakeScreenAwake();
   Duration now = Duration.zero;
   int scans = 0;
+  ExamSetTarget? lastTarget;
+  final targets = <String, ExamSetTarget>{};
+  ScanResult Function(ExamSetTarget target) scanResult = (_) =>
+      const ScanFailure(
+        error: ScanErrorCode.qrInvalid,
+        detail: 'test',
+        elapsedMs: 1,
+      );
 
   Future<void> pump(WidgetTester tester) async {
     addTearDown(db.close);
@@ -73,13 +82,15 @@ class _Harness {
           cameraPermissionProvider.overrideWithValue(permission),
           screenAwakeProvider.overrideWithValue(awake),
           liveScanClockProvider.overrideWithValue(() => now),
-          sheetScannerProvider.overrideWithValue((jpeg) async {
+          // Bộ nạp thật đọc Drift (kiểm ở scan_target_test.dart); đọc Drift
+          // trong lúc chụp sẽ treo trên đồng hồ giả của widget test.
+          scanTargetLoaderProvider.overrideWithValue(
+            (id) async => targets[id] ?? (throw StateError('no target')),
+          ),
+          examSetScannerProvider.overrideWithValue((target, jpeg) async {
             scans++;
-            return const ScanFailure(
-              error: ScanErrorCode.qrInvalid,
-              detail: 'test',
-              elapsedMs: 1,
-            );
+            lastTarget = target;
+            return scanResult(target);
           }),
         ],
         child: const BodeApp(),
@@ -145,6 +156,10 @@ class _Harness {
       );
     }
     await examSets.updateExamSet(set.copyWith(status: ExamSetStatus.locked));
+    targets[set.id] = ExamSetTarget(
+      shortId: set.shortId,
+      variantQuestionCounts: {for (final v in saved) v.code: 2},
+    );
     return set;
   }
 
@@ -376,6 +391,99 @@ void main() {
       expect(h.camera.pictures, 2);
     });
 
+    Future<void> captureOnce(WidgetTester tester, _Harness h) async {
+      for (var i = 0; i < 6; i++) {
+        await h.frame(tester, frameWith(allCorners));
+      }
+      await h.frame(tester, frameWith(allCorners));
+    }
+
+    testWidgets('US-24: the pipeline gets the open exam set', (tester) async {
+      final h = _Harness();
+      final set = await runDb(tester, () => h.shuffled('Bộ A'));
+      await _openCamera(tester, h, 'Bộ A');
+      await captureOnce(tester, h);
+      expect(h.scans, 1);
+      expect(h.lastTarget, same(h.targets[set.id]));
+    });
+
+    testWidgets('US-24 journey 2: a sheet of another set names that set', (
+      tester,
+    ) async {
+      final h = _Harness();
+      await runDb(tester, () => h.shuffled('Bộ A'));
+      final other = await runDb(
+        tester,
+        () => h.draft('Kiểm tra 1 tiết – Hóa 11'),
+      );
+      h.scanResult = (_) => ScanFailure(
+        error: ScanErrorCode.wrongExamSet,
+        detail: 'test',
+        elapsedMs: 1,
+        foreignShortId: other.shortId,
+      );
+      await _openCamera(tester, h, 'Bộ A');
+      await captureOnce(tester, h);
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+      expect(
+        find.text(
+          "Phiếu thuộc bộ đề 'Kiểm tra 1 tiết – Hóa 11', "
+          'không phải bộ đề đang chấm',
+        ),
+        findsOneWidget,
+      );
+      expectNoClippedText(tester);
+    });
+
+    testWidgets(
+      'US-24: a set not on this phone, unknown variant, wrong count',
+      (tester) async {
+        final h = _Harness();
+        await runDb(tester, () => h.shuffled('Bộ A'));
+        var code = ScanErrorCode.wrongExamSet;
+        h.scanResult = (_) => ScanFailure(
+          error: code,
+          detail: 'test',
+          elapsedMs: 1,
+          foreignShortId: code == ScanErrorCode.wrongExamSet ? 'ZZZZZZ' : null,
+        );
+        await _openCamera(tester, h, 'Bộ A');
+        const messages = {
+          ScanErrorCode.wrongExamSet:
+              'Phiếu thuộc một bộ đề khác, không phải bộ đề đang chấm',
+          ScanErrorCode.variantNotFound: 'Mã đề trên phiếu không có trong bộ đề này. Phiếu không được chấm.',
+          ScanErrorCode.questionCountMismatch:
+              'Số câu trên phiếu không khớp mã đề của bộ đề này. '
+              'Phiếu không được chấm.',
+        };
+        for (final MapEntry(:key, :value) in messages.entries) {
+          code = key;
+          await captureOnce(tester, h);
+          await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+          await tester.pump();
+          expect(find.text(value), findsOneWidget, reason: key.code);
+          // Đưa phiếu ra khỏi khung để nhận phiếu sau.
+          await h.frame(tester, frameWith(const {}));
+        }
+      },
+    );
+
+    testWidgets('US-24 journey 3: a variant read from the grid says so', (
+      tester,
+    ) async {
+      final h = _Harness();
+      await runDb(tester, () => h.shuffled('Bộ A'));
+      h.scanResult = (_) => _gridRead('102');
+      await _openCamera(tester, h, 'Bộ A');
+      await captureOnce(tester, h);
+      expect(
+        find.text('Đã đọc phiếu mã đề 102 · Đọc mã đề từ ô tô'),
+        findsOneWidget,
+      );
+      expectNoClippedText(tester);
+    });
+
     testWidgets('journey 8: back asks before stopping, then frees the camera', (
       tester,
     ) async {
@@ -438,4 +546,37 @@ void main() {
       expect(h.camera.log, ['open', 'startFrames']);
     });
   });
+}
+
+/// Phiếu đọc được, mã đề lấy từ lưới tô (QR không đọc được).
+ScanSuccess _gridRead(String code) {
+  final layout = layoutFor(questionCount: 2);
+  const blank = DigitFieldReading(
+    status: DigitFieldStatus.complete,
+    value: '012345',
+    columns: [],
+  );
+  return ScanSuccess(
+    payload: null,
+    variantCode: code,
+    variantCodeSource: VariantCodeSource.grid,
+    layout: layout,
+    questions: const [],
+    studentId: blank,
+    variantCodeGrid: blank,
+    bubbles: const [],
+    threshold: const FillThreshold(
+      threshold: 0.5,
+      lowMean: 0.1,
+      highMean: 0.9,
+      hasMarks: true,
+      blankLevel: 0.1,
+      blankSpread: 0.01,
+    ),
+    pxPerMm: 8,
+    warpedWidth: 1,
+    warpedHeight: 1,
+    warpedImage: null,
+    elapsedMs: 1,
+  );
 }
