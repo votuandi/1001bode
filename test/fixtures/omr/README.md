@@ -175,7 +175,7 @@ Phân bố: mỗi loại ánh sáng 10 ảnh; `P2` 10 ảnh; giấy cong 8 ảnh
 Việc của chủ dự án, trước phát hành. Gate 2 dùng chung định dạng và script với Gate 1; 30 ảnh của Gate 1 được tính vào.
 
 1. **Phiếu:** in thêm khoảng 50 phiếu (S11 trở đi, mỗi phiếu một `sheets/Sxx.json` cùng định dạng S01–S10), tô tay đủ kiểu: bút chì 2B/HB, bút bi xanh/đen, bút đỏ, tô lệch, tô nửa ô, tô rất nhạt, tẩy sạch, tẩy dở, tô nhiều ô, câu trống; vài phiếu photocopy mờ, vài phiếu nhàu. SBD giả.
-2. **Chụp:** tổng cộng ≥ 200 ảnh (kể cả 30 ảnh Gate 1), trên 3–4 điện thoại (`P1`…`P4`, ít nhất một máy Android giá rẻ), mỗi kiểu ánh sáng `HQ`, `NANG`, `VANG` khoảng một phần ba. Đặt tên như kịch bản Gate 1 (`S11-P3-VANG-NGHIENG-PHANG.jpg`), chép vào thư mục này, chạy `--write-stubs`, sửa `answersOverride` nếu phiếu giấy lệch kế hoạch.
+2. **Chụp:** tổng cộng ≥ 200 ảnh (kể cả 30 ảnh Gate 1), trên 3–4 điện thoại (`P1`…`P4`, ít nhất một máy Android giá rẻ), mỗi kiểu ánh sáng `HQ`, `NANG`, `VANG` khoảng một phần ba. Đặt tên như kịch bản Gate 1 (ví dụ `S11-P3-VANG-NGHIENG-PHANG` cộng đuôi `.jpg`), chép vào thư mục này, chạy `--write-stubs`, sửa `answersOverride` nếu phiếu giấy lệch kế hoạch.
 3. **Đo:** `fvm dart run tool/omr_eval.dart --require-gate gate2` (thêm `--all` để xem kèm bộ tổng hợp; gate vẫn chỉ tính ảnh thật). Kết quả mong đợi khi đạt: dòng `gate2: passed — ô đọc đúng ≥ 99,50% trên ≥ 200 ảnh thật, 0 lỗi im lặng`, mã thoát 0. Ghi tỉ lệ "Phiếu cần xem lại" của ảnh thật (US-31-AC3, ≤ 5%).
 4. **Bấm giờ trên máy thật:** chấm 40 phiếu thật bằng app (camera), kể cả sửa các bài cần xem lại; mục tiêu dưới 3 phút. Ghi máy, hệ điều hành, ánh sáng.
 5. Ghi một dòng vào bảng Gate 2 trong `docs/gates.md` (số thật, không làm tròn lên) và mở PR gồm ảnh, JSON và dòng kết quả.
