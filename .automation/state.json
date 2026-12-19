@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 628,
-  "active": null,
+  "generation": 629,
+  "active": {
+    "run_id": "5517b002-6dac-4ad6-97a9-5da59deb2cdf",
+    "task": {
+      "id": "us-37-ba29843605",
+      "title": "[US-37](stories/US-37.md) Beta với giáo viên và xử lý phản hồi (16 giờ, Must)",
+      "section": "M7 · Phát hành (tuần 9–10, 28 giờ)",
+      "release": "MVP",
+      "line": 117,
+      "done": false
+    },
+    "base_sha": "d55da93d878f4fed77a372c09a9791f12d709e71",
+    "branch": "agent/us-37-ba29843605",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "fe890e0c-9a1b-402c-bf7e-8f48b54d8060",
+      "expires_at": 1797688851.9983065
+    },
+    "updated_at": 1797687051.9983065
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
