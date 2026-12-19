@@ -912,9 +912,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get questionListTabResults => 'Kết quả';
 
   @override
-  String get questionListTabComingSoon => 'Phần này sẽ có ở bản cập nhật tới.';
-
-  @override
   String questionListMeta(String meta, int count, String score) {
     return '$meta · $count câu · $score điểm';
   }
@@ -2049,4 +2046,155 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsGradingVibration => 'Rung';
+
+  @override
+  String questionListTabResultsCount(int count) {
+    return 'Kết quả $count';
+  }
+
+  @override
+  String get resultsSummaryCount => 'bài';
+
+  @override
+  String get resultsSummaryAverage => 'trung bình';
+
+  @override
+  String get resultsSummaryHighest => 'cao nhất';
+
+  @override
+  String get resultsSummaryLowest => 'thấp nhất';
+
+  @override
+  String resultsSummarySemantics(
+    int count,
+    String average,
+    String highest,
+    String lowest,
+    int review,
+  ) {
+    return '$count bài · TB $average · Cao nhất $highest · Thấp nhất $lowest · $review bài cần xem lại';
+  }
+
+  @override
+  String get resultsNoScore => '–';
+
+  @override
+  String resultsReviewBanner(int count) {
+    return '$count bài cần xem lại trước khi xuất điểm.';
+  }
+
+  @override
+  String get resultsReviewBannerAction => 'Xem';
+
+  @override
+  String get resultsSearchHint => 'Tìm SBD';
+
+  @override
+  String get resultsSearchLabel => 'Tìm số báo danh';
+
+  @override
+  String get resultsSortTooltip => 'Sắp xếp';
+
+  @override
+  String get resultsSortShortNewest => 'Mới chấm';
+
+  @override
+  String get resultsSortShortStudent => 'SBD';
+
+  @override
+  String get resultsSortShortScoreHigh => 'Điểm cao';
+
+  @override
+  String get resultsSortShortScoreLow => 'Điểm thấp';
+
+  @override
+  String get resultsSortNewest => 'Mới chấm trước';
+
+  @override
+  String get resultsSortStudent => 'SBD tăng dần';
+
+  @override
+  String get resultsSortScoreHigh => 'Điểm cao → thấp';
+
+  @override
+  String get resultsSortScoreLow => 'Điểm thấp → cao';
+
+  @override
+  String resultsFilterAll(int count) {
+    return 'Tất cả $count';
+  }
+
+  @override
+  String resultsFilterReview(int count) {
+    return 'Cần xem lại $count';
+  }
+
+  @override
+  String resultsFilterVariant(int code) {
+    return 'Mã $code';
+  }
+
+  @override
+  String get resultsStatusAuto => 'Tự động';
+
+  @override
+  String get resultsStatusReview => 'Cần xem lại';
+
+  @override
+  String get resultsStatusEdited => 'Đã sửa';
+
+  @override
+  String resultsRowStudent(String code) {
+    return 'SBD $code';
+  }
+
+  @override
+  String get resultsRowNoStudent => 'Chưa rõ SBD';
+
+  @override
+  String resultsRowMeta(int code, String time) {
+    return 'Mã $code · $time';
+  }
+
+  @override
+  String resultsRowSemantics(
+    String student,
+    int code,
+    String score,
+    String status,
+  ) {
+    return '$student, mã $code, $score điểm, $status';
+  }
+
+  @override
+  String get resultsDelete => 'Xoá';
+
+  @override
+  String get resultsDeleted => 'Đã xoá 1 bài';
+
+  @override
+  String get resultsEmptyTitle => 'Chưa có bài nào được chấm';
+
+  @override
+  String get resultsEmptyMessage =>
+      'Chụp phiếu trả lời của học sinh để chấm và xem điểm ở đây.';
+
+  @override
+  String get resultsStartGrading => 'Bắt đầu chấm';
+
+  @override
+  String get resultsNoMatchTitle => 'Không có bài phù hợp';
+
+  @override
+  String get resultsNoMatchMessage =>
+      'Thử bỏ bộ lọc hoặc đổi số báo danh cần tìm.';
+
+  @override
+  String get resultsClearFilters => 'Bỏ lọc';
+
+  @override
+  String get resultsLoadFailed => 'Không tải được kết quả';
+
+  @override
+  String get resultsGradeMore => 'Chấm tiếp';
 }

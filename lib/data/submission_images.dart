@@ -17,11 +17,17 @@ class SubmissionImageStore {
   SubmissionImageStore({
     Future<Directory> Function()? baseDirectory,
     Future<Uint8List> Function(Uint8List jpeg)? compress,
+    DateTime Function()? clock,
   }) : _baseDirectory = baseDirectory ?? getApplicationSupportDirectory,
-       _compress = compress ?? _compressInIsolate;
+       _compress = compress ?? _compressInIsolate,
+       _startedAt = (clock ?? DateTime.now)();
 
   final Future<Directory> Function() _baseDirectory;
   final Future<Uint8List> Function(Uint8List jpeg) _compress;
+  final DateTime _startedAt;
+
+  /// Files written by this run; the sweep never touches them.
+  final _written = <String>{};
   Future<Directory>? _base;
 
   Future<Directory> get _root => _base ??= _baseDirectory();
@@ -34,6 +40,7 @@ class SubmissionImageStore {
   Future<String> save(Uint8List jpeg) async {
     final bytes = await _compress(jpeg);
     final path = '$submissionImagesFolder/${newId()}.jpg';
+    _written.add(path);
     final file = await resolve(path);
     await file.parent.create(recursive: true);
     await file.writeAsBytes(bytes, flush: true);
@@ -48,5 +55,30 @@ class SubmissionImageStore {
   Future<void> delete(String path) async {
     final file = await resolve(path);
     if (await file.exists()) await file.delete();
+  }
+
+  /// Deletes the pictures of an earlier run that no sheet refers to (the
+  /// app closed while a deleted sheet could still be undone, US-26-AC3).
+  /// [usedAmong] returns the paths a sheet still refers to. Files of this
+  /// run are skipped: one may belong to a sheet being saved.
+  Future<int> deleteOrphans(
+    Future<Set<String>> Function(Set<String> paths) usedAmong,
+  ) async {
+    final dir = Directory('${(await _root).path}/$submissionImagesFolder');
+    if (!await dir.exists()) return 0;
+    final old = <String>{};
+    await for (final entity in dir.list()) {
+      if (entity is! File) continue;
+      final path = '$submissionImagesFolder/${entity.uri.pathSegments.last}';
+      if (_written.contains(path)) continue;
+      if (!(await entity.lastModified()).isBefore(_startedAt)) continue;
+      old.add(path);
+    }
+    if (old.isEmpty) return 0;
+    final orphans = old.difference(await usedAmong(old));
+    for (final path in orphans) {
+      await delete(path);
+    }
+    return orphans.length;
   }
 }
