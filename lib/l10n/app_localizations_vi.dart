@@ -2633,6 +2633,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get backupFailed => 'Không sao lưu được. Hãy thử lại.';
 
   @override
+  String backupMissingImages(int count) {
+    return 'Đã sao lưu, nhưng $count ảnh không còn trên máy nên không có trong bản sao lưu.';
+  }
+
+  @override
   String backupReminderDays(int days, int count) {
     return 'Đã $days ngày chưa sao lưu và có $count bài mới được chấm.';
   }

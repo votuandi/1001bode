@@ -203,6 +203,35 @@ void main() {
       });
     });
 
+    test(
+      'a picture missing on disk is counted, not skipped silently',
+      () async {
+        await _fill(source);
+        File('${source.support.path}/submission_images/s1.jpg').deleteSync();
+        final backup = await source.backups.createBackup();
+        expect(backup.missingImages, 1);
+        final names = ZipDecoder()
+            .decodeBytes(File(backup.path).readAsBytesSync())
+            .files
+            .map((f) => f.name);
+        expect(names, isNot(contains('submission_images/s1.jpg')));
+      },
+    );
+
+    test('a complete backup reports no missing picture', () async {
+      await _fill(source);
+      final backup = await source.backups.createBackup();
+      expect(backup.missingImages, 0);
+    });
+
+    test('the zip is gone from the temporary folder once shared', () async {
+      await _fill(source);
+      final backup = await source.backups.createBackup();
+      await source.backups.discardBackup(backup);
+      expect(File(backup.path).existsSync(), isFalse);
+      expect(Directory('${source.temp.path}/backup').existsSync(), isFalse);
+    });
+
     test('the phone counts sheets graded after a moment', () async {
       await _fill(source);
       expect(await source.backups.sheetsGradedSince(null), 1);

@@ -4319,6 +4319,12 @@ abstract class AppLocalizations {
   /// **'Không sao lưu được. Hãy thử lại.'**
   String get backupFailed;
 
+  /// T03: sau khi sao lưu, số ảnh mà dữ liệu trỏ tới nhưng file đã mất
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao lưu, nhưng {count} ảnh không còn trên máy nên không có trong bản sao lưu.'**
+  String backupMissingImages(int count);
+
   /// T03: lời nhắc sao lưu
   ///
   /// In vi, this message translates to:

@@ -28,8 +28,10 @@ final backupFilePickerProvider = Provider<BackupFilePickerFn>(
 );
 
 /// Opens the system share sheet for a backup at [path]. The file goes only
-/// where the teacher sends it (AGENTS.md rule 7). Tests override it.
-typedef BackupSharerFn = Future<void> Function(
+/// where the teacher sends it (AGENTS.md rule 7). Returns true only when the
+/// sheet reports that a target was chosen; closing it, or a platform that
+/// cannot tell, gives false. Tests override it.
+typedef BackupSharerFn = Future<bool> Function(
   String path,
   String fileName,
   Rect? origin,
@@ -37,12 +39,13 @@ typedef BackupSharerFn = Future<void> Function(
 
 final backupSharerProvider = Provider<BackupSharerFn>(
   (ref) => (path, fileName, origin) async {
-    await share.SharePlus.instance.share(
+    final result = await share.SharePlus.instance.share(
       share.ShareParams(
         files: [share.XFile(path, mimeType: 'application/zip', name: fileName)],
         fileNameOverrides: [fileName],
         sharePositionOrigin: origin,
       ),
     );
+    return result.status == share.ShareResultStatus.success;
   },
 );

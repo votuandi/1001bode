@@ -29,6 +29,7 @@ Future<void> _start(
   _Phone phone, {
   String? pick,
   List<String>? shared,
+  List<String>? sent,
 }) async {
   await phone.support.create(recursive: true);
   await phone.temp.create(recursive: true);
@@ -58,7 +59,12 @@ Future<void> _start(
         ),
         backupFilePickerProvider.overrideWithValue(() async => pick),
         backupSharerProvider.overrideWithValue((path, name, origin) async {
+          // The teacher saves the file elsewhere; the app's zip is deleted.
+          final kept = File('${phone.root.path}/sent_$name');
+          await File(path).copy(kept.path);
           shared?.add(path);
+          sent?.add(kept.path);
+          return true;
         }),
       ],
       child: const BodeApp(),
@@ -107,9 +113,10 @@ void main() {
     final oldPhone = _Phone(Directory('${root.path}/old'));
     final newPhone = _Phone(Directory('${root.path}/new'));
     final shared = <String>[];
+    final sent = <String>[];
 
     // Old phone: sample data (2 sets, 1 variant, 1 graded sheet), back up.
-    await _start(tester, oldPhone, shared: shared);
+    await _start(tester, oldPhone, shared: shared, sent: sent);
     await _pickDevAction(tester, 'Tạo dữ liệu mẫu');
     expect(find.text('Giữa kỳ I – Vật lý 11'), findsOneWidget);
     await _openBackupScreen(tester);
@@ -117,7 +124,8 @@ void main() {
     await tester.tap(find.byKey(const Key('backupNow')));
     await _waitFor(tester, () => shared.isNotEmpty);
     expect(shared.single, endsWith('.zip'));
-    expect(File(shared.single).existsSync(), isTrue);
+    expect(File(shared.single).existsSync(), isFalse);
+    expect(File(sent.single).existsSync(), isTrue);
     expect(find.textContaining('2 bộ đề, 1 bài'), findsOneWidget);
 
     // A file that is no backup: error, nothing changes.
@@ -133,7 +141,7 @@ void main() {
     expect(find.text('File không hợp lệ hoặc bị hỏng.'), findsOneWidget);
 
     // New phone: choose the backup, confirm, see the sets.
-    await _start(tester, newPhone, pick: shared.single);
+    await _start(tester, newPhone, pick: sent.single);
     await _openBackupScreen(tester);
     await tester.tap(find.byKey(const Key('restorePick')));
     await _waitFor(

@@ -30,6 +30,8 @@ class _FakeBackups implements BackupService {
     submissionCount: 40,
   );
   int sheetsSince = 0;
+  int missingImages = 0;
+  final discardedBackups = <String>[];
   Object? prepareError;
   Object? restoreError;
   final restored = <PreparedRestore>[];
@@ -51,7 +53,12 @@ class _FakeBackups implements BackupService {
       sizeBytes: 12 * 1024 * 1024,
       summary: current,
     ),
+    missingImages: missingImages,
   );
+
+  @override
+  Future<void> discardBackup(BackupFile backup) async =>
+      discardedBackups.add(backup.fileName);
 
   @override
   Future<PreparedRestore> prepareRestore(String zipPath) async {
@@ -88,6 +95,10 @@ class _Harness {
   final backups = _FakeBackups();
   late _MemoryPreferences preferences = _MemoryPreferences();
   final shared = <String>[];
+
+  /// What the share sheet reports: true when a target was chosen.
+  bool shareResult = true;
+  Object? shareError;
   String? pickResult = '/sdcard/Download/1001bode_saoluu_2026-12-14.zip';
 }
 
@@ -106,6 +117,8 @@ Future<_Harness> _open(
         backupFilePickerProvider.overrideWithValue(() async => h.pickResult),
         backupSharerProvider.overrideWithValue((path, name, origin) async {
           h.shared.add(name);
+          if (h.shareError case final e?) throw e;
+          return h.shareResult;
         }),
         clockProvider.overrideWithValue(() => _now),
       ],
@@ -159,6 +172,45 @@ void main() {
       _textOf(tester, 'backupLastDetail'),
       '19/12/2026 · 12,0 MB · 2 bộ đề, 40 bài',
     );
+    expect(h.backups.discardedBackups, ['1001bode_saoluu_2026-12-19.zip']);
+  });
+
+  testWidgets('closing the share sheet records no backup, zip is deleted', (
+    tester,
+  ) async {
+    final h = await _open(tester, setup: (h) => h.shareResult = false);
+    await tester.tap(find.byKey(const Key('backupNow')));
+    await settle(tester);
+    expect(h.shared, ['1001bode_saoluu_2026-12-19.zip']);
+    expect(h.preferences.value.last, isNull);
+    expect(_textOf(tester, 'backupLastDetail'), 'Chưa có');
+    expect(h.backups.discardedBackups, ['1001bode_saoluu_2026-12-19.zip']);
+  });
+
+  testWidgets('a share that fails says so and deletes the zip', (tester) async {
+    final h = await _open(
+      tester,
+      setup: (h) => h.shareError = Exception('no share'),
+    );
+    await tester.tap(find.byKey(const Key('backupNow')));
+    await settle(tester);
+    expect(find.text('Không sao lưu được. Hãy thử lại.'), findsOneWidget);
+    expect(h.preferences.value.last, isNull);
+    expect(h.backups.discardedBackups, ['1001bode_saoluu_2026-12-19.zip']);
+  });
+
+  testWidgets('pictures missing from the phone are reported', (tester) async {
+    final h = await _open(tester, setup: (h) => h.backups.missingImages = 2);
+    await tester.tap(find.byKey(const Key('backupNow')));
+    await settle(tester);
+    expect(
+      find.text(
+        'Đã sao lưu, nhưng 2 ảnh không còn trên máy nên không có '
+        'trong bản sao lưu.',
+      ),
+      findsOneWidget,
+    );
+    expect(h.preferences.value.last!.createdAt, _now);
   });
 
   testWidgets('reminder after 14 days with new sheets', (tester) async {

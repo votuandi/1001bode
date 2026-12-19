@@ -37,11 +37,16 @@ class BackupFile {
     required this.path,
     required this.fileName,
     required this.record,
+    this.missingImages = 0,
   });
 
   final String path;
   final String fileName;
   final BackupRecord record;
+
+  /// Pictures a row points to whose file is no longer on the phone; the
+  /// backup holds the rows without them and the teacher is told (rule 2).
+  final int missingImages;
 }
 
 /// A backup checked, unpacked and migrated to this app's schema, waiting
@@ -122,11 +127,16 @@ class BackupService {
     final fileName = backupFileName(now);
     final zipPath = '${folder.path}/$fileName';
     final encoder = ZipFileEncoder()..create(zipPath);
+    var missing = 0;
     try {
       await encoder.addFile(snapshot, BackupEntries.database);
       for (final path in await _referencedImages(_db)) {
         final file = File('${support.path}/$path');
-        if (await file.exists()) await encoder.addFile(file, path);
+        if (await file.exists()) {
+          await encoder.addFile(file, path);
+        } else {
+          missing++;
+        }
       }
       encoder.addArchiveFile(
         ArchiveFile.string(
@@ -137,6 +147,7 @@ class BackupService {
             'schemaVersion': _db.schemaVersion,
             'createdAt': now.toUtc().toIso8601String(),
             'summary': summary.toJson(),
+            'missingImages': missing,
           }),
         ),
       );
@@ -152,8 +163,14 @@ class BackupService {
         sizeBytes: await File(zipPath).length(),
         summary: summary,
       ),
+      missingImages: missing,
     );
   }
+
+  /// Deletes [backup] from the temporary folder once it was shared or the
+  /// teacher gave up: the zip holds pupils' data (AGENTS.md rule 7).
+  Future<void> discardBackup(BackupFile backup) =>
+      _deleteQuietly(File(backup.path).parent);
 
   /// Checks and unpacks the backup at [zipPath] and migrates its database to
   /// this app's schema. Throws [BackupInvalidException] for a file that is no

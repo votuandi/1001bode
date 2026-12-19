@@ -82,23 +82,32 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     final store = ref.read(backupPreferencesStoreProvider);
     final share = ref.read(backupSharerProvider);
     setState(() => _busy = _Busy.backingUp);
+    BackupFile? backup;
     try {
-      final backup = await service.createBackup();
+      backup = await service.createBackup();
+      // Counted as a backup only once the teacher sent it somewhere.
+      if (!await share(backup.path, backup.fileName, origin)) return;
       final preferences = (_preferences ?? const BackupPreferences()).copyWith(
         last: backup.record,
       );
       await store.save(preferences);
       ref.invalidate(backupPreferencesProvider);
-      if (mounted) {
-        setState(() {
-          _preferences = preferences;
-          _sheetsSinceBackup = 0;
-        });
+      if (!mounted) return;
+      setState(() {
+        _preferences = preferences;
+        _sheetsSinceBackup = 0;
+      });
+      if (backup.missingImages > 0) {
+        showInfoSnackBar(
+          context,
+          l10n.backupMissingImages(backup.missingImages),
+        );
       }
-      await share(backup.path, backup.fileName, origin);
     } catch (_) {
       if (mounted) showInfoSnackBar(context, l10n.backupFailed);
     } finally {
+      // The share sheet works on its own copy; ours holds pupils' data.
+      if (backup != null) await service.discardBackup(backup);
       if (mounted) setState(() => _busy = _Busy.none);
     }
   }
