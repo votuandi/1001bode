@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 591,
-  "active": null,
+  "generation": 592,
+  "active": {
+    "run_id": "ff204111-67b8-4fe3-b978-9966267b93ba",
+    "task": {
+      "id": "us-34-ca5b6c3efd",
+      "title": "[US-34](stories/US-34.md) Màn hình Cài đặt hoàn chỉnh (2 giờ, Should)",
+      "section": "M7 · Phát hành (tuần 9–10, 28 giờ)",
+      "release": "MVP",
+      "line": 109,
+      "done": false
+    },
+    "base_sha": "6861c1ebfaa2fba783f924bd4463b68956a17d3a",
+    "branch": "agent/us-34-ca5b6c3efd",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "8ee218cf-5de2-4df5-8c1e-37204196f134",
+      "expires_at": 1797678549.0467389
+    },
+    "updated_at": 1797676749.0467389
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
