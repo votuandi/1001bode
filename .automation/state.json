@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 492,
-  "active": null,
+  "generation": 493,
+  "active": {
+    "run_id": "0a954feb-1874-4897-8c5e-12f71300b1f4",
+    "task": {
+      "id": "us-29-4d879fceaa",
+      "title": "[US-29](stories/US-29.md) Xuất điểm ra Excel/CSV (2 giờ, Must)",
+      "section": "M5 · Chấm bằng camera (tuần 6–7, 38 giờ)",
+      "release": "MVP",
+      "line": 86,
+      "done": false
+    },
+    "base_sha": "12c0527f8cb3aad852d307e029ec32d6e1e24929",
+    "branch": "agent/us-29-4d879fceaa",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "8ee218cf-5de2-4df5-8c1e-37204196f134",
+      "expires_at": 1797656373.3200595
+    },
+    "updated_at": 1797654573.3200595
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
