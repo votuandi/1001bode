@@ -4,7 +4,9 @@ import 'package:bode1001/data/database.dart';
 import 'package:bode1001/data/repositories/exam_set_repository.dart';
 import 'package:bode1001/data/repositories/settings_repository.dart';
 import 'package:bode1001/domain/exam_header.dart';
+import 'package:bode1001/domain/grading.dart';
 import 'package:bode1001/domain/grading_feedback_settings.dart';
+import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/data/repositories/submission_repository.dart';
 import 'package:bode1001/data/repositories/tag_repository.dart';
 import 'package:bode1001/data/repositories/variant_repository.dart';
@@ -20,18 +22,18 @@ void main() {
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
   group('US-08-AC3 migration from an empty database', () {
-    test('schemaVersion is 7', () {
+    test('schemaVersion is 8', () {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      expect(db.schemaVersion, 7);
+      expect(db.schemaVersion, 8);
     });
 
-    test('an empty database migrates to exactly the frozen v7 schema', () async {
+    test('an empty database migrates to exactly the frozen v8 schema', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       // Opens the empty database (runs onCreate), then compares every table,
-      // index and constraint with test/data/drift_schemas/drift_schema_v7.json.
-      await verifier.migrateAndValidate(db, 7);
+      // index and constraint with test/data/drift_schemas/drift_schema_v8.json.
+      await verifier.migrateAndValidate(db, 8);
     });
 
     test('the code schema matches what onCreate built', () async {
@@ -57,10 +59,10 @@ void main() {
     final version = await second
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.data.values.single, 7);
+    expect(version.data.values.single, 8);
   });
 
-  group('US-45-AC1 migration v1 → v7 on a database with data', () {
+  group('US-45-AC1 migration v1 → v8 on a database with data', () {
     Future<AppDatabase> migratedV1WithData() async {
       final schema = await verifier.schemaAt(1);
       final raw = schema.rawDatabase;
@@ -90,11 +92,11 @@ void main() {
         "'000001', '[[0.9,0.1,0.0,0.0]]', 10, 1, 'auto', 1765000000)",
       );
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 7);
+      await verifier.migrateAndValidate(db, 8);
       return db;
     }
 
-    test('the upgraded schema equals the frozen v7 schema', () async {
+    test('the upgraded schema equals the frozen v8 schema', () async {
       final db = await migratedV1WithData();
       addTearDown(db.close);
       await db.validateDatabaseSchema();
@@ -136,7 +138,7 @@ void main() {
     });
   });
 
-  group('US-09 migration v2 → v7 on a database with data', () {
+  group('US-09 migration v2 → v8 on a database with data', () {
     Future<AppDatabase> migratedV2WithData() async {
       final schema = await verifier.schemaAt(2);
       final raw = schema.rawDatabase;
@@ -173,11 +175,11 @@ void main() {
         "INSERT INTO exam_set_tag (exam_set_id, tag_id) VALUES ('e1', 't1')",
       );
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 7);
+      await verifier.migrateAndValidate(db, 8);
       return db;
     }
 
-    test('the upgraded schema equals the frozen v7 schema', () async {
+    test('the upgraded schema equals the frozen v8 schema', () async {
       final db = await migratedV2WithData();
       addTearDown(db.close);
       await db.validateDatabaseSchema();
@@ -211,7 +213,7 @@ void main() {
     });
   });
 
-  group('US-14-AC1 migration v3 → v7 on a database with data', () {
+  group('US-14-AC1 migration v3 → v8 on a database with data', () {
     Future<AppDatabase> migratedV3WithData() async {
       final schema = await verifier.schemaAt(3);
       final raw = schema.rawDatabase;
@@ -225,7 +227,7 @@ void main() {
         "lock_option_order) VALUES ('q1', 'e1', 0, 'mcq4', 'Câu cũ', 1)",
       );
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 7);
+      await verifier.migrateAndValidate(db, 8);
       return db;
     }
 
@@ -241,7 +243,7 @@ void main() {
       },
     );
   });
-  group('US-19 migration v4 → v7 on a database with data', () {
+  group('US-19 migration v4 → v8 on a database with data', () {
     Future<AppDatabase> migratedV4WithData() async {
       final schema = await verifier.schemaAt(4);
       final raw = schema.rawDatabase;
@@ -251,7 +253,7 @@ void main() {
         "0.25, 'locked', 1765000000, 1765000000)",
       );
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 7);
+      await verifier.migrateAndValidate(db, 8);
       return db;
     }
 
@@ -276,7 +278,7 @@ void main() {
     });
   });
 
-  group('US-21-AC4 migration v5 → v7 on a database with data', () {
+  group('US-21-AC4 migration v5 → v8 on a database with data', () {
     test('old sets are not published until exported', () async {
       final schema = await verifier.schemaAt(5);
       schema.rawDatabase.execute(
@@ -286,7 +288,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 7);
+      await verifier.migrateAndValidate(db, 8);
       final repo = ExamSetRepository(db);
       final set = (await repo.getExamSet('e1'))!;
       expect(set.title, 'Đề cũ');
@@ -296,7 +298,7 @@ void main() {
     });
   });
 
-  group('US-25-AC4 migration v6 → v7 on a database with data', () {
+  group('US-25-AC4 migration v6 → v8 on a database with data', () {
     test('grading sound and vibration start on and can be turned off', () async {
       final schema = await verifier.schemaAt(6);
       schema.rawDatabase.execute(
@@ -306,7 +308,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 7);
+      await verifier.migrateAndValidate(db, 8);
       expect((await ExamSetRepository(db).getExamSet('e1'))!.title, 'Đề cũ');
       final settings = SettingsRepository(db);
       expect(
@@ -320,6 +322,128 @@ void main() {
         await settings.getGradingFeedback(),
         const GradingFeedbackSettings(sound: false, vibration: false),
       );
+    });
+  });
+
+  group('US-27-AC1 migration v7 → v8 on a database with data', () {
+    test('old sheets keep their result as the machine result', () async {
+      final schema = await verifier.schemaAt(7);
+      final raw = schema.rawDatabase;
+      raw.execute(
+        "INSERT INTO exam_set (id, short_id, title, max_score, rounding_step, "
+        "status, created_at, updated_at) VALUES ('e1', 'ABCDEF', 'Đề cũ', 10, "
+        "0.25, 'locked', 1765000000, 1765000000)",
+      );
+      raw.execute(
+        'INSERT INTO variant (id, exam_set_id, code, seed, question_order, '
+        "option_orders, answer_key, content_hash) VALUES ('v1', 'e1', 101, 7, "
+        "'[0,1,2]', '[[0,1,2,3],[0,1,2,3],[0,1,2,3]]', '[0,1,2]', 'h')",
+      );
+      // Q1 A clearly, Q2 blank, Q3 B and C both dark.
+      raw.execute(
+        'INSERT INTO submission (id, variant_id, student_code, raw_marks, '
+        "score, correct_count, status, scanned_at) VALUES ('s1', 'v1', "
+        "'000001', '[[0.92,0.05,0.04,0.06],[0.05,0.06,0.04,0.05],"
+        "[0.05,0.9,0.91,0.04]]', 3.25, 1, 'needsReview', 1765000000)",
+      );
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 8);
+      final sheet = (await SubmissionRepository(db).getForReview('s1'))!;
+      final s = sheet.submission;
+      expect(s.rawMarks.first, [0.92, 0.05, 0.04, 0.06]);
+      expect(s.studentCode, '000001');
+      expect(s.machineStudentCode, '000001');
+      expect(s.machineStatus, SubmissionStatus.needsReview);
+      expect(s.manualAnswers, isNull);
+      expect(s.machineAnswers, const [
+        SheetAnswer(choice: 0),
+        SheetAnswer(),
+        SheetAnswer(multiple: true),
+      ]);
+      expect(sheet.variant.code, 101);
+      expect(s.status, SubmissionStatus.needsReview);
+      expect(s.score, 3.25);
+      expect(s.correctCount, 1);
+    });
+
+    Future<Submission> migratedSheet({
+      required String rawMarks,
+      required double score,
+      required int correctCount,
+      required String status,
+    }) async {
+      final schema = await verifier.schemaAt(7);
+      final raw = schema.rawDatabase;
+      raw.execute(
+        "INSERT INTO exam_set (id, short_id, title, max_score, rounding_step, "
+        "status, created_at, updated_at) VALUES ('e1', 'ABCDEF', 'Đề cũ', 10, "
+        "0.25, 'locked', 1765000000, 1765000000)",
+      );
+      raw.execute(
+        'INSERT INTO variant (id, exam_set_id, code, seed, question_order, '
+        "option_orders, answer_key, content_hash) VALUES ('v1', 'e1', 101, 7, "
+        "'[0,1,2]', '[[0,1,2,3],[0,1,2,3],[0,1,2,3]]', '[0,1,2]', 'h')",
+      );
+      raw.execute(
+        'INSERT INTO submission (id, variant_id, student_code, raw_marks, '
+        "score, correct_count, status, scanned_at) VALUES ('s1', 'v1', "
+        "'000001', '$rawMarks', $score, $correctCount, '$status', 1765000000)",
+      );
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 8);
+      return (await SubmissionRepository(db).getForReview('s1'))!.submission;
+    }
+
+    test('a question no longer sure is "cần xem lại" and the score follows '
+        'it (rule 2)', () async {
+      // The camera counted Q3 (C, faint) right; read again it is unsure.
+      final s = await migratedSheet(
+        rawMarks:
+            '[[0.92,0.05,0.04,0.06],[0.05,0.06,0.04,0.05],'
+            '[0.05,0.06,0.45,0.04]]',
+        score: 6.75,
+        correctCount: 2,
+        status: 'auto',
+      );
+      expect(s.machineAnswers![2], const SheetAnswer(needsReview: true));
+      expect(s.status, SubmissionStatus.needsReview);
+      expect(s.machineStatus, SubmissionStatus.needsReview);
+      expect(s.correctCount, 1);
+      expect(s.score, 3.25);
+    });
+
+    test('a result that the answers read again do not give is flagged and '
+        'regraded', () async {
+      // Stored as 2 right, but the marks clearly give only Q1 right.
+      final s = await migratedSheet(
+        rawMarks:
+            '[[0.92,0.05,0.04,0.06],[0.05,0.06,0.04,0.05],'
+            '[0.9,0.06,0.04,0.05]]',
+        score: 6.75,
+        correctCount: 2,
+        status: 'auto',
+      );
+      expect(s.status, SubmissionStatus.needsReview);
+      expect(s.machineStatus, SubmissionStatus.needsReview);
+      expect(s.correctCount, 1);
+      expect(s.score, 3.25);
+    });
+
+    test('a sheet read again the same keeps its status and score', () async {
+      final s = await migratedSheet(
+        rawMarks:
+            '[[0.92,0.05,0.04,0.06],[0.05,0.88,0.04,0.05],'
+            '[0.9,0.06,0.04,0.05]]',
+        score: 6.75,
+        correctCount: 2,
+        status: 'auto',
+      );
+      expect(s.status, SubmissionStatus.auto);
+      expect(s.machineStatus, SubmissionStatus.auto);
+      expect(s.correctCount, 2);
+      expect(s.score, 6.75);
     });
   });
 }

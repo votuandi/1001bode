@@ -10,6 +10,7 @@ import '../features/question_editor/question_editor_screen.dart';
 import '../features/question_list/question_list_screen.dart';
 import '../features/pdf/exam_pdf_screen.dart';
 import '../features/pdf/sample_sheet_screen.dart';
+import '../features/results/sheet_review_screen.dart';
 import '../features/scan/opencv_check_screen.dart';
 import '../features/paste_questions/paste_questions_screen.dart';
 import '../features/pdf/export/export_options.dart';
@@ -40,6 +41,10 @@ abstract final class AppRoutes {
   /// Question editor of one exam set (S04, US-11), at 0-based [index].
   static String questionEditor(String id, {int index = 0}) =>
       '$examSets/$id/compose?q=$index';
+
+  /// Review and fix one graded sheet of an exam set (C05, US-27).
+  static String sheetReview(String id, String submissionId) =>
+      '$examSets/$id/results/$submissionId';
 
   /// Edit form of one exam set (US-10).
   static String examSetEdit(String id) => '$examSets/$id/edit';
@@ -165,6 +170,13 @@ GoRouter createAppRouter() {
                             ),
                           ),
                         ],
+                      ),
+                      GoRoute(
+                        path: 'results/:submissionId',
+                        builder: (context, state) => SheetReviewScreen(
+                          examSetId: state.pathParameters['examSetId']!,
+                          submissionId: state.pathParameters['submissionId']!,
+                        ),
                       ),
                       GoRoute(
                         path: 'edit',

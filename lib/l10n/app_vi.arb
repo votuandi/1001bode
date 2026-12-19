@@ -3415,5 +3415,184 @@
   "resultsGradeMore": "Chấm tiếp",
   "@resultsGradeMore": {
     "description": "Nút mở camera ở cuối C04"
+  },
+  "reviewSubtitle": "Mã đề {code} · {status}",
+  "@reviewSubtitle": {
+    "description": "Dòng phụ của C05",
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewScoreLabel": "Điểm",
+  "@reviewScoreLabel": {
+    "description": "Nhãn điểm của C05"
+  },
+  "reviewMaxScore": "/{max}",
+  "@reviewMaxScore": {
+    "description": "Điểm tối đa cạnh điểm C05",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewScoreSemantics": "Điểm {score} trên {max}",
+  "@reviewScoreSemantics": {
+    "description": "Đọc điểm C05",
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewScoreChangedSemantics": "Điểm cũ {old}, điểm mới {score} trên {max}",
+  "@reviewScoreChangedSemantics": {
+    "description": "Đọc điểm C05 sau khi sửa",
+    "placeholders": {
+      "old": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewCorrectCount": "{correct}/{total} câu đúng",
+  "@reviewCorrectCount": {
+    "description": "Số câu đúng C05",
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewStudentCode": "Số báo danh",
+  "@reviewStudentCode": {
+    "description": "Nhãn ô SBD C05"
+  },
+  "reviewStudentCodeFormat": "Số báo danh gồm 6 chữ số",
+  "@reviewStudentCodeFormat": {
+    "description": "Lỗi SBD sai định dạng"
+  },
+  "reviewStudentCodeTaken": "SBD {code} đã có trong bộ đề này",
+  "@reviewStudentCodeTaken": {
+    "description": "Lỗi SBD trùng",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNeedsReviewTitle": "Cần xem lại · {count} câu",
+  "@reviewNeedsReviewTitle": {
+    "description": "Tiêu đề khối câu cần xem lại",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewNeedsReviewHint": "Máy chưa chắc ô nào được tô. Xem ảnh phiếu rồi chạm để chọn; chạm lại để bỏ trống.",
+  "@reviewNeedsReviewHint": {
+    "description": "Hướng dẫn khối cần xem lại"
+  },
+  "reviewAllQuestions": "Tất cả câu",
+  "@reviewAllQuestions": {
+    "description": "Tiêu đề lưới câu khi không có câu cần xem lại"
+  },
+  "reviewOtherQuestions": "Các câu còn lại",
+  "@reviewOtherQuestions": {
+    "description": "Tiêu đề lưới câu dưới khối cần xem lại"
+  },
+  "reviewQuestion": "Câu {number}",
+  "@reviewQuestion": {
+    "description": "Nhãn hàng câu C05",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewOptionSemantics": "Câu {number}, đáp án {option}",
+  "@reviewOptionSemantics": {
+    "description": "Đọc chip đáp án C05",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewOutcomeCorrect": "Đúng",
+  "@reviewOutcomeCorrect": {
+    "description": "Kết quả câu đúng"
+  },
+  "reviewOutcomeWrong": "Sai",
+  "@reviewOutcomeWrong": {
+    "description": "Kết quả câu sai"
+  },
+  "reviewOutcomeBlank": "Bỏ trống",
+  "@reviewOutcomeBlank": {
+    "description": "Kết quả câu bỏ trống"
+  },
+  "reviewOutcomeReview": "Cần xem lại",
+  "@reviewOutcomeReview": {
+    "description": "Kết quả câu máy chưa chắc"
+  },
+  "reviewRestore": "Khôi phục",
+  "@reviewRestore": {
+    "description": "Nút khôi phục kết quả máy (nhãn ngắn)"
+  },
+  "reviewRestoreFull": "Khôi phục kết quả máy",
+  "@reviewRestoreFull": {
+    "description": "Tên đầy đủ của nút khôi phục"
+  },
+  "reviewSave": "Lưu thay đổi",
+  "@reviewSave": {
+    "description": "Nút lưu C05"
+  },
+  "reviewConfirm": "Xác nhận đúng",
+  "@reviewConfirm": {
+    "description": "Nút xác nhận máy đọc đúng"
+  },
+  "reviewDiscardMessage": "Các câu đã sửa chưa được lưu. Nếu thoát bây giờ, thay đổi sẽ mất.",
+  "@reviewDiscardMessage": {
+    "description": "Hỏi khi rời C05 chưa lưu"
+  },
+  "reviewZoom": "Phóng to ảnh phiếu",
+  "@reviewZoom": {
+    "description": "Nút phóng to ảnh phiếu"
+  },
+  "reviewImageTitle": "Ảnh phiếu",
+  "@reviewImageTitle": {
+    "description": "Tiêu đề màn xem ảnh phiếu"
+  },
+  "reviewNoImage": "Không có ảnh phiếu",
+  "@reviewNoImage": {
+    "description": "Khi bài không lưu ảnh"
+  },
+  "reviewLoadFailed": "Không mở được bài này",
+  "@reviewLoadFailed": {
+    "description": "Lỗi tải C05"
+  },
+  "reviewGoneMessage": "Bài đã bị xoá hoặc bộ đề không còn.",
+  "@reviewGoneMessage": {
+    "description": "Giải thích khi bài không còn"
   }
 }

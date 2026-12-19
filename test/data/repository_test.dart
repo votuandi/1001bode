@@ -6,7 +6,9 @@ import 'package:bode1001/data/repositories/submission_repository.dart';
 import 'package:bode1001/data/repositories/tag_repository.dart';
 import 'package:bode1001/data/repositories/variant_repository.dart';
 import 'package:bode1001/domain/exam_set.dart';
+import 'package:bode1001/domain/grading.dart';
 import 'package:bode1001/domain/question.dart';
+import 'package:bode1001/domain/sheet_review.dart';
 import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/domain/variant.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -45,7 +47,10 @@ SubmissionDraft _submission(String variantId) => SubmissionDraft(
   correctCount: 1,
   status: SubmissionStatus.auto,
   scannedAt: DateTime.utc(2026, 12, 16, 8),
+  machineAnswers: _machineAnswers,
 );
+
+const _machineAnswers = [SheetAnswer(choice: 0), SheetAnswer(choice: 1)];
 
 Future<int> _count(AppDatabase db, String table) async {
   final row = await db
@@ -357,26 +362,51 @@ void main() {
       expect(v.answerKey, [3, 0]);
 
       final s = await submissions.addSubmission(_submission(v.id));
-      await submissions.updateSubmission(
-        Submission(
-          id: s.id,
-          variantId: v.id,
+      expect(s.machineStudentCode, s.studentCode);
+      expect(s.machineStatus, SubmissionStatus.auto);
+      await submissions.saveReview(
+        s.id,
+        const SheetReviewSave(
           studentCode: '654321',
-          rawMarks: s.rawMarks,
-          score: 10,
-          correctCount: 2,
+          manualAnswers: [SheetAnswer(choice: 3), SheetAnswer()],
+          score: 5,
+          correctCount: 1,
           status: SubmissionStatus.edited,
-          scannedAt: s.scannedAt,
         ),
       );
       final [stored] = await submissions.watchForExamSet(set.id).first;
       expect(stored.studentCode, '654321');
       expect(stored.status, SubmissionStatus.edited);
-      expect(stored.score, 10);
+      expect(stored.score, 5);
+      expect(stored.manualAnswers, const [
+        SheetAnswer(choice: 3),
+        SheetAnswer(),
+      ]);
+      // US-27-AC1: the machine result is untouched.
       expect(stored.rawMarks, [
         [0.9, 0.1, 0.05, 0.0],
         [0.02, 0.85, 0.1, 0.0],
       ]);
+      expect(stored.machineAnswers, _machineAnswers);
+      expect(stored.machineStudentCode, s.machineStudentCode);
+      expect(stored.machineStatus, SubmissionStatus.auto);
+    });
+
+    test('US-27 a review of a gone sheet fails', () async {
+      await expectLater(
+        submissions.saveReview(
+          'gone',
+          const SheetReviewSave(
+            studentCode: null,
+            manualAnswers: null,
+            score: 0,
+            correctCount: 0,
+            status: SubmissionStatus.auto,
+          ),
+        ),
+        throwsStateError,
+      );
+      expect(await submissions.getForReview('gone'), isNull);
     });
   });
 
@@ -401,15 +431,14 @@ void main() {
       await pumpEventQueue();
       final added = await submissions.addSubmission(_submission(v.id));
       await pumpEventQueue();
-      await submissions.updateSubmission(
-        Submission(
-          id: added.id,
-          variantId: v.id,
-          studentCode: added.studentCode,
-          rawMarks: added.rawMarks,
+      await submissions.saveReview(
+        added.id,
+        const SheetReviewSave(
+          studentCode: null,
+          manualAnswers: null,
           score: 9,
+          correctCount: 2,
           status: SubmissionStatus.edited,
-          scannedAt: added.scannedAt,
         ),
       );
       await pumpEventQueue();
@@ -550,7 +579,16 @@ void main() {
       await examSets.deleteQuestion(q1.question.id);
       final [v1, _] = await variants.watchVariants(set.id).first;
       final [s1, ...] = await submissions.watchForExamSet(set.id).first;
-      await submissions.updateSubmission(s1);
+      await submissions.saveReview(
+        s1.id,
+        const SheetReviewSave(
+          studentCode: null,
+          manualAnswers: null,
+          score: 0,
+          correctCount: 0,
+          status: SubmissionStatus.edited,
+        ),
+      );
       final gone = await submissions.deleteSubmission(s1.id);
       await submissions.restoreSubmission(gone!);
       await submissions.deleteSubmission(s1.id);

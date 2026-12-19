@@ -1804,6 +1804,53 @@ class $SubmissionsTable extends Submissions
     requiredDuringInsert: true,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<List<SheetAnswer>?, String>
+  machineAnswers =
+      GeneratedColumn<String>(
+        'machine_answers',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<List<SheetAnswer>?>(
+        $SubmissionsTable.$convertermachineAnswersn,
+      );
+  static const VerificationMeta _machineStudentCodeMeta =
+      const VerificationMeta('machineStudentCode');
+  @override
+  late final GeneratedColumn<String> machineStudentCode =
+      GeneratedColumn<String>(
+        'machine_student_code',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<SubmissionStatus?, String>
+  machineStatus =
+      GeneratedColumn<String>(
+        'machine_status',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<SubmissionStatus?>(
+        $SubmissionsTable.$convertermachineStatusn,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<SheetAnswer>?, String>
+  manualAnswers =
+      GeneratedColumn<String>(
+        'manual_answers',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<List<SheetAnswer>?>(
+        $SubmissionsTable.$convertermanualAnswersn,
+      );
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     variantId,
@@ -1814,6 +1861,10 @@ class $SubmissionsTable extends Submissions
     status,
     imagePath,
     scannedAt,
+    machineAnswers,
+    machineStudentCode,
+    machineStatus,
+    manualAnswers,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1878,6 +1929,15 @@ class $SubmissionsTable extends Submissions
     } else if (isInserting) {
       context.missing(_scannedAtMeta);
     }
+    if (data.containsKey('machine_student_code')) {
+      context.handle(
+        _machineStudentCodeMeta,
+        machineStudentCode.isAcceptableOrUnknown(
+          data['machine_student_code']!,
+          _machineStudentCodeMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1927,6 +1987,28 @@ class $SubmissionsTable extends Submissions
         DriftSqlType.dateTime,
         data['${effectivePrefix}scanned_at'],
       )!,
+      machineAnswers: $SubmissionsTable.$convertermachineAnswersn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}machine_answers'],
+        ),
+      ),
+      machineStudentCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}machine_student_code'],
+      ),
+      machineStatus: $SubmissionsTable.$convertermachineStatusn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}machine_status'],
+        ),
+      ),
+      manualAnswers: $SubmissionsTable.$convertermanualAnswersn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}manual_answers'],
+        ),
+      ),
     );
   }
 
@@ -1939,6 +2021,22 @@ class $SubmissionsTable extends Submissions
       const DoubleMatrixConverter();
   static JsonTypeConverter2<SubmissionStatus, String, String> $converterstatus =
       const EnumNameConverter<SubmissionStatus>(SubmissionStatus.values);
+  static TypeConverter<List<SheetAnswer>, String> $convertermachineAnswers =
+      const SheetAnswersConverter();
+  static TypeConverter<List<SheetAnswer>?, String?> $convertermachineAnswersn =
+      NullAwareTypeConverter.wrap($convertermachineAnswers);
+  static JsonTypeConverter2<SubmissionStatus, String, String>
+  $convertermachineStatus = const EnumNameConverter<SubmissionStatus>(
+    SubmissionStatus.values,
+  );
+  static JsonTypeConverter2<SubmissionStatus?, String?, String?>
+  $convertermachineStatusn = JsonTypeConverter2.asNullable(
+    $convertermachineStatus,
+  );
+  static TypeConverter<List<SheetAnswer>, String> $convertermanualAnswers =
+      const SheetAnswersConverter();
+  static TypeConverter<List<SheetAnswer>?, String?> $convertermanualAnswersn =
+      NullAwareTypeConverter.wrap($convertermanualAnswers);
 }
 
 class SubmissionsCompanion extends UpdateCompanion<Submission> {
@@ -1951,6 +2049,10 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
   final Value<SubmissionStatus> status;
   final Value<String?> imagePath;
   final Value<DateTime> scannedAt;
+  final Value<List<SheetAnswer>?> machineAnswers;
+  final Value<String?> machineStudentCode;
+  final Value<SubmissionStatus?> machineStatus;
+  final Value<List<SheetAnswer>?> manualAnswers;
   final Value<int> rowid;
   const SubmissionsCompanion({
     this.id = const Value.absent(),
@@ -1962,6 +2064,10 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
     this.status = const Value.absent(),
     this.imagePath = const Value.absent(),
     this.scannedAt = const Value.absent(),
+    this.machineAnswers = const Value.absent(),
+    this.machineStudentCode = const Value.absent(),
+    this.machineStatus = const Value.absent(),
+    this.manualAnswers = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SubmissionsCompanion.insert({
@@ -1974,6 +2080,10 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
     required SubmissionStatus status,
     this.imagePath = const Value.absent(),
     required DateTime scannedAt,
+    this.machineAnswers = const Value.absent(),
+    this.machineStudentCode = const Value.absent(),
+    this.machineStatus = const Value.absent(),
+    this.manualAnswers = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        variantId = Value(variantId),
@@ -1990,6 +2100,10 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
     Expression<String>? status,
     Expression<String>? imagePath,
     Expression<DateTime>? scannedAt,
+    Expression<String>? machineAnswers,
+    Expression<String>? machineStudentCode,
+    Expression<String>? machineStatus,
+    Expression<String>? manualAnswers,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2002,6 +2116,11 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
       if (status != null) 'status': status,
       if (imagePath != null) 'image_path': imagePath,
       if (scannedAt != null) 'scanned_at': scannedAt,
+      if (machineAnswers != null) 'machine_answers': machineAnswers,
+      if (machineStudentCode != null)
+        'machine_student_code': machineStudentCode,
+      if (machineStatus != null) 'machine_status': machineStatus,
+      if (manualAnswers != null) 'manual_answers': manualAnswers,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2016,6 +2135,10 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
     Value<SubmissionStatus>? status,
     Value<String?>? imagePath,
     Value<DateTime>? scannedAt,
+    Value<List<SheetAnswer>?>? machineAnswers,
+    Value<String?>? machineStudentCode,
+    Value<SubmissionStatus?>? machineStatus,
+    Value<List<SheetAnswer>?>? manualAnswers,
     Value<int>? rowid,
   }) {
     return SubmissionsCompanion(
@@ -2028,6 +2151,10 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
       status: status ?? this.status,
       imagePath: imagePath ?? this.imagePath,
       scannedAt: scannedAt ?? this.scannedAt,
+      machineAnswers: machineAnswers ?? this.machineAnswers,
+      machineStudentCode: machineStudentCode ?? this.machineStudentCode,
+      machineStatus: machineStatus ?? this.machineStatus,
+      manualAnswers: manualAnswers ?? this.manualAnswers,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2066,6 +2193,24 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
     if (scannedAt.present) {
       map['scanned_at'] = Variable<DateTime>(scannedAt.value);
     }
+    if (machineAnswers.present) {
+      map['machine_answers'] = Variable<String>(
+        $SubmissionsTable.$convertermachineAnswersn.toSql(machineAnswers.value),
+      );
+    }
+    if (machineStudentCode.present) {
+      map['machine_student_code'] = Variable<String>(machineStudentCode.value);
+    }
+    if (machineStatus.present) {
+      map['machine_status'] = Variable<String>(
+        $SubmissionsTable.$convertermachineStatusn.toSql(machineStatus.value),
+      );
+    }
+    if (manualAnswers.present) {
+      map['manual_answers'] = Variable<String>(
+        $SubmissionsTable.$convertermanualAnswersn.toSql(manualAnswers.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2084,6 +2229,10 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
           ..write('status: $status, ')
           ..write('imagePath: $imagePath, ')
           ..write('scannedAt: $scannedAt, ')
+          ..write('machineAnswers: $machineAnswers, ')
+          ..write('machineStudentCode: $machineStudentCode, ')
+          ..write('machineStatus: $machineStatus, ')
+          ..write('manualAnswers: $manualAnswers, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6522,6 +6671,10 @@ typedef $$SubmissionsTableCreateCompanionBuilder =
       required SubmissionStatus status,
       Value<String?> imagePath,
       required DateTime scannedAt,
+      Value<List<SheetAnswer>?> machineAnswers,
+      Value<String?> machineStudentCode,
+      Value<SubmissionStatus?> machineStatus,
+      Value<List<SheetAnswer>?> manualAnswers,
       Value<int> rowid,
     });
 typedef $$SubmissionsTableUpdateCompanionBuilder =
@@ -6535,6 +6688,10 @@ typedef $$SubmissionsTableUpdateCompanionBuilder =
       Value<SubmissionStatus> status,
       Value<String?> imagePath,
       Value<DateTime> scannedAt,
+      Value<List<SheetAnswer>?> machineAnswers,
+      Value<String?> machineStudentCode,
+      Value<SubmissionStatus?> machineStatus,
+      Value<List<SheetAnswer>?> manualAnswers,
       Value<int> rowid,
     });
 
@@ -6611,6 +6768,29 @@ class $$SubmissionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnWithTypeConverterFilters<List<SheetAnswer>?, List<SheetAnswer>, String>
+  get machineAnswers => $composableBuilder(
+    column: $table.machineAnswers,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get machineStudentCode => $composableBuilder(
+    column: $table.machineStudentCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SubmissionStatus?, SubmissionStatus, String>
+  get machineStatus => $composableBuilder(
+    column: $table.machineStatus,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<SheetAnswer>?, List<SheetAnswer>, String>
+  get manualAnswers => $composableBuilder(
+    column: $table.manualAnswers,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
   $$VariantsTableFilterComposer get variantId {
     final $$VariantsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -6684,6 +6864,26 @@ class $$SubmissionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get machineAnswers => $composableBuilder(
+    column: $table.machineAnswers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get machineStudentCode => $composableBuilder(
+    column: $table.machineStudentCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get machineStatus => $composableBuilder(
+    column: $table.machineStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get manualAnswers => $composableBuilder(
+    column: $table.manualAnswers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$VariantsTableOrderingComposer get variantId {
     final $$VariantsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -6744,6 +6944,29 @@ class $$SubmissionsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get scannedAt =>
       $composableBuilder(column: $table.scannedAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<SheetAnswer>?, String>
+  get machineAnswers => $composableBuilder(
+    column: $table.machineAnswers,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get machineStudentCode => $composableBuilder(
+    column: $table.machineStudentCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<SubmissionStatus?, String>
+  get machineStatus => $composableBuilder(
+    column: $table.machineStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<List<SheetAnswer>?, String>
+  get manualAnswers => $composableBuilder(
+    column: $table.manualAnswers,
+    builder: (column) => column,
+  );
 
   $$VariantsTableAnnotationComposer get variantId {
     final $$VariantsTableAnnotationComposer composer = $composerBuilder(
@@ -6806,6 +7029,10 @@ class $$SubmissionsTableTableManager
                 Value<SubmissionStatus> status = const Value.absent(),
                 Value<String?> imagePath = const Value.absent(),
                 Value<DateTime> scannedAt = const Value.absent(),
+                Value<List<SheetAnswer>?> machineAnswers = const Value.absent(),
+                Value<String?> machineStudentCode = const Value.absent(),
+                Value<SubmissionStatus?> machineStatus = const Value.absent(),
+                Value<List<SheetAnswer>?> manualAnswers = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SubmissionsCompanion(
                 id: id,
@@ -6817,6 +7044,10 @@ class $$SubmissionsTableTableManager
                 status: status,
                 imagePath: imagePath,
                 scannedAt: scannedAt,
+                machineAnswers: machineAnswers,
+                machineStudentCode: machineStudentCode,
+                machineStatus: machineStatus,
+                manualAnswers: manualAnswers,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6830,6 +7061,10 @@ class $$SubmissionsTableTableManager
                 required SubmissionStatus status,
                 Value<String?> imagePath = const Value.absent(),
                 required DateTime scannedAt,
+                Value<List<SheetAnswer>?> machineAnswers = const Value.absent(),
+                Value<String?> machineStudentCode = const Value.absent(),
+                Value<SubmissionStatus?> machineStatus = const Value.absent(),
+                Value<List<SheetAnswer>?> manualAnswers = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SubmissionsCompanion.insert(
                 id: id,
@@ -6841,6 +7076,10 @@ class $$SubmissionsTableTableManager
                 status: status,
                 imagePath: imagePath,
                 scannedAt: scannedAt,
+                machineAnswers: machineAnswers,
+                machineStudentCode: machineStudentCode,
+                machineStatus: machineStatus,
+                manualAnswers: manualAnswers,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
