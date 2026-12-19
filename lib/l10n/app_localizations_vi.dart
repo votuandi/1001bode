@@ -2304,4 +2304,119 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reviewGoneMessage => 'Bài đã bị xoá hoặc bộ đề không còn.';
+
+  @override
+  String get examSetActionFixAnswer => 'Sửa đáp án đúng';
+
+  @override
+  String get answerFixTitle => 'Sửa đáp án đúng';
+
+  @override
+  String get answerFixIntro =>
+      'Câu đánh số theo đề gốc. Đáp án mới tự đổi ở mọi mã đề và mọi bài đã chấm được chấm lại.';
+
+  @override
+  String answerFixQuestion(int number) {
+    return 'Câu $number';
+  }
+
+  @override
+  String answerFixCurrent(String letter) {
+    return 'Đáp án $letter';
+  }
+
+  @override
+  String get answerFixScoreAllShort => 'Cho điểm mọi bài';
+
+  @override
+  String answerFixSheetTitle(int number) {
+    return 'Câu $number: chọn đáp án đúng';
+  }
+
+  @override
+  String get answerFixCurrentMark => 'Đang dùng';
+
+  @override
+  String get answerFixScoreAll => 'Cho điểm câu này với mọi bài';
+
+  @override
+  String get answerFixScoreAllHint =>
+      'Mọi bài được tính đúng câu này, kể cả bài bỏ trống';
+
+  @override
+  String answerFixConfirmTitle(int number, String from, String to) {
+    return 'Đổi đáp án câu $number từ $from sang $to?';
+  }
+
+  @override
+  String answerFixConfirmScoreAllTitle(int number) {
+    return 'Cho điểm câu $number với mọi bài?';
+  }
+
+  @override
+  String answerFixConfirmFromAllTitle(int number, String to) {
+    return 'Đổi câu $number sang đáp án $to?';
+  }
+
+  @override
+  String answerFixConfirmMessage(int variants, int graded) {
+    return 'Đáp án sẽ đổi ở cả $variants mã đề. $graded bài đã chấm sẽ được chấm lại tự động; bài đã sửa tay giữ nguyên lựa chọn.';
+  }
+
+  @override
+  String answerFixConfirmMessageNoSheets(int variants) {
+    return 'Đáp án sẽ đổi ở cả $variants mã đề. Chưa có bài nào được chấm.';
+  }
+
+  @override
+  String get answerFixConfirmRegrade => 'Chấm lại';
+
+  @override
+  String get answerFixConfirmChange => 'Đổi đáp án';
+
+  @override
+  String get answerFixProgress => 'Đang chấm lại các bài đã chấm…';
+
+  @override
+  String answerFixDone(int regraded, int changed) {
+    return 'Đã chấm lại $regraded bài, $changed bài thay đổi điểm';
+  }
+
+  @override
+  String answerFixDoneNoSheets(int number) {
+    return 'Đã đổi đáp án câu $number';
+  }
+
+  @override
+  String get answerFixFailed => 'Không đổi được đáp án. Hãy thử lại.';
+
+  @override
+  String get answerFixLoadFailed => 'Không mở được danh sách câu';
+
+  @override
+  String get answerFixNotLocked =>
+      'Bộ đề chưa trộn: sửa đáp án ngay trong câu hỏi.';
+
+  @override
+  String get answerChangeLogTitle => 'Nhật ký đổi đáp án';
+
+  @override
+  String answerChangeLogEntry(int number, String from, String to) {
+    return 'Câu $number: $from → $to';
+  }
+
+  @override
+  String answerChangeLogDetail(String time, int regraded, int changed) {
+    return '$time · chấm lại $regraded bài, $changed bài đổi điểm';
+  }
+
+  @override
+  String answerChangeLogDetailNoSheets(String time) {
+    return '$time · chưa có bài chấm';
+  }
+
+  @override
+  String answerKeyScoreAllNote(String mark) {
+    return '$mark Câu cho điểm mọi bài';
+  }
 }

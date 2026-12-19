@@ -14,6 +14,7 @@ class AnswerKeyDoc {
     required this.codes,
     required this.letters,
     required this.footer,
+    this.note,
   });
 
   /// "Đáp án – Kiểm tra 15 phút".
@@ -32,6 +33,9 @@ class AnswerKeyDoc {
 
   /// "Trang 1/2".
   final String Function(int page, int pages) footer;
+
+  /// Printed under the tables, e.g. what "*" means (US-28); none when null.
+  final String? note;
 }
 
 /// Codes side by side in one table; more codes continue in the next table.
@@ -128,6 +132,10 @@ Future<(Uint8List, int)> buildAnswerKeyPdf(
           from < key.codes.length;
           from += answerKeyCodesPerTable
         ) ...[if (from > 0) pw.SizedBox(height: 12), table(from)],
+        if (key.note case final note?) ...[
+          pw.SizedBox(height: 8),
+          pw.Text(note, style: const pw.TextStyle(fontSize: 10)),
+        ],
       ],
     ),
   );

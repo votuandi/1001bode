@@ -4,11 +4,13 @@ import 'dart:typed_data';
 import 'package:bode1001/core/pdf/exam_package_pdf.dart';
 import 'package:bode1001/core/sheet_layout/sheet_layout.dart';
 import 'package:bode1001/data/database.dart';
+import 'package:bode1001/data/repositories/answer_fix_repository.dart';
 import 'package:bode1001/data/repositories/exam_set_repository.dart';
 import 'package:bode1001/data/repositories/settings_repository.dart';
 import 'package:bode1001/data/repositories/variant_repository.dart';
 import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/domain/question.dart';
+import 'package:bode1001/domain/variant.dart';
 import 'package:bode1001/domain/variant_plan.dart';
 import 'package:bode1001/domain/variant_preview.dart';
 import 'package:bode1001/features/pdf/exam_paper_data.dart';
@@ -121,6 +123,36 @@ void main() {
       examL10n,
     );
     expect((await examSets.getExamSet(set.id))!.publishedAt, published);
+  });
+
+  test('US-28-AC4: the answer key exported after a change uses the new '
+      'answers', () async {
+    final questions = await examSets.getQuestions(set.id);
+    final fixes = AnswerFixRepository(db);
+    // Question 1 (correct A) becomes D; question 2 scores on every sheet.
+    await fixes.changeAnswer(set.id, questions[0].question.id, 3);
+    await fixes.changeAnswer(set.id, questions[1].question.id, scoreAllAnswer);
+    final files = await exporter().export(
+      set.id,
+      const ExportOptions(codes: [101, 102, 103]),
+      examL10n,
+    );
+    final stored = await variants.watchVariants(set.id).first;
+    final keyText = compactPdfText(await files.last.read());
+    for (var row = 0; row < _questions; row++) {
+      final letters = [
+        for (final v in stored)
+          v.answerKey[row] == scoreAllAnswer
+              ? scoreAllMark
+              : 'ABCD'[v.answerKey[row]],
+      ];
+      expect(keyText, contains('${row + 1}${letters.join()}'));
+    }
+    for (final v in stored) {
+      final printed = v.questionOrder.indexOf(0);
+      expect(v.optionOrders[printed][v.answerKey[printed]], 3);
+    }
+    expect(keyText, contains(compact('* Câu cho điểm mọi bài')));
   });
 
   test('US-21-AC1: each sheet\'s QR names this set, its code and the '
