@@ -4099,5 +4099,164 @@
         "type": "String"
       }
     }
+  },
+  "settingsSectionData": "DỮ LIỆU",
+  "@settingsSectionData": {
+    "description": "T01: tiêu đề nhóm Dữ liệu"
+  },
+  "backupTitle": "Sao lưu và khôi phục",
+  "@backupTitle": {
+    "description": "T01/T03: mục và tiêu đề màn sao lưu (US-32)"
+  },
+  "backupLastTitle": "Lần sao lưu gần nhất",
+  "@backupLastTitle": {
+    "description": "T03: tiêu đề thẻ lần sao lưu gần nhất"
+  },
+  "backupLastNone": "Chưa có",
+  "@backupLastNone": {
+    "description": "T03: chưa sao lưu lần nào"
+  },
+  "backupLastDetail": "{date} · {size} · {sets} bộ đề, {sheets} bài",
+  "@backupLastDetail": {
+    "description": "T03: ngày, dung lượng và nội dung lần sao lưu gần nhất",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMd"
+      },
+      "size": {
+        "type": "String"
+      },
+      "sets": {
+        "type": "int"
+      },
+      "sheets": {
+        "type": "int"
+      }
+    }
+  },
+  "backupNow": "Sao lưu ngay",
+  "@backupNow": {
+    "description": "T03: nút tạo file sao lưu"
+  },
+  "backupFailed": "Không sao lưu được. Hãy thử lại.",
+  "@backupFailed": {
+    "description": "T03: lỗi khi tạo file sao lưu"
+  },
+  "backupReminderDays": "Đã {days} ngày chưa sao lưu và có {count} bài mới được chấm.",
+  "@backupReminderDays": {
+    "description": "T03: lời nhắc sao lưu",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupReminderNever": "Chưa sao lưu lần nào và có {count} bài đã chấm.",
+  "@backupReminderNever": {
+    "description": "T03: lời nhắc khi chưa từng sao lưu",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreTitle": "Khôi phục từ file",
+  "@restoreTitle": {
+    "description": "T03: tiêu đề thẻ khôi phục"
+  },
+  "restoreHint": "Chọn file .zip đã sao lưu. Dữ liệu hiện tại trên máy sẽ được thay thế.",
+  "@restoreHint": {
+    "description": "T03: mô tả khôi phục"
+  },
+  "restorePick": "Chọn file sao lưu",
+  "@restorePick": {
+    "description": "T03: nút chọn file zip"
+  },
+  "restorePickOther": "Chọn file khác",
+  "@restorePickOther": {
+    "description": "T03: nút chọn lại file"
+  },
+  "restoreReading": "Đang đọc file…",
+  "@restoreReading": {
+    "description": "T03: đang kiểm tra file sao lưu"
+  },
+  "restoreFileDetail": "{sets} bộ đề · {variants} mã đề · {sheets} bài · {date}",
+  "@restoreFileDetail": {
+    "description": "T03: nội dung file sao lưu đã chọn",
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "variants": {
+        "type": "int"
+      },
+      "sheets": {
+        "type": "int"
+      },
+      "date": {
+        "type": "DateTime",
+        "format": "yMd"
+      }
+    }
+  },
+  "restoreAction": "Khôi phục",
+  "@restoreAction": {
+    "description": "T03/DS-06: nút khôi phục"
+  },
+  "restoreConfirmTitle": "Khôi phục từ bản sao lưu?",
+  "@restoreConfirmTitle": {
+    "description": "DS-06: tiêu đề xác nhận khôi phục"
+  },
+  "restoreConfirmMessage": "Dữ liệu hiện tại trên máy này ({sets} bộ đề, {sheets} bài) sẽ bị thay thế bằng bản sao lưu ngày {date}.",
+  "@restoreConfirmMessage": {
+    "description": "DS-06: nội dung xác nhận khôi phục",
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "sheets": {
+        "type": "int"
+      },
+      "date": {
+        "type": "DateTime",
+        "format": "yMd"
+      }
+    }
+  },
+  "restoreInvalid": "File không hợp lệ hoặc bị hỏng.",
+  "@restoreInvalid": {
+    "description": "US-32: file chọn không phải bản sao lưu"
+  },
+  "restoreTooNew": "File sao lưu được tạo từ phiên bản app mới hơn. Hãy cập nhật app rồi thử lại.",
+  "@restoreTooNew": {
+    "description": "US-32-AC3: bản sao lưu từ app mới hơn"
+  },
+  "restoreFailed": "Không khôi phục được. Dữ liệu trên máy vẫn giữ nguyên.",
+  "@restoreFailed": {
+    "description": "US-32-AC2: khôi phục thất bại giữa chừng"
+  },
+  "restoreDone": "Đã khôi phục dữ liệu từ bản sao lưu.",
+  "@restoreDone": {
+    "description": "US-32: khôi phục xong"
+  },
+  "backupRemind": "Nhắc sao lưu mỗi 14 ngày",
+  "@backupRemind": {
+    "description": "T03: công tắc nhắc sao lưu"
+  },
+  "backupRemindHint": "Khi có bài chấm mới",
+  "@backupRemindHint": {
+    "description": "T03: mô tả công tắc nhắc sao lưu"
+  },
+  "backupLoadFailed": "Không đọc được thông tin sao lưu.",
+  "@backupLoadFailed": {
+    "description": "T03: lỗi tải màn sao lưu"
+  },
+  "backupRetry": "Thử lại",
+  "@backupRetry": {
+    "description": "T03: thử tải lại màn sao lưu"
   }
 }

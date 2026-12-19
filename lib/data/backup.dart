@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:archive/archive_io.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart' as sql;
 
@@ -50,10 +51,18 @@ class PreparedRestore {
     required this.databasePath,
     required this.summary,
     required this.createdAt,
-    required List<String> images,
-    required String folder,
-  }) : _images = images,
-       _folder = folder;
+    required this._images,
+    required this._folder,
+  });
+
+  /// A restore that is only shown, for widget tests of the backup screen.
+  @visibleForTesting
+  const PreparedRestore.forTest({
+    required this.summary,
+    required this.createdAt,
+  }) : databasePath = '',
+       _images = const [],
+       _folder = '';
 
   /// The unpacked database, already at this app's schema version.
   final String databasePath;
@@ -344,7 +353,7 @@ class BackupService {
         throw BackupInvalidException('damaged database: $e');
       }
     } finally {
-      raw.dispose();
+      raw.close();
     }
   }
 

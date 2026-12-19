@@ -292,7 +292,7 @@ void main() {
       // fails after every old row was already deleted in the transaction.
       final staged = sql.sqlite3.open(prepared.databasePath);
       staged.execute('DROP TABLE answer_change');
-      staged.dispose();
+      staged.close();
       final before = await snapshot();
 
       await expectLater(
@@ -403,7 +403,7 @@ void main() {
       final raw = sql.sqlite3.open(newer.path)
         ..execute('CREATE TABLE exam_set (id TEXT PRIMARY KEY)')
         ..userVersion = 99;
-      raw.dispose();
+      raw.close();
 
       await expectLater(
         target.backups.prepareRestore(zipOf(newer, 99).path),
@@ -421,7 +421,7 @@ void main() {
       sql.sqlite3.open(newer.path)
         ..execute('CREATE TABLE exam_set (id TEXT PRIMARY KEY)')
         ..userVersion = 10
-        ..dispose();
+        ..close();
       await expectLater(
         target.backups.prepareRestore(zipOf(newer, 9).path),
         throwsA(isA<BackupTooNewException>()),

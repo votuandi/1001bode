@@ -19,6 +19,7 @@ import '../features/paste_questions/paste_questions_screen.dart';
 import '../features/pdf/export/export_options.dart';
 import '../features/pdf/export/export_screen.dart';
 import '../features/scan/static_scan_screen.dart';
+import '../features/settings/backup_screen.dart';
 import '../features/settings/print_header_screen.dart';
 import '../features/settings/settings_home_screen.dart';
 import '../features/variant/variant_preview_screen.dart';
@@ -34,6 +35,9 @@ abstract final class AppRoutes {
 
   /// "Thông tin in trên đề" (T02, US-19).
   static const printHeader = '$settings/print-header';
+
+  /// "Sao lưu và khôi phục" (T03, US-32).
+  static const backup = '$settings/backup';
 
   /// New exam set form (US-10).
   static const examSetNew = '$examSets/new';
@@ -240,6 +244,10 @@ GoRouter createAppRouter() {
                   GoRoute(
                     path: 'print-header',
                     builder: (context, state) => const PrintHeaderScreen(),
+                  ),
+                  GoRoute(
+                    path: 'backup',
+                    builder: (context, state) => const BackupScreen(),
                   ),
                 ],
               ),

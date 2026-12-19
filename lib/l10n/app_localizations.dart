@@ -4276,6 +4276,162 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bài mới: {score} điểm · vừa chấm'**
   String duplicateOneAdded(String score);
+
+  /// T01: tiêu đề nhóm Dữ liệu
+  ///
+  /// In vi, this message translates to:
+  /// **'DỮ LIỆU'**
+  String get settingsSectionData;
+
+  /// T01/T03: mục và tiêu đề màn sao lưu (US-32)
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao lưu và khôi phục'**
+  String get backupTitle;
+
+  /// T03: tiêu đề thẻ lần sao lưu gần nhất
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần sao lưu gần nhất'**
+  String get backupLastTitle;
+
+  /// T03: chưa sao lưu lần nào
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có'**
+  String get backupLastNone;
+
+  /// T03: ngày, dung lượng và nội dung lần sao lưu gần nhất
+  ///
+  /// In vi, this message translates to:
+  /// **'{date} · {size} · {sets} bộ đề, {sheets} bài'**
+  String backupLastDetail(DateTime date, String size, int sets, int sheets);
+
+  /// T03: nút tạo file sao lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao lưu ngay'**
+  String get backupNow;
+
+  /// T03: lỗi khi tạo file sao lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Không sao lưu được. Hãy thử lại.'**
+  String get backupFailed;
+
+  /// T03: lời nhắc sao lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã {days} ngày chưa sao lưu và có {count} bài mới được chấm.'**
+  String backupReminderDays(int days, int count);
+
+  /// T03: lời nhắc khi chưa từng sao lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa sao lưu lần nào và có {count} bài đã chấm.'**
+  String backupReminderNever(int count);
+
+  /// T03: tiêu đề thẻ khôi phục
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục từ file'**
+  String get restoreTitle;
+
+  /// T03: mô tả khôi phục
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn file .zip đã sao lưu. Dữ liệu hiện tại trên máy sẽ được thay thế.'**
+  String get restoreHint;
+
+  /// T03: nút chọn file zip
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn file sao lưu'**
+  String get restorePick;
+
+  /// T03: nút chọn lại file
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn file khác'**
+  String get restorePickOther;
+
+  /// T03: đang kiểm tra file sao lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đọc file…'**
+  String get restoreReading;
+
+  /// T03: nội dung file sao lưu đã chọn
+  ///
+  /// In vi, this message translates to:
+  /// **'{sets} bộ đề · {variants} mã đề · {sheets} bài · {date}'**
+  String restoreFileDetail(int sets, int variants, int sheets, DateTime date);
+
+  /// T03/DS-06: nút khôi phục
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục'**
+  String get restoreAction;
+
+  /// DS-06: tiêu đề xác nhận khôi phục
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục từ bản sao lưu?'**
+  String get restoreConfirmTitle;
+
+  /// DS-06: nội dung xác nhận khôi phục
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu hiện tại trên máy này ({sets} bộ đề, {sheets} bài) sẽ bị thay thế bằng bản sao lưu ngày {date}.'**
+  String restoreConfirmMessage(int sets, int sheets, DateTime date);
+
+  /// US-32: file chọn không phải bản sao lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'File không hợp lệ hoặc bị hỏng.'**
+  String get restoreInvalid;
+
+  /// US-32-AC3: bản sao lưu từ app mới hơn
+  ///
+  /// In vi, this message translates to:
+  /// **'File sao lưu được tạo từ phiên bản app mới hơn. Hãy cập nhật app rồi thử lại.'**
+  String get restoreTooNew;
+
+  /// US-32-AC2: khôi phục thất bại giữa chừng
+  ///
+  /// In vi, this message translates to:
+  /// **'Không khôi phục được. Dữ liệu trên máy vẫn giữ nguyên.'**
+  String get restoreFailed;
+
+  /// US-32: khôi phục xong
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã khôi phục dữ liệu từ bản sao lưu.'**
+  String get restoreDone;
+
+  /// T03: công tắc nhắc sao lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc sao lưu mỗi 14 ngày'**
+  String get backupRemind;
+
+  /// T03: mô tả công tắc nhắc sao lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi có bài chấm mới'**
+  String get backupRemindHint;
+
+  /// T03: lỗi tải màn sao lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được thông tin sao lưu.'**
+  String get backupLoadFailed;
+
+  /// T03: thử tải lại màn sao lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get backupRetry;
 }
 
 class _AppLocalizationsDelegate

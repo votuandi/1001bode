@@ -104,5 +104,10 @@
     "lib/domain/results.dart",
     "lib/features/results/",
     "lib/features/question_list/"
+  ],
+  "backup_restore_test.dart": [
+    "lib/data/backup.dart",
+    "lib/domain/backup.dart",
+    "lib/features/settings/"
   ]
 }

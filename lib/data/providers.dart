@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/images/illustration_cropper.dart';
 import '../core/images/illustration_picker.dart';
 import '../domain/answer_fix.dart';
+import '../domain/backup.dart';
 import '../domain/exam_header.dart';
 import '../domain/exam_set.dart';
 import '../domain/grading_feedback_settings.dart';
 import '../domain/question.dart';
 import '../domain/results.dart';
 import '../domain/variant.dart';
+import 'backup.dart';
 import 'database.dart';
 import 'question_images.dart';
 import 'repositories/answer_fix_repository.dart';
@@ -157,3 +159,18 @@ final examSetResultsProvider = StreamProvider.autoDispose
 
 /// Current time; tests override it to fix "sửa 2 giờ trước" style labels.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// Backup to a zip and restore from one (US-32).
+final backupServiceProvider = Provider<BackupService>(
+  (ref) => BackupService(ref.watch(appDatabaseProvider)),
+);
+
+/// Last backup and the reminder switch, kept on this phone (US-32).
+final backupPreferencesStoreProvider = Provider<BackupPreferencesStore>(
+  (ref) => BackupPreferencesStore(),
+);
+
+/// [BackupPreferencesStore.load]; invalidate after saving.
+final backupPreferencesProvider = FutureProvider<BackupPreferences>(
+  (ref) => ref.watch(backupPreferencesStoreProvider).load(),
+);
