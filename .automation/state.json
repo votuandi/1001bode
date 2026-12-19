@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 631,
+  "generation": 632,
   "active": {
     "run_id": "5517b002-6dac-4ad6-97a9-5da59deb2cdf",
     "task": {
@@ -28,8 +28,11 @@
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": null,
-    "updated_at": 1797687222.2717052,
+    "lease": {
+      "owner": "fe890e0c-9a1b-402c-bf7e-8f48b54d8060",
+      "expires_at": 1797690292.6087296
+    },
+    "updated_at": 1797688492.6087296,
     "plan": {
       "policy_version": 2,
       "changed_files": [
