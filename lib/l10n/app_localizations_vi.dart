@@ -1914,6 +1914,26 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String scanRejectWrongExamSet(String title) {
+    return 'Phiếu thuộc bộ đề \'$title\', không phải bộ đề đang chấm';
+  }
+
+  @override
+  String get scanRejectWrongExamSetUnknown =>
+      'Phiếu thuộc một bộ đề khác, không phải bộ đề đang chấm';
+
+  @override
+  String get scanRejectVariantNotFound =>
+      'Mã đề trên phiếu không có trong bộ đề này. Phiếu không được chấm.';
+
+  @override
+  String get scanRejectQuestionCountMismatch =>
+      'Số câu trên phiếu không khớp mã đề của bộ đề này. Phiếu không được chấm.';
+
+  @override
+  String get scanNoteVariantFromGrid => 'Đọc mã đề từ ô tô';
+
+  @override
   String get scanCaptureFailed => 'Không chụp được ảnh. Hãy thử lại.';
 
   @override

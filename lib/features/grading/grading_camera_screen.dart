@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +16,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/confirm_dialog.dart';
 import 'live_scan_session.dart';
 import 'scan_guide_overlay.dart';
+import 'scan_target.dart';
 
 /// Camera chấm bài (C02, US-23): xem trước toàn màn hình, khung hướng dẫn
 /// tỉ lệ A4 có 4 góc đổi màu khi thấy marker, dòng trạng thái, đèn flash,
@@ -37,13 +39,17 @@ class _GradingCameraScreenState extends ConsumerState<GradingCameraScreen> {
   @override
   void initState() {
     super.initState();
-    final scanner = ref.read(sheetScannerProvider);
+    final scanner = ref.read(examSetScannerProvider);
+    final loadTarget = ref.read(scanTargetLoaderProvider);
+    // Nạp lại bộ đề mỗi lần chụp: mã đề thêm hoặc xoá giữa phiên vẫn đúng.
+    Future<ScanResult> onCapture(Uint8List jpeg) async =>
+        scanner(await loadTarget(widget.examSetId), jpeg);
     _session = LiveScanSession(
       cameraFactory: ref.read(scanCameraFactoryProvider),
       analyzerFactory: ref.read(liveFrameAnalyzerFactoryProvider),
       permission: ref.read(cameraPermissionProvider),
       screenAwake: ref.read(screenAwakeProvider),
-      onCapture: scanner,
+      onCapture: onCapture,
       clock: ref.read(liveScanClockProvider),
     );
     // Camera chỉ giữ khi màn hình đang hiện: ra nền thì trả camera và tắt
@@ -114,8 +120,13 @@ class _GradingCameraScreenState extends ConsumerState<GradingCameraScreen> {
   }
 }
 
-/// Lý do bộ chấm từ chối ảnh, cho giáo viên.
-String scanFailureMessage(AppLocalizations l10n, ScanFailure failure) {
+/// Lý do bộ chấm từ chối ảnh, cho giáo viên. [foreignTitle] là tên bộ đề
+/// của phiếu khi lỗi là [ScanErrorCode.wrongExamSet] và bộ đề đó có trên máy.
+String scanFailureMessage(
+  AppLocalizations l10n,
+  ScanFailure failure, {
+  String? foreignTitle,
+}) {
   switch (failure.error) {
     case ScanErrorCode.markerNotFound:
       final base = layoutFor(questionCount: SheetV1.maxQuestions);
@@ -138,8 +149,24 @@ String scanFailureMessage(AppLocalizations l10n, ScanFailure failure) {
       return l10n.staticScanImageTooBlurry;
     case ScanErrorCode.imageUnreadable:
       return l10n.staticScanImageUnreadable;
+    case ScanErrorCode.wrongExamSet:
+      return foreignTitle == null
+          ? l10n.scanRejectWrongExamSetUnknown
+          : l10n.scanRejectWrongExamSet(foreignTitle);
+    case ScanErrorCode.variantNotFound:
+      return l10n.scanRejectVariantNotFound;
+    case ScanErrorCode.questionCountMismatch:
+      return l10n.scanRejectQuestionCountMismatch;
   }
 }
+
+/// Dòng kết quả của phiếu đọc được: mã đề, kèm ghi chú khi mã đề đọc từ lưới
+/// tô vì QR không đọc được.
+String scanReadMessage(AppLocalizations l10n, ScanSuccess result) => [
+  l10n.scanResultRead(result.variantCode),
+  if (result.variantCodeSource == VariantCodeSource.grid)
+    l10n.scanNoteVariantFromGrid,
+].join(' · ');
 
 class _CameraLayout extends ConsumerWidget {
   const _CameraLayout({
@@ -432,14 +459,14 @@ class _ShutterButton extends StatelessWidget {
   }
 }
 
-class _StatusPill extends StatelessWidget {
+class _StatusPill extends ConsumerWidget {
   const _StatusPill({required this.view, required this.onTorch});
 
   final LiveScanView view;
   final VoidCallback onTorch;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final tokens = BodeColorTokens.of(context);
@@ -469,6 +496,11 @@ class _StatusPill extends StatelessWidget {
             ),
           };
     final outcome = view.lastCapture;
+    final foreignTitle = switch (outcome) {
+      CaptureRejected(failure: ScanFailure(:final foreignShortId?)) =>
+        ref.watch(examSetTitleByShortIdProvider(foreignShortId)).value,
+      _ => null,
+    };
     final result =
         !view.capturing &&
             status == LiveScanStatus.awaitingNextSheet &&
@@ -477,12 +509,12 @@ class _StatusPill extends StatelessWidget {
             CaptureRead(:final result) => (
               Icons.check_circle_outline,
               tokens.correct,
-              l10n.scanResultRead(result.variantCode),
+              scanReadMessage(l10n, result),
             ),
             CaptureRejected(:final failure) => (
               Icons.error_outline,
               tokens.review,
-              scanFailureMessage(l10n, failure),
+              scanFailureMessage(l10n, failure, foreignTitle: foreignTitle),
             ),
             CaptureFailed() => (
               Icons.error_outline,

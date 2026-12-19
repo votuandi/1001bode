@@ -101,6 +101,11 @@ class ExamSetRepository {
     _db.examSets,
   )..where((t) => t.id.equals(id))).getSingleOrNull();
 
+  /// The exam set printed with [shortId] in its sheets' QR, if any.
+  Future<ExamSet?> getExamSetByShortId(String shortId) => (_db.select(
+    _db.examSets,
+  )..where((t) => t.shortId.equals(shortId))).getSingleOrNull();
+
   Stream<ExamSet?> watchExamSet(String id) => (_db.select(
     _db.examSets,
   )..where((t) => t.id.equals(id))).watchSingleOrNull();

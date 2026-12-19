@@ -2981,6 +2981,31 @@
       }
     }
   },
+  "scanRejectWrongExamSet": "Phiếu thuộc bộ đề '{title}', không phải bộ đề đang chấm",
+  "@scanRejectWrongExamSet": {
+    "description": "Phiếu của bộ đề khác (WRONG_EXAM_SET)",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "scanRejectWrongExamSetUnknown": "Phiếu thuộc một bộ đề khác, không phải bộ đề đang chấm",
+  "@scanRejectWrongExamSetUnknown": {
+    "description": "Phiếu của bộ đề khác không có trên máy (WRONG_EXAM_SET)"
+  },
+  "scanRejectVariantNotFound": "Mã đề trên phiếu không có trong bộ đề này. Phiếu không được chấm.",
+  "@scanRejectVariantNotFound": {
+    "description": "VARIANT_NOT_FOUND"
+  },
+  "scanRejectQuestionCountMismatch": "Số câu trên phiếu không khớp mã đề của bộ đề này. Phiếu không được chấm.",
+  "@scanRejectQuestionCountMismatch": {
+    "description": "QUESTION_COUNT_MISMATCH"
+  },
+  "scanNoteVariantFromGrid": "Đọc mã đề từ ô tô",
+  "@scanNoteVariantFromGrid": {
+    "description": "Ghi chú khi QR không đọc được, mã đề lấy từ lưới tô tay"
+  },
   "scanCaptureFailed": "Không chụp được ảnh. Hãy thử lại.",
   "@scanCaptureFailed": {
     "description": "Lỗi khi chụp phiếu"
