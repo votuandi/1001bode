@@ -4,13 +4,22 @@ import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 
 /// What the teacher picked in the exam-set action sheet (DS-07).
-enum ExamSetAction { grade, edit, paste, reshuffle, duplicate, delete }
+enum ExamSetAction {
+  grade,
+  edit,
+  paste,
+  reshuffle,
+  fixAnswer,
+  duplicate,
+  delete,
+}
 
 /// Bottom sheet opened from ⋮ on an exam-set card or the question list,
 /// offering [actions] (edit, duplicate and delete by default; "Dán nhiều câu"
 /// only from the question list). "Trộn lại toàn bộ" (US-17) is greyed out
 /// with the reason once [gradedCount] sheets are graded. "Chấm bài" opens the
-/// camera of a shuffled set (US-23). Later stories add "Gắn tag" and
+/// camera of a shuffled set (US-23). "Sửa đáp án đúng" opens the answer fix
+/// of a locked set (US-28). Later stories add "Gắn tag" and
 /// "Xuất PDF".
 Future<ExamSetAction?> showExamSetActionsSheet(
   BuildContext context, {
@@ -76,6 +85,13 @@ Future<ExamSetAction?> showExamSetActionsSheet(
                     ? null
                     : Text(l10n.examSetActionReshuffleGraded(gradedCount)),
                 onTap: () => Navigator.of(context).pop(ExamSetAction.reshuffle),
+              ),
+            if (actions.contains(ExamSetAction.fixAnswer))
+              ListTile(
+                key: const Key('examSetActionFixAnswer'),
+                leading: const Icon(Icons.published_with_changes),
+                title: Text(l10n.examSetActionFixAnswer),
+                onTap: () => Navigator.of(context).pop(ExamSetAction.fixAnswer),
               ),
             if (actions.contains(ExamSetAction.duplicate))
               ListTile(

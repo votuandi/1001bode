@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../domain/answer_fix.dart';
 import '../domain/exam_set.dart';
 import '../domain/grading.dart';
 import '../domain/question.dart';
@@ -82,6 +83,9 @@ class Questions extends Table {
   /// question; it is not shown again.
   BoolColumn get optionLockHintDone =>
       boolean().withDefault(const Constant(false))();
+
+  /// v9 (US-28): "Cho điểm câu này với mọi bài".
+  BoolColumn get scoreAll => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -162,6 +166,31 @@ class Submissions extends Table {
   /// v8 (US-27): the teacher's answers; null while none was changed.
   TextColumn get manualAnswers =>
       text().nullable().map(const SheetAnswersConverter())();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// v9 (US-28): log of correct answers changed on a locked set.
+@UseRowClass(AnswerChange)
+@TableIndex(name: 'answer_change_exam_set', columns: {#examSetId, #changedAt})
+class AnswerChanges extends Table {
+  @override
+  String get tableName => 'answer_change';
+
+  TextColumn get id => text()();
+  TextColumn get examSetId =>
+      text().references(ExamSets, #id, onDelete: KeyAction.cascade)();
+  TextColumn get questionId =>
+      text().references(Questions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get position => integer()();
+
+  /// Original option index 0–3, or -1 for "every sheet scores".
+  IntColumn get fromAnswer => integer()();
+  IntColumn get toAnswer => integer()();
+  DateTimeColumn get changedAt => dateTime()();
+  IntColumn get regradedCount => integer()();
+  IntColumn get changedScoreCount => integer()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -393,6 +422,7 @@ class SheetAnswersConverter extends TypeConverter<List<SheetAnswer>, String> {
     ExamSetTags,
     PrintHeaders,
     AppSettings,
+    AnswerChanges,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -402,7 +432,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -484,6 +514,12 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(submissions, submissions.machineStatus);
         await m.addColumn(submissions, submissions.manualAnswers);
         await backfillMachineResults(this);
+      }
+      if (from < 9) {
+        // US-28: change a correct answer of a locked set and keep a log.
+        await m.addColumn(questions, questions.scoreAll);
+        await m.createTable(answerChanges);
+        await m.createIndex(answerChangeExamSet);
       }
     },
     beforeOpen: (details) async {

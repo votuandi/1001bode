@@ -97,7 +97,7 @@ PreviewQuestion _previewQuestion(
   final byIndex = {for (final o in source.options) o.originalIndex: o};
   if (order.length != byIndex.length ||
       order.toSet().length != order.length ||
-      correct < 0 ||
+      (correct < 0 && correct != scoreAllAnswer) ||
       correct >= order.length) {
     throw VariantMismatch(
       'Variant ${variant.code}: options of question ${printed + 1} do not fit',
@@ -115,7 +115,7 @@ PreviewQuestion _previewQuestion(
             originalIndex: original,
             content: o.content,
             imagePath: o.imagePath,
-            isCorrect: k == correct,
+            isCorrect: k == correct || correct == scoreAllAnswer,
           ),
           null => throw VariantMismatch(
             'Variant ${variant.code}: option $original of question '
@@ -156,8 +156,16 @@ class AnswerTable {
   /// Rows: printed questions 1…[questionCount].
   final int questionCount;
 
-  /// Letter (A–D) of question [row] (0-based) in column [column].
-  String letter(int row, int column) => optionLetter(_keys[column][row]);
+  /// Letter (A–D) of question [row] (0-based) in column [column], or
+  /// [scoreAllMark] when every sheet scores on it (US-28).
+  String letter(int row, int column) => switch (_keys[column][row]) {
+    scoreAllAnswer => scoreAllMark,
+    final k => optionLetter(k),
+  };
+
+  /// Some question scores on every sheet; the table needs a note for
+  /// [scoreAllMark].
+  bool get hasScoreAll => _keys.any((k) => k.contains(scoreAllAnswer));
 }
 
 /// The two variants most alike, as the shuffler measures it (share of

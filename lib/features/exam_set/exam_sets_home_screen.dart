@@ -206,6 +206,7 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
       case ExamSetAction.grade:
       case ExamSetAction.paste:
       case ExamSetAction.reshuffle:
+      case ExamSetAction.fixAnswer:
       case null:
         break;
     }

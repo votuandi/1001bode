@@ -87,9 +87,16 @@ ExamPackageRequest examPackageRequest({
             codes: table.codes,
             letters: [
               for (final v in picked)
-                [for (final k in v.answerKey) optionLetter(k)],
+                [
+                  for (final k in v.answerKey)
+                    k == scoreAllAnswer ? scoreAllMark : optionLetter(k),
+                ],
             ],
             footer: l10n.exportAnswerKeyFooter,
+            // US-28-AC4: what the mark of a "cho điểm mọi bài" question means.
+            note: picked.any((v) => v.answerKey.contains(scoreAllAnswer))
+                ? l10n.answerKeyScoreAllNote(scoreAllMark)
+                : null,
           )
         : null,
   );

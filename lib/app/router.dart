@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/answer_fix/answer_fix_screen.dart';
 import '../features/dev/component_gallery_screen.dart';
 import '../features/exam_set/exam_set_form_screen.dart';
 import '../features/exam_set/exam_sets_home_screen.dart';
@@ -45,6 +46,9 @@ abstract final class AppRoutes {
   /// Review and fix one graded sheet of an exam set (C05, US-27).
   static String sheetReview(String id, String submissionId) =>
       '$examSets/$id/results/$submissionId';
+
+  /// "Sửa đáp án đúng" of a locked exam set (US-28).
+  static String answerFix(String id) => '$examSets/$id/answers';
 
   /// Edit form of one exam set (US-10).
   static String examSetEdit(String id) => '$examSets/$id/edit';
@@ -176,6 +180,12 @@ GoRouter createAppRouter() {
                         builder: (context, state) => SheetReviewScreen(
                           examSetId: state.pathParameters['examSetId']!,
                           submissionId: state.pathParameters['submissionId']!,
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'answers',
+                        builder: (context, state) => AnswerFixScreen(
+                          examSetId: state.pathParameters['examSetId']!,
                         ),
                       ),
                       GoRoute(

@@ -17,6 +17,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/undo_snack_bar.dart';
+import '../answer_fix/answer_change_log.dart';
 import '../exam_set/exam_set_actions_sheet.dart';
 import '../results/results_tab.dart';
 import '../variant/shuffle_flow.dart';
@@ -231,9 +232,10 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (locked)
-            const _LockedBanner()
-          else if (!status.readyToShuffle && status.written > 0)
+          if (locked) ...[
+            const _LockedBanner(),
+            AnswerChangeLog(examSetId: set.id),
+          ] else if (!status.readyToShuffle && status.written > 0)
             _NotReadyBanner(status: status, onGoTo: _openQuestion),
           if (locked || status.written > 0) SizedBox(height: spacing.sm),
           Text(
@@ -482,6 +484,8 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
         ExamSetAction.edit,
         if (set.status != ExamSetStatus.locked) ExamSetAction.paste,
         if (codes.isNotEmpty) ExamSetAction.reshuffle,
+        if (set.status == ExamSetStatus.locked && codes.isNotEmpty)
+          ExamSetAction.fixAnswer,
         ExamSetAction.duplicate,
       ],
       gradedCount: graded,
@@ -492,6 +496,8 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
         await context.push(AppRoutes.gradingCamera(set.id));
       case ExamSetAction.edit:
         await context.push(AppRoutes.examSetEdit(set.id));
+      case ExamSetAction.fixAnswer:
+        await context.push(AppRoutes.answerFix(set.id));
       case ExamSetAction.paste:
         final added = await context.push<int>(AppRoutes.pasteQuestions(set.id));
         if (added != null && mounted) {

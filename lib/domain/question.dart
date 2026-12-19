@@ -15,6 +15,7 @@ class Question {
     this.sourceBankId,
     this.keepPosition = false,
     this.optionLockHintDone = false,
+    this.scoreAll = false,
   });
 
   final String id;
@@ -40,6 +41,11 @@ class Question {
   /// The hint to turn on [lockOptionOrder] was shown once (US-14-AC2).
   final bool optionLockHintDone;
 
+  /// Every sheet scores on this question, whatever was marked ("Cho điểm
+  /// câu này với mọi bài", US-28). Only set on a locked set; its options keep
+  /// the last correct answer.
+  final bool scoreAll;
+
   /// A copy with the given fields; when [imagePath] is given, the picture it
   /// returns (null removes the picture).
   Question copyWith({
@@ -60,6 +66,7 @@ class Question {
     sourceBankId: sourceBankId,
     keepPosition: keepPosition ?? this.keepPosition,
     optionLockHintDone: optionLockHintDone ?? this.optionLockHintDone,
+    scoreAll: scoreAll,
   );
 }
 

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../domain/answer_fix.dart';
 import '../../domain/exam_set.dart';
 import '../../domain/question.dart';
 import '../../domain/question_draft.dart';
@@ -281,6 +282,9 @@ class ExamSetRepository {
     final submissions = await (_db.select(
       _db.submissions,
     )..where((t) => t.variantId.isIn(variantIds))).get();
+    final answerChanges = await (_db.select(
+      _db.answerChanges,
+    )..where((t) => t.examSetId.equals(id))).get();
     final tagIds =
         await (_db.selectOnly(_db.examSetTags)
               ..addColumns([_db.examSetTags.tagId])
@@ -294,6 +298,7 @@ class ExamSetRepository {
       options: options,
       variants: variants,
       submissions: submissions,
+      answerChanges: answerChanges,
       tagIds: tagIds,
     );
   });
@@ -325,6 +330,9 @@ class ExamSetRepository {
         }
         for (final s in deleted.submissions) {
           await _db.into(_db.submissions).insert(_submissionCompanion(s));
+        }
+        for (final c in deleted.answerChanges) {
+          await _db.into(_db.answerChanges).insert(_answerChangeCompanion(c));
         }
         final liveTags =
             await (_db.selectOnly(_db.tags)
@@ -811,6 +819,20 @@ class ExamSetRepository {
         sourceBankId: Value(q.sourceBankId),
         keepPosition: Value(q.keepPosition),
         optionLockHintDone: Value(q.optionLockHintDone),
+        scoreAll: Value(q.scoreAll),
+      );
+
+  static AnswerChangesCompanion _answerChangeCompanion(AnswerChange c) =>
+      AnswerChangesCompanion.insert(
+        id: c.id,
+        examSetId: c.examSetId,
+        questionId: c.questionId,
+        position: c.position,
+        fromAnswer: c.fromAnswer,
+        toAnswer: c.toAnswer,
+        changedAt: c.changedAt,
+        regradedCount: c.regradedCount,
+        changedScoreCount: c.changedScoreCount,
       );
 
   static AnswerOptionsCompanion _optionCompanion(AnswerOption o) =>
@@ -848,6 +870,7 @@ class DeletedExamSet {
     required this.options,
     required this.variants,
     required this.submissions,
+    required this.answerChanges,
     required this.tagIds,
   });
 
@@ -856,6 +879,7 @@ class DeletedExamSet {
   final List<AnswerOption> options;
   final List<Variant> variants;
   final List<Submission> submissions;
+  final List<AnswerChange> answerChanges;
   final List<String> tagIds;
 }
 

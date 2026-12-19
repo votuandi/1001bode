@@ -3594,5 +3594,214 @@
   "reviewGoneMessage": "Bài đã bị xoá hoặc bộ đề không còn.",
   "@reviewGoneMessage": {
     "description": "Giải thích khi bài không còn"
+  },
+  "examSetActionFixAnswer": "Sửa đáp án đúng",
+  "@examSetActionFixAnswer": {
+    "description": "US-28: mục trong bảng ⋮ của bộ đề đã khoá"
+  },
+  "answerFixTitle": "Sửa đáp án đúng",
+  "@answerFixTitle": {
+    "description": "US-28: tiêu đề màn chọn câu cần sửa đáp án"
+  },
+  "answerFixIntro": "Câu đánh số theo đề gốc. Đáp án mới tự đổi ở mọi mã đề và mọi bài đã chấm được chấm lại.",
+  "@answerFixIntro": {
+    "description": "US-28: dòng giải thích đầu màn"
+  },
+  "answerFixQuestion": "Câu {number}",
+  "@answerFixQuestion": {
+    "description": "US-28: số câu theo đề gốc",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "answerFixCurrent": "Đáp án {letter}",
+  "@answerFixCurrent": {
+    "description": "US-28: đáp án đúng hiện tại của câu",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "answerFixScoreAllShort": "Cho điểm mọi bài",
+  "@answerFixScoreAllShort": {
+    "description": "US-28: nhãn ngắn của câu cho điểm mọi bài"
+  },
+  "answerFixSheetTitle": "Câu {number}: chọn đáp án đúng",
+  "@answerFixSheetTitle": {
+    "description": "US-28: tiêu đề bảng chọn đáp án",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "answerFixCurrentMark": "Đang dùng",
+  "@answerFixCurrentMark": {
+    "description": "US-28: nhãn cạnh lựa chọn hiện tại"
+  },
+  "answerFixScoreAll": "Cho điểm câu này với mọi bài",
+  "@answerFixScoreAll": {
+    "description": "US-28: lựa chọn thay cho đổi đáp án"
+  },
+  "answerFixScoreAllHint": "Mọi bài được tính đúng câu này, kể cả bài bỏ trống",
+  "@answerFixScoreAllHint": {
+    "description": "US-28: giải thích lựa chọn cho điểm mọi bài"
+  },
+  "answerFixConfirmTitle": "Đổi đáp án câu {number} từ {from} sang {to}?",
+  "@answerFixConfirmTitle": {
+    "description": "US-28: tiêu đề hộp thoại xác nhận (DS-06)",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "answerFixConfirmScoreAllTitle": "Cho điểm câu {number} với mọi bài?",
+  "@answerFixConfirmScoreAllTitle": {
+    "description": "US-28: tiêu đề hộp thoại khi cho điểm mọi bài",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "answerFixConfirmFromAllTitle": "Đổi câu {number} sang đáp án {to}?",
+  "@answerFixConfirmFromAllTitle": {
+    "description": "US-28: tiêu đề hộp thoại khi bỏ cho điểm mọi bài",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "answerFixConfirmMessage": "Đáp án sẽ đổi ở cả {variants} mã đề. {graded} bài đã chấm sẽ được chấm lại tự động; bài đã sửa tay giữ nguyên lựa chọn.",
+  "@answerFixConfirmMessage": {
+    "description": "US-28: nội dung hộp thoại xác nhận (DS-06)",
+    "placeholders": {
+      "variants": {
+        "type": "int"
+      },
+      "graded": {
+        "type": "int"
+      }
+    }
+  },
+  "answerFixConfirmMessageNoSheets": "Đáp án sẽ đổi ở cả {variants} mã đề. Chưa có bài nào được chấm.",
+  "@answerFixConfirmMessageNoSheets": {
+    "description": "US-28: nội dung hộp thoại khi chưa có bài chấm",
+    "placeholders": {
+      "variants": {
+        "type": "int"
+      }
+    }
+  },
+  "answerFixConfirmRegrade": "Chấm lại",
+  "@answerFixConfirmRegrade": {
+    "description": "US-28: nút xác nhận khi có bài đã chấm"
+  },
+  "answerFixConfirmChange": "Đổi đáp án",
+  "@answerFixConfirmChange": {
+    "description": "US-28: nút xác nhận khi chưa có bài chấm"
+  },
+  "answerFixProgress": "Đang chấm lại các bài đã chấm…",
+  "@answerFixProgress": {
+    "description": "US-28: hộp tiến trình khi chấm lại"
+  },
+  "answerFixDone": "Đã chấm lại {regraded} bài, {changed} bài thay đổi điểm",
+  "@answerFixDone": {
+    "description": "US-28: snackbar sau khi chấm lại",
+    "placeholders": {
+      "regraded": {
+        "type": "int"
+      },
+      "changed": {
+        "type": "int"
+      }
+    }
+  },
+  "answerFixDoneNoSheets": "Đã đổi đáp án câu {number}",
+  "@answerFixDoneNoSheets": {
+    "description": "US-28: snackbar khi chưa có bài chấm",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "answerFixFailed": "Không đổi được đáp án. Hãy thử lại.",
+  "@answerFixFailed": {
+    "description": "US-28: snackbar khi lưu thất bại"
+  },
+  "answerFixLoadFailed": "Không mở được danh sách câu",
+  "@answerFixLoadFailed": {
+    "description": "US-28: lỗi khi tải câu hỏi"
+  },
+  "answerFixNotLocked": "Bộ đề chưa trộn: sửa đáp án ngay trong câu hỏi.",
+  "@answerFixNotLocked": {
+    "description": "US-28: bộ đề chưa khoá"
+  },
+  "answerChangeLogTitle": "Nhật ký đổi đáp án",
+  "@answerChangeLogTitle": {
+    "description": "US-28-AC3: tiêu đề nhật ký trong màn bộ đề"
+  },
+  "answerChangeLogEntry": "Câu {number}: {from} → {to}",
+  "@answerChangeLogEntry": {
+    "description": "US-28-AC3: một dòng nhật ký",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "answerChangeLogDetail": "{time} · chấm lại {regraded} bài, {changed} bài đổi điểm",
+  "@answerChangeLogDetail": {
+    "description": "US-28-AC3: thời điểm và số bài chấm lại",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "regraded": {
+        "type": "int"
+      },
+      "changed": {
+        "type": "int"
+      }
+    }
+  },
+  "answerChangeLogDetailNoSheets": "{time} · chưa có bài chấm",
+  "@answerChangeLogDetailNoSheets": {
+    "description": "US-28-AC3: thời điểm khi chưa có bài chấm",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "answerKeyScoreAllNote": "{mark} Câu cho điểm mọi bài",
+  "@answerKeyScoreAllNote": {
+    "description": "US-28-AC4: chú thích dấu trong bảng đáp án và PDF đáp án",
+    "placeholders": {
+      "mark": {
+        "type": "String"
+      }
+    }
   }
 }

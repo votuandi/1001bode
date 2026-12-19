@@ -706,6 +706,21 @@ class $QuestionsTable extends Questions
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _scoreAllMeta = const VerificationMeta(
+    'scoreAll',
+  );
+  @override
+  late final GeneratedColumn<bool> scoreAll = GeneratedColumn<bool>(
+    'score_all',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("score_all" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -719,6 +734,7 @@ class $QuestionsTable extends Questions
     sourceBankId,
     keepPosition,
     optionLockHintDone,
+    scoreAll,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -809,6 +825,12 @@ class $QuestionsTable extends Questions
         ),
       );
     }
+    if (data.containsKey('score_all')) {
+      context.handle(
+        _scoreAllMeta,
+        scoreAll.isAcceptableOrUnknown(data['score_all']!, _scoreAllMeta),
+      );
+    }
     return context;
   }
 
@@ -864,6 +886,10 @@ class $QuestionsTable extends Questions
         DriftSqlType.bool,
         data['${effectivePrefix}option_lock_hint_done'],
       )!,
+      scoreAll: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}score_all'],
+      )!,
     );
   }
 
@@ -888,6 +914,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
   final Value<String?> sourceBankId;
   final Value<bool> keepPosition;
   final Value<bool> optionLockHintDone;
+  final Value<bool> scoreAll;
   final Value<int> rowid;
   const QuestionsCompanion({
     this.id = const Value.absent(),
@@ -901,6 +928,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.sourceBankId = const Value.absent(),
     this.keepPosition = const Value.absent(),
     this.optionLockHintDone = const Value.absent(),
+    this.scoreAll = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   QuestionsCompanion.insert({
@@ -915,6 +943,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.sourceBankId = const Value.absent(),
     this.keepPosition = const Value.absent(),
     this.optionLockHintDone = const Value.absent(),
+    this.scoreAll = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        examSetId = Value(examSetId),
@@ -933,6 +962,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Expression<String>? sourceBankId,
     Expression<bool>? keepPosition,
     Expression<bool>? optionLockHintDone,
+    Expression<bool>? scoreAll,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -948,6 +978,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       if (keepPosition != null) 'keep_position': keepPosition,
       if (optionLockHintDone != null)
         'option_lock_hint_done': optionLockHintDone,
+      if (scoreAll != null) 'score_all': scoreAll,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -964,6 +995,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Value<String?>? sourceBankId,
     Value<bool>? keepPosition,
     Value<bool>? optionLockHintDone,
+    Value<bool>? scoreAll,
     Value<int>? rowid,
   }) {
     return QuestionsCompanion(
@@ -978,6 +1010,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       sourceBankId: sourceBankId ?? this.sourceBankId,
       keepPosition: keepPosition ?? this.keepPosition,
       optionLockHintDone: optionLockHintDone ?? this.optionLockHintDone,
+      scoreAll: scoreAll ?? this.scoreAll,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1020,6 +1053,9 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     if (optionLockHintDone.present) {
       map['option_lock_hint_done'] = Variable<bool>(optionLockHintDone.value);
     }
+    if (scoreAll.present) {
+      map['score_all'] = Variable<bool>(scoreAll.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1040,6 +1076,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
           ..write('sourceBankId: $sourceBankId, ')
           ..write('keepPosition: $keepPosition, ')
           ..write('optionLockHintDone: $optionLockHintDone, ')
+          ..write('scoreAll: $scoreAll, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4491,6 +4528,417 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
   }
 }
 
+class $AnswerChangesTable extends AnswerChanges
+    with TableInfo<$AnswerChangesTable, AnswerChange> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AnswerChangesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _examSetIdMeta = const VerificationMeta(
+    'examSetId',
+  );
+  @override
+  late final GeneratedColumn<String> examSetId = GeneratedColumn<String>(
+    'exam_set_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES exam_set (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _questionIdMeta = const VerificationMeta(
+    'questionId',
+  );
+  @override
+  late final GeneratedColumn<String> questionId = GeneratedColumn<String>(
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES question (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fromAnswerMeta = const VerificationMeta(
+    'fromAnswer',
+  );
+  @override
+  late final GeneratedColumn<int> fromAnswer = GeneratedColumn<int>(
+    'from_answer',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _toAnswerMeta = const VerificationMeta(
+    'toAnswer',
+  );
+  @override
+  late final GeneratedColumn<int> toAnswer = GeneratedColumn<int>(
+    'to_answer',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _changedAtMeta = const VerificationMeta(
+    'changedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> changedAt = GeneratedColumn<DateTime>(
+    'changed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _regradedCountMeta = const VerificationMeta(
+    'regradedCount',
+  );
+  @override
+  late final GeneratedColumn<int> regradedCount = GeneratedColumn<int>(
+    'regraded_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _changedScoreCountMeta = const VerificationMeta(
+    'changedScoreCount',
+  );
+  @override
+  late final GeneratedColumn<int> changedScoreCount = GeneratedColumn<int>(
+    'changed_score_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    examSetId,
+    questionId,
+    position,
+    fromAnswer,
+    toAnswer,
+    changedAt,
+    regradedCount,
+    changedScoreCount,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'answer_change';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AnswerChange> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('exam_set_id')) {
+      context.handle(
+        _examSetIdMeta,
+        examSetId.isAcceptableOrUnknown(data['exam_set_id']!, _examSetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_examSetIdMeta);
+    }
+    if (data.containsKey('question_id')) {
+      context.handle(
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('from_answer')) {
+      context.handle(
+        _fromAnswerMeta,
+        fromAnswer.isAcceptableOrUnknown(data['from_answer']!, _fromAnswerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fromAnswerMeta);
+    }
+    if (data.containsKey('to_answer')) {
+      context.handle(
+        _toAnswerMeta,
+        toAnswer.isAcceptableOrUnknown(data['to_answer']!, _toAnswerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_toAnswerMeta);
+    }
+    if (data.containsKey('changed_at')) {
+      context.handle(
+        _changedAtMeta,
+        changedAt.isAcceptableOrUnknown(data['changed_at']!, _changedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_changedAtMeta);
+    }
+    if (data.containsKey('regraded_count')) {
+      context.handle(
+        _regradedCountMeta,
+        regradedCount.isAcceptableOrUnknown(
+          data['regraded_count']!,
+          _regradedCountMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_regradedCountMeta);
+    }
+    if (data.containsKey('changed_score_count')) {
+      context.handle(
+        _changedScoreCountMeta,
+        changedScoreCount.isAcceptableOrUnknown(
+          data['changed_score_count']!,
+          _changedScoreCountMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_changedScoreCountMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AnswerChange map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AnswerChange(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      examSetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exam_set_id'],
+      )!,
+      questionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      fromAnswer: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}from_answer'],
+      )!,
+      toAnswer: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}to_answer'],
+      )!,
+      changedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}changed_at'],
+      )!,
+      regradedCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}regraded_count'],
+      )!,
+      changedScoreCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}changed_score_count'],
+      )!,
+    );
+  }
+
+  @override
+  $AnswerChangesTable createAlias(String alias) {
+    return $AnswerChangesTable(attachedDatabase, alias);
+  }
+}
+
+class AnswerChangesCompanion extends UpdateCompanion<AnswerChange> {
+  final Value<String> id;
+  final Value<String> examSetId;
+  final Value<String> questionId;
+  final Value<int> position;
+  final Value<int> fromAnswer;
+  final Value<int> toAnswer;
+  final Value<DateTime> changedAt;
+  final Value<int> regradedCount;
+  final Value<int> changedScoreCount;
+  final Value<int> rowid;
+  const AnswerChangesCompanion({
+    this.id = const Value.absent(),
+    this.examSetId = const Value.absent(),
+    this.questionId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.fromAnswer = const Value.absent(),
+    this.toAnswer = const Value.absent(),
+    this.changedAt = const Value.absent(),
+    this.regradedCount = const Value.absent(),
+    this.changedScoreCount = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AnswerChangesCompanion.insert({
+    required String id,
+    required String examSetId,
+    required String questionId,
+    required int position,
+    required int fromAnswer,
+    required int toAnswer,
+    required DateTime changedAt,
+    required int regradedCount,
+    required int changedScoreCount,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       examSetId = Value(examSetId),
+       questionId = Value(questionId),
+       position = Value(position),
+       fromAnswer = Value(fromAnswer),
+       toAnswer = Value(toAnswer),
+       changedAt = Value(changedAt),
+       regradedCount = Value(regradedCount),
+       changedScoreCount = Value(changedScoreCount);
+  static Insertable<AnswerChange> custom({
+    Expression<String>? id,
+    Expression<String>? examSetId,
+    Expression<String>? questionId,
+    Expression<int>? position,
+    Expression<int>? fromAnswer,
+    Expression<int>? toAnswer,
+    Expression<DateTime>? changedAt,
+    Expression<int>? regradedCount,
+    Expression<int>? changedScoreCount,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (examSetId != null) 'exam_set_id': examSetId,
+      if (questionId != null) 'question_id': questionId,
+      if (position != null) 'position': position,
+      if (fromAnswer != null) 'from_answer': fromAnswer,
+      if (toAnswer != null) 'to_answer': toAnswer,
+      if (changedAt != null) 'changed_at': changedAt,
+      if (regradedCount != null) 'regraded_count': regradedCount,
+      if (changedScoreCount != null) 'changed_score_count': changedScoreCount,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AnswerChangesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? examSetId,
+    Value<String>? questionId,
+    Value<int>? position,
+    Value<int>? fromAnswer,
+    Value<int>? toAnswer,
+    Value<DateTime>? changedAt,
+    Value<int>? regradedCount,
+    Value<int>? changedScoreCount,
+    Value<int>? rowid,
+  }) {
+    return AnswerChangesCompanion(
+      id: id ?? this.id,
+      examSetId: examSetId ?? this.examSetId,
+      questionId: questionId ?? this.questionId,
+      position: position ?? this.position,
+      fromAnswer: fromAnswer ?? this.fromAnswer,
+      toAnswer: toAnswer ?? this.toAnswer,
+      changedAt: changedAt ?? this.changedAt,
+      regradedCount: regradedCount ?? this.regradedCount,
+      changedScoreCount: changedScoreCount ?? this.changedScoreCount,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (examSetId.present) {
+      map['exam_set_id'] = Variable<String>(examSetId.value);
+    }
+    if (questionId.present) {
+      map['question_id'] = Variable<String>(questionId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (fromAnswer.present) {
+      map['from_answer'] = Variable<int>(fromAnswer.value);
+    }
+    if (toAnswer.present) {
+      map['to_answer'] = Variable<int>(toAnswer.value);
+    }
+    if (changedAt.present) {
+      map['changed_at'] = Variable<DateTime>(changedAt.value);
+    }
+    if (regradedCount.present) {
+      map['regraded_count'] = Variable<int>(regradedCount.value);
+    }
+    if (changedScoreCount.present) {
+      map['changed_score_count'] = Variable<int>(changedScoreCount.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AnswerChangesCompanion(')
+          ..write('id: $id, ')
+          ..write('examSetId: $examSetId, ')
+          ..write('questionId: $questionId, ')
+          ..write('position: $position, ')
+          ..write('fromAnswer: $fromAnswer, ')
+          ..write('toAnswer: $toAnswer, ')
+          ..write('changedAt: $changedAt, ')
+          ..write('regradedCount: $regradedCount, ')
+          ..write('changedScoreCount: $changedScoreCount, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4509,6 +4957,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ExamSetTagsTable examSetTags = $ExamSetTagsTable(this);
   late final $PrintHeadersTable printHeaders = $PrintHeadersTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $AnswerChangesTable answerChanges = $AnswerChangesTable(this);
   late final Index examSetCreatedAt = Index(
     'exam_set_created_at',
     'CREATE INDEX exam_set_created_at ON exam_set (created_at)',
@@ -4541,6 +4990,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'exam_set_tag_tag',
     'CREATE INDEX exam_set_tag_tag ON exam_set_tag (tag_id, exam_set_id)',
   );
+  late final Index answerChangeExamSet = Index(
+    'answer_change_exam_set',
+    'CREATE INDEX answer_change_exam_set ON answer_change (exam_set_id, changed_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4559,6 +5012,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     examSetTags,
     printHeaders,
     appSettings,
+    answerChanges,
     examSetCreatedAt,
     examSetUpdatedAt,
     questionExamSet,
@@ -4567,6 +5021,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     tagGroupPosition,
     bankQuestionTagTag,
     examSetTagTag,
+    answerChangeExamSet,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -4639,6 +5094,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('exam_set_tag', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'exam_set',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('answer_change', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'question',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('answer_change', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -4732,6 +5201,24 @@ final class $$ExamSetsTableReferences
     ).filter((f) => f.examSetId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_examSetTagsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AnswerChangesTable, List<AnswerChange>>
+  _answerChangesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.answerChanges,
+    aliasName: 'exam_set__id__answer_change__exam_set_id',
+  );
+
+  $$AnswerChangesTableProcessedTableManager get answerChangesRefs {
+    final manager = $$AnswerChangesTableTableManager(
+      $_db,
+      $_db.answerChanges,
+    ).filter((f) => f.examSetId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_answerChangesRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -4884,6 +5371,31 @@ class $$ExamSetsTableFilterComposer
           }) => $$ExamSetTagsTableFilterComposer(
             $db: $db,
             $table: $db.examSetTags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> answerChangesRefs(
+    Expression<bool> Function($$AnswerChangesTableFilterComposer f) f,
+  ) {
+    final $$AnswerChangesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.answerChanges,
+      getReferencedColumn: (t) => t.examSetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnswerChangesTableFilterComposer(
+            $db: $db,
+            $table: $db.answerChanges,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5109,6 +5621,31 @@ class $$ExamSetsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> answerChangesRefs<T extends Object>(
+    Expression<T> Function($$AnswerChangesTableAnnotationComposer a) f,
+  ) {
+    final $$AnswerChangesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.answerChanges,
+      getReferencedColumn: (t) => t.examSetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnswerChangesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.answerChanges,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ExamSetsTableTableManager
@@ -5128,6 +5665,7 @@ class $$ExamSetsTableTableManager
             bool questionsRefs,
             bool variantsRefs,
             bool examSetTagsRefs,
+            bool answerChangesRefs,
           })
         > {
   $$ExamSetsTableTableManager(_$AppDatabase db, $ExamSetsTable table)
@@ -5222,6 +5760,7 @@ class $$ExamSetsTableTableManager
                 questionsRefs = false,
                 variantsRefs = false,
                 examSetTagsRefs = false,
+                answerChangesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -5229,6 +5768,7 @@ class $$ExamSetsTableTableManager
                     if (questionsRefs) db.questions,
                     if (variantsRefs) db.variants,
                     if (examSetTagsRefs) db.examSetTags,
+                    if (answerChangesRefs) db.answerChanges,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -5293,6 +5833,26 @@ class $$ExamSetsTableTableManager
                           referencedColumn: 'exam_set_id',
                           typedResults: items,
                         ),
+                      if (answerChangesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ExamSet,
+                          $ExamSetsTable,
+                          AnswerChange,
+                          $AnswerChangesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ExamSetsTableReferences
+                              ._answerChangesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ExamSetsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).answerChangesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'exam_set_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -5317,6 +5877,7 @@ typedef $$ExamSetsTableProcessedTableManager =
         bool questionsRefs,
         bool variantsRefs,
         bool examSetTagsRefs,
+        bool answerChangesRefs,
       })
     >;
 typedef $$QuestionsTableCreateCompanionBuilder = QuestionsCompanion Function({
@@ -5331,6 +5892,7 @@ typedef $$QuestionsTableCreateCompanionBuilder = QuestionsCompanion Function({
   Value<String?> sourceBankId,
   Value<bool> keepPosition,
   Value<bool> optionLockHintDone,
+  Value<bool> scoreAll,
   Value<int> rowid,
 });
 typedef $$QuestionsTableUpdateCompanionBuilder = QuestionsCompanion Function({
@@ -5345,6 +5907,7 @@ typedef $$QuestionsTableUpdateCompanionBuilder = QuestionsCompanion Function({
   Value<String?> sourceBankId,
   Value<bool> keepPosition,
   Value<bool> optionLockHintDone,
+  Value<bool> scoreAll,
   Value<int> rowid,
 });
 
@@ -5382,6 +5945,24 @@ final class $$QuestionsTableReferences
     ).filter((f) => f.questionId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_answerOptionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AnswerChangesTable, List<AnswerChange>>
+  _answerChangesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.answerChanges,
+    aliasName: 'question__id__answer_change__question_id',
+  );
+
+  $$AnswerChangesTableProcessedTableManager get answerChangesRefs {
+    final manager = $$AnswerChangesTableTableManager(
+      $_db,
+      $_db.answerChanges,
+    ).filter((f) => f.questionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_answerChangesRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -5448,6 +6029,11 @@ class $$QuestionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get scoreAll => $composableBuilder(
+    column: $table.scoreAll,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$ExamSetsTableFilterComposer get examSetId {
     final $$ExamSetsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -5487,6 +6073,31 @@ class $$QuestionsTableFilterComposer
           }) => $$AnswerOptionsTableFilterComposer(
             $db: $db,
             $table: $db.answerOptions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> answerChangesRefs(
+    Expression<bool> Function($$AnswerChangesTableFilterComposer f) f,
+  ) {
+    final $$AnswerChangesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.answerChanges,
+      getReferencedColumn: (t) => t.questionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnswerChangesTableFilterComposer(
+            $db: $db,
+            $table: $db.answerChanges,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5553,6 +6164,11 @@ class $$QuestionsTableOrderingComposer
 
   ColumnOrderings<bool> get optionLockHintDone => $composableBuilder(
     column: $table.optionLockHintDone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get scoreAll => $composableBuilder(
+    column: $table.scoreAll,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -5627,6 +6243,9 @@ class $$QuestionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get scoreAll =>
+      $composableBuilder(column: $table.scoreAll, builder: (column) => column);
+
   $$ExamSetsTableAnnotationComposer get examSetId {
     final $$ExamSetsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -5674,6 +6293,31 @@ class $$QuestionsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> answerChangesRefs<T extends Object>(
+    Expression<T> Function($$AnswerChangesTableAnnotationComposer a) f,
+  ) {
+    final $$AnswerChangesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.answerChanges,
+      getReferencedColumn: (t) => t.questionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AnswerChangesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.answerChanges,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$QuestionsTableTableManager
@@ -5689,7 +6333,11 @@ class $$QuestionsTableTableManager
           $$QuestionsTableUpdateCompanionBuilder,
           (Question, $$QuestionsTableReferences),
           Question,
-          PrefetchHooks Function({bool examSetId, bool answerOptionsRefs})
+          PrefetchHooks Function({
+            bool examSetId,
+            bool answerOptionsRefs,
+            bool answerChangesRefs,
+          })
         > {
   $$QuestionsTableTableManager(_$AppDatabase db, $QuestionsTable table)
     : super(
@@ -5715,6 +6363,7 @@ class $$QuestionsTableTableManager
                 Value<String?> sourceBankId = const Value.absent(),
                 Value<bool> keepPosition = const Value.absent(),
                 Value<bool> optionLockHintDone = const Value.absent(),
+                Value<bool> scoreAll = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuestionsCompanion(
                 id: id,
@@ -5728,6 +6377,7 @@ class $$QuestionsTableTableManager
                 sourceBankId: sourceBankId,
                 keepPosition: keepPosition,
                 optionLockHintDone: optionLockHintDone,
+                scoreAll: scoreAll,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5743,6 +6393,7 @@ class $$QuestionsTableTableManager
                 Value<String?> sourceBankId = const Value.absent(),
                 Value<bool> keepPosition = const Value.absent(),
                 Value<bool> optionLockHintDone = const Value.absent(),
+                Value<bool> scoreAll = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuestionsCompanion.insert(
                 id: id,
@@ -5756,6 +6407,7 @@ class $$QuestionsTableTableManager
                 sourceBankId: sourceBankId,
                 keepPosition: keepPosition,
                 optionLockHintDone: optionLockHintDone,
+                scoreAll: scoreAll,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5767,11 +6419,16 @@ class $$QuestionsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({examSetId = false, answerOptionsRefs = false}) {
+              ({
+                examSetId = false,
+                answerOptionsRefs = false,
+                answerChangesRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (answerOptionsRefs) db.answerOptions,
+                    if (answerChangesRefs) db.answerChanges,
                   ],
                   addJoins:
                       <
@@ -5825,6 +6482,26 @@ class $$QuestionsTableTableManager
                           referencedColumn: 'question_id',
                           typedResults: items,
                         ),
+                      if (answerChangesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Question,
+                          $QuestionsTable,
+                          AnswerChange,
+                          $AnswerChangesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$QuestionsTableReferences
+                              ._answerChangesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$QuestionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).answerChangesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'question_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -5845,7 +6522,11 @@ typedef $$QuestionsTableProcessedTableManager =
       $$QuestionsTableUpdateCompanionBuilder,
       (Question, $$QuestionsTableReferences),
       Question,
-      PrefetchHooks Function({bool examSetId, bool answerOptionsRefs})
+      PrefetchHooks Function({
+        bool examSetId,
+        bool answerOptionsRefs,
+        bool answerChangesRefs,
+      })
     >;
 typedef $$AnswerOptionsTableCreateCompanionBuilder =
     AnswerOptionsCompanion Function({
@@ -9825,6 +10506,491 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSettingRow,
       PrefetchHooks Function()
     >;
+typedef $$AnswerChangesTableCreateCompanionBuilder =
+    AnswerChangesCompanion Function({
+      required String id,
+      required String examSetId,
+      required String questionId,
+      required int position,
+      required int fromAnswer,
+      required int toAnswer,
+      required DateTime changedAt,
+      required int regradedCount,
+      required int changedScoreCount,
+      Value<int> rowid,
+    });
+typedef $$AnswerChangesTableUpdateCompanionBuilder =
+    AnswerChangesCompanion Function({
+      Value<String> id,
+      Value<String> examSetId,
+      Value<String> questionId,
+      Value<int> position,
+      Value<int> fromAnswer,
+      Value<int> toAnswer,
+      Value<DateTime> changedAt,
+      Value<int> regradedCount,
+      Value<int> changedScoreCount,
+      Value<int> rowid,
+    });
+
+final class $$AnswerChangesTableReferences
+    extends BaseReferences<_$AppDatabase, $AnswerChangesTable, AnswerChange> {
+  $$AnswerChangesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ExamSetsTable _examSetIdTable(_$AppDatabase db) =>
+      db.examSets.createAlias('answer_change__exam_set_id__exam_set__id');
+
+  $$ExamSetsTableProcessedTableManager get examSetId {
+    final $_column = $_itemColumn<String>('exam_set_id')!;
+
+    final manager = $$ExamSetsTableTableManager(
+      $_db,
+      $_db.examSets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_examSetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $QuestionsTable _questionIdTable(_$AppDatabase db) =>
+      db.questions.createAlias('answer_change__question_id__question__id');
+
+  $$QuestionsTableProcessedTableManager get questionId {
+    final $_column = $_itemColumn<String>('question_id')!;
+
+    final manager = $$QuestionsTableTableManager(
+      $_db,
+      $_db.questions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_questionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AnswerChangesTableFilterComposer
+    extends Composer<_$AppDatabase, $AnswerChangesTable> {
+  $$AnswerChangesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fromAnswer => $composableBuilder(
+    column: $table.fromAnswer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get toAnswer => $composableBuilder(
+    column: $table.toAnswer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get regradedCount => $composableBuilder(
+    column: $table.regradedCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get changedScoreCount => $composableBuilder(
+    column: $table.changedScoreCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ExamSetsTableFilterComposer get examSetId {
+    final $$ExamSetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.examSetId,
+      referencedTable: $db.examSets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamSetsTableFilterComposer(
+            $db: $db,
+            $table: $db.examSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuestionsTableFilterComposer get questionId {
+    final $$QuestionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsTableFilterComposer(
+            $db: $db,
+            $table: $db.questions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnswerChangesTableOrderingComposer
+    extends Composer<_$AppDatabase, $AnswerChangesTable> {
+  $$AnswerChangesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fromAnswer => $composableBuilder(
+    column: $table.fromAnswer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get toAnswer => $composableBuilder(
+    column: $table.toAnswer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get regradedCount => $composableBuilder(
+    column: $table.regradedCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get changedScoreCount => $composableBuilder(
+    column: $table.changedScoreCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ExamSetsTableOrderingComposer get examSetId {
+    final $$ExamSetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.examSetId,
+      referencedTable: $db.examSets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamSetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.examSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuestionsTableOrderingComposer get questionId {
+    final $$QuestionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.questions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnswerChangesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AnswerChangesTable> {
+  $$AnswerChangesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<int> get fromAnswer => $composableBuilder(
+    column: $table.fromAnswer,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get toAnswer =>
+      $composableBuilder(column: $table.toAnswer, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get changedAt =>
+      $composableBuilder(column: $table.changedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get regradedCount => $composableBuilder(
+    column: $table.regradedCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get changedScoreCount => $composableBuilder(
+    column: $table.changedScoreCount,
+    builder: (column) => column,
+  );
+
+  $$ExamSetsTableAnnotationComposer get examSetId {
+    final $$ExamSetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.examSetId,
+      referencedTable: $db.examSets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamSetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.examSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$QuestionsTableAnnotationComposer get questionId {
+    final $$QuestionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questionId,
+      referencedTable: $db.questions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.questions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AnswerChangesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AnswerChangesTable,
+          AnswerChange,
+          $$AnswerChangesTableFilterComposer,
+          $$AnswerChangesTableOrderingComposer,
+          $$AnswerChangesTableAnnotationComposer,
+          $$AnswerChangesTableCreateCompanionBuilder,
+          $$AnswerChangesTableUpdateCompanionBuilder,
+          (AnswerChange, $$AnswerChangesTableReferences),
+          AnswerChange,
+          PrefetchHooks Function({bool examSetId, bool questionId})
+        > {
+  $$AnswerChangesTableTableManager(_$AppDatabase db, $AnswerChangesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AnswerChangesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AnswerChangesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AnswerChangesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> examSetId = const Value.absent(),
+                Value<String> questionId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<int> fromAnswer = const Value.absent(),
+                Value<int> toAnswer = const Value.absent(),
+                Value<DateTime> changedAt = const Value.absent(),
+                Value<int> regradedCount = const Value.absent(),
+                Value<int> changedScoreCount = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AnswerChangesCompanion(
+                id: id,
+                examSetId: examSetId,
+                questionId: questionId,
+                position: position,
+                fromAnswer: fromAnswer,
+                toAnswer: toAnswer,
+                changedAt: changedAt,
+                regradedCount: regradedCount,
+                changedScoreCount: changedScoreCount,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String examSetId,
+                required String questionId,
+                required int position,
+                required int fromAnswer,
+                required int toAnswer,
+                required DateTime changedAt,
+                required int regradedCount,
+                required int changedScoreCount,
+                Value<int> rowid = const Value.absent(),
+              }) => AnswerChangesCompanion.insert(
+                id: id,
+                examSetId: examSetId,
+                questionId: questionId,
+                position: position,
+                fromAnswer: fromAnswer,
+                toAnswer: toAnswer,
+                changedAt: changedAt,
+                regradedCount: regradedCount,
+                changedScoreCount: changedScoreCount,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AnswerChangesTable, AnswerChange>(table),
+                  $$AnswerChangesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({examSetId = false, questionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (examSetId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.examSetId,
+                        referencedTable: $$AnswerChangesTableReferences
+                            ._examSetIdTable(db),
+                        referencedColumn: $$AnswerChangesTableReferences
+                            ._examSetIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (questionId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.questionId,
+                        referencedTable: $$AnswerChangesTableReferences
+                            ._questionIdTable(db),
+                        referencedColumn: $$AnswerChangesTableReferences
+                            ._questionIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AnswerChangesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AnswerChangesTable,
+      AnswerChange,
+      $$AnswerChangesTableFilterComposer,
+      $$AnswerChangesTableOrderingComposer,
+      $$AnswerChangesTableAnnotationComposer,
+      $$AnswerChangesTableCreateCompanionBuilder,
+      $$AnswerChangesTableUpdateCompanionBuilder,
+      (AnswerChange, $$AnswerChangesTableReferences),
+      AnswerChange,
+      PrefetchHooks Function({bool examSetId, bool questionId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9854,4 +11020,6 @@ class $AppDatabaseManager {
       $$PrintHeadersTableTableManager(_db, _db.printHeaders);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$AnswerChangesTableTableManager get answerChanges =>
+      $$AnswerChangesTableTableManager(_db, _db.answerChanges);
 }

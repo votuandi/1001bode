@@ -3796,6 +3796,174 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bài đã bị xoá hoặc bộ đề không còn.'**
   String get reviewGoneMessage;
+
+  /// US-28: mục trong bảng ⋮ của bộ đề đã khoá
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa đáp án đúng'**
+  String get examSetActionFixAnswer;
+
+  /// US-28: tiêu đề màn chọn câu cần sửa đáp án
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa đáp án đúng'**
+  String get answerFixTitle;
+
+  /// US-28: dòng giải thích đầu màn
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu đánh số theo đề gốc. Đáp án mới tự đổi ở mọi mã đề và mọi bài đã chấm được chấm lại.'**
+  String get answerFixIntro;
+
+  /// US-28: số câu theo đề gốc
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}'**
+  String answerFixQuestion(int number);
+
+  /// US-28: đáp án đúng hiện tại của câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án {letter}'**
+  String answerFixCurrent(String letter);
+
+  /// US-28: nhãn ngắn của câu cho điểm mọi bài
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho điểm mọi bài'**
+  String get answerFixScoreAllShort;
+
+  /// US-28: tiêu đề bảng chọn đáp án
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}: chọn đáp án đúng'**
+  String answerFixSheetTitle(int number);
+
+  /// US-28: nhãn cạnh lựa chọn hiện tại
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng'**
+  String get answerFixCurrentMark;
+
+  /// US-28: lựa chọn thay cho đổi đáp án
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho điểm câu này với mọi bài'**
+  String get answerFixScoreAll;
+
+  /// US-28: giải thích lựa chọn cho điểm mọi bài
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi bài được tính đúng câu này, kể cả bài bỏ trống'**
+  String get answerFixScoreAllHint;
+
+  /// US-28: tiêu đề hộp thoại xác nhận (DS-06)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi đáp án câu {number} từ {from} sang {to}?'**
+  String answerFixConfirmTitle(int number, String from, String to);
+
+  /// US-28: tiêu đề hộp thoại khi cho điểm mọi bài
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho điểm câu {number} với mọi bài?'**
+  String answerFixConfirmScoreAllTitle(int number);
+
+  /// US-28: tiêu đề hộp thoại khi bỏ cho điểm mọi bài
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi câu {number} sang đáp án {to}?'**
+  String answerFixConfirmFromAllTitle(int number, String to);
+
+  /// US-28: nội dung hộp thoại xác nhận (DS-06)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án sẽ đổi ở cả {variants} mã đề. {graded} bài đã chấm sẽ được chấm lại tự động; bài đã sửa tay giữ nguyên lựa chọn.'**
+  String answerFixConfirmMessage(int variants, int graded);
+
+  /// US-28: nội dung hộp thoại khi chưa có bài chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án sẽ đổi ở cả {variants} mã đề. Chưa có bài nào được chấm.'**
+  String answerFixConfirmMessageNoSheets(int variants);
+
+  /// US-28: nút xác nhận khi có bài đã chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm lại'**
+  String get answerFixConfirmRegrade;
+
+  /// US-28: nút xác nhận khi chưa có bài chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi đáp án'**
+  String get answerFixConfirmChange;
+
+  /// US-28: hộp tiến trình khi chấm lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chấm lại các bài đã chấm…'**
+  String get answerFixProgress;
+
+  /// US-28: snackbar sau khi chấm lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chấm lại {regraded} bài, {changed} bài thay đổi điểm'**
+  String answerFixDone(int regraded, int changed);
+
+  /// US-28: snackbar khi chưa có bài chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đổi đáp án câu {number}'**
+  String answerFixDoneNoSheets(int number);
+
+  /// US-28: snackbar khi lưu thất bại
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đổi được đáp án. Hãy thử lại.'**
+  String get answerFixFailed;
+
+  /// US-28: lỗi khi tải câu hỏi
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được danh sách câu'**
+  String get answerFixLoadFailed;
+
+  /// US-28: bộ đề chưa khoá
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề chưa trộn: sửa đáp án ngay trong câu hỏi.'**
+  String get answerFixNotLocked;
+
+  /// US-28-AC3: tiêu đề nhật ký trong màn bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhật ký đổi đáp án'**
+  String get answerChangeLogTitle;
+
+  /// US-28-AC3: một dòng nhật ký
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}: {from} → {to}'**
+  String answerChangeLogEntry(int number, String from, String to);
+
+  /// US-28-AC3: thời điểm và số bài chấm lại
+  ///
+  /// In vi, this message translates to:
+  /// **'{time} · chấm lại {regraded} bài, {changed} bài đổi điểm'**
+  String answerChangeLogDetail(String time, int regraded, int changed);
+
+  /// US-28-AC3: thời điểm khi chưa có bài chấm
+  ///
+  /// In vi, this message translates to:
+  /// **'{time} · chưa có bài chấm'**
+  String answerChangeLogDetailNoSheets(String time);
+
+  /// US-28-AC4: chú thích dấu trong bảng đáp án và PDF đáp án
+  ///
+  /// In vi, this message translates to:
+  /// **'{mark} Câu cho điểm mọi bài'**
+  String answerKeyScoreAllNote(String mark);
 }
 
 class _AppLocalizationsDelegate

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app/theme.dart';
+import '../../domain/variant.dart' show scoreAllMark;
 import '../../domain/variant_preview.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -77,7 +78,7 @@ class AnswerTableView extends StatelessWidget {
     );
 
     final rows = table.questionCount;
-    return LayoutBuilder(
+    final grid = LayoutBuilder(
       builder: (context, constraints) {
         final questionWidth = math.min(
           scaler.scale(spacing.xxl + spacing.lg),
@@ -176,6 +177,20 @@ class AnswerTableView extends StatelessWidget {
           ),
         );
       },
+    );
+    if (!table.hasScoreAll) return grid;
+    // A "cho điểm mọi bài" question shows [scoreAllMark] (US-28-AC4).
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        grid,
+        SizedBox(height: spacing.xs),
+        Text(
+          l10n.answerKeyScoreAllNote(scoreAllMark),
+          key: const Key('answerTableScoreAllNote'),
+          style: theme.textTheme.bodySmall?.copyWith(color: tokens.textMuted),
+        ),
+      ],
     );
   }
 }

@@ -138,6 +138,10 @@ VariantPlan planVariants(
   );
   final hash = examContentHash(questions);
   final positions = [for (final q in questions) q.question.position];
+  final scoreAll = {
+    for (final q in questions)
+      if (q.question.scoreAll) q.question.position,
+  };
   ShuffleWarning? lowDiversity;
   for (final warning in result.warnings) {
     if (warning.code == ShuffleWarningCode.lowDiversity) lowDiversity = warning;
@@ -154,7 +158,12 @@ VariantPlan planVariants(
           seed: v.seed,
           questionOrder: [for (final i in v.questionOrder) positions[i]],
           optionOrders: v.optionOrders,
-          answerKey: v.answerKey,
+          // A question given to every sheet (US-28) stays so in variants
+          // added later.
+          answerKey: [
+            for (final (k, i) in v.questionOrder.indexed)
+              scoreAll.contains(positions[i]) ? scoreAllAnswer : v.answerKey[k],
+          ],
           contentHash: hash,
         ),
     ],
@@ -192,8 +201,8 @@ int _correctIndex(QuestionWithOptions q) {
 }
 
 /// Hash of everything a variant's answer key depends on: questions in order,
-/// their text and illustrations, options and which is correct, and the two
-/// shuffle flags. Stored with every variant (US-17-AC2) to tell later
+/// their text and illustrations, options and which is correct (or that every
+/// sheet scores, US-28), and the two shuffle flags. Stored with every variant (US-17-AC2) to tell later
 /// whether the set still matches what was printed.
 String examContentHash(List<QuestionWithOptions> questions) {
   final payload = jsonEncode([
@@ -208,15 +217,19 @@ String examContentHash(List<QuestionWithOptions> questions) {
           for (final o in q.options)
             [o.originalIndex, o.content, o.imagePath, o.isCorrect],
         ],
+        // Only when set, so hashes stored before US-28 still match.
+        if (q.question.scoreAll) 'score_all',
       ],
   ]);
   return sha256.convert(utf8.encode(payload)).toString();
 }
 
-/// How many answers of [answerKey] are A, B, C and D.
+/// How many answers of [answerKey] are A, B, C and D; a [scoreAllAnswer]
+/// question counts for none.
 List<int> answerLetterCounts(List<int> answerKey) {
   final counts = List.filled(optionCount, 0);
   for (final letter in answerKey) {
+    if (letter == scoreAllAnswer) continue;
     counts[letter]++;
   }
   return counts;
