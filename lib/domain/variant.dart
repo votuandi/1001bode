@@ -1,5 +1,12 @@
 import 'question.dart';
 
+/// Answer-key value of a question every sheet scores on, whatever was marked
+/// ("Cho điểm câu này với mọi bài", US-28).
+const scoreAllAnswer = -1;
+
+/// Shown in answer tables for a [scoreAllAnswer] question.
+const scoreAllMark = '*';
+
 /// A shuffled variant ("mã đề"). Everything needed to print and grade it is
 /// stored here; nothing is recomputed from [seed] (AGENTS.md rule 4).
 class Variant {
@@ -27,7 +34,8 @@ class Variant {
   /// Per printed question: original option indexes in printed order.
   final List<List<int>> optionOrders;
 
-  /// Per printed question: printed index (0–3) of the correct option.
+  /// Per printed question: printed index (0–3) of the correct option, or
+  /// [scoreAllAnswer].
   final List<int> answerKey;
   final String contentHash;
 }

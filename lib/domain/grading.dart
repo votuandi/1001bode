@@ -4,6 +4,7 @@
 library;
 
 import 'scoring.dart';
+import 'variant.dart' show scoreAllAnswer;
 
 /// What the reader saw for one question, in printed order.
 class SheetAnswer {
@@ -66,7 +67,8 @@ class SheetGrade {
 /// Grades [answers] against [answerKey]: a question is right only when the
 /// reader is sure of one mark and it is the key. An unsure question is never
 /// counted right (no silent errors, AGENTS.md rule 2). A question missing
-/// from [answers] counts as blank. Score = correct × [maxScore] ÷ number of
+/// from [answers] counts as blank. A [scoreAllAnswer] question is right on
+/// every sheet, blank or unsure included (US-28). Score = correct × [maxScore] ÷ number of
 /// questions of the variant, rounded by [rounding].
 SheetGrade gradeSheet({
   required List<SheetAnswer> answers,
@@ -76,14 +78,17 @@ SheetGrade gradeSheet({
 }) {
   final outcomes = [
     for (var i = 0; i < answerKey.length; i++)
-      switch (i < answers.length ? answers[i] : const SheetAnswer()) {
-        SheetAnswer(needsReview: true) => AnswerOutcome.needsReview,
-        SheetAnswer(multiple: true) => AnswerOutcome.wrong,
-        SheetAnswer(choice: null) => AnswerOutcome.blank,
-        SheetAnswer(:final choice) when choice == answerKey[i] =>
-          AnswerOutcome.correct,
-        _ => AnswerOutcome.wrong,
-      },
+      if (answerKey[i] == scoreAllAnswer)
+        AnswerOutcome.correct
+      else
+        switch (i < answers.length ? answers[i] : const SheetAnswer()) {
+          SheetAnswer(needsReview: true) => AnswerOutcome.needsReview,
+          SheetAnswer(multiple: true) => AnswerOutcome.wrong,
+          SheetAnswer(choice: null) => AnswerOutcome.blank,
+          SheetAnswer(:final choice) when choice == answerKey[i] =>
+            AnswerOutcome.correct,
+          _ => AnswerOutcome.wrong,
+        },
   ];
   final correct = outcomes.where((o) => o == AnswerOutcome.correct).length;
   return SheetGrade(

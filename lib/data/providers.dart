@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/images/illustration_cropper.dart';
 import '../core/images/illustration_picker.dart';
+import '../domain/answer_fix.dart';
 import '../domain/exam_header.dart';
 import '../domain/exam_set.dart';
 import '../domain/grading_feedback_settings.dart';
@@ -10,6 +11,7 @@ import '../domain/results.dart';
 import '../domain/variant.dart';
 import 'database.dart';
 import 'question_images.dart';
+import 'repositories/answer_fix_repository.dart';
 import 'repositories/dev_data_repository.dart';
 import 'repositories/exam_set_repository.dart';
 import 'repositories/question_bank_repository.dart';
@@ -55,6 +57,13 @@ final variantRepositoryProvider = Provider<VariantRepository>(
 
 final submissionRepositoryProvider = Provider<SubmissionRepository>(
   (ref) => SubmissionRepository(ref.watch(appDatabaseProvider)),
+);
+
+final answerFixRepositoryProvider = Provider<AnswerFixRepository>(
+  (ref) => AnswerFixRepository(
+    ref.watch(appDatabaseProvider),
+    clock: ref.watch(clockProvider),
+  ),
 );
 
 final questionBankRepositoryProvider = Provider<QuestionBankRepository>(
@@ -131,6 +140,12 @@ final examSetSubmissionCountProvider = StreamProvider.autoDispose
     .family<int, String>(
       (ref, id) =>
           ref.watch(variantRepositoryProvider).watchSubmissionCount(id),
+    );
+
+/// Correct answers changed on one locked exam set, newest first (US-28).
+final examSetAnswerChangesProvider = StreamProvider.autoDispose
+    .family<List<AnswerChange>, String>(
+      (ref, id) => ref.watch(answerFixRepositoryProvider).watchChanges(id),
     );
 
 /// Graded sheets of one exam set with their variant code, newest first
