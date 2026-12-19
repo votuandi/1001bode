@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:bode1001/app/app.dart';
+import 'package:bode1001/core/diagnostics/crash_reporting.dart';
+import 'package:bode1001/core/diagnostics/tech_log.dart';
 import 'package:bode1001/core/links/external_links.dart';
 import 'package:bode1001/data/database.dart';
 import 'package:bode1001/data/providers.dart';
@@ -8,6 +12,7 @@ import 'package:bode1001/domain/grading_feedback_settings.dart';
 import 'package:bode1001/domain/new_exam_set_defaults.dart';
 import 'package:bode1001/domain/scoring.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,6 +43,7 @@ Future<void> _pumpApp(
   WidgetTester tester,
   AppDatabase db, {
   _FakeLinks? links,
+  List<Override> extra = const [],
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -47,6 +53,7 @@ Future<void> _pumpApp(
         appDatabaseProvider.overrideWithValue(db),
         appInfoProvider.overrideWith((ref) async => _info),
         externalLinksProvider.overrideWithValue(links ?? _FakeLinks()),
+        ...extra,
       ],
       child: const BodeApp(),
     ),
@@ -119,6 +126,7 @@ void main() {
         find.text('HỖ TRỢ'),
         find.byKey(const Key('settingsSendFeedback')),
         find.byKey(const Key('settingsRateApp')),
+        find.byKey(const Key('settingsCrashReports')),
         find.text('VỀ APP'),
         find.byKey(const Key('settingsPrivacyPolicy')),
         find.byKey(const Key('settingsTerms')),
@@ -296,6 +304,9 @@ void main() {
     expect(links.pages, [AppLinks.privacyPolicy, AppLinks.terms]);
 
     await _tapTile(tester, 'settingsSendFeedback');
+    // US-35: without the technical log it is the plain email of US-34.
+    await tester.tap(find.text('Không'));
+    await settle(tester);
     final mail = links.external.single;
     expect(mail.scheme, 'mailto');
     expect(mail.path, AppLinks.feedbackEmail);
@@ -316,5 +327,110 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('US-35 "Gửi báo lỗi tự động" is on by default; turning it off '
+      'is saved and stops reporting', (tester) async {
+    setPhone(tester);
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    final changes = <bool>[];
+    var running = true;
+    final reporter = CrashReporter(
+      dsn: 'https://key@example.invalid/1',
+      start: (_) async {
+        changes.add(true);
+        running = true;
+      },
+      stop: () async {
+        changes.add(false);
+        running = false;
+      },
+      isRunning: () => running,
+    );
+    await _pumpApp(
+      tester,
+      db,
+      extra: [crashReporterProvider.overrideWithValue(reporter)],
+    );
+    await _openSettings(tester);
+    final tile = find.byKey(const Key('settingsCrashReports'));
+    await _reveal(tester, tile);
+    expect(find.text('Gửi báo lỗi tự động'), findsOneWidget);
+    expect(tester.widget<SwitchListTile>(tile).value, isTrue);
+
+    await tester.runAsync(() async {
+      await tester.tap(tile);
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await settle(tester);
+    expect(tester.widget<SwitchListTile>(tile).value, isFalse);
+    expect(await SettingsRepository(db).getCrashReportsEnabled(), isFalse);
+    expect(changes, [false]);
+  });
+
+  testWidgets('US-35 "Gửi góp ý" asks before attaching the technical log; '
+      '"Có" shares log.txt for the email', (tester) async {
+    setPhone(tester);
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    final dir = Directory.systemTemp.createTempSync('bode_feedback');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final log = TechLog(directory: () async => dir);
+    final shared = <(String, String, String, String)>[];
+    final links = _FakeLinks();
+    await _pumpApp(
+      tester,
+      db,
+      links: links,
+      extra: [
+        techLogProvider.overrideWithValue(log),
+        deviceDescriptionProvider.overrideWith((ref) async => 'Pixel 8'),
+        feedbackLogDirectoryProvider.overrideWithValue(() async => dir),
+        feedbackLogSharerProvider.overrideWithValue((
+          path,
+          subject,
+          text,
+        ) async {
+          shared.add((path, subject, text, File(path).readAsStringSync()));
+          return true;
+        }),
+      ],
+    );
+    await tester.runAsync(
+      () => log.recordError(StateError('x'), source: ErrorSource.flutter),
+    );
+    await _openSettings(tester);
+
+    await _tapTile(tester, 'settingsSendFeedback');
+    expect(
+      find.text('Đính kèm nhật ký kỹ thuật (không chứa dữ liệu học sinh)?'),
+      findsOneWidget,
+    );
+    // Closing the dialog sends nothing.
+    await tester.tapAt(const Offset(5, 5));
+    await settle(tester);
+    expect(shared, isEmpty);
+    expect(links.external, isEmpty);
+
+    await _tapTile(tester, 'settingsSendFeedback');
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Có'));
+      // Real file reads and writes: wait for them outside fake time.
+      for (var i = 0; i < 100 && shared.isEmpty; i++) {
+        await tester.pump();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    await settle(tester);
+    final [(path, subject, text, content)] = shared;
+    expect(path, endsWith('log.txt'));
+    expect(subject, 'Góp ý 1001 bộ đề v1.2.3');
+    expect(text, contains('gopy@1001bode.vn'));
+    expect(content, contains('device: Pixel 8'));
+    expect(content, contains('error source=flutter type=StateError'));
+    expect(links.external, isEmpty);
+    expect(find.byType(SnackBar), findsNothing);
   });
 }

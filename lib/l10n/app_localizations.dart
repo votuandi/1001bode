@@ -4713,6 +4713,66 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không mở được. Kiểm tra trình duyệt hoặc ứng dụng email trên máy.'**
   String get settingsOpenFailed;
+
+  /// Cài đặt: công tắc gửi báo crash (US-35)
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi báo lỗi tự động'**
+  String get settingsCrashReports;
+
+  /// Cài đặt: dòng phụ dưới công tắc gửi báo lỗi
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ gửi loại lỗi và model máy, không gửi dữ liệu học sinh'**
+  String get settingsCrashReportsHint;
+
+  /// Hộp thoại khi chạm Gửi góp ý (US-35)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đính kèm nhật ký kỹ thuật (không chứa dữ liệu học sinh)?'**
+  String get feedbackAttachLogTitle;
+
+  /// Nội dung hộp thoại đính kèm nhật ký
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhật ký 7 ngày gần nhất chỉ có mã lỗi khi chấm phiếu, thời gian xử lý và model máy.'**
+  String get feedbackAttachLogMessage;
+
+  /// Nút đính kèm nhật ký
+  ///
+  /// In vi, this message translates to:
+  /// **'Có'**
+  String get feedbackAttachLogYes;
+
+  /// Nút gửi góp ý không kèm nhật ký
+  ///
+  /// In vi, this message translates to:
+  /// **'Không'**
+  String get feedbackAttachLogNo;
+
+  /// Nội dung email góp ý có kèm log.txt (chọn ứng dụng email từ bảng chia sẻ)
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi tới: {email}\n\nNội dung góp ý:\n'**
+  String feedbackLogBody(String email);
+
+  /// Mục menu dev: ném lỗi Dart không bắt (US-35)
+  ///
+  /// In vi, this message translates to:
+  /// **'Gây crash thử (Dart)'**
+  String get devCrashDart;
+
+  /// Mục menu dev: làm app thoát bằng crash native (US-35)
+  ///
+  /// In vi, this message translates to:
+  /// **'Gây crash thử (native)'**
+  String get devCrashNative;
+
+  /// Snackbar menu dev khi chưa bật báo crash
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản build chưa có SENTRY_DSN nên không gây crash native được.'**
+  String get devCrashUnavailable;
 }
 
 class _AppLocalizationsDelegate

@@ -4497,5 +4497,50 @@
   "settingsOpenFailed": "Không mở được. Kiểm tra trình duyệt hoặc ứng dụng email trên máy.",
   "@settingsOpenFailed": {
     "description": "Cài đặt: báo lỗi khi không mở được liên kết hay email"
+  },
+  "settingsCrashReports": "Gửi báo lỗi tự động",
+  "@settingsCrashReports": {
+    "description": "Cài đặt: công tắc gửi báo crash (US-35)"
+  },
+  "settingsCrashReportsHint": "Chỉ gửi loại lỗi và model máy, không gửi dữ liệu học sinh",
+  "@settingsCrashReportsHint": {
+    "description": "Cài đặt: dòng phụ dưới công tắc gửi báo lỗi"
+  },
+  "feedbackAttachLogTitle": "Đính kèm nhật ký kỹ thuật (không chứa dữ liệu học sinh)?",
+  "@feedbackAttachLogTitle": {
+    "description": "Hộp thoại khi chạm Gửi góp ý (US-35)"
+  },
+  "feedbackAttachLogMessage": "Nhật ký 7 ngày gần nhất chỉ có mã lỗi khi chấm phiếu, thời gian xử lý và model máy.",
+  "@feedbackAttachLogMessage": {
+    "description": "Nội dung hộp thoại đính kèm nhật ký"
+  },
+  "feedbackAttachLogYes": "Có",
+  "@feedbackAttachLogYes": {
+    "description": "Nút đính kèm nhật ký"
+  },
+  "feedbackAttachLogNo": "Không",
+  "@feedbackAttachLogNo": {
+    "description": "Nút gửi góp ý không kèm nhật ký"
+  },
+  "feedbackLogBody": "Gửi tới: {email}\n\nNội dung góp ý:\n",
+  "@feedbackLogBody": {
+    "description": "Nội dung email góp ý có kèm log.txt (chọn ứng dụng email từ bảng chia sẻ)",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "devCrashDart": "Gây crash thử (Dart)",
+  "@devCrashDart": {
+    "description": "Mục menu dev: ném lỗi Dart không bắt (US-35)"
+  },
+  "devCrashNative": "Gây crash thử (native)",
+  "@devCrashNative": {
+    "description": "Mục menu dev: làm app thoát bằng crash native (US-35)"
+  },
+  "devCrashUnavailable": "Bản build chưa có SENTRY_DSN nên không gây crash native được.",
+  "@devCrashUnavailable": {
+    "description": "Snackbar menu dev khi chưa bật báo crash"
   }
 }

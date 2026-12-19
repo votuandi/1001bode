@@ -2869,4 +2869,40 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get settingsOpenFailed =>
       'Không mở được. Kiểm tra trình duyệt hoặc ứng dụng email trên máy.';
+
+  @override
+  String get settingsCrashReports => 'Gửi báo lỗi tự động';
+
+  @override
+  String get settingsCrashReportsHint =>
+      'Chỉ gửi loại lỗi và model máy, không gửi dữ liệu học sinh';
+
+  @override
+  String get feedbackAttachLogTitle =>
+      'Đính kèm nhật ký kỹ thuật (không chứa dữ liệu học sinh)?';
+
+  @override
+  String get feedbackAttachLogMessage =>
+      'Nhật ký 7 ngày gần nhất chỉ có mã lỗi khi chấm phiếu, thời gian xử lý và model máy.';
+
+  @override
+  String get feedbackAttachLogYes => 'Có';
+
+  @override
+  String get feedbackAttachLogNo => 'Không';
+
+  @override
+  String feedbackLogBody(String email) {
+    return 'Gửi tới: $email\n\nNội dung góp ý:\n';
+  }
+
+  @override
+  String get devCrashDart => 'Gây crash thử (Dart)';
+
+  @override
+  String get devCrashNative => 'Gây crash thử (native)';
+
+  @override
+  String get devCrashUnavailable =>
+      'Bản build chưa có SENTRY_DSN nên không gây crash native được.';
 }
