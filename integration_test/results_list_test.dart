@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:bode1001/app/app.dart';
 import 'package:bode1001/app/router.dart';
 import 'package:bode1001/data/providers.dart';
@@ -11,6 +9,7 @@ import 'package:bode1001/features/grading/submission_recorder.dart';
 import 'package:bode1001/ui/undo_snack_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -70,7 +69,9 @@ void main() {
     expect(find.text('Chưa có bài nào được chấm'), findsOneWidget);
 
     // AC1: a new sheet shows in the totals right away.
-    final picture = await images.save(Uint8List.fromList(List.filled(64, 7)));
+    final picture = await images.save(
+      img.encodeJpg(img.Image(width: 40, height: 56)),
+    );
     await submissions.addSubmission(
       SubmissionDraft(
         variantId: v102.id,
@@ -135,11 +136,17 @@ void main() {
     await tester.fling(find.text('SBD 012347'), const Offset(-500, 0), 1000);
     await tester.pumpAndSettle();
     expect(find.text('Kết quả 499'), findsOneWidget);
-    // Real time on the device: wait out the undo window.
-    await Future<void>.delayed(
-      undoSnackBarDuration + const Duration(seconds: 2),
+    // Real time on the device: keep frames coming while the undo window
+    // runs out, then the picture is deleted.
+    final file = await images.resolve(picture);
+    final deadline = DateTime.now().add(
+      undoSnackBarDuration + const Duration(seconds: 10),
     );
-    await tester.pumpAndSettle();
-    expect(await (await images.resolve(picture)).exists(), isFalse);
+    while (await file.exists() && DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Đã xoá 1 bài'), findsNothing);
+    expect(await file.exists(), isFalse);
   });
 }
