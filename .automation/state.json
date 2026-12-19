@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 649,
-  "active": null,
+  "generation": 650,
+  "active": {
+    "run_id": "cd23d0f5-3b96-4e8c-882b-3aa976d4151f",
+    "task": {
+      "id": "us-47-39d36ec478",
+      "title": "[US-47](stories/US-47.md) Bộ chọn tag (component dùng chung) (3 giờ, Must)",
+      "section": "Phase 2 · sau MVP (93 giờ)",
+      "release": "Phase 2 · sau MVP",
+      "line": 125,
+      "done": false
+    },
+    "base_sha": "19274247f66bce5ea641297bbe9793068adde13e",
+    "branch": "agent/us-47-39d36ec478",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "fe890e0c-9a1b-402c-bf7e-8f48b54d8060",
+      "expires_at": 1797694546.8242347
+    },
+    "updated_at": 1797692746.8242347
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
