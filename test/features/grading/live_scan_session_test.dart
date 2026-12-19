@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:bode1001/core/camera/scan_camera.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omr/omr.dart';
 
 import '../../support/fake_scan_camera.dart';
+import '../../support/scan_results.dart';
 
 const _failure = ScanFailure(
   error: ScanErrorCode.markerNotFound,
@@ -19,6 +21,8 @@ class _Harness {
     CameraAccess access = CameraAccess.granted,
     CameraAccess? onRequest,
     String? openError,
+    ScanResult result = _failure,
+    ReadHandler? onRead,
   }) : permission = FakeCameraPermission(access, onRequest: onRequest),
        camera = FakeScanCamera(openError: openError) {
     session = LiveScanSession(
@@ -28,9 +32,11 @@ class _Harness {
       screenAwake: awake,
       onCapture: (jpeg) async {
         captured.add(jpeg);
-        return _failure;
+        return result;
       },
+      onRead: onRead,
       clock: () => now,
+      resultDuration: const Duration(milliseconds: 50),
     );
   }
 
@@ -184,6 +190,43 @@ void main() {
     await h.session.captureNow();
     expect(h.camera.pictures, 1);
     expect(h.session.view.lastCapture, isA<CaptureRejected>());
+  });
+
+  test('US-25-AC2 the result card shows only once the sheet is saved, '
+      'then folds away by itself', () async {
+    final saving = Completer<CaptureOutcome>();
+    final h = _Harness(
+      result: fakeScanSuccess(),
+      onRead: (read) => saving.future,
+    );
+    await h.session.start();
+    final capture = h.session.captureNow();
+    await pumpEventQueue();
+    expect(h.session.view.capturing, isTrue);
+    expect(h.session.view.showResult, isFalse);
+
+    saving.complete(fakeGraded());
+    await capture;
+    expect(h.session.view.lastCapture, isA<CaptureGraded>());
+    expect(h.session.view.showResult, isTrue);
+
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    expect(h.session.view.showResult, isFalse);
+  });
+
+  test('"Tiếp tục" folds the card; a repeated sheet shows no card', () async {
+    CaptureOutcome next = fakeGraded();
+    final h = _Harness(result: fakeScanSuccess(), onRead: (_) async => next);
+    await h.session.start();
+    await h.session.captureNow();
+    expect(h.session.view.showResult, isTrue);
+    h.session.dismissResult();
+    expect(h.session.view.showResult, isFalse);
+
+    next = CaptureRepeated(fakeScanSuccess());
+    await h.session.captureNow();
+    expect(h.session.view.lastCapture, isA<CaptureRepeated>());
+    expect(h.session.view.showResult, isFalse);
   });
 
   test('torch follows the button and survives a camera restart', () async {

@@ -4,6 +4,7 @@ import '../core/images/illustration_cropper.dart';
 import '../core/images/illustration_picker.dart';
 import '../domain/exam_header.dart';
 import '../domain/exam_set.dart';
+import '../domain/grading_feedback_settings.dart';
 import '../domain/question.dart';
 import '../domain/variant.dart';
 import 'database.dart';
@@ -70,6 +71,11 @@ final settingsRepositoryProvider = Provider<SettingsRepository>(
 /// School details printed on every exam (US-19); updates on save.
 final printHeaderProvider = StreamProvider<PrintHeader>(
   (ref) => ref.watch(settingsRepositoryProvider).watchPrintHeader(),
+);
+
+/// Sound and vibration after a sheet is graded (US-25); updates on save.
+final gradingFeedbackSettingsProvider = StreamProvider<GradingFeedbackSettings>(
+  (ref) => ref.watch(settingsRepositoryProvider).watchGradingFeedback(),
 );
 
 final devDataRepositoryProvider = Provider<DevDataRepository>(

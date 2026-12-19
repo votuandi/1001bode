@@ -6,6 +6,8 @@ import 'package:omr/omr.dart';
 
 import '../../core/camera/scan_camera.dart';
 import '../../core/vision/live_frame_analyzer.dart';
+import '../../domain/grading.dart';
+import '../../domain/submission.dart';
 
 /// Giai đoạn của màn camera.
 enum LiveScanPhase {
@@ -32,6 +34,7 @@ class LiveScanView {
     this.capturing = false,
     this.captureCount = 0,
     this.lastCapture,
+    this.showResult = false,
   });
 
   final LiveScanPhase phase;
@@ -47,6 +50,9 @@ class LiveScanView {
   /// Kết quả của phiếu vừa chụp; null khi chưa chụp phiếu nào.
   final CaptureOutcome? lastCapture;
 
+  /// Thẻ kết quả của [lastCapture] (một [CaptureGraded]) đang hiện.
+  final bool showResult;
+
   LiveScanView copyWith({
     LiveScanPhase? phase,
     LiveScanState? tracking,
@@ -54,6 +60,7 @@ class LiveScanView {
     bool? capturing,
     int? captureCount,
     CaptureOutcome? lastCapture,
+    bool? showResult,
   }) => LiveScanView(
     phase: phase ?? this.phase,
     tracking: tracking ?? this.tracking,
@@ -61,6 +68,7 @@ class LiveScanView {
     capturing: capturing ?? this.capturing,
     captureCount: captureCount ?? this.captureCount,
     lastCapture: lastCapture ?? this.lastCapture,
+    showResult: showResult ?? this.showResult,
   );
 }
 
@@ -74,6 +82,29 @@ final class CaptureRead extends CaptureOutcome {
   const CaptureRead(this.result);
 
   final ScanSuccess result;
+}
+
+/// Phiếu đã chấm điểm và đã lưu vào `submission` (US-25).
+final class CaptureGraded extends CaptureOutcome {
+  const CaptureGraded({
+    required this.read,
+    required this.grade,
+    required this.submission,
+  });
+
+  final ScanSuccess read;
+  final SheetGrade grade;
+  final Submission submission;
+
+  /// Có câu, SBD hoặc mã đề cần giáo viên xem lại.
+  bool get needsReview => submission.status == SubmissionStatus.needsReview;
+}
+
+/// Đúng phiếu vừa lưu, đọc lại trong 3 giây: không lưu lần nữa (US-25-AC3).
+final class CaptureRepeated extends CaptureOutcome {
+  const CaptureRepeated(this.read);
+
+  final ScanSuccess read;
 }
 
 /// Bộ chấm từ chối ảnh với lý do cụ thể (không đoán, quy tắc 2).
@@ -91,6 +122,11 @@ final class CaptureFailed extends CaptureOutcome {
 /// Chấm ảnh phiếu vừa chụp (US-24 thay bằng pipeline production).
 typedef CaptureHandler = Future<ScanResult> Function(Uint8List jpeg);
 
+/// Chấm điểm và lưu phiếu đọc được (US-25); mặc định chỉ báo đã đọc.
+typedef ReadHandler = Future<CaptureOutcome> Function(ScanSuccess read);
+
+Future<CaptureOutcome> _reportRead(ScanSuccess read) async => CaptureRead(read);
+
 /// Một phiên camera chấm bài (C02, US-23): hỏi quyền, mở camera, giữ màn hình
 /// sáng, gửi tối đa 8 khung/giây sang isolate (bỏ khung khi isolate còn bận),
 /// gộp kết quả thành dòng trạng thái, tự chụp khi phiếu giữ yên 0,5 giây.
@@ -103,8 +139,11 @@ class LiveScanSession extends ChangeNotifier {
     required this._permission,
     required this._screenAwake,
     required this._onCapture,
+    ReadHandler? onRead,
     Duration Function()? clock,
-  }) : _clock = clock ?? _monotonic;
+    this.resultDuration = const Duration(seconds: 2),
+  }) : _onRead = onRead ?? _reportRead,
+       _clock = clock ?? _monotonic;
 
   static final _stopwatch = Stopwatch()..start();
   static Duration _monotonic() => _stopwatch.elapsed;
@@ -114,7 +153,12 @@ class LiveScanSession extends ChangeNotifier {
   final CameraPermission _permission;
   final ScreenAwake _screenAwake;
   final CaptureHandler _onCapture;
+  final ReadHandler _onRead;
   final Duration Function() _clock;
+
+  /// Thẻ kết quả tự thu lại sau chừng này nếu không chạm gì.
+  final Duration resultDuration;
+  Timer? _resultTimer;
   final _tracker = LiveScanTracker();
 
   ScanCamera? _camera;
@@ -188,8 +232,15 @@ class LiveScanSession extends ChangeNotifier {
     final camera = _camera;
     _camera = null;
     _busy = false;
+    _resultTimer?.cancel();
     if (_view.phase == LiveScanPhase.scanning) {
-      _emit(_view.copyWith(phase: LiveScanPhase.starting, capturing: false));
+      _emit(
+        _view.copyWith(
+          phase: LiveScanPhase.starting,
+          capturing: false,
+          showResult: false,
+        ),
+      );
     }
     await _screenAwake.keepOn(false);
     await camera?.close();
@@ -217,6 +268,12 @@ class LiveScanSession extends ChangeNotifier {
     } on ScanCameraException {
       return false;
     }
+  }
+
+  /// Thu thẻ kết quả lại ("Tiếp tục" hoặc hết [resultDuration]).
+  void dismissResult() {
+    _resultTimer?.cancel();
+    if (_view.showResult) _emit(_view.copyWith(showResult: false));
   }
 
   /// Nút chụp thủ công.
@@ -249,27 +306,41 @@ class LiveScanSession extends ChangeNotifier {
     final camera = _camera;
     if (camera == null) return;
     final generation = _generation;
+    _resultTimer?.cancel();
     _emit(
-      _view.copyWith(capturing: true, captureCount: _view.captureCount + 1),
+      _view.copyWith(
+        capturing: true,
+        captureCount: _view.captureCount + 1,
+        showResult: false,
+      ),
     );
     CaptureOutcome outcome;
     try {
       final jpeg = await camera.takePicture();
       outcome = switch (await _onCapture(jpeg)) {
-        final ScanSuccess s => CaptureRead(s),
+        final ScanSuccess s => await _onRead(s),
         final ScanFailure f => CaptureRejected(f),
       };
     } on Object {
       outcome = const CaptureFailed();
     }
     if (generation != _generation) return;
-    _emit(_view.copyWith(capturing: false, lastCapture: outcome));
+    final graded = outcome is CaptureGraded;
+    _emit(
+      _view.copyWith(
+        capturing: false,
+        lastCapture: outcome,
+        showResult: graded,
+      ),
+    );
+    if (graded) _resultTimer = Timer(resultDuration, dismissResult);
   }
 
   @override
   void dispose() {
     _disposed = true;
     _generation++;
+    _resultTimer?.cancel();
     final camera = _camera;
     _camera = null;
     unawaited(_screenAwake.keepOn(false));

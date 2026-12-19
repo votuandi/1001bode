@@ -65,8 +65,9 @@ void main() {
           SheetAnswer(choice: 1),
           SheetAnswer(),
           SheetAnswer(needsReview: true),
+          SheetAnswer(multiple: true),
         ],
-        answerKey: const [0, 2, 3, 1],
+        answerKey: const [0, 2, 3, 1, 0],
         maxScore: 10,
         rounding: ScoreRounding.quarter,
       );
@@ -75,11 +76,12 @@ void main() {
         AnswerOutcome.wrong,
         AnswerOutcome.blank,
         AnswerOutcome.needsReview,
+        AnswerOutcome.wrong,
       ]);
       expect(g.correctCount, 1);
       expect(g.reviewCount, 1);
-      expect(g.questionCount, 4);
-      expect(g.score, 2.5);
+      expect(g.questionCount, 5);
+      expect(g.score, 2);
     });
 
     test('a question the sheet does not have counts as blank, not right', () {

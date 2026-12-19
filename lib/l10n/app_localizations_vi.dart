@@ -1975,4 +1975,78 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get gradingLoadError => 'Không đọc được danh sách bộ đề';
+
+  @override
+  String scanResultMaxScore(String max) {
+    return '/$max';
+  }
+
+  @override
+  String scanResultScoreLabel(String score, String max) {
+    return '$score trên $max điểm';
+  }
+
+  @override
+  String scanResultCorrect(int correct, int total) {
+    return '$correct/$total câu đúng';
+  }
+
+  @override
+  String scanResultVariant(String code) {
+    return 'Mã $code';
+  }
+
+  @override
+  String scanResultStudent(String code) {
+    return 'SBD $code';
+  }
+
+  @override
+  String get scanResultStudentUnread => 'SBD chưa đọc được';
+
+  @override
+  String scanResultReviewCount(int count) {
+    return '$count câu cần xem lại';
+  }
+
+  @override
+  String get scanResultReviewSheet => 'Bài cần xem lại';
+
+  @override
+  String get scanResultSaved => 'Đã lưu · tự chuyển phiếu tiếp sau 2 giây';
+
+  @override
+  String get scanResultContinue => 'Tiếp tục';
+
+  @override
+  String get scanResultRepeated => 'Phiếu này vừa chấm xong, không lưu lại';
+
+  @override
+  String scanResultQuestionCorrect(int number) {
+    return 'Câu $number: đúng';
+  }
+
+  @override
+  String scanResultQuestionWrong(int number) {
+    return 'Câu $number: sai';
+  }
+
+  @override
+  String scanResultQuestionBlank(int number) {
+    return 'Câu $number: bỏ trống';
+  }
+
+  @override
+  String scanResultQuestionReview(int number) {
+    return 'Câu $number: cần xem lại';
+  }
+
+  @override
+  String get settingsSectionGrading => 'CHẤM BÀI';
+
+  @override
+  String get settingsGradingSound => 'Âm báo khi chấm xong';
+
+  @override
+  String get settingsGradingVibration => 'Rung';
 }

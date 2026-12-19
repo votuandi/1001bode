@@ -1,21 +1,23 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
 import '../../app/theme.dart';
+import '../../data/providers.dart';
+import '../../domain/grading_feedback_settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_card.dart';
 import '../../ui/app_top_bar.dart';
 
 /// Root of the "Cài đặt" tab (T01). Only the entries built so far are listed;
 /// the rest of T01 comes with US-34.
-class SettingsHomeScreen extends StatelessWidget {
+class SettingsHomeScreen extends ConsumerWidget {
   const SettingsHomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     final tokens = BodeColorTokens.of(context);
     final spacing = BodeSpacing.of(context);
     return Scaffold(
@@ -24,18 +26,7 @@ class SettingsHomeScreen extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.all(spacing.screenPaddingX),
           children: [
-            Padding(
-              padding: EdgeInsets.only(left: spacing.xxs, bottom: spacing.xs),
-              child: Semantics(
-                header: true,
-                child: Text(
-                  l10n.settingsSectionPrinting,
-                  style: theme.textTheme.labelSmall!.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
+            _SectionHeader(l10n.settingsSectionPrinting),
             AppCard(
               padding: EdgeInsets.zero,
               child: ListTile(
@@ -49,8 +40,72 @@ class SettingsHomeScreen extends StatelessWidget {
                 onTap: () => context.push(AppRoutes.printHeader),
               ),
             ),
+            SizedBox(height: spacing.lg),
+            _SectionHeader(l10n.settingsSectionGrading),
+            const _GradingFeedbackCard(),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final spacing = BodeSpacing.of(context);
+    return Padding(
+      padding: EdgeInsets.only(left: spacing.xxs, bottom: spacing.xs),
+      child: Semantics(
+        header: true,
+        child: Text(
+          text,
+          style: theme.textTheme.labelSmall!.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Âm báo khi chấm xong" and "Rung" (US-25-AC4), saved on every change.
+class _GradingFeedbackCard extends ConsumerWidget {
+  const _GradingFeedbackCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final settings = ref.watch(gradingFeedbackSettingsProvider).value;
+    void save(GradingFeedbackSettings next) =>
+        ref.read(settingsRepositoryProvider).saveGradingFeedback(next);
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          SwitchListTile(
+            key: const Key('settingsGradingSound'),
+            title: Text(l10n.settingsGradingSound),
+            value: settings?.sound ?? true,
+            onChanged: settings == null
+                ? null
+                : (on) => save(settings.copyWith(sound: on)),
+          ),
+          const Divider(height: 1),
+          SwitchListTile(
+            key: const Key('settingsGradingVibration'),
+            title: Text(l10n.settingsGradingVibration),
+            value: settings?.vibration ?? true,
+            onChanged: settings == null
+                ? null
+                : (on) => save(settings.copyWith(vibration: on)),
+          ),
+        ],
       ),
     );
   }

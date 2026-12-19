@@ -3062,5 +3062,133 @@
   "gradingLoadError": "Không đọc được danh sách bộ đề",
   "@gradingLoadError": {
     "description": "Lỗi tải danh sách chấm"
+  },
+  "scanResultMaxScore": "/{max}",
+  "@scanResultMaxScore": {
+    "description": "Điểm tối đa cạnh điểm lớn trên thẻ kết quả (C03)",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "scanResultScoreLabel": "{score} trên {max} điểm",
+  "@scanResultScoreLabel": {
+    "description": "Đọc màn hình cho điểm trên thẻ kết quả",
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "scanResultCorrect": "{correct}/{total} câu đúng",
+  "@scanResultCorrect": {
+    "description": "Số câu đúng trên thẻ kết quả",
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "scanResultVariant": "Mã {code}",
+  "@scanResultVariant": {
+    "description": "Chip mã đề trên thẻ kết quả",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scanResultStudent": "SBD {code}",
+  "@scanResultStudent": {
+    "description": "Chip SBD trên thẻ kết quả",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scanResultStudentUnread": "SBD chưa đọc được",
+  "@scanResultStudentUnread": {
+    "description": "Chip khi SBD thiếu hoặc mơ hồ"
+  },
+  "scanResultReviewCount": "{count} câu cần xem lại",
+  "@scanResultReviewCount": {
+    "description": "Dòng cảnh báo khi có câu cần xem lại",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanResultReviewSheet": "Bài cần xem lại",
+  "@scanResultReviewSheet": {
+    "description": "Dòng cảnh báo khi mã đề hoặc SBD cần xem lại"
+  },
+  "scanResultSaved": "Đã lưu · tự chuyển phiếu tiếp sau 2 giây",
+  "@scanResultSaved": {
+    "description": "Dòng xác nhận đã lưu trên thẻ kết quả"
+  },
+  "scanResultContinue": "Tiếp tục",
+  "@scanResultContinue": {
+    "description": "Nút thu thẻ kết quả để chấm phiếu tiếp"
+  },
+  "scanResultRepeated": "Phiếu này vừa chấm xong, không lưu lại",
+  "@scanResultRepeated": {
+    "description": "Khi đọc lại đúng phiếu vừa lưu trong 3 giây"
+  },
+  "scanResultQuestionCorrect": "Câu {number}: đúng",
+  "@scanResultQuestionCorrect": {
+    "description": "Đọc màn hình cho ô câu đúng",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "scanResultQuestionWrong": "Câu {number}: sai",
+  "@scanResultQuestionWrong": {
+    "description": "Đọc màn hình cho ô câu sai",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "scanResultQuestionBlank": "Câu {number}: bỏ trống",
+  "@scanResultQuestionBlank": {
+    "description": "Đọc màn hình cho ô câu bỏ trống",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "scanResultQuestionReview": "Câu {number}: cần xem lại",
+  "@scanResultQuestionReview": {
+    "description": "Đọc màn hình cho ô câu cần xem lại",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSectionGrading": "CHẤM BÀI",
+  "@settingsSectionGrading": {
+    "description": "Tiêu đề nhóm Chấm bài trong tab Cài đặt (T01)"
+  },
+  "settingsGradingSound": "Âm báo khi chấm xong",
+  "@settingsGradingSound": {
+    "description": "Công tắc âm báo khi chấm xong một phiếu"
+  },
+  "settingsGradingVibration": "Rung",
+  "@settingsGradingVibration": {
+    "description": "Công tắc rung khi chấm xong một phiếu"
   }
 }

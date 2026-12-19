@@ -7,10 +7,17 @@ import 'scoring.dart';
 
 /// What the reader saw for one question, in printed order.
 class SheetAnswer {
-  const SheetAnswer({this.choice, this.needsReview = false});
+  const SheetAnswer({
+    this.choice,
+    this.multiple = false,
+    this.needsReview = false,
+  });
 
   /// Printed option index 0–3 (A–D); null when blank or unsure.
   final int? choice;
+
+  /// Two or more options clearly filled: wrong, never blank.
+  final bool multiple;
 
   /// The reader was not sure (erased, faint, two marks near the threshold).
   final bool needsReview;
@@ -56,6 +63,7 @@ SheetGrade gradeSheet({
     for (var i = 0; i < answerKey.length; i++)
       switch (i < answers.length ? answers[i] : const SheetAnswer()) {
         SheetAnswer(needsReview: true) => AnswerOutcome.needsReview,
+        SheetAnswer(multiple: true) => AnswerOutcome.wrong,
         SheetAnswer(choice: null) => AnswerOutcome.blank,
         SheetAnswer(:final choice) when choice == answerKey[i] =>
           AnswerOutcome.correct,
