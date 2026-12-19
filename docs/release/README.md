@@ -128,3 +128,6 @@ Mục nào chưa xong thì không phát hành. Người làm: chủ dự án, tr
 - [ ] **US-37-AC3:** điền [`docs/beta-feedback.md`](../beta-feedback.md) từ dữ liệu thật,
   duyệt thứ tự phase 2.
 - [ ] **US-37-AC4:** Apply for production trên Play Console; nộp App Store review.
+- Quyết định (2026-12-19, chủ dự án): merge phần tài liệu US-37 (PR #47) ở cổng phát
+  triển; US-37-AC1..AC4 thành nợ kiểm chứng phát hành (`before_release`), do chủ dự
+  án chạy beta và nộp store. Chưa AC nào đạt; checkbox US-37 trong backlog giữ `[ ]`.
