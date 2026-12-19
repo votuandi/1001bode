@@ -55,13 +55,14 @@ CaptureGraded fakeGraded({
   double score = 5,
   double maxScore = 10,
   SubmissionStatus status = SubmissionStatus.auto,
+  String id = 's1',
 }) {
   final r = read ?? fakeScanSuccess();
   return CaptureGraded(
     read: r,
     grade: SheetGrade(outcomes: outcomes, score: score, maxScore: maxScore),
     submission: Submission(
-      id: 's1',
+      id: id,
       variantId: 'v1',
       studentCode: r.studentId.value,
       rawMarks: const [],
