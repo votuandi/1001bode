@@ -11,6 +11,7 @@ import 'package:bode1001/data/repositories/variant_repository.dart';
 import 'package:bode1001/data/submission_images.dart';
 import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/domain/question.dart';
+import 'package:bode1001/domain/sheet_review.dart';
 import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/domain/variant.dart';
 import 'package:bode1001/features/grading/submission_recorder.dart';
@@ -259,15 +260,14 @@ void main() {
 
     await runDb(
       tester,
-      () => h.submissions.updateSubmission(
-        Submission(
-          id: added.id,
-          variantId: added.variantId,
+      () => h.submissions.saveReview(
+        added.id,
+        SheetReviewSave(
           studentCode: added.studentCode,
-          rawMarks: const [],
+          manualAnswers: null,
           score: 9,
+          correctCount: 9,
           status: SubmissionStatus.needsReview,
-          scannedAt: added.scannedAt,
         ),
       ),
     );

@@ -1,7 +1,9 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/results.dart';
+import '../../domain/sheet_review.dart';
 import '../../domain/submission.dart';
+import '../../domain/variant.dart';
 import '../database.dart';
 import '../ids.dart';
 
@@ -65,44 +67,67 @@ class SubmissionRepository {
           status: draft.status,
           imagePath: draft.imagePath,
           scannedAt: draft.scannedAt,
+          machineAnswers: draft.machineAnswers,
+          machineStudentCode: draft.studentCode,
+          machineStatus: draft.status,
         );
-        await _db
-            .into(_db.submissions)
-            .insert(
-              SubmissionsCompanion.insert(
-                id: submission.id,
-                variantId: submission.variantId,
-                studentCode: Value(submission.studentCode),
-                rawMarks: submission.rawMarks,
-                score: Value(submission.score),
-                correctCount: Value(submission.correctCount),
-                status: submission.status,
-                imagePath: Value(submission.imagePath),
-                scannedAt: submission.scannedAt,
-              ),
-            );
+        await _db.into(_db.submissions).insert(companionOf(submission));
         return submission;
       });
 
-  /// Saves a corrected result (student code, score, status).
-  Future<void> updateSubmission(Submission submission) =>
+  /// Insert row for [s], machine result and fixes included.
+  static SubmissionsCompanion companionOf(Submission s) =>
+      SubmissionsCompanion.insert(
+        id: s.id,
+        variantId: s.variantId,
+        studentCode: Value(s.studentCode),
+        rawMarks: s.rawMarks,
+        score: Value(s.score),
+        correctCount: Value(s.correctCount),
+        status: s.status,
+        imagePath: Value(s.imagePath),
+        scannedAt: s.scannedAt,
+        machineAnswers: Value(s.machineAnswers),
+        machineStudentCode: Value(s.machineStudentCode),
+        machineStatus: Value(s.machineStatus),
+        manualAnswers: Value(s.manualAnswers),
+      );
+
+  /// One sheet with its variant, for review (C05); null when it is gone.
+  Future<({Submission submission, Variant variant})?> getForReview(
+    String id,
+  ) async {
+    final row = await (_db.select(_db.submissions).join([
+      innerJoin(
+        _db.variants,
+        _db.variants.id.equalsExp(_db.submissions.variantId),
+      ),
+    ])..where(_db.submissions.id.equals(id))).getSingleOrNull();
+    if (row == null) return null;
+    return (
+      submission: row.readTable(_db.submissions),
+      variant: row.readTable(_db.variants),
+    );
+  }
+
+  /// Writes a review (US-27): student number, the teacher's answers, score
+  /// and status. The machine result (`raw_marks`, `machine_*`) is never
+  /// written here (US-27-AC1).
+  Future<void> saveReview(String id, SheetReviewSave review) =>
       _db.transaction(() async {
         final updated =
             await (_db.update(
               _db.submissions,
-            )..where((t) => t.id.equals(submission.id))).write(
+            )..where((t) => t.id.equals(id))).write(
               SubmissionsCompanion(
-                studentCode: Value(submission.studentCode),
-                rawMarks: Value(submission.rawMarks),
-                score: Value(submission.score),
-                correctCount: Value(submission.correctCount),
-                status: Value(submission.status),
-                imagePath: Value(submission.imagePath),
+                studentCode: Value(review.studentCode),
+                manualAnswers: Value(review.manualAnswers),
+                score: Value(review.score),
+                correctCount: Value(review.correctCount),
+                status: Value(review.status),
               ),
             );
-        if (updated == 0) {
-          throw StateError('Submission ${submission.id} not found');
-        }
+        if (updated == 0) throw StateError('Submission $id not found');
       });
 
   /// Deletes a sheet and returns it for an undo; null when it was gone.
@@ -118,24 +143,9 @@ class SubmissionRepository {
   });
 
   /// Puts back a sheet removed by [deleteSubmission] (undo).
-  Future<void> restoreSubmission(Submission submission) =>
-      _db.transaction(() async {
-        await _db
-            .into(_db.submissions)
-            .insert(
-              SubmissionsCompanion.insert(
-                id: submission.id,
-                variantId: submission.variantId,
-                studentCode: Value(submission.studentCode),
-                rawMarks: submission.rawMarks,
-                score: Value(submission.score),
-                correctCount: Value(submission.correctCount),
-                status: submission.status,
-                imagePath: Value(submission.imagePath),
-                scannedAt: submission.scannedAt,
-              ),
-            );
-      });
+  Future<void> restoreSubmission(Submission submission) => _db.transaction(
+    () => _db.into(_db.submissions).insert(companionOf(submission)),
+  );
 
   /// The [paths] some sheet still refers to.
   Future<Set<String>> usedImagePaths(Set<String> paths) async {

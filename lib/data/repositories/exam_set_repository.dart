@@ -9,6 +9,7 @@ import '../../domain/variant.dart';
 import '../database.dart';
 import '../ids.dart';
 import '../question_images.dart';
+import 'submission_repository.dart';
 
 /// Exam sets, their questions and answer options.
 ///
@@ -835,17 +836,7 @@ class ExamSetRepository {
       );
 
   static SubmissionsCompanion _submissionCompanion(Submission s) =>
-      SubmissionsCompanion.insert(
-        id: s.id,
-        variantId: s.variantId,
-        studentCode: Value(s.studentCode),
-        rawMarks: s.rawMarks,
-        score: Value(s.score),
-        correctCount: Value(s.correctCount),
-        status: s.status,
-        imagePath: Value(s.imagePath),
-        scannedAt: s.scannedAt,
-      );
+      SubmissionRepository.companionOf(s);
 }
 
 /// Everything [ExamSetRepository.deleteExamSet] removed, kept in memory so

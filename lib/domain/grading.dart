@@ -21,6 +21,21 @@ class SheetAnswer {
 
   /// The reader was not sure (erased, faint, two marks near the threshold).
   final bool needsReview;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SheetAnswer &&
+      other.choice == choice &&
+      other.multiple == multiple &&
+      other.needsReview == needsReview;
+
+  @override
+  int get hashCode => Object.hash(choice, multiple, needsReview);
+
+  @override
+  String toString() =>
+      'SheetAnswer($choice, multiple: $multiple, '
+      'needsReview: $needsReview)';
 }
 
 /// The result of one question.

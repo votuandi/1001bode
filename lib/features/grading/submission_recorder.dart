@@ -83,6 +83,7 @@ class SubmissionRecorder {
               : SubmissionStatus.auto,
           imagePath: imagePath,
           scannedAt: _now(),
+          machineAnswers: answers,
         ),
       );
     } on Object {

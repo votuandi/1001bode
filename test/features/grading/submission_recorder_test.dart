@@ -239,6 +239,16 @@ void main() {
       expect(row.status, SubmissionStatus.needsReview);
       expect(row.score, 2.5);
       expect(row.imagePath, isNull);
+      // US-27-AC1: the machine result is kept for "Khôi phục kết quả máy".
+      expect(row.machineAnswers, const [
+        SheetAnswer(choice: 0),
+        SheetAnswer(needsReview: true),
+        SheetAnswer(),
+        SheetAnswer(multiple: true),
+      ]);
+      expect(row.machineStatus, SubmissionStatus.needsReview);
+      expect(row.machineStudentCode, row.studentCode);
+      expect(row.manualAnswers, isNull);
     });
 
     test('an unread student number or a variant from the grid needs review, '

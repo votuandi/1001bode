@@ -5,12 +5,14 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../domain/exam_set.dart';
+import '../domain/grading.dart';
 import '../domain/question.dart';
 import '../domain/question_bank.dart';
 import '../domain/submission.dart';
 import '../domain/tag.dart';
 import '../domain/variant.dart';
 import 'default_tag_groups.dart';
+import 'machine_results_backfill.dart';
 
 part 'database.g.dart';
 
@@ -149,6 +151,17 @@ class Submissions extends Table {
   TextColumn get status => textEnum<SubmissionStatus>()();
   TextColumn get imagePath => text().nullable()();
   DateTimeColumn get scannedAt => dateTime()();
+
+  /// v8 (US-27): the reader's answers, student number and status as graded,
+  /// never changed afterwards ("Khôi phục kết quả máy").
+  TextColumn get machineAnswers =>
+      text().nullable().map(const SheetAnswersConverter())();
+  TextColumn get machineStudentCode => text().nullable()();
+  TextColumn get machineStatus => textEnum<SubmissionStatus>().nullable()();
+
+  /// v8 (US-27): the teacher's answers; null while none was changed.
+  TextColumn get manualAnswers =>
+      text().nullable().map(const SheetAnswersConverter())();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -335,6 +348,36 @@ class DoubleMatrixConverter extends TypeConverter<List<List<double>>, String> {
   String toSql(List<List<double>> value) => jsonEncode(value);
 }
 
+/// JSON array, one entry per question: 0–3 for the option (A–D), null for
+/// blank, -1 for several marks, -2 for unsure.
+class SheetAnswersConverter extends TypeConverter<List<SheetAnswer>, String> {
+  const SheetAnswersConverter();
+
+  static const _multiple = -1;
+  static const _review = -2;
+
+  @override
+  List<SheetAnswer> fromSql(String fromDb) => [
+    for (final v in jsonDecode(fromDb) as List<dynamic>)
+      switch (v as int?) {
+        null => const SheetAnswer(),
+        _multiple => const SheetAnswer(multiple: true),
+        _review => const SheetAnswer(needsReview: true),
+        final choice => SheetAnswer(choice: choice),
+      },
+  ];
+
+  @override
+  String toSql(List<SheetAnswer> value) => jsonEncode([
+    for (final a in value)
+      a.needsReview
+          ? _review
+          : a.multiple
+          ? _multiple
+          : a.choice,
+  ]);
+}
+
 @DriftDatabase(
   tables: [
     ExamSets,
@@ -359,7 +402,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -433,6 +476,14 @@ class AppDatabase extends _$AppDatabase {
       if (from < 7) {
         // US-25: grading sound and vibration, both on by default.
         await m.createTable(appSettings);
+      }
+      if (from < 8) {
+        // US-27: keep the machine result apart from fixes by hand.
+        await m.addColumn(submissions, submissions.machineAnswers);
+        await m.addColumn(submissions, submissions.machineStudentCode);
+        await m.addColumn(submissions, submissions.machineStatus);
+        await m.addColumn(submissions, submissions.manualAnswers);
+        await backfillMachineResults(this);
       }
     },
     beforeOpen: (details) async {
