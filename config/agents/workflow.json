@@ -5,7 +5,7 @@
   "state_path": ".automation/state.json",
   "backlog_path": "docs/backlog.md",
   "branch_prefix": "agent/",
-  "release_scope": "MVP",
+  "release_scope": "Phase 2 · sau MVP",
   "max_review_rounds": 3,
   "lease_seconds": 1800,
   "snapshot_max_age_seconds": 300,

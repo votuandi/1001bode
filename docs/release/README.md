@@ -9,6 +9,7 @@ ký thật hay quyết định của chủ dự án nằm ở mục **Nợ phát
 | [privacy-policy.md](privacy-policy.md) | Chính sách quyền riêng tư để đăng trên tên miền riêng (US-36-AC3) |
 | [data-safety.md](data-safety.md) | Câu trả lời Data safety (Google), App Privacy (Apple), chuỗi giải thích quyền |
 | [store-listing.md](store-listing.md) | Mô tả ngắn và dài, 5 ảnh chụp kèm chú thích, kịch bản video 30 giây |
+| [beta.md](beta.md) | Kế hoạch beta với giáo viên, câu hỏi Google Form, mức độ lỗi, bản vá (US-37) |
 | `android/key.properties.example` | Mẫu cấu hình upload key |
 | `tool/build_release_android.dart` | Build `.aab` release đã ký và obfuscate |
 
@@ -121,3 +122,9 @@ Mục nào chưa xong thì không phát hành. Người làm: chủ dự án, tr
 - [ ] Duyệt mô tả store, danh mục, xếp hạng nội dung.
 - [ ] Apple Developer, bản TestFlight đầu tiên (cần Mac).
 - [ ] Gate 1 và Gate 2 (`docs/gates.md`) vẫn chặn phát hành.
+- [ ] **US-37-AC1:** chạy beta theo [beta.md](beta.md): ≥ 12 tester liên tục 14 ngày,
+  ≥ 8 giáo viên dùng cho bài kiểm tra thật (đếm từ Google Form).
+- [ ] **US-37-AC2:** không còn issue `beta` + `S1` mở.
+- [ ] **US-37-AC3:** điền [`docs/beta-feedback.md`](../beta-feedback.md) từ dữ liệu thật,
+  duyệt thứ tự phase 2.
+- [ ] **US-37-AC4:** Apply for production trên Play Console; nộp App Store review.

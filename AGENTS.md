@@ -1,6 +1,6 @@
 # Hướng dẫn cho agent
 
-**1001 bộ đề** là app di động (iOS và Android) viết bằng Flutter cho giáo viên THCS/THPT: soạn đề trắc nghiệm 4 đáp án, trộn thành nhiều mã đề, xuất PDF đề kèm phiếu trả lời có QR, chấm phiếu bằng camera (OMR), quản lý kho câu hỏi và tag. Kế hoạch, story và mockup đã chốt. Việc của bạn là triển khai đúng thứ tự trong `docs/backlog.md`. Phạm vi hiện tại là **MVP** (mốc M1 đến M7, `release_scope` trong `config/agents/workflow.json`); không làm story phase 2 khi chủ dự án chưa yêu cầu.
+**1001 bộ đề** là app di động (iOS và Android) viết bằng Flutter cho giáo viên THCS/THPT: soạn đề trắc nghiệm 4 đáp án, trộn thành nhiều mã đề, xuất PDF đề kèm phiếu trả lời có QR, chấm phiếu bằng camera (OMR), quản lý kho câu hỏi và tag. Kế hoạch, story và mockup đã chốt. Việc của bạn là triển khai đúng thứ tự trong `docs/backlog.md`. Phạm vi hiện tại là **Phase 2 · sau MVP** (`release_scope` trong `config/agents/workflow.json`; chủ dự án mở ngày 2026-12-19 khi US-37 chờ beta thật). Story MVP còn mở (US-37) vẫn chặn phát hành MVP; không làm Phase 3 khi chủ dự án chưa yêu cầu.
 
 Tệp này được nạp vào mọi phiên của Codex, Claude Code (qua `CLAUDE.md`) và Antigravity, nên chỉ chứa những gì luôn cần. Chi tiết nằm ở các tệp được trỏ tới; chỉ mở khi việc đang làm cần đến.
 
