@@ -115,7 +115,8 @@ void main() {
       expect(options.attachViewHierarchy, isFalse);
       expect(options.enablePrintBreadcrumbs, isFalse);
       expect(options.enableAutoNativeBreadcrumbs, isFalse);
-      expect(options.replay.isEnabled, isFalse);
+      expect(options.replay.sessionSampleRate, 0);
+      expect(options.replay.onErrorSampleRate, 0);
     });
 
     test('AC2 every event and breadcrumb goes through the filter', () async {
