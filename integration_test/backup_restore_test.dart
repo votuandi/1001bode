@@ -124,7 +124,8 @@ void main() {
     await tester.tap(find.byKey(const Key('backupNow')));
     await _waitFor(tester, () => shared.isNotEmpty);
     expect(shared.single, endsWith('.zip'));
-    expect(File(shared.single).existsSync(), isFalse);
+    // Kept for the app the teacher chose; cleaned once it is an hour old.
+    expect(File(shared.single).existsSync(), isTrue);
     expect(File(sent.single).existsSync(), isTrue);
     expect(find.textContaining('2 bộ đề, 1 bài'), findsOneWidget);
 
