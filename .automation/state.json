@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 425,
+  "generation": 426,
   "active": {
     "run_id": "75c0ddc0-1cd6-4064-acb6-91d746802c15",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "9b929e5f28f9632b40378d68752741d39597d49f",
     "branch": "agent/us-24-1335374687",
-    "phase": "blocked",
+    "phase": "implement",
     "pr_number": 32,
     "head_sha": "bf770f6413284392eb23bf396440033fb40ed6f6",
     "evidence_version": 2,
@@ -27,9 +27,9 @@
     "session_ref": "",
     "lease": {
       "owner": "8ee218cf-5de2-4df5-8c1e-37204196f134",
-      "expires_at": 1797642901.2917538
+      "expires_at": 1797642918.3254032
     },
-    "updated_at": 1797641101.2917538,
+    "updated_at": 1797641118.3254018,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
@@ -450,7 +450,7 @@
         }
       ]
     },
-    "next_action": "Owner: stop luna relay (/home/votuandi/.local/share/luna-dev/adb-relay.py) holding WSL 127.0.0.1:5037, then run bode-android-start and `workflow.py run-check android-build`; then independent review of PR 32 (head bf770f6)."
+    "next_action": "run android-build, review PR 32"
   },
   "history": [
     {
