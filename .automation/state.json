@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 636,
+  "generation": 637,
   "active": {
     "run_id": "5517b002-6dac-4ad6-97a9-5da59deb2cdf",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "d55da93d878f4fed77a372c09a9791f12d709e71",
     "branch": "agent/us-37-ba29843605",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 47,
     "head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
     "evidence_version": 2,
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "fe890e0c-9a1b-402c-bf7e-8f48b54d8060",
-      "expires_at": 1797690838.7287345
+      "expires_at": 1797690880.0988958
     },
-    "updated_at": 1797689038.728734,
+    "updated_at": 1797689080.0988953,
     "unresolved_failures": [],
     "next_action": "Review PR #47 (chỉ ghi quyết định chủ dự án; tài liệu beta đã vào main qua #48). US-37-AC1..AC4 là nợ phát hành (beta-android, store-ios deferred before_release); checkbox giữ [ ].",
     "plan": {
@@ -136,6 +136,12 @@
           ]
         }
       ]
+    },
+    "review": {
+      "head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
     }
   },
   "history": [
