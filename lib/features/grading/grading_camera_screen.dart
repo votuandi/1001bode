@@ -101,6 +101,8 @@ class _GradingCameraScreenState extends ConsumerState<GradingCameraScreen> {
       findConflict: findConflict,
       deleteSubmissions: store.delete,
       clock: ref.read(liveScanClockProvider),
+      autoAdvance: () =>
+          ref.read(gradingFeedbackSettingsProvider).value?.autoAdvance ?? true,
     )..addListener(_onSessionChange);
     // Camera chỉ giữ khi màn hình đang hiện: ra nền thì trả camera và tắt
     // giữ sáng (hộp thoại xin quyền chỉ làm app "inactive", không ẩn).

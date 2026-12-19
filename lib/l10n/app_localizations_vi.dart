@@ -2800,7 +2800,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get settingsSectionHelp => 'TRỢ GIÚP';
+  String get settingsSectionHelp => 'HỖ TRỢ';
 
   @override
   String get settingsViewGuide => 'Xem hướng dẫn';
@@ -2814,4 +2814,59 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sampleSheetRetry => 'Thử lại';
+
+  @override
+  String get settingsSectionDefaults => 'MẶC ĐỊNH CHO BỘ ĐỀ MỚI';
+
+  @override
+  String get settingsSectionAbout => 'VỀ APP';
+
+  @override
+  String get settingsDefaultMaxScore => 'Điểm tối đa';
+
+  @override
+  String get settingsDefaultRounding => 'Làm tròn điểm';
+
+  @override
+  String get settingsDefaultVariantCount => 'Số mã đề';
+
+  @override
+  String get settingsDefaultFontSize => 'Cỡ chữ trên đề';
+
+  @override
+  String get settingsDefaultsHint => 'Chỉ áp dụng cho bộ đề tạo sau khi đổi.';
+
+  @override
+  String settingsVariantCountRange(int max) {
+    return 'Số mã đề từ 1 đến $max';
+  }
+
+  @override
+  String get settingsGradingAutoAdvance => 'Tự chuyển phiếu tiếp sau 2 giây';
+
+  @override
+  String get settingsSendFeedback => 'Gửi góp ý';
+
+  @override
+  String get settingsRateApp => 'Đánh giá app';
+
+  @override
+  String get settingsPrivacyPolicy => 'Chính sách quyền riêng tư';
+
+  @override
+  String get settingsTerms => 'Điều khoản sử dụng';
+
+  @override
+  String settingsVersion(String version) {
+    return '1001 bộ đề · phiên bản $version';
+  }
+
+  @override
+  String settingsFeedbackSubject(String version) {
+    return 'Góp ý 1001 bộ đề v$version';
+  }
+
+  @override
+  String get settingsOpenFailed =>
+      'Không mở được. Kiểm tra trình duyệt hoặc ứng dụng email trên máy.';
 }

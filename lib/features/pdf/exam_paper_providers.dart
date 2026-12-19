@@ -44,11 +44,12 @@ final paperImageLoaderProvider = Provider<PaperImageLoader>((ref) {
   };
 });
 
-/// What to print: variant [code] of exam set [examSetId] at [fontSize].
+/// What to print: variant [code] of exam set [examSetId] at [fontSize], or
+/// at the set's own size when null.
 typedef ExamPdfRequest = ({
   String examSetId,
   int code,
-  double fontSize,
+  double? fontSize,
   AppLocalizations l10n,
 });
 

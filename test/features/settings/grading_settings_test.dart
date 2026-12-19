@@ -29,6 +29,9 @@ Future<void> _toggle(WidgetTester tester, String key) async {
 }
 
 void main() {
+  // Real glyph widths: the test font draws every glyph 1 em wide.
+  setUpAll(loadAppFonts);
+
   for (final (size, scale) in [
     (const Size(390, 844), 1.0),
     (const Size(320, 640), 2.0),
@@ -50,7 +53,9 @@ void main() {
       await tester.tap(find.text('Cài đặt'));
       await settle(tester);
 
-      expect(find.text('CHẤM BÀI'), findsOneWidget);
+      final header = find.text('CHẤM BÀI');
+      await tester.scrollUntilVisible(header, 100);
+      expect(header, findsOneWidget);
       expect(await _isOn(tester, 'settingsGradingSound'), isTrue);
       expect(find.text('Âm báo khi chấm xong'), findsOneWidget);
       expect(await _isOn(tester, 'settingsGradingVibration'), isTrue);

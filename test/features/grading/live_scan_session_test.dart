@@ -27,6 +27,7 @@ class _Harness {
     ReadHandler? onRead,
     ConflictFinder? findConflict,
     SubmissionsDeleter? deleteSubmissions,
+    bool Function()? autoAdvance,
   }) : permission = FakeCameraPermission(access, onRequest: onRequest),
        camera = FakeScanCamera(openError: openError) {
     session = LiveScanSession(
@@ -43,6 +44,7 @@ class _Harness {
       deleteSubmissions: deleteSubmissions,
       clock: () => now,
       resultDuration: const Duration(milliseconds: 50),
+      autoAdvance: autoAdvance,
     );
   }
 
@@ -216,6 +218,29 @@ void main() {
     expect(h.session.view.lastCapture, isA<CaptureGraded>());
     expect(h.session.view.showResult, isTrue);
 
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    expect(h.session.view.showResult, isFalse);
+  });
+
+  test('US-34 with "Tự chuyển phiếu tiếp" off the result card stays until '
+      '"Tiếp tục"; the setting is read at each sheet', () async {
+    var autoAdvance = false;
+    final h = _Harness(
+      result: fakeScanSuccess(),
+      onRead: (_) async => fakeGraded(),
+      autoAdvance: () => autoAdvance,
+    );
+    await h.session.start();
+    await h.session.captureNow();
+    expect(h.session.view.showResult, isTrue);
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    expect(h.session.view.showResult, isTrue);
+    h.session.dismissResult();
+    expect(h.session.view.showResult, isFalse);
+
+    autoAdvance = true;
+    await h.session.captureNow();
+    expect(h.session.view.showResult, isTrue);
     await Future<void>.delayed(const Duration(milliseconds: 80));
     expect(h.session.view.showResult, isFalse);
   });

@@ -35,23 +35,27 @@ class _Harness {
   var _seeds = 0;
   late GoRouter router;
 
-  Future<ExamSet> seed(WidgetTester tester, {int questions = 20}) async =>
-      (await tester.runAsync(() async {
-        final set = await repo.createExamSet(
-          title: 'Kiểm tra 15 phút – Chương 1',
-          subject: 'Toán',
-          grade: 10,
-          questionCount: questions,
-        );
-        for (var i = 1; i <= questions; i++) {
-          await repo.addQuestion(
-            set.id,
-            content: 'Nội dung câu $i',
-            options: _options(i),
-          );
-        }
-        return set;
-      }))!;
+  Future<ExamSet> seed(
+    WidgetTester tester, {
+    int questions = 20,
+    int? variantCount,
+  }) async => (await tester.runAsync(() async {
+    final set = await repo.createExamSet(
+      title: 'Kiểm tra 15 phút – Chương 1',
+      subject: 'Toán',
+      grade: 10,
+      questionCount: questions,
+      variantCount: variantCount,
+    );
+    for (var i = 1; i <= questions; i++) {
+      await repo.addQuestion(
+        set.id,
+        content: 'Nội dung câu $i',
+        options: _options(i),
+      );
+    }
+    return set;
+  }))!;
 
   Future<void> open(WidgetTester tester, String examSetId) async {
     await tester.pumpWidget(
@@ -145,6 +149,19 @@ void main() {
     await settle(tester);
     expect(find.text('Đã trộn 6 mã'), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+  });
+
+  testWidgets('US-34 the first "Trộn đề" offers the set\'s "Số mã đề" from '
+      'Cài đặt', (tester) async {
+    setPhone(tester);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    final set = await h.seed(tester, variantCount: 6);
+    await h.open(tester, set.id);
+
+    await _tapKey(tester, 'questionListShuffle');
+    expect(find.text('Sẽ tạo: 101, 102, 103, 104, 105, 106'), findsOneWidget);
+    expect(find.text('Tạo 6 mã đề'), findsOneWidget);
   });
 
   testWidgets('journey 4: a short exam warns before creating; "Sửa lại" '

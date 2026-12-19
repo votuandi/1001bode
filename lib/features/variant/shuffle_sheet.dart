@@ -32,6 +32,7 @@ Future<ShuffleSettings?> showShuffleSheet(
   required String maxScore,
   List<int> takenCodes = const [],
   ShuffleSettings? initial,
+  int firstCount = defaultVariantCount,
 }) => showModalBottomSheet<ShuffleSettings>(
   context: context,
   useRootNavigator: true,
@@ -44,6 +45,7 @@ Future<ShuffleSettings?> showShuffleSheet(
     maxScore: maxScore,
     takenCodes: takenCodes,
     initial: initial,
+    firstCount: firstCount,
   ),
 );
 
@@ -55,6 +57,7 @@ class ShuffleSheet extends StatefulWidget {
     required this.maxScore,
     this.takenCodes = const [],
     this.initial,
+    this.firstCount = defaultVariantCount,
   });
 
   final ShuffleSheetMode mode;
@@ -62,6 +65,10 @@ class ShuffleSheet extends StatefulWidget {
   final String maxScore;
   final List<int> takenCodes;
   final ShuffleSettings? initial;
+
+  /// Count offered by the first "Trộn đề": the set's "Số mã đề" from the
+  /// defaults in Cài đặt (US-34).
+  final int firstCount;
 
   @override
   State<ShuffleSheet> createState() => _ShuffleSheetState();
@@ -83,9 +90,9 @@ class _ShuffleSheetState extends State<ShuffleSheet> {
     ShuffleSheetMode.addMore => 2,
     ShuffleSheetMode.reshuffle =>
       widget.takenCodes.isEmpty
-          ? defaultVariantCount
+          ? widget.firstCount
           : widget.takenCodes.length.clamp(1, maxVariantCount),
-    ShuffleSheetMode.first => defaultVariantCount,
+    ShuffleSheetMode.first => widget.firstCount,
   };
 
   int get _defaultStart =>

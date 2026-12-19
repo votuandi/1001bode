@@ -23,7 +23,8 @@ class ExamPdfScreen extends ConsumerStatefulWidget {
 }
 
 class _ExamPdfScreenState extends ConsumerState<ExamPdfScreen> {
-  var _fontSize = examPaperDefaultFontSize;
+  /// Picked on this screen; null shows the set's own size (US-34).
+  double? _fontSize;
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +132,11 @@ class _ExamPdfScreenState extends ConsumerState<ExamPdfScreen> {
                           ),
                         ),
                     ],
-                    selected: {_fontSize},
+                    selected: {
+                      _fontSize ??
+                          set?.paperFontSize ??
+                          examPaperDefaultFontSize,
+                    },
                     onSelectionChanged: (s) =>
                         setState(() => _fontSize = s.single),
                   ),

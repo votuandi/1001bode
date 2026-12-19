@@ -1,3 +1,6 @@
+import 'new_exam_set_defaults.dart';
+import 'variant_plan.dart';
+
 /// Whether an exam set may still be edited. Once variants are generated the
 /// set is `locked` (see docs/01-ke-hoach-san-pham.md, "Mô hình dữ liệu").
 enum ExamSetStatus { draft, locked }
@@ -20,6 +23,8 @@ class ExamSet {
     this.examPeriod,
     this.publishedAt,
     this.isSample = false,
+    this.variantCount,
+    this.pdfFontSize,
   });
 
   /// UUID.
@@ -55,6 +60,21 @@ class ExamSet {
   /// any set, not counted in the free-tier limit (US-43).
   final bool isSample;
 
+  /// "Số mã đề" from the defaults in Cài đặt when the set was made (US-34);
+  /// null for sets made before.
+  final int? variantCount;
+
+  /// Exam paper font size from the defaults in Cài đặt when the set was made
+  /// (US-34); null for sets made before.
+  final double? pdfFontSize;
+
+  /// How many variants "Trộn đề" offers first.
+  int get firstVariantCount => variantCount ?? defaultVariantCount;
+
+  /// Font size the exam paper is printed at unless the PDF screen picks
+  /// another.
+  double get paperFontSize => pdfFontSize ?? defaultExamPaperFontSize;
+
   ExamSet copyWith({
     String? title,
     String? subject,
@@ -81,6 +101,8 @@ class ExamSet {
     examPeriod: examPeriod ?? this.examPeriod,
     publishedAt: publishedAt,
     isSample: isSample,
+    variantCount: variantCount,
+    pdfFontSize: pdfFontSize,
   );
 }
 

@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../domain/new_exam_set_defaults.dart';
+
 /// Exam paper of one variant (US-20) as plain data: every string already
 /// worded, every picture already read. It holds no Flutter object, so it can
 /// be sent to the isolate that builds the PDF.
@@ -43,7 +45,7 @@ class ExamPaper {
 /// Sizes the teacher may pick (US-20); 12 by default. None is under 11 pt,
 /// the smallest body text allowed on paper.
 const examPaperFontSizes = <double>[11, 12, 13];
-const examPaperDefaultFontSize = 12.0;
+const examPaperDefaultFontSize = defaultExamPaperFontSize;
 
 enum ExamPaperLineStyle { normal, bold, caption }
 

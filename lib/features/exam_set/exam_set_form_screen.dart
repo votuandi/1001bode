@@ -7,6 +7,7 @@ import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../data/providers.dart';
 import '../../domain/exam_set.dart';
+import '../../domain/new_exam_set_defaults.dart';
 import '../../domain/scoring.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
@@ -72,10 +73,38 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
   void initState() {
     super.initState();
     _initial = _values;
-    if (!_isNew) {
+    if (_isNew) {
+      _loadDefaults();
+    } else {
       _loading = true;
       _load();
     }
+  }
+
+  /// "Mặc định cho bộ đề mới" from Cài đặt (US-34); the built-in ones until
+  /// they are read.
+  var _defaults = const NewExamSetDefaults();
+
+  Future<void> _loadDefaults() async {
+    final NewExamSetDefaults defaults;
+    try {
+      defaults = await ref
+          .read(settingsRepositoryProvider)
+          .getNewExamSetDefaults();
+    } catch (_) {
+      // The built-in defaults still make a valid set.
+      return;
+    }
+    if (!mounted) return;
+    // Something typed meanwhile wins over the defaults.
+    final untouched = _values == _initial;
+    _defaults = defaults;
+    if (!untouched) return;
+    setState(() {
+      _maxScore.text = formatScore(defaults.maxScore);
+      _rounding = defaults.rounding;
+      _initial = _values;
+    });
   }
 
   Future<void> _load() async {
@@ -590,6 +619,8 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
           roundingStep: _rounding.step,
           questionCount: questionCount,
           examPeriod: examPeriod.isEmpty ? null : examPeriod,
+          variantCount: _defaults.variantCount,
+          pdfFontSize: _defaults.pdfFontSize,
         );
         if (!mounted) return;
         setState(() => _leaving = true);

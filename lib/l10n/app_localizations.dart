@@ -4591,7 +4591,7 @@ abstract class AppLocalizations {
   /// T01: tiêu đề nhóm Trợ giúp
   ///
   /// In vi, this message translates to:
-  /// **'TRỢ GIÚP'**
+  /// **'HỖ TRỢ'**
   String get settingsSectionHelp;
 
   /// T01: mở lại 3 màn giới thiệu
@@ -4617,6 +4617,102 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thử lại'**
   String get sampleSheetRetry;
+
+  /// Cài đặt: tiêu đề nhóm mặc định cho bộ đề mới (US-34)
+  ///
+  /// In vi, this message translates to:
+  /// **'MẶC ĐỊNH CHO BỘ ĐỀ MỚI'**
+  String get settingsSectionDefaults;
+
+  /// Cài đặt: tiêu đề nhóm về app
+  ///
+  /// In vi, this message translates to:
+  /// **'VỀ APP'**
+  String get settingsSectionAbout;
+
+  /// Cài đặt: điểm tối đa mặc định của bộ đề mới
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm tối đa'**
+  String get settingsDefaultMaxScore;
+
+  /// Cài đặt: làm tròn điểm mặc định của bộ đề mới
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm tròn điểm'**
+  String get settingsDefaultRounding;
+
+  /// Cài đặt: số mã đề mặc định khi trộn lần đầu
+  ///
+  /// In vi, this message translates to:
+  /// **'Số mã đề'**
+  String get settingsDefaultVariantCount;
+
+  /// Cài đặt: cỡ chữ PDF đề mặc định
+  ///
+  /// In vi, this message translates to:
+  /// **'Cỡ chữ trên đề'**
+  String get settingsDefaultFontSize;
+
+  /// Cài đặt: lời nhắc trong hộp thoại đổi mặc định, bộ đề đã tạo giữ nguyên
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ áp dụng cho bộ đề tạo sau khi đổi.'**
+  String get settingsDefaultsHint;
+
+  /// Cài đặt: lỗi khi số mã đề ngoài khoảng
+  ///
+  /// In vi, this message translates to:
+  /// **'Số mã đề từ 1 đến {max}'**
+  String settingsVariantCountRange(int max);
+
+  /// Cài đặt: tự thu thẻ kết quả để chấm phiếu tiếp
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự chuyển phiếu tiếp sau 2 giây'**
+  String get settingsGradingAutoAdvance;
+
+  /// Cài đặt: mở email góp ý soạn sẵn
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi góp ý'**
+  String get settingsSendFeedback;
+
+  /// Cài đặt: mở trang app trên cửa hàng
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá app'**
+  String get settingsRateApp;
+
+  /// Cài đặt: mở trang chính sách quyền riêng tư
+  ///
+  /// In vi, this message translates to:
+  /// **'Chính sách quyền riêng tư'**
+  String get settingsPrivacyPolicy;
+
+  /// Cài đặt: mở trang điều khoản sử dụng
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều khoản sử dụng'**
+  String get settingsTerms;
+
+  /// Cài đặt: dòng phiên bản cuối màn hình
+  ///
+  /// In vi, this message translates to:
+  /// **'1001 bộ đề · phiên bản {version}'**
+  String settingsVersion(String version);
+
+  /// Tiêu đề email góp ý
+  ///
+  /// In vi, this message translates to:
+  /// **'Góp ý 1001 bộ đề v{version}'**
+  String settingsFeedbackSubject(String version);
+
+  /// Cài đặt: báo lỗi khi không mở được liên kết hay email
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được. Kiểm tra trình duyệt hoặc ứng dụng email trên máy.'**
+  String get settingsOpenFailed;
 }
 
 class _AppLocalizationsDelegate
