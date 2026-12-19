@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 419,
-  "active": null,
+  "generation": 420,
+  "active": {
+    "run_id": "75c0ddc0-1cd6-4064-acb6-91d746802c15",
+    "task": {
+      "id": "us-24-1335374687",
+      "title": "[US-24](stories/US-24.md) Pipeline OMR bản production (10 giờ, Must)",
+      "section": "M5 · Chấm bằng camera (tuần 6–7, 38 giờ)",
+      "release": "MVP",
+      "line": 77,
+      "done": false
+    },
+    "base_sha": "9b929e5f28f9632b40378d68752741d39597d49f",
+    "branch": "agent/us-24-1335374687",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "8ee218cf-5de2-4df5-8c1e-37204196f134",
+      "expires_at": 1797641180.8518653
+    },
+    "updated_at": 1797639380.8518653
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
