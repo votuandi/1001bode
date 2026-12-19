@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 428,
+  "generation": 429,
   "active": {
     "run_id": "75c0ddc0-1cd6-4064-acb6-91d746802c15",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "9b929e5f28f9632b40378d68752741d39597d49f",
     "branch": "agent/us-24-1335374687",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 32,
     "head_sha": "bf770f6413284392eb23bf396440033fb40ed6f6",
     "evidence_version": 2,
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "8ee218cf-5de2-4df5-8c1e-37204196f134",
-      "expires_at": 1797643020.2403586
+      "expires_at": 1797643041.954145
     },
-    "updated_at": 1797641220.2403576,
+    "updated_at": 1797641241.9541442,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
@@ -465,7 +465,13 @@
         }
       ]
     },
-    "next_action": "run android-build, review PR 32"
+    "next_action": "run android-build, review PR 32",
+    "review": {
+      "head_sha": "bf770f6413284392eb23bf396440033fb40ed6f6",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
+    }
   },
   "history": [
     {
