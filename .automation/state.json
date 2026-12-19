@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 608,
+  "generation": 609,
   "active": {
     "run_id": "2913adb0-3f83-40af-9016-124f774ad886",
     "task": {
@@ -25,8 +25,11 @@
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": null,
-    "updated_at": 1797682132.26683,
+    "lease": {
+      "owner": "fe890e0c-9a1b-402c-bf7e-8f48b54d8060",
+      "expires_at": 1797684577.5891802
+    },
+    "updated_at": 1797682777.5891802,
     "unresolved_failures": [],
     "next_action": "Sau khi chủ dự án trả lời: gọi lại run-story-auto; worker làm AC1-AC3. Có thể làm AC2 (nhật ký cục bộ 7 ngày, lọc dữ liệu nhạy cảm, Gửi góp ý kèm log.txt) trước nếu chủ dự án đồng ý tách."
   },
