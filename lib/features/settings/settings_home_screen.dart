@@ -43,6 +43,9 @@ class SettingsHomeScreen extends ConsumerWidget {
             SizedBox(height: spacing.lg),
             _SectionHeader(l10n.settingsSectionGrading),
             const _GradingFeedbackCard(),
+            SizedBox(height: spacing.lg),
+            _SectionHeader(l10n.settingsSectionData),
+            const _BackupEntry(),
           ],
         ),
       ),
@@ -106,6 +109,44 @@ class _GradingFeedbackCard extends ConsumerWidget {
                 : (on) => save(settings.copyWith(vibration: on)),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Sao lưu và khôi phục" with the date of the last backup (T01, US-32).
+class _BackupEntry extends ConsumerWidget {
+  const _BackupEntry();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final tokens = BodeColorTokens.of(context);
+    final spacing = BodeSpacing.of(context);
+    final last = ref.watch(backupPreferencesProvider).value?.last;
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: ListTile(
+        key: const Key('settingsBackup'),
+        leading: Icon(Icons.cloud_upload_outlined, color: tokens.primary),
+        title: Text(l10n.backupTitle),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (last != null)
+              Text(
+                MaterialLocalizations.of(context)
+                    .formatCompactDate(last.createdAt),
+                style: theme.textTheme.bodyMedium!.copyWith(
+                  color: tokens.textMuted,
+                ),
+              ),
+            SizedBox(width: spacing.xxs),
+            Icon(Icons.chevron_right, color: tokens.textMuted),
+          ],
+        ),
+        onTap: () => context.push(AppRoutes.backup),
       ),
     );
   }

@@ -2605,4 +2605,109 @@ class AppLocalizationsVi extends AppLocalizations {
   String duplicateOneAdded(String score) {
     return 'Bài mới: $score điểm · vừa chấm';
   }
+
+  @override
+  String get settingsSectionData => 'DỮ LIỆU';
+
+  @override
+  String get backupTitle => 'Sao lưu và khôi phục';
+
+  @override
+  String get backupLastTitle => 'Lần sao lưu gần nhất';
+
+  @override
+  String get backupLastNone => 'Chưa có';
+
+  @override
+  String backupLastDetail(DateTime date, String size, int sets, int sheets) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString · $size · $sets bộ đề, $sheets bài';
+  }
+
+  @override
+  String get backupNow => 'Sao lưu ngay';
+
+  @override
+  String get backupFailed => 'Không sao lưu được. Hãy thử lại.';
+
+  @override
+  String backupMissingImages(int count) {
+    return 'Đã sao lưu, nhưng $count ảnh không còn trên máy nên không có trong bản sao lưu.';
+  }
+
+  @override
+  String backupReminderDays(int days, int count) {
+    return 'Đã $days ngày chưa sao lưu và có $count bài mới được chấm.';
+  }
+
+  @override
+  String backupReminderNever(int count) {
+    return 'Chưa sao lưu lần nào và có $count bài đã chấm.';
+  }
+
+  @override
+  String get restoreTitle => 'Khôi phục từ file';
+
+  @override
+  String get restoreHint =>
+      'Chọn file .zip đã sao lưu. Dữ liệu hiện tại trên máy sẽ được thay thế.';
+
+  @override
+  String get restorePick => 'Chọn file sao lưu';
+
+  @override
+  String get restorePickOther => 'Chọn file khác';
+
+  @override
+  String get restoreReading => 'Đang đọc file…';
+
+  @override
+  String restoreFileDetail(int sets, int variants, int sheets, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$sets bộ đề · $variants mã đề · $sheets bài · $dateString';
+  }
+
+  @override
+  String get restoreAction => 'Khôi phục';
+
+  @override
+  String get restoreConfirmTitle => 'Khôi phục từ bản sao lưu?';
+
+  @override
+  String restoreConfirmMessage(int sets, int sheets, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Dữ liệu hiện tại trên máy này ($sets bộ đề, $sheets bài) sẽ bị thay thế bằng bản sao lưu ngày $dateString.';
+  }
+
+  @override
+  String get restoreInvalid => 'File không hợp lệ hoặc bị hỏng.';
+
+  @override
+  String get restoreTooNew =>
+      'File sao lưu được tạo từ phiên bản app mới hơn. Hãy cập nhật app rồi thử lại.';
+
+  @override
+  String get restoreFailed =>
+      'Không khôi phục được. Dữ liệu trên máy vẫn giữ nguyên.';
+
+  @override
+  String get restoreDone => 'Đã khôi phục dữ liệu từ bản sao lưu.';
+
+  @override
+  String get backupRemind => 'Nhắc sao lưu mỗi 14 ngày';
+
+  @override
+  String get backupRemindHint => 'Khi có bài chấm mới';
+
+  @override
+  String get backupLoadFailed => 'Không đọc được thông tin sao lưu.';
+
+  @override
+  String get backupRetry => 'Thử lại';
 }

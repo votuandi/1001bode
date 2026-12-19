@@ -31,6 +31,13 @@ Future<void> main() async {
         )
         .then((_) {}, onError: (Object _) {}),
   );
+  // Backup zips shared more than an hour ago (US-32, rule 7).
+  unawaited(
+    container
+        .read(backupServiceProvider)
+        .deleteStaleBackups()
+        .then((_) {}, onError: (Object _) {}),
+  );
   runApp(
     UncontrolledProviderScope(container: container, child: const BodeApp()),
   );
