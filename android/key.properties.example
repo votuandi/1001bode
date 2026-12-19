@@ -1,0 +1,7 @@
+# US-36: copy to android/key.properties (ignored by git) and fill in.
+# Keep the real keystore and passwords outside the repo; see
+# docs/release/README.md ("Upload key").
+storeFile=/absolute/path/outside/repo/bode1001-upload.jks
+storePassword=
+keyAlias=upload
+keyPassword=

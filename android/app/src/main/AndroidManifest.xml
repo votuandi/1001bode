@@ -3,6 +3,9 @@
          is tapped. Phones without a camera can still install the app. -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <!-- US-35/US-36: crash reports (Sentry) are the only thing the app sends;
+         debug and profile builds had this permission, release did not. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- No OS backup of questions, SBD, scores or sheet pictures (rule 7):
          Auto Backup off up to Android 11, data_extraction_rules for 12+. -->
     <application
