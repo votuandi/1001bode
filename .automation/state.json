@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 630,
+  "generation": 631,
   "active": {
     "run_id": "5517b002-6dac-4ad6-97a9-5da59deb2cdf",
     "task": {
@@ -14,25 +14,22 @@
     },
     "base_sha": "d55da93d878f4fed77a372c09a9791f12d709e71",
     "branch": "agent/us-37-ba29843605",
-    "phase": "review",
+    "phase": "blocked",
     "pr_number": 47,
     "head_sha": "23a7ec9dbc90bb692ededb62b96475d772b40767",
     "evidence_version": 2,
     "pending": [
-      "US-37-AC1: cần ≥12 tester thật liên tục 14 ngày trên closed test Play và ≥8 giáo viên dùng bài kiểm tra thật; chủ dự án chạy beta theo docs/release/beta.md",
-      "US-37-AC2: chưa có beta nên chưa có bảng lỗi để chứng minh không còn S1 mở; kiểm bằng gh issue list --label beta --label S1 sau beta",
-      "US-37-AC3: docs/beta-feedback.md mới là khung, chưa có phản hồi thật; điền từ Google Form và bảng lỗi",
-      "US-37-AC4: Apply for production (Play) và nộp App Store review cần tài khoản store của chủ dự án và AC1 xong"
+      "US-37-AC1: chủ dự án chạy closed test Play ≥12 người 14 ngày, ≥8 giáo viên dùng cho bài kiểm tra thật (docs/release/beta.md)",
+      "US-37-AC2: không còn bug S1 mở sau beta",
+      "US-37-AC3: điền docs/beta-feedback.md từ phản hồi thật",
+      "US-37-AC4: chủ dự án nộp production Play và App Store review"
     ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "fe890e0c-9a1b-402c-bf7e-8f48b54d8060",
-      "expires_at": 1797688998.5694351
-    },
-    "updated_at": 1797687198.5694346,
+    "lease": null,
+    "updated_at": 1797687222.2717052,
     "plan": {
       "policy_version": 2,
       "changed_files": [
@@ -85,7 +82,8 @@
         }
       ]
     },
-    "unresolved_failures": []
+    "unresolved_failures": [],
+    "next_action": "PR #47 (kế hoạch beta, mẫu phản hồi) giữ nháp tới khi beta chạy xong. Sau beta: gọi lại run-story-auto, worker cập nhật bằng chứng AC1-AC4. Hoặc chủ dự án cho phép merge riêng phần tài liệu và giữ US-37 mở."
   },
   "history": [
     {
