@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 538,
+  "generation": 539,
   "active": {
     "run_id": "431cf301-d564-4637-ae3e-082a99149192",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "c05f53bee10ef72d905c70ef36352bdeedb2e08f",
     "branch": "agent/us-31-9310060a4a",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 40,
     "head_sha": "fe51fd3cee3314824d7b20071dee2518353bee9d",
     "evidence_version": 2,
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "8ee218cf-5de2-4df5-8c1e-37204196f134",
-      "expires_at": 1797669403.9129007
+      "expires_at": 1797669415.3933427
     },
-    "updated_at": 1797667603.9128997,
+    "updated_at": 1797667615.393342,
     "unresolved_failures": [],
     "next_action": "Independent review of PR 40 at fe51fd3. Gate 2 real-photo measurement is owner-deferred release debt (omr-fixtures deferred, docs/gates.md); do not tick US-31 until Gate 2 passes.",
     "plan": {
@@ -430,6 +430,12 @@
           "completion_condition": "omr-fixtures passed with --require-gate gate2 on >=200 real photos: >=99.5% bubbles correct, 0 silent errors (real and synthetic), <=5% sheets flagged; Gate 2 row recorded in docs/gates.md."
         }
       ]
+    },
+    "review": {
+      "head_sha": "fe51fd3cee3314824d7b20071dee2518353bee9d",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
     }
   },
   "history": [
