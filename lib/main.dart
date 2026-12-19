@@ -8,11 +8,13 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'app/app.dart';
 import 'app/licenses.dart';
 import 'core/diagnostics/crash_reporting.dart';
+import 'core/diagnostics/release_logging.dart';
 import 'data/providers.dart';
 import 'features/grading/submission_recorder.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  silenceDebugLogs();
   registerBundledLicenses();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final container = ProviderContainer();

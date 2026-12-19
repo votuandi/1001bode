@@ -6,6 +6,7 @@ import '../data/providers.dart';
 
 import '../features/answer_fix/answer_fix_screen.dart';
 import '../features/dev/component_gallery_screen.dart';
+import '../features/dev/dev_tools.dart';
 import '../features/exam_set/exam_set_form_screen.dart';
 import '../features/exam_set/exam_sets_home_screen.dart';
 import '../features/grading/gallery_grading_screen.dart';
@@ -104,7 +105,8 @@ abstract final class AppRoutes {
 }
 
 /// [onboarding] opens the intro screens first (fresh install, US-33-AC1).
-GoRouter createAppRouter({bool onboarding = false}) {
+/// [devTools] adds the developer screens; off in release (US-36-AC2).
+GoRouter createAppRouter({bool onboarding = false, bool devTools = false}) {
   return GoRouter(
     initialLocation: onboarding ? AppRoutes.onboarding : AppRoutes.examSets,
     routes: [
@@ -141,27 +143,30 @@ GoRouter createAppRouter({bool onboarding = false}) {
                     path: 'new',
                     builder: (context, state) => const ExamSetFormScreen(),
                   ),
-                  GoRoute(
-                    path: 'dev/gallery',
-                    builder: (context, state) => const ComponentGalleryScreen(),
-                  ),
-                  GoRoute(
-                    path: 'dev/opencv-check',
-                    builder: (context, state) => const OpenCvCheckScreen(),
-                  ),
-                  GoRoute(
-                    path: 'dev/sheet-layout',
-                    builder: (context, state) =>
-                        const SheetLayoutPreviewScreen(),
-                  ),
-                  GoRoute(
-                    path: 'dev/sample-sheet',
-                    builder: (context, state) => const SampleSheetScreen(),
-                  ),
-                  GoRoute(
-                    path: 'dev/static-scan',
-                    builder: (context, state) => const StaticScanScreen(),
-                  ),
+                  if (devTools) ...[
+                    GoRoute(
+                      path: 'dev/gallery',
+                      builder: (context, state) =>
+                          const ComponentGalleryScreen(),
+                    ),
+                    GoRoute(
+                      path: 'dev/opencv-check',
+                      builder: (context, state) => const OpenCvCheckScreen(),
+                    ),
+                    GoRoute(
+                      path: 'dev/sheet-layout',
+                      builder: (context, state) =>
+                          const SheetLayoutPreviewScreen(),
+                    ),
+                    GoRoute(
+                      path: 'dev/sample-sheet',
+                      builder: (context, state) => const SampleSheetScreen(),
+                    ),
+                    GoRoute(
+                      path: 'dev/static-scan',
+                      builder: (context, state) => const StaticScanScreen(),
+                    ),
+                  ],
                   GoRoute(
                     path: ':examSetId',
                     builder: (context, state) => QuestionListScreen(
@@ -284,6 +289,7 @@ GoRouter createAppRouter({bool onboarding = false}) {
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = createAppRouter(
     onboarding: ref.read(showOnboardingAtStartProvider),
+    devTools: ref.read(devToolsEnabledProvider),
   );
   ref.onDispose(router.dispose);
   return router;
