@@ -2710,4 +2710,108 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get backupRetry => 'Thử lại';
+
+  @override
+  String onboardingProgress(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get onboardingSkip => 'Bỏ qua';
+
+  @override
+  String get onboardingNext => 'Tiếp tục';
+
+  @override
+  String get onboardingComposeTitle => 'Soạn và trộn đề trong vài phút';
+
+  @override
+  String get onboardingComposeBody =>
+      'Gõ hoặc dán câu hỏi, chọn đáp án đúng. App trộn thành nhiều mã đề, mỗi mã có sẵn bảng đáp án.';
+
+  @override
+  String get onboardingPrintTitle => 'In đề kèm phiếu trả lời';
+
+  @override
+  String get onboardingPrintBody =>
+      'Xuất PDF đề cho từng mã kèm phiếu trả lời có mã QR, in ngay trên máy in của trường.';
+
+  @override
+  String get onboardingGradeTitle => 'Chấm cả lớp bằng camera';
+
+  @override
+  String get onboardingGradeBody =>
+      'Đưa lần lượt từng phiếu vào khung. App tự đọc mã đề, số báo danh và cho điểm chỉ trong 1–2 giây mỗi bài.';
+
+  @override
+  String get onboardingTrySample => 'Dùng thử với bộ đề mẫu';
+
+  @override
+  String get onboardingCreateOwn => 'Tạo bộ đề của tôi';
+
+  @override
+  String get onboardingSampleFailed => 'Chưa tạo được bộ đề mẫu. Hãy thử lại.';
+
+  @override
+  String get sampleExamSetTitle => 'Bộ đề mẫu – Toán 10';
+
+  @override
+  String get examSetSampleLabel => 'Mẫu';
+
+  @override
+  String get examSetTrySample => 'Dùng thử bộ đề mẫu';
+
+  @override
+  String get sampleHintTitle => 'In phiếu mẫu rồi thử chấm';
+
+  @override
+  String sampleHintBody(int correct, int total) {
+    return 'Phiếu đã tô sẵn $correct/$total câu đúng. In ra hoặc mở trên máy tính, rồi chấm bằng camera.';
+  }
+
+  @override
+  String get sampleSheetScreenTitle => 'Phiếu mẫu đã tô';
+
+  @override
+  String sampleSheetScreenHint(
+    String title,
+    int correct,
+    int total,
+    String studentCode,
+  ) {
+    return 'Mở phiếu này trên màn hình máy tính hoặc in ra, rồi vào Chấm bài › $title. Kết quả đúng là $correct/$total câu, SBD $studentCode.';
+  }
+
+  @override
+  String get sampleSheetPrint => 'In';
+
+  @override
+  String get sampleSheetShareAction => 'Chia sẻ';
+
+  @override
+  String get sampleSheetLoadError => 'Không dựng được phiếu mẫu.';
+
+  @override
+  String get sampleSheetMissing => 'Bộ đề mẫu đã bị xoá.';
+
+  @override
+  String sampleSheetFileName(String shortId) {
+    return 'phieu-mau-$shortId.pdf';
+  }
+
+  @override
+  String get settingsSectionHelp => 'TRỢ GIÚP';
+
+  @override
+  String get settingsViewGuide => 'Xem hướng dẫn';
+
+  @override
+  String get sampleSheetMissingMessage =>
+      'Có thể tạo lại bộ đề mẫu ở Cài đặt › Xem hướng dẫn.';
+
+  @override
+  String get sampleSheetLoadErrorMessage => 'Hãy thử lại sau giây lát.';
+
+  @override
+  String get sampleSheetRetry => 'Thử lại';
 }

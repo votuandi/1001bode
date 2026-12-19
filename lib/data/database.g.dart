@@ -161,6 +161,21 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _isSampleMeta = const VerificationMeta(
+    'isSample',
+  );
+  @override
+  late final GeneratedColumn<bool> isSample = GeneratedColumn<bool>(
+    'is_sample',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_sample" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -177,6 +192,7 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
     updatedAt,
     examPeriod,
     publishedAt,
+    isSample,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -287,6 +303,12 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
         ),
       );
     }
+    if (data.containsKey('is_sample')) {
+      context.handle(
+        _isSampleMeta,
+        isSample.isAcceptableOrUnknown(data['is_sample']!, _isSampleMeta),
+      );
+    }
     return context;
   }
 
@@ -354,6 +376,10 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}published_at'],
       ),
+      isSample: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_sample'],
+      )!,
     );
   }
 
@@ -381,6 +407,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
   final Value<DateTime> updatedAt;
   final Value<String?> examPeriod;
   final Value<DateTime?> publishedAt;
+  final Value<bool> isSample;
   final Value<int> rowid;
   const ExamSetsCompanion({
     this.id = const Value.absent(),
@@ -397,6 +424,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     this.updatedAt = const Value.absent(),
     this.examPeriod = const Value.absent(),
     this.publishedAt = const Value.absent(),
+    this.isSample = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExamSetsCompanion.insert({
@@ -414,6 +442,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     required DateTime updatedAt,
     this.examPeriod = const Value.absent(),
     this.publishedAt = const Value.absent(),
+    this.isSample = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        shortId = Value(shortId),
@@ -436,6 +465,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     Expression<DateTime>? updatedAt,
     Expression<String>? examPeriod,
     Expression<DateTime>? publishedAt,
+    Expression<bool>? isSample,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -453,6 +483,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
       if (updatedAt != null) 'updated_at': updatedAt,
       if (examPeriod != null) 'exam_period': examPeriod,
       if (publishedAt != null) 'published_at': publishedAt,
+      if (isSample != null) 'is_sample': isSample,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -472,6 +503,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     Value<DateTime>? updatedAt,
     Value<String?>? examPeriod,
     Value<DateTime?>? publishedAt,
+    Value<bool>? isSample,
     Value<int>? rowid,
   }) {
     return ExamSetsCompanion(
@@ -489,6 +521,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
       updatedAt: updatedAt ?? this.updatedAt,
       examPeriod: examPeriod ?? this.examPeriod,
       publishedAt: publishedAt ?? this.publishedAt,
+      isSample: isSample ?? this.isSample,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -540,6 +573,9 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     if (publishedAt.present) {
       map['published_at'] = Variable<DateTime>(publishedAt.value);
     }
+    if (isSample.present) {
+      map['is_sample'] = Variable<bool>(isSample.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -563,6 +599,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
           ..write('updatedAt: $updatedAt, ')
           ..write('examPeriod: $examPeriod, ')
           ..write('publishedAt: $publishedAt, ')
+          ..write('isSample: $isSample, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4310,8 +4347,28 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _onboardingDoneMeta = const VerificationMeta(
+    'onboardingDone',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, gradingSound, gradingVibration];
+  late final GeneratedColumn<bool> onboardingDone = GeneratedColumn<bool>(
+    'onboarding_done',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("onboarding_done" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    gradingSound,
+    gradingVibration,
+    onboardingDone,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -4345,6 +4402,15 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('onboarding_done')) {
+      context.handle(
+        _onboardingDoneMeta,
+        onboardingDone.isAcceptableOrUnknown(
+          data['onboarding_done']!,
+          _onboardingDoneMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4366,6 +4432,10 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.bool,
         data['${effectivePrefix}grading_vibration'],
       )!,
+      onboardingDone: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}onboarding_done'],
+      )!,
     );
   }
 
@@ -4379,10 +4449,15 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
   final int id;
   final bool gradingSound;
   final bool gradingVibration;
+
+  /// v10 (US-33): the three intro screens were seen once (finished or
+  /// skipped); they no longer open by themselves.
+  final bool onboardingDone;
   const AppSettingRow({
     required this.id,
     required this.gradingSound,
     required this.gradingVibration,
+    required this.onboardingDone,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4390,6 +4465,7 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     map['id'] = Variable<int>(id);
     map['grading_sound'] = Variable<bool>(gradingSound);
     map['grading_vibration'] = Variable<bool>(gradingVibration);
+    map['onboarding_done'] = Variable<bool>(onboardingDone);
     return map;
   }
 
@@ -4398,6 +4474,7 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       id: Value(id),
       gradingSound: Value(gradingSound),
       gradingVibration: Value(gradingVibration),
+      onboardingDone: Value(onboardingDone),
     );
   }
 
@@ -4410,6 +4487,7 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       id: serializer.fromJson<int>(json['id']),
       gradingSound: serializer.fromJson<bool>(json['gradingSound']),
       gradingVibration: serializer.fromJson<bool>(json['gradingVibration']),
+      onboardingDone: serializer.fromJson<bool>(json['onboardingDone']),
     );
   }
   @override
@@ -4419,6 +4497,7 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       'id': serializer.toJson<int>(id),
       'gradingSound': serializer.toJson<bool>(gradingSound),
       'gradingVibration': serializer.toJson<bool>(gradingVibration),
+      'onboardingDone': serializer.toJson<bool>(onboardingDone),
     };
   }
 
@@ -4426,10 +4505,12 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     int? id,
     bool? gradingSound,
     bool? gradingVibration,
+    bool? onboardingDone,
   }) => AppSettingRow(
     id: id ?? this.id,
     gradingSound: gradingSound ?? this.gradingSound,
     gradingVibration: gradingVibration ?? this.gradingVibration,
+    onboardingDone: onboardingDone ?? this.onboardingDone,
   );
   AppSettingRow copyWithCompanion(AppSettingsCompanion data) {
     return AppSettingRow(
@@ -4440,6 +4521,9 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       gradingVibration: data.gradingVibration.present
           ? data.gradingVibration.value
           : this.gradingVibration,
+      onboardingDone: data.onboardingDone.present
+          ? data.onboardingDone.value
+          : this.onboardingDone,
     );
   }
 
@@ -4448,45 +4532,53 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     return (StringBuffer('AppSettingRow(')
           ..write('id: $id, ')
           ..write('gradingSound: $gradingSound, ')
-          ..write('gradingVibration: $gradingVibration')
+          ..write('gradingVibration: $gradingVibration, ')
+          ..write('onboardingDone: $onboardingDone')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, gradingSound, gradingVibration);
+  int get hashCode =>
+      Object.hash(id, gradingSound, gradingVibration, onboardingDone);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is AppSettingRow &&
           other.id == this.id &&
           other.gradingSound == this.gradingSound &&
-          other.gradingVibration == this.gradingVibration);
+          other.gradingVibration == this.gradingVibration &&
+          other.onboardingDone == this.onboardingDone);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
   final Value<int> id;
   final Value<bool> gradingSound;
   final Value<bool> gradingVibration;
+  final Value<bool> onboardingDone;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.gradingSound = const Value.absent(),
     this.gradingVibration = const Value.absent(),
+    this.onboardingDone = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
     this.gradingSound = const Value.absent(),
     this.gradingVibration = const Value.absent(),
+    this.onboardingDone = const Value.absent(),
   });
   static Insertable<AppSettingRow> custom({
     Expression<int>? id,
     Expression<bool>? gradingSound,
     Expression<bool>? gradingVibration,
+    Expression<bool>? onboardingDone,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (gradingSound != null) 'grading_sound': gradingSound,
       if (gradingVibration != null) 'grading_vibration': gradingVibration,
+      if (onboardingDone != null) 'onboarding_done': onboardingDone,
     });
   }
 
@@ -4494,11 +4586,13 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     Value<int>? id,
     Value<bool>? gradingSound,
     Value<bool>? gradingVibration,
+    Value<bool>? onboardingDone,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
       gradingSound: gradingSound ?? this.gradingSound,
       gradingVibration: gradingVibration ?? this.gradingVibration,
+      onboardingDone: onboardingDone ?? this.onboardingDone,
     );
   }
 
@@ -4514,6 +4608,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     if (gradingVibration.present) {
       map['grading_vibration'] = Variable<bool>(gradingVibration.value);
     }
+    if (onboardingDone.present) {
+      map['onboarding_done'] = Variable<bool>(onboardingDone.value);
+    }
     return map;
   }
 
@@ -4522,7 +4619,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     return (StringBuffer('AppSettingsCompanion(')
           ..write('id: $id, ')
           ..write('gradingSound: $gradingSound, ')
-          ..write('gradingVibration: $gradingVibration')
+          ..write('gradingVibration: $gradingVibration, ')
+          ..write('onboardingDone: $onboardingDone')
           ..write(')'))
         .toString();
   }
@@ -5127,6 +5225,7 @@ typedef $$ExamSetsTableCreateCompanionBuilder = ExamSetsCompanion Function({
   required DateTime updatedAt,
   Value<String?> examPeriod,
   Value<DateTime?> publishedAt,
+  Value<bool> isSample,
   Value<int> rowid,
 });
 typedef $$ExamSetsTableUpdateCompanionBuilder = ExamSetsCompanion Function({
@@ -5144,6 +5243,7 @@ typedef $$ExamSetsTableUpdateCompanionBuilder = ExamSetsCompanion Function({
   Value<DateTime> updatedAt,
   Value<String?> examPeriod,
   Value<DateTime?> publishedAt,
+  Value<bool> isSample,
   Value<int> rowid,
 });
 
@@ -5302,6 +5402,11 @@ class $$ExamSetsTableFilterComposer
 
   ColumnFilters<DateTime> get publishedAt => $composableBuilder(
     column: $table.publishedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSample => $composableBuilder(
+    column: $table.isSample,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5484,6 +5589,11 @@ class $$ExamSetsTableOrderingComposer
     column: $table.publishedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get isSample => $composableBuilder(
+    column: $table.isSample,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ExamSetsTableAnnotationComposer
@@ -5546,6 +5656,9 @@ class $$ExamSetsTableAnnotationComposer
     column: $table.publishedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get isSample =>
+      $composableBuilder(column: $table.isSample, builder: (column) => column);
 
   Expression<T> questionsRefs<T extends Object>(
     Expression<T> Function($$QuestionsTableAnnotationComposer a) f,
@@ -5695,6 +5808,7 @@ class $$ExamSetsTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<String?> examPeriod = const Value.absent(),
                 Value<DateTime?> publishedAt = const Value.absent(),
+                Value<bool> isSample = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExamSetsCompanion(
                 id: id,
@@ -5711,6 +5825,7 @@ class $$ExamSetsTableTableManager
                 updatedAt: updatedAt,
                 examPeriod: examPeriod,
                 publishedAt: publishedAt,
+                isSample: isSample,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5729,6 +5844,7 @@ class $$ExamSetsTableTableManager
                 required DateTime updatedAt,
                 Value<String?> examPeriod = const Value.absent(),
                 Value<DateTime?> publishedAt = const Value.absent(),
+                Value<bool> isSample = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExamSetsCompanion.insert(
                 id: id,
@@ -5745,6 +5861,7 @@ class $$ExamSetsTableTableManager
                 updatedAt: updatedAt,
                 examPeriod: examPeriod,
                 publishedAt: publishedAt,
+                isSample: isSample,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -10342,12 +10459,14 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<int> id,
       Value<bool> gradingSound,
       Value<bool> gradingVibration,
+      Value<bool> onboardingDone,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
       Value<int> id,
       Value<bool> gradingSound,
       Value<bool> gradingVibration,
+      Value<bool> onboardingDone,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -10371,6 +10490,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get gradingVibration => $composableBuilder(
     column: $table.gradingVibration,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get onboardingDone => $composableBuilder(
+    column: $table.onboardingDone,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -10398,6 +10522,11 @@ class $$AppSettingsTableOrderingComposer
     column: $table.gradingVibration,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get onboardingDone => $composableBuilder(
+    column: $table.onboardingDone,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -10419,6 +10548,11 @@ class $$AppSettingsTableAnnotationComposer
 
   GeneratedColumn<bool> get gradingVibration => $composableBuilder(
     column: $table.gradingVibration,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get onboardingDone => $composableBuilder(
+    column: $table.onboardingDone,
     builder: (column) => column,
   );
 }
@@ -10457,20 +10591,24 @@ class $$AppSettingsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<bool> gradingSound = const Value.absent(),
                 Value<bool> gradingVibration = const Value.absent(),
+                Value<bool> onboardingDone = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 gradingSound: gradingSound,
                 gradingVibration: gradingVibration,
+                onboardingDone: onboardingDone,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 Value<bool> gradingSound = const Value.absent(),
                 Value<bool> gradingVibration = const Value.absent(),
+                Value<bool> onboardingDone = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 gradingSound: gradingSound,
                 gradingVibration: gradingVibration,
+                onboardingDone: onboardingDone,
               ),
           withReferenceMapper: (p0) => p0
               .map(

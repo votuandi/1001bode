@@ -99,6 +99,25 @@ class ExamSetRepository {
     submissionTotal: row.read<int>('submission_total'),
   );
 
+  /// Exam sets the teacher made, without the onboarding sample (US-33-AC2):
+  /// what the free-tier limit of US-43 counts.
+  Future<int> countOwnExamSets() {
+    final count = _db.examSets.id.count();
+    return (_db.selectOnly(_db.examSets)
+          ..addColumns([count])
+          ..where(_db.examSets.isSample.not()))
+        .map((row) => row.read(count)!)
+        .getSingle();
+  }
+
+  /// The onboarding sample set, if one is still there (US-33).
+  Future<ExamSet?> findSampleExamSet() =>
+      (_db.select(_db.examSets)
+            ..where((t) => t.isSample)
+            ..orderBy([(t) => OrderingTerm.asc(t.createdAt)])
+            ..limit(1))
+          .getSingleOrNull();
+
   Future<ExamSet?> getExamSet(String id) => (_db.select(
     _db.examSets,
   )..where((t) => t.id.equals(id))).getSingleOrNull();
@@ -121,6 +140,7 @@ class ExamSetRepository {
     double roundingStep = 0.25,
     int? questionCount,
     String? examPeriod,
+    bool isSample = false,
   }) => _db.transaction(() async {
     final shortId = await _unusedShortId();
     final now = _clock();
@@ -138,6 +158,7 @@ class ExamSetRepository {
       questionCount: questionCount,
       updatedAt: now,
       examPeriod: examPeriod,
+      isSample: isSample,
     );
     await _db.into(_db.examSets).insert(_examSetCompanion(row));
     return row;
@@ -804,6 +825,7 @@ class ExamSetRepository {
         updatedAt: e.updatedAt,
         examPeriod: Value(e.examPeriod),
         publishedAt: Value(e.publishedAt),
+        isSample: Value(e.isSample),
       );
 
   static QuestionsCompanion _questionCompanion(Question q) =>

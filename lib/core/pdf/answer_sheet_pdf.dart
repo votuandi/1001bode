@@ -7,7 +7,7 @@ import '../sheet_layout/sheet_layout.dart';
 import 'answer_sheet_ops.dart';
 import 'sheet_pdf_style.dart';
 
-export 'answer_sheet_ops.dart' show AnswerSheetTexts;
+export 'answer_sheet_ops.dart' show AnswerSheetTexts, SheetFill;
 
 /// Font nhúng vào PDF phiếu. Font mặc định của `pdf` (Helvetica) không có
 /// dấu tiếng Việt nên mọi chữ phải dùng font này.
@@ -45,6 +45,7 @@ Future<Uint8List> buildAnswerSheetPdf({
   required SheetQrPayload payload,
   required AnswerSheetTexts texts,
   required AnswerSheetFonts fonts,
+  SheetFill? fill,
   @visibleForTesting bool compress = true,
 }) {
   final doc = pw.Document(
@@ -58,6 +59,7 @@ Future<Uint8List> buildAnswerSheetPdf({
       payload: payload,
       texts: texts,
       fonts: fonts,
+      fill: fill,
     ),
   );
   return doc.save();
@@ -70,8 +72,14 @@ pw.Page answerSheetPage({
   required SheetQrPayload payload,
   required AnswerSheetTexts texts,
   required AnswerSheetFonts fonts,
+  SheetFill? fill,
 }) {
-  final ops = answerSheetOps(layout: layout, payload: payload, texts: texts);
+  final ops = answerSheetOps(
+    layout: layout,
+    payload: payload,
+    texts: texts,
+    fill: fill,
+  );
   final width = _pt(layout.pageWidth);
   final height = _pt(layout.pageHeight);
   return pw.Page(
@@ -179,6 +187,10 @@ void _paintShapes(PdfGraphics canvas, PdfPoint page, List<SheetOp> ops) {
           ..setLineWidth(_pt(SheetPdfStyle.strokeWidth))
           ..drawEllipse(_pt(center.x), y(center.y), _pt(radius), _pt(radius))
           ..strokePath(close: true);
+      case FillCircleOp(:final center, :final radius):
+        canvas
+          ..drawEllipse(_pt(center.x), y(center.y), _pt(radius), _pt(radius))
+          ..fillPath();
       case UnderlineOp(:final rect):
         canvas
           ..setLineWidth(_pt(SheetPdfStyle.underlineWidth))

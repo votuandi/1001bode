@@ -77,6 +77,14 @@ class ExamSetCard extends StatelessWidget {
             runSpacing: spacing.xxs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
+              if (set.isSample)
+                _StatusBadge(
+                  key: const Key('examSetSampleBadge'),
+                  icon: Icons.star_outline,
+                  label: l10n.examSetSampleLabel,
+                  foreground: tokens.onAccentTint,
+                  background: tokens.accentTint,
+                ),
               _StatusBadge(
                 icon: shuffled ? Icons.lock_outline : Icons.edit_outlined,
                 label: shuffled
@@ -119,6 +127,7 @@ class ExamSetCard extends StatelessWidget {
 /// "Nháp" / "Đã trộn 4 mã" label: icon and text, never colour alone.
 class _StatusBadge extends StatelessWidget {
   const _StatusBadge({
+    super.key,
     required this.icon,
     required this.label,
     required this.foreground,

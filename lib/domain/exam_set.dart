@@ -19,6 +19,7 @@ class ExamSet {
     required this.updatedAt,
     this.examPeriod,
     this.publishedAt,
+    this.isSample = false,
   });
 
   /// UUID.
@@ -50,6 +51,10 @@ class ExamSet {
 
   bool get published => publishedAt != null;
 
+  /// "Bộ đề mẫu" made by onboarding (US-33): labelled "Mẫu", deleted like
+  /// any set, not counted in the free-tier limit (US-43).
+  final bool isSample;
+
   ExamSet copyWith({
     String? title,
     String? subject,
@@ -75,6 +80,7 @@ class ExamSet {
     updatedAt: updatedAt,
     examPeriod: examPeriod ?? this.examPeriod,
     publishedAt: publishedAt,
+    isSample: isSample,
   );
 }
 

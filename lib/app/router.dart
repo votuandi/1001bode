@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart' show XFile;
 
+import '../data/providers.dart';
+
 import '../features/answer_fix/answer_fix_screen.dart';
 import '../features/dev/component_gallery_screen.dart';
 import '../features/exam_set/exam_set_form_screen.dart';
@@ -9,6 +11,8 @@ import '../features/exam_set/exam_sets_home_screen.dart';
 import '../features/grading/gallery_grading_screen.dart';
 import '../features/grading/grading_camera_screen.dart';
 import '../features/grading/grading_home_screen.dart';
+import '../features/onboarding/onboarding_screen.dart';
+import '../features/onboarding/sample_sheet_try_screen.dart';
 import '../features/question_editor/question_editor_screen.dart';
 import '../features/question_list/question_list_screen.dart';
 import '../features/pdf/exam_pdf_screen.dart';
@@ -32,6 +36,12 @@ abstract final class AppRoutes {
   static const examSets = '/exam-sets';
   static const grading = '/grading';
   static const settings = '/settings';
+
+  /// The three intro screens (O01, US-33), above the tabs.
+  static const onboarding = '/onboarding';
+
+  /// Filled sheet of the onboarding sample set (US-33).
+  static String sampleSheet(String id) => '$examSets/$id/sample-sheet';
 
   /// "Thông tin in trên đề" (T02, US-19).
   static const printHeader = '$settings/print-header';
@@ -93,10 +103,15 @@ abstract final class AppRoutes {
   static const devStaticScan = '$examSets/dev/static-scan';
 }
 
-GoRouter createAppRouter() {
+/// [onboarding] opens the intro screens first (fresh install, US-33-AC1).
+GoRouter createAppRouter({bool onboarding = false}) {
   return GoRouter(
-    initialLocation: AppRoutes.examSets,
+    initialLocation: onboarding ? AppRoutes.onboarding : AppRoutes.examSets,
     routes: [
+      GoRoute(
+        path: AppRoutes.onboarding,
+        builder: (context, state) => const OnboardingScreen(),
+      ),
       GoRoute(
         path: '/scan/:examSetId',
         builder: (context, state) =>
@@ -210,6 +225,12 @@ GoRouter createAppRouter() {
                         ),
                       ),
                       GoRoute(
+                        path: 'sample-sheet',
+                        builder: (context, state) => SampleSheetTryScreen(
+                          examSetId: state.pathParameters['examSetId']!,
+                        ),
+                      ),
+                      GoRoute(
                         path: 'answers',
                         builder: (context, state) => AnswerFixScreen(
                           examSetId: state.pathParameters['examSetId']!,
@@ -261,7 +282,9 @@ GoRouter createAppRouter() {
 
 /// One router per [ProviderScope]; created once, never inside `build`.
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final router = createAppRouter();
+  final router = createAppRouter(
+    onboarding: ref.read(showOnboardingAtStartProvider),
+  );
   ref.onDispose(router.dispose);
   return router;
 });

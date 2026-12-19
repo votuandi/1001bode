@@ -27,13 +27,35 @@ class SettingsRepository {
   Stream<GradingFeedbackSettings> watchGradingFeedback() =>
       _appQuery.watchSingleOrNull().map(_toFeedback);
 
-  Future<void> saveGradingFeedback(GradingFeedbackSettings settings) => _db
+  Future<void> saveGradingFeedback(GradingFeedbackSettings settings) {
+    final row = AppSettingsCompanion(
+      gradingSound: Value(settings.sound),
+      gradingVibration: Value(settings.vibration),
+    );
+    // Leaves the other columns (onboarding_done) as they are.
+    return _db
+        .into(_db.appSettings)
+        .insert(
+          row.copyWith(id: const Value(_appSettingId)),
+          onConflict: DoUpdate((_) => row),
+        );
+  }
+
+  /// Whether the intro screens were seen (finished or skipped, US-33-AC1);
+  /// false on a fresh install.
+  Future<bool> isOnboardingDone() async =>
+      (await _appQuery.getSingleOrNull())?.onboardingDone ?? false;
+
+  /// After this the intro screens only open from "Xem hướng dẫn".
+  Future<void> markOnboardingDone() => _db
       .into(_db.appSettings)
-      .insertOnConflictUpdate(
+      .insert(
         AppSettingsCompanion.insert(
           id: const Value(_appSettingId),
-          gradingSound: Value(settings.sound),
-          gradingVibration: Value(settings.vibration),
+          onboardingDone: const Value(true),
+        ),
+        onConflict: DoUpdate(
+          (_) => const AppSettingsCompanion(onboardingDone: Value(true)),
         ),
       );
 

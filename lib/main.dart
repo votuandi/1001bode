@@ -38,6 +38,8 @@ Future<void> main() async {
         .deleteStaleBackups()
         .then((_) {}, onError: (Object _) {}),
   );
+  // The intro screens open by themselves once (US-33-AC1).
+  await container.read(showOnboardingAtStartProvider.notifier).load();
   runApp(
     UncontrolledProviderScope(container: container, child: const BodeApp()),
   );

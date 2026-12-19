@@ -465,20 +465,20 @@ void main() {
         throwsA(
           isA<BackupTooNewException>()
               .having((e) => e.backupVersion, 'backupVersion', 99)
-              .having((e) => e.appVersion, 'appVersion', 9),
+              .having((e) => e.appVersion, 'appVersion', 10),
         ),
       );
       expect(await target.dump(), before);
     });
 
     test('a newer database behind an older manifest is refused', () async {
-      final newer = File('${root.path}/v10.sqlite');
+      final newer = File('${root.path}/v11.sqlite');
       sql.sqlite3.open(newer.path)
         ..execute('CREATE TABLE exam_set (id TEXT PRIMARY KEY)')
-        ..userVersion = 10
+        ..userVersion = 11
         ..close();
       await expectLater(
-        target.backups.prepareRestore(zipOf(newer, 9).path),
+        target.backups.prepareRestore(zipOf(newer, 10).path),
         throwsA(isA<BackupTooNewException>()),
       );
     });
