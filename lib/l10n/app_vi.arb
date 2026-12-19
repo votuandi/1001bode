@@ -4542,5 +4542,362 @@
   "devCrashUnavailable": "Bản build chưa có SENTRY_DSN nên không gây crash native được.",
   "@devCrashUnavailable": {
     "description": "Snackbar menu dev khi chưa bật báo crash"
+  },
+  "settingsTagGroups": "Nhóm tag và tag",
+  "@settingsTagGroups": {
+    "description": "Mục trong Cài đặt (T01, US-46)"
+  },
+  "settingsTagGroupCount": "{count} nhóm",
+  "@settingsTagGroupCount": {
+    "description": "Số nhóm tag bên phải mục Cài đặt (T01)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagGroupsTitle": "Nhóm tag và tag",
+  "@tagGroupsTitle": {
+    "description": "Tiêu đề màn K07"
+  },
+  "tagGroupsIntro": "Gắn tag cho câu hỏi và bộ đề để lọc, sắp xếp và nhóm. Kéo thẻ để đổi thứ tự nhóm.",
+  "@tagGroupsIntro": {
+    "description": "Đoạn giới thiệu đầu màn K07"
+  },
+  "tagGroupAdd": "Thêm nhóm tag",
+  "@tagGroupAdd": {
+    "description": "Nút + trên thanh tiêu đề K07"
+  },
+  "tagGroupNew": "Nhóm tag mới",
+  "@tagGroupNew": {
+    "description": "Nút dưới màn K07 và tiêu đề K08 khi tạo nhóm"
+  },
+  "tagGroupSummarySingle": "Chọn 1 tag · {count} tag",
+  "@tagGroupSummarySingle": {
+    "description": "Dòng phụ thẻ nhóm (K07)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagGroupSummaryMultiple": "Chọn nhiều · {count} tag",
+  "@tagGroupSummaryMultiple": {
+    "description": "Dòng phụ thẻ nhóm (K07)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagGroupEditTooltip": "Sửa nhóm {name}",
+  "@tagGroupEditTooltip": {
+    "description": "Nút bút trên thẻ nhóm (K07)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagGroupsEmptyTitle": "Chưa có nhóm tag",
+  "@tagGroupsEmptyTitle": {
+    "description": "Trạng thái rỗng K07"
+  },
+  "tagGroupsEmptyMessage": "Tạo nhóm như Khối lớp, Môn học, Chương để phân loại câu hỏi và bộ đề.",
+  "@tagGroupsEmptyMessage": {
+    "description": "Trạng thái rỗng K07"
+  },
+  "tagGroupsLoadFailed": "Không tải được nhóm tag.",
+  "@tagGroupsLoadFailed": {
+    "description": "Lỗi tải K07"
+  },
+  "tagNewChip": "Tag mới",
+  "@tagNewChip": {
+    "description": "Chip thêm tag trên thẻ nhóm (K07)"
+  },
+  "tagNewDialogTitle": "Tag mới trong {group}",
+  "@tagNewDialogTitle": {
+    "description": "Dialog thêm tag từ K07",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "tagNameLabel": "Tên tag",
+  "@tagNameLabel": {
+    "description": "Nhãn ô tên tag"
+  },
+  "tagAdded": "Đã thêm tag {name}",
+  "@tagAdded": {
+    "description": "Snackbar sau khi thêm tag từ K07",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagGroupEditTitle": "Sửa nhóm tag",
+  "@tagGroupEditTitle": {
+    "description": "Tiêu đề K08"
+  },
+  "tagGroupDelete": "Xoá nhóm tag",
+  "@tagGroupDelete": {
+    "description": "Nút thùng rác trên thanh tiêu đề K08"
+  },
+  "tagGroupNameLabel": "Tên nhóm",
+  "@tagGroupNameLabel": {
+    "description": "Nhãn ô tên nhóm (K08)"
+  },
+  "tagGroupColorLabel": "Màu",
+  "@tagGroupColorLabel": {
+    "description": "Nhãn chọn màu (K08)"
+  },
+  "tagColorBlue": "Xanh dương",
+  "@tagColorBlue": {
+    "description": "Tên màu nhóm tag"
+  },
+  "tagColorTeal": "Xanh ngọc",
+  "@tagColorTeal": {
+    "description": "Tên màu nhóm tag"
+  },
+  "tagColorPurple": "Tím",
+  "@tagColorPurple": {
+    "description": "Tên màu nhóm tag"
+  },
+  "tagColorAmber": "Vàng đất",
+  "@tagColorAmber": {
+    "description": "Tên màu nhóm tag"
+  },
+  "tagColorRose": "Hồng",
+  "@tagColorRose": {
+    "description": "Tên màu nhóm tag"
+  },
+  "tagColorSlate": "Xám",
+  "@tagColorSlate": {
+    "description": "Tên màu nhóm tag"
+  },
+  "tagGroupSelectLabel": "Mỗi câu hỏi / bộ đề được gắn",
+  "@tagGroupSelectLabel": {
+    "description": "Nhãn kiểu gắn (K08)"
+  },
+  "tagGroupSingle": "Chỉ 1 tag",
+  "@tagGroupSingle": {
+    "description": "Kiểu gắn (K08)"
+  },
+  "tagGroupMultiple": "Nhiều tag",
+  "@tagGroupMultiple": {
+    "description": "Kiểu gắn (K08)"
+  },
+  "tagGroupUsedForLabel": "Dùng cho",
+  "@tagGroupUsedForLabel": {
+    "description": "Nhãn phạm vi dùng (K08)"
+  },
+  "tagGroupForQuestions": "Câu hỏi",
+  "@tagGroupForQuestions": {
+    "description": "Phạm vi dùng (K08)"
+  },
+  "tagGroupForExamSets": "Bộ đề",
+  "@tagGroupForExamSets": {
+    "description": "Phạm vi dùng (K08)"
+  },
+  "tagGroupTagsLabel": "Tag trong nhóm · {count}",
+  "@tagGroupTagsLabel": {
+    "description": "Nhãn danh sách tag (K08)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagQuestionCount": "{count} câu",
+  "@tagQuestionCount": {
+    "description": "Số câu hỏi đang dùng tag (K08)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagDragHandle": "Kéo {name}",
+  "@tagDragHandle": {
+    "description": "Tay kéo đổi thứ tự tag (K08)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagDelete": "Xoá tag {name}",
+  "@tagDelete": {
+    "description": "Nút thùng rác của tag (K08)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagAdd": "Thêm tag",
+  "@tagAdd": {
+    "description": "Nút thêm dòng tag (K08)"
+  },
+  "tagGroupNameRequired": "Nhập tên nhóm",
+  "@tagGroupNameRequired": {
+    "description": "Lỗi ô tên nhóm"
+  },
+  "tagGroupNameTaken": "Đã có nhóm tên này",
+  "@tagGroupNameTaken": {
+    "description": "Lỗi tên nhóm trùng (US-46-AC1)"
+  },
+  "tagNameRequired": "Nhập tên tag",
+  "@tagNameRequired": {
+    "description": "Lỗi ô tên tag"
+  },
+  "tagNameTaken": "Nhóm đã có tag tên này",
+  "@tagNameTaken": {
+    "description": "Lỗi tên tag trùng trong nhóm (US-46-AC1)"
+  },
+  "tagGroupLimitReached": "Đã đủ {max} nhóm tag. Xoá bớt nhóm không dùng để thêm nhóm mới.",
+  "@tagGroupLimitReached": {
+    "description": "Giới hạn số nhóm (US-46-AC2)",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "tagLimitReached": "Mỗi nhóm có tối đa {max} tag.",
+  "@tagLimitReached": {
+    "description": "Giới hạn số tag (US-46-AC2)",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "tagDeleteTitle": "Xoá tag {name}?",
+  "@tagDeleteTitle": {
+    "description": "Dialog xoá tag (US-46-AC4)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagDeleteMessageUsed": "{questions} câu hỏi và {examSets} bộ đề đang dùng tag này sẽ mất tag. Câu hỏi và bộ đề vẫn được giữ nguyên.",
+  "@tagDeleteMessageUsed": {
+    "description": "Dialog xoá tag (US-46-AC4)",
+    "placeholders": {
+      "questions": {
+        "type": "int"
+      },
+      "examSets": {
+        "type": "int"
+      }
+    }
+  },
+  "tagDeleteMessageUnused": "Chưa có câu hỏi hay bộ đề nào dùng tag này (0 câu hỏi, 0 bộ đề).",
+  "@tagDeleteMessageUnused": {
+    "description": "Dialog xoá tag chưa dùng (US-46-AC4)"
+  },
+  "tagGroupDeleteTitle": "Xoá nhóm {name}?",
+  "@tagGroupDeleteTitle": {
+    "description": "Dialog xoá nhóm (US-46-AC4)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagGroupDeleteMessageUsed": "{tags} tag của nhóm sẽ bị xoá và bỏ khỏi {questions} câu hỏi và {examSets} bộ đề. Câu hỏi và bộ đề vẫn được giữ nguyên.",
+  "@tagGroupDeleteMessageUsed": {
+    "description": "Dialog xoá nhóm (US-46-AC4)",
+    "placeholders": {
+      "tags": {
+        "type": "int"
+      },
+      "questions": {
+        "type": "int"
+      },
+      "examSets": {
+        "type": "int"
+      }
+    }
+  },
+  "tagGroupDeleteMessageUnused": "{tags} tag của nhóm sẽ bị xoá. Chưa có câu hỏi hay bộ đề nào dùng các tag này (0 câu hỏi, 0 bộ đề).",
+  "@tagGroupDeleteMessageUnused": {
+    "description": "Dialog xoá nhóm chưa dùng (US-46-AC4)",
+    "placeholders": {
+      "tags": {
+        "type": "int"
+      }
+    }
+  },
+  "actionDelete": "Xoá",
+  "@actionDelete": {
+    "description": "Nút xác nhận xoá"
+  },
+  "tagGroupSingleWarningTitle": "Đổi sang Chỉ 1 tag?",
+  "@tagGroupSingleWarningTitle": {
+    "description": "Cảnh báo đổi kiểu gắn (US-46)"
+  },
+  "tagGroupSingleWarningMessage": "{questions} câu hỏi và {examSets} bộ đề đang có hơn 1 tag trong nhóm này. Giữ nguyên các mục đó, chỉ áp dụng cho lần gắn sau?",
+  "@tagGroupSingleWarningMessage": {
+    "description": "Cảnh báo đổi kiểu gắn (US-46)",
+    "placeholders": {
+      "questions": {
+        "type": "int"
+      },
+      "examSets": {
+        "type": "int"
+      }
+    }
+  },
+  "tagGroupSingleWarningConfirm": "Giữ nguyên, áp dụng sau",
+  "@tagGroupSingleWarningConfirm": {
+    "description": "Nút đồng ý cảnh báo đổi kiểu gắn"
+  },
+  "tagGroupScopeInUseQuestions": "Tag của nhóm đang gắn trên {count} câu hỏi. Bỏ tag khỏi các câu đó trước khi tắt.",
+  "@tagGroupScopeInUseQuestions": {
+    "description": "Không tắt được phạm vi Câu hỏi",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagGroupScopeInUseExamSets": "Tag của nhóm đang gắn trên {count} bộ đề. Bỏ tag khỏi các bộ đề đó trước khi tắt.",
+  "@tagGroupScopeInUseExamSets": {
+    "description": "Không tắt được phạm vi Bộ đề",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagGroupDiscardMessage": "Bạn chưa lưu nhóm tag. Nếu thoát bây giờ, các thay đổi sẽ mất.",
+  "@tagGroupDiscardMessage": {
+    "description": "Dialog bỏ thay đổi K08"
+  },
+  "tagGroupSaveFailed": "Không lưu được nhóm tag. Hãy thử lại.",
+  "@tagGroupSaveFailed": {
+    "description": "Lỗi lưu K08"
+  },
+  "tagGroupDeleted": "Đã xoá nhóm {name}",
+  "@tagGroupDeleted": {
+    "description": "Snackbar sau khi xoá nhóm",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagGroupsLoadFailedMessage": "Hãy quay lại và mở lại màn hình.",
+  "@tagGroupsLoadFailedMessage": {
+    "description": "Lỗi tải nhóm tag (K07, K08)"
+  },
+  "tagGroupsRetry": "Thử lại",
+  "@tagGroupsRetry": {
+    "description": "Nút thử lại khi tải nhóm tag lỗi (K07)"
   }
 }

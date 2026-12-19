@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:bode1001/app/theme.dart';
+import 'package:bode1001/domain/tag.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,6 +41,17 @@ void main() {
     expect(actual.keys.toSet(), colors.keys.toSet());
     for (final entry in actual.entries) {
       expect(_hex(entry.value), colors[entry.key], reason: entry.key);
+    }
+  });
+
+  test('tag colours match tagColor in design/tokens.json', () {
+    final tagColors = tokens['tagColor'] as Map<String, dynamic>;
+    expect(TagColor.values.map((c) => c.name).toSet(), tagColors.keys.toSet());
+    for (final color in TagColor.values) {
+      final pair = BodeTagColors.light[color];
+      final expected = tagColors[color.name] as Map<String, dynamic>;
+      expect(_hex(pair.fg), expected['fg'], reason: '${color.name}.fg');
+      expect(_hex(pair.bg), expected['bg'], reason: '${color.name}.bg');
     }
   });
 

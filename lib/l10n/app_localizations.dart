@@ -4773,6 +4773,366 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bản build chưa có SENTRY_DSN nên không gây crash native được.'**
   String get devCrashUnavailable;
+
+  /// Mục trong Cài đặt (T01, US-46)
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhóm tag và tag'**
+  String get settingsTagGroups;
+
+  /// Số nhóm tag bên phải mục Cài đặt (T01)
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} nhóm'**
+  String settingsTagGroupCount(int count);
+
+  /// Tiêu đề màn K07
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhóm tag và tag'**
+  String get tagGroupsTitle;
+
+  /// Đoạn giới thiệu đầu màn K07
+  ///
+  /// In vi, this message translates to:
+  /// **'Gắn tag cho câu hỏi và bộ đề để lọc, sắp xếp và nhóm. Kéo thẻ để đổi thứ tự nhóm.'**
+  String get tagGroupsIntro;
+
+  /// Nút + trên thanh tiêu đề K07
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm nhóm tag'**
+  String get tagGroupAdd;
+
+  /// Nút dưới màn K07 và tiêu đề K08 khi tạo nhóm
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhóm tag mới'**
+  String get tagGroupNew;
+
+  /// Dòng phụ thẻ nhóm (K07)
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn 1 tag · {count} tag'**
+  String tagGroupSummarySingle(int count);
+
+  /// Dòng phụ thẻ nhóm (K07)
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn nhiều · {count} tag'**
+  String tagGroupSummaryMultiple(int count);
+
+  /// Nút bút trên thẻ nhóm (K07)
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa nhóm {name}'**
+  String tagGroupEditTooltip(String name);
+
+  /// Trạng thái rỗng K07
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có nhóm tag'**
+  String get tagGroupsEmptyTitle;
+
+  /// Trạng thái rỗng K07
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo nhóm như Khối lớp, Môn học, Chương để phân loại câu hỏi và bộ đề.'**
+  String get tagGroupsEmptyMessage;
+
+  /// Lỗi tải K07
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được nhóm tag.'**
+  String get tagGroupsLoadFailed;
+
+  /// Chip thêm tag trên thẻ nhóm (K07)
+  ///
+  /// In vi, this message translates to:
+  /// **'Tag mới'**
+  String get tagNewChip;
+
+  /// Dialog thêm tag từ K07
+  ///
+  /// In vi, this message translates to:
+  /// **'Tag mới trong {group}'**
+  String tagNewDialogTitle(String group);
+
+  /// Nhãn ô tên tag
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên tag'**
+  String get tagNameLabel;
+
+  /// Snackbar sau khi thêm tag từ K07
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thêm tag {name}'**
+  String tagAdded(String name);
+
+  /// Tiêu đề K08
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa nhóm tag'**
+  String get tagGroupEditTitle;
+
+  /// Nút thùng rác trên thanh tiêu đề K08
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá nhóm tag'**
+  String get tagGroupDelete;
+
+  /// Nhãn ô tên nhóm (K08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên nhóm'**
+  String get tagGroupNameLabel;
+
+  /// Nhãn chọn màu (K08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Màu'**
+  String get tagGroupColorLabel;
+
+  /// Tên màu nhóm tag
+  ///
+  /// In vi, this message translates to:
+  /// **'Xanh dương'**
+  String get tagColorBlue;
+
+  /// Tên màu nhóm tag
+  ///
+  /// In vi, this message translates to:
+  /// **'Xanh ngọc'**
+  String get tagColorTeal;
+
+  /// Tên màu nhóm tag
+  ///
+  /// In vi, this message translates to:
+  /// **'Tím'**
+  String get tagColorPurple;
+
+  /// Tên màu nhóm tag
+  ///
+  /// In vi, this message translates to:
+  /// **'Vàng đất'**
+  String get tagColorAmber;
+
+  /// Tên màu nhóm tag
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồng'**
+  String get tagColorRose;
+
+  /// Tên màu nhóm tag
+  ///
+  /// In vi, this message translates to:
+  /// **'Xám'**
+  String get tagColorSlate;
+
+  /// Nhãn kiểu gắn (K08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi câu hỏi / bộ đề được gắn'**
+  String get tagGroupSelectLabel;
+
+  /// Kiểu gắn (K08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ 1 tag'**
+  String get tagGroupSingle;
+
+  /// Kiểu gắn (K08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhiều tag'**
+  String get tagGroupMultiple;
+
+  /// Nhãn phạm vi dùng (K08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng cho'**
+  String get tagGroupUsedForLabel;
+
+  /// Phạm vi dùng (K08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi'**
+  String get tagGroupForQuestions;
+
+  /// Phạm vi dùng (K08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề'**
+  String get tagGroupForExamSets;
+
+  /// Nhãn danh sách tag (K08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Tag trong nhóm · {count}'**
+  String tagGroupTagsLabel(int count);
+
+  /// Số câu hỏi đang dùng tag (K08)
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} câu'**
+  String tagQuestionCount(int count);
+
+  /// Tay kéo đổi thứ tự tag (K08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Kéo {name}'**
+  String tagDragHandle(String name);
+
+  /// Nút thùng rác của tag (K08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá tag {name}'**
+  String tagDelete(String name);
+
+  /// Nút thêm dòng tag (K08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm tag'**
+  String get tagAdd;
+
+  /// Lỗi ô tên nhóm
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên nhóm'**
+  String get tagGroupNameRequired;
+
+  /// Lỗi tên nhóm trùng (US-46-AC1)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có nhóm tên này'**
+  String get tagGroupNameTaken;
+
+  /// Lỗi ô tên tag
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên tag'**
+  String get tagNameRequired;
+
+  /// Lỗi tên tag trùng trong nhóm (US-46-AC1)
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhóm đã có tag tên này'**
+  String get tagNameTaken;
+
+  /// Giới hạn số nhóm (US-46-AC2)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đủ {max} nhóm tag. Xoá bớt nhóm không dùng để thêm nhóm mới.'**
+  String tagGroupLimitReached(int max);
+
+  /// Giới hạn số tag (US-46-AC2)
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi nhóm có tối đa {max} tag.'**
+  String tagLimitReached(int max);
+
+  /// Dialog xoá tag (US-46-AC4)
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá tag {name}?'**
+  String tagDeleteTitle(String name);
+
+  /// Dialog xoá tag (US-46-AC4)
+  ///
+  /// In vi, this message translates to:
+  /// **'{questions} câu hỏi và {examSets} bộ đề đang dùng tag này sẽ mất tag. Câu hỏi và bộ đề vẫn được giữ nguyên.'**
+  String tagDeleteMessageUsed(int questions, int examSets);
+
+  /// Dialog xoá tag chưa dùng (US-46-AC4)
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có câu hỏi hay bộ đề nào dùng tag này (0 câu hỏi, 0 bộ đề).'**
+  String get tagDeleteMessageUnused;
+
+  /// Dialog xoá nhóm (US-46-AC4)
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá nhóm {name}?'**
+  String tagGroupDeleteTitle(String name);
+
+  /// Dialog xoá nhóm (US-46-AC4)
+  ///
+  /// In vi, this message translates to:
+  /// **'{tags} tag của nhóm sẽ bị xoá và bỏ khỏi {questions} câu hỏi và {examSets} bộ đề. Câu hỏi và bộ đề vẫn được giữ nguyên.'**
+  String tagGroupDeleteMessageUsed(int tags, int questions, int examSets);
+
+  /// Dialog xoá nhóm chưa dùng (US-46-AC4)
+  ///
+  /// In vi, this message translates to:
+  /// **'{tags} tag của nhóm sẽ bị xoá. Chưa có câu hỏi hay bộ đề nào dùng các tag này (0 câu hỏi, 0 bộ đề).'**
+  String tagGroupDeleteMessageUnused(int tags);
+
+  /// Nút xác nhận xoá
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá'**
+  String get actionDelete;
+
+  /// Cảnh báo đổi kiểu gắn (US-46)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi sang Chỉ 1 tag?'**
+  String get tagGroupSingleWarningTitle;
+
+  /// Cảnh báo đổi kiểu gắn (US-46)
+  ///
+  /// In vi, this message translates to:
+  /// **'{questions} câu hỏi và {examSets} bộ đề đang có hơn 1 tag trong nhóm này. Giữ nguyên các mục đó, chỉ áp dụng cho lần gắn sau?'**
+  String tagGroupSingleWarningMessage(int questions, int examSets);
+
+  /// Nút đồng ý cảnh báo đổi kiểu gắn
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nguyên, áp dụng sau'**
+  String get tagGroupSingleWarningConfirm;
+
+  /// Không tắt được phạm vi Câu hỏi
+  ///
+  /// In vi, this message translates to:
+  /// **'Tag của nhóm đang gắn trên {count} câu hỏi. Bỏ tag khỏi các câu đó trước khi tắt.'**
+  String tagGroupScopeInUseQuestions(int count);
+
+  /// Không tắt được phạm vi Bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Tag của nhóm đang gắn trên {count} bộ đề. Bỏ tag khỏi các bộ đề đó trước khi tắt.'**
+  String tagGroupScopeInUseExamSets(int count);
+
+  /// Dialog bỏ thay đổi K08
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa lưu nhóm tag. Nếu thoát bây giờ, các thay đổi sẽ mất.'**
+  String get tagGroupDiscardMessage;
+
+  /// Lỗi lưu K08
+  ///
+  /// In vi, this message translates to:
+  /// **'Không lưu được nhóm tag. Hãy thử lại.'**
+  String get tagGroupSaveFailed;
+
+  /// Snackbar sau khi xoá nhóm
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá nhóm {name}'**
+  String tagGroupDeleted(String name);
+
+  /// Lỗi tải nhóm tag (K07, K08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy quay lại và mở lại màn hình.'**
+  String get tagGroupsLoadFailedMessage;
+
+  /// Nút thử lại khi tải nhóm tag lỗi (K07)
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get tagGroupsRetry;
 }
 
 class _AppLocalizationsDelegate

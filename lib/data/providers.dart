@@ -10,6 +10,7 @@ import '../domain/grading_feedback_settings.dart';
 import '../domain/new_exam_set_defaults.dart';
 import '../domain/question.dart';
 import '../domain/results.dart';
+import '../domain/tag.dart';
 import '../domain/variant.dart';
 import 'backup.dart';
 import 'database.dart';
@@ -77,6 +78,19 @@ final questionBankRepositoryProvider = Provider<QuestionBankRepository>(
 final tagRepositoryProvider = Provider<TagRepository>(
   (ref) => TagRepository(ref.watch(appDatabaseProvider)),
 );
+
+/// Every tag group with its tags, in the order set by dragging (US-46-AC3).
+/// Pickers and filters read this so they share that order.
+final tagGroupsProvider = StreamProvider<List<TagGroupWithTags>>(
+  (ref) => ref.watch(tagRepositoryProvider).watchTagGroups(),
+);
+
+/// Bank questions per tag of one group, for the edit screen (K08).
+final tagQuestionCountsProvider = StreamProvider.autoDispose
+    .family<Map<String, int>, String>(
+      (ref, groupId) =>
+          ref.watch(tagRepositoryProvider).watchTagQuestionCounts(groupId),
+    );
 
 /// Creates the onboarding sample set (US-33).
 final sampleExamSetRepositoryProvider = Provider<SampleExamSetRepository>(

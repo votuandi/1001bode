@@ -124,5 +124,12 @@
     "lib/features/onboarding/",
     "lib/features/grading/",
     "packages/omr/"
+  ],
+  "tag_groups_test.dart": [
+    "lib/data/",
+    "lib/domain/tag.dart",
+    "lib/features/settings/",
+    "lib/features/tags/",
+    "lib/ui/"
   ]
 }
