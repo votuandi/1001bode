@@ -2,9 +2,12 @@ import 'package:bode1001/app/app.dart';
 import 'package:bode1001/core/camera/scan_camera.dart';
 import 'package:bode1001/core/vision/live_frame_analyzer.dart';
 import 'package:bode1001/core/vision/sheet_scan_service.dart';
+import 'package:bode1001/app/theme.dart';
 import 'package:bode1001/data/database.dart';
+import 'package:bode1001/l10n/app_localizations.dart';
 import 'package:bode1001/data/providers.dart';
 import 'package:bode1001/data/repositories/exam_set_repository.dart';
+import 'package:bode1001/data/repositories/settings_repository.dart';
 import 'package:bode1001/data/repositories/submission_repository.dart';
 import 'package:bode1001/data/repositories/variant_repository.dart';
 import 'package:bode1001/domain/exam_set.dart';
@@ -15,12 +18,17 @@ import 'package:bode1001/features/grading/grading_camera_screen.dart';
 import 'package:bode1001/features/grading/live_scan_session.dart';
 import 'package:bode1001/features/grading/scan_guide_overlay.dart';
 import 'package:bode1001/features/grading/scan_target.dart';
+import 'package:bode1001/features/grading/submission_recorder.dart';
+import 'package:bode1001/core/feedback/grading_feedback.dart';
+import 'package:bode1001/domain/grading.dart';
+import 'package:bode1001/domain/grading_feedback_settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omr/omr.dart';
 
 import '../../support/fake_scan_camera.dart';
+import '../../support/scan_results.dart';
 import '../../support/layout_checks.dart';
 import '../../support/test_database.dart';
 
@@ -66,9 +74,20 @@ class _Harness {
         elapsedMs: 1,
       );
 
-  Future<void> pump(WidgetTester tester) async {
+  /// What saving a read sheet gives (the real recorder is tested in
+  /// submission_recorder_test.dart; Drift I/O hangs on the fake clock).
+  CaptureOutcome Function(ScanSuccess read) record = (read) =>
+      fakeGraded(read: read);
+  int records = 0;
+  final feedback = _FakeFeedback();
+
+  Future<void> pump(
+    WidgetTester tester, {
+    Size size = const Size(390, 844),
+    double textScale = 1,
+  }) async {
     addTearDown(db.close);
-    setPhone(tester);
+    setPhone(tester, logicalSize: size, textScale: textScale);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -92,6 +111,11 @@ class _Harness {
             lastTarget = target;
             return scanResult(target);
           }),
+          recordSheetProvider.overrideWithValue((examSetId, read) async {
+            records++;
+            return record(read);
+          }),
+          gradingFeedbackProvider.overrideWithValue(feedback),
         ],
         child: const BodeApp(),
       ),
@@ -182,6 +206,18 @@ Future<void> _openCamera(WidgetTester tester, _Harness h, String title) async {
   await tester.tap(find.byKey(const Key('gradingOpenCamera')));
   await settle(tester);
   expect(find.byType(GradingCameraScreen), findsOneWidget);
+}
+
+class _FakeFeedback implements GradingFeedback {
+  final calls = <({bool sound, bool vibration, bool needsReview})>[];
+
+  @override
+  Future<void> play({
+    required bool sound,
+    required bool vibration,
+    required bool needsReview,
+  }) async =>
+      calls.add((sound: sound, vibration: vibration, needsReview: needsReview));
 }
 
 Set<MarkerCorner> _lit(WidgetTester tester) =>
@@ -474,7 +510,7 @@ void main() {
     ) async {
       final h = _Harness();
       await runDb(tester, () => h.shuffled('Bộ A'));
-      h.scanResult = (_) => _gridRead('102');
+      h.scanResult = (_) => fakeScanSuccess(source: VariantCodeSource.grid);
       await _openCamera(tester, h, 'Bộ A');
       await captureOnce(tester, h);
       expect(
@@ -482,6 +518,148 @@ void main() {
         findsOneWidget,
       );
       expectNoClippedText(tester);
+    });
+
+    testWidgets('US-25 journey 1–2: score card after saving, sound and '
+        'vibration, folds away after 2 seconds', (tester) async {
+      final h = _Harness();
+      await runDb(tester, () => h.shuffled('Bộ A'));
+      h.scanResult = (_) => fakeScanSuccess();
+      h.record = (read) => fakeGraded(
+        read: read,
+        outcomes: [
+          for (var i = 0; i < 20; i++)
+            i < 17 ? AnswerOutcome.correct : AnswerOutcome.wrong,
+        ],
+        score: 8.5,
+      );
+      await _openCamera(tester, h, 'Bộ A');
+      await captureOnce(tester, h);
+      expect(h.records, 1);
+      expect(find.byKey(const Key('scanResultCard')), findsOneWidget);
+      expect(find.text('8,5'), findsOneWidget);
+      expect(find.text('/10'), findsOneWidget);
+      expect(find.text('17/20 câu đúng'), findsOneWidget);
+      expect(find.text('Mã 102'), findsOneWidget);
+      expect(find.text('SBD 012345'), findsOneWidget);
+      expect(
+        find.text('Đã lưu · tự chuyển phiếu tiếp sau 2 giây'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('scanResultReview')), findsNothing);
+      expect(find.bySemanticsLabel('Câu 18: sai'), findsOneWidget);
+      expect(h.feedback.calls, [
+        (sound: true, vibration: true, needsReview: false),
+      ]);
+      expectNoClippedText(tester);
+
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(find.byKey(const Key('scanResultCard')), findsNothing);
+      expect(find.byKey(const Key('scanShutter')), findsOneWidget);
+    });
+
+    testWidgets('US-25 journey 6: a sheet to review has an orange card and '
+        'another sound; "Tiếp tục" folds it', (tester) async {
+      final h = _Harness();
+      await runDb(tester, () => h.shuffled('Bộ A'));
+      h.scanResult = (_) => fakeScanSuccess(student: null);
+      h.record = (read) => fakeGraded(
+        read: read,
+        outcomes: const [
+          AnswerOutcome.correct,
+          AnswerOutcome.needsReview,
+          AnswerOutcome.needsReview,
+          AnswerOutcome.blank,
+        ],
+        score: 2.5,
+        status: SubmissionStatus.needsReview,
+      );
+      await _openCamera(tester, h, 'Bộ A');
+      await captureOnce(tester, h);
+      expect(find.text('2 câu cần xem lại'), findsOneWidget);
+      expect(find.text('SBD chưa đọc được'), findsOneWidget);
+      expect(h.feedback.calls.single.needsReview, isTrue);
+
+      await tester.tap(find.byKey(const Key('scanResultContinue')));
+      await tester.pump();
+      expect(find.byKey(const Key('scanResultCard')), findsNothing);
+    });
+
+    testWidgets('US-25-AC3 a repeated sheet is not saved again and makes no '
+        'sound', (tester) async {
+      final h = _Harness();
+      await runDb(tester, () => h.shuffled('Bộ A'));
+      h.scanResult = (_) => fakeScanSuccess();
+      h.record = (read) => CaptureRepeated(read);
+      await _openCamera(tester, h, 'Bộ A');
+      await captureOnce(tester, h);
+      expect(find.byKey(const Key('scanResultCard')), findsNothing);
+      expect(
+        find.text('Phiếu này vừa chấm xong, không lưu lại'),
+        findsOneWidget,
+      );
+      expect(h.feedback.calls, isEmpty);
+    });
+
+    testWidgets('US-25-AC4 sound and vibration turned off in Settings stay '
+        'off', (tester) async {
+      final h = _Harness();
+      await runDb(tester, () => h.shuffled('Bộ A'));
+      await runDb(
+        tester,
+        () => SettingsRepository(h.db).saveGradingFeedback(
+          const GradingFeedbackSettings(sound: false, vibration: false),
+        ),
+      );
+      h.scanResult = (_) => fakeScanSuccess();
+      await _openCamera(tester, h, 'Bộ A');
+      await captureOnce(tester, h);
+      expect(find.byKey(const Key('scanResultCard')), findsOneWidget);
+      expect(h.feedback.calls, [
+        (sound: false, vibration: false, needsReview: false),
+      ]);
+    });
+
+    testWidgets('US-25 the card fits a 320 dp phone at text scale 2 with 60 '
+        'questions', (tester) async {
+      setPhone(tester, logicalSize: const Size(320, 640), textScale: 2);
+      var continued = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildBodeTheme(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: ResultCard(
+                result: fakeGraded(
+                  read: fakeScanSuccess(student: null),
+                  outcomes: List.filled(60, AnswerOutcome.needsReview),
+                  score: 10,
+                  status: SubmissionStatus.needsReview,
+                ),
+                onContinue: () => continued++,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expectNoClippedText(tester);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('scanResultContinue')),
+        100,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('scanResultCard')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('scanResultContinue')));
+      expect(continued, 1);
     });
 
     testWidgets('journey 8: back asks before stopping, then frees the camera', (
@@ -549,34 +727,3 @@ void main() {
 }
 
 /// Phiếu đọc được, mã đề lấy từ lưới tô (QR không đọc được).
-ScanSuccess _gridRead(String code) {
-  final layout = layoutFor(questionCount: 2);
-  const blank = DigitFieldReading(
-    status: DigitFieldStatus.complete,
-    value: '012345',
-    columns: [],
-  );
-  return ScanSuccess(
-    payload: null,
-    variantCode: code,
-    variantCodeSource: VariantCodeSource.grid,
-    layout: layout,
-    questions: const [],
-    studentId: blank,
-    variantCodeGrid: blank,
-    bubbles: const [],
-    threshold: const FillThreshold(
-      threshold: 0.5,
-      lowMean: 0.1,
-      highMean: 0.9,
-      hasMarks: true,
-      blankLevel: 0.1,
-      blankSpread: 0.01,
-    ),
-    pxPerMm: 8,
-    warpedWidth: 1,
-    warpedHeight: 1,
-    warpedImage: null,
-    elapsedMs: 1,
-  );
-}

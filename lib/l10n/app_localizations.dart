@@ -3269,6 +3269,114 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không đọc được danh sách bộ đề'**
   String get gradingLoadError;
+
+  /// Điểm tối đa cạnh điểm lớn trên thẻ kết quả (C03)
+  ///
+  /// In vi, this message translates to:
+  /// **'/{max}'**
+  String scanResultMaxScore(String max);
+
+  /// Đọc màn hình cho điểm trên thẻ kết quả
+  ///
+  /// In vi, this message translates to:
+  /// **'{score} trên {max} điểm'**
+  String scanResultScoreLabel(String score, String max);
+
+  /// Số câu đúng trên thẻ kết quả
+  ///
+  /// In vi, this message translates to:
+  /// **'{correct}/{total} câu đúng'**
+  String scanResultCorrect(int correct, int total);
+
+  /// Chip mã đề trên thẻ kết quả
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã {code}'**
+  String scanResultVariant(String code);
+
+  /// Chip SBD trên thẻ kết quả
+  ///
+  /// In vi, this message translates to:
+  /// **'SBD {code}'**
+  String scanResultStudent(String code);
+
+  /// Chip khi SBD thiếu hoặc mơ hồ
+  ///
+  /// In vi, this message translates to:
+  /// **'SBD chưa đọc được'**
+  String get scanResultStudentUnread;
+
+  /// Dòng cảnh báo khi có câu cần xem lại
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} câu cần xem lại'**
+  String scanResultReviewCount(int count);
+
+  /// Dòng cảnh báo khi mã đề hoặc SBD cần xem lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài cần xem lại'**
+  String get scanResultReviewSheet;
+
+  /// Dòng xác nhận đã lưu trên thẻ kết quả
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu · tự chuyển phiếu tiếp sau 2 giây'**
+  String get scanResultSaved;
+
+  /// Nút thu thẻ kết quả để chấm phiếu tiếp
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục'**
+  String get scanResultContinue;
+
+  /// Khi đọc lại đúng phiếu vừa lưu trong 3 giây
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu này vừa chấm xong, không lưu lại'**
+  String get scanResultRepeated;
+
+  /// Đọc màn hình cho ô câu đúng
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}: đúng'**
+  String scanResultQuestionCorrect(int number);
+
+  /// Đọc màn hình cho ô câu sai
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}: sai'**
+  String scanResultQuestionWrong(int number);
+
+  /// Đọc màn hình cho ô câu bỏ trống
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}: bỏ trống'**
+  String scanResultQuestionBlank(int number);
+
+  /// Đọc màn hình cho ô câu cần xem lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}: cần xem lại'**
+  String scanResultQuestionReview(int number);
+
+  /// Tiêu đề nhóm Chấm bài trong tab Cài đặt (T01)
+  ///
+  /// In vi, this message translates to:
+  /// **'CHẤM BÀI'**
+  String get settingsSectionGrading;
+
+  /// Công tắc âm báo khi chấm xong một phiếu
+  ///
+  /// In vi, this message translates to:
+  /// **'Âm báo khi chấm xong'**
+  String get settingsGradingSound;
+
+  /// Công tắc rung khi chấm xong một phiếu
+  ///
+  /// In vi, this message translates to:
+  /// **'Rung'**
+  String get settingsGradingVibration;
 }
 
 class _AppLocalizationsDelegate

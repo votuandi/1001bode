@@ -8,15 +8,20 @@ import 'package:omr/omr.dart';
 
 import '../../app/theme.dart';
 import '../../core/camera/scan_camera.dart';
+import '../../core/feedback/grading_feedback.dart';
 import '../../core/vision/live_frame_analyzer.dart';
 import '../../core/vision/sheet_scan_service.dart';
 import '../../data/providers.dart';
 import '../../domain/exam_set.dart';
+import '../../domain/grading.dart';
+import '../../domain/grading_feedback_settings.dart';
+import '../../domain/scoring.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/confirm_dialog.dart';
 import 'live_scan_session.dart';
 import 'scan_guide_overlay.dart';
 import 'scan_target.dart';
+import 'submission_recorder.dart';
 
 /// Camera chấm bài (C02, US-23): xem trước toàn màn hình, khung hướng dẫn
 /// tỉ lệ A4 có 4 góc đổi màu khi thấy marker, dòng trạng thái, đèn flash,
@@ -44,12 +49,36 @@ class _GradingCameraScreenState extends ConsumerState<GradingCameraScreen> {
     // Nạp lại bộ đề mỗi lần chụp: mã đề thêm hoặc xoá giữa phiên vẫn đúng.
     Future<ScanResult> onCapture(Uint8List jpeg) async =>
         scanner(await loadTarget(widget.examSetId), jpeg);
+    final record = ref.read(recordSheetProvider);
+    final feedback = ref.read(gradingFeedbackProvider);
+    // Lưu xong mới báo và hiện thẻ kết quả (US-25-AC2); phiếu đọc lại trong
+    // 3 giây không lưu, không kêu (US-25-AC3).
+    Future<CaptureOutcome> onRead(ScanSuccess read) async {
+      final outcome = await record(widget.examSetId, read);
+      if (outcome is CaptureGraded) {
+        final settings =
+            ref.read(gradingFeedbackSettingsProvider).value ??
+            const GradingFeedbackSettings();
+        unawaited(
+          feedback
+              .play(
+                sound: settings.sound,
+                vibration: settings.vibration,
+                needsReview: outcome.needsReview,
+              )
+              .catchError((Object _) {}),
+        );
+      }
+      return outcome;
+    }
+
     _session = LiveScanSession(
       cameraFactory: ref.read(scanCameraFactoryProvider),
       analyzerFactory: ref.read(liveFrameAnalyzerFactoryProvider),
       permission: ref.read(cameraPermissionProvider),
       screenAwake: ref.read(screenAwakeProvider),
       onCapture: onCapture,
+      onRead: onRead,
       clock: ref.read(liveScanClockProvider),
     );
     // Camera chỉ giữ khi màn hình đang hiện: ra nền thì trả camera và tắt
@@ -100,6 +129,8 @@ class _GradingCameraScreenState extends ConsumerState<GradingCameraScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Nạp sẵn cài đặt âm báo và rung để báo ngay khi chấm xong.
+    ref.watch(gradingFeedbackSettingsProvider);
     return Theme(
       data: buildBodeTheme(brightness: Brightness.dark),
       child: PopScope(
@@ -323,8 +354,12 @@ class _Viewfinder extends StatelessWidget {
     final view = session.view;
     final camera = session.camera;
     final scanning = view.phase == LiveScanPhase.scanning;
+    final shown = switch (view.lastCapture) {
+      final CaptureGraded g when view.showResult && scanning => g,
+      _ => null,
+    };
 
-    return Column(
+    final layout = Column(
       children: [
         Expanded(
           child: Stack(
@@ -415,6 +450,386 @@ class _Viewfinder extends StatelessWidget {
           ),
         ),
       ],
+    );
+    if (shown == null) return layout;
+    return LayoutBuilder(
+      builder: (context, constraints) => Stack(
+        children: [
+          Positioned.fill(child: layout),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: constraints.maxHeight * 0.85,
+              ),
+              child: ResultCard(
+                result: shown,
+                onContinue: session.dismissResult,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Thẻ kết quả tức thì (C03, US-25): điểm lớn, số câu đúng, mã đề, SBD,
+/// ô từng câu đúng/sai, dòng "Đã lưu". Viền cam và dòng cảnh báo khi bài
+/// cần xem lại. Chỉ hiện sau khi bài đã lưu.
+class ResultCard extends StatelessWidget {
+  const ResultCard({super.key, required this.result, required this.onContinue});
+
+  final CaptureGraded result;
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = buildBodeTheme(brightness: Brightness.light);
+    return Theme(
+      data: theme,
+      child: Builder(builder: _buildCard),
+    );
+  }
+
+  Widget _buildCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final tokens = BodeColorTokens.of(context);
+    final spacing = BodeSpacing.of(context);
+    final grade = result.grade;
+    final read = result.read;
+    final review = result.needsReview;
+    final studentCode = result.submission.studentCode;
+    final score = formatScore(grade.score);
+    final max = formatScore(grade.maxScore);
+    final radius = Radius.circular(spacing.radiusSheet);
+    return Material(
+      key: const Key('scanResultCard'),
+      color: tokens.surface,
+      elevation: 8,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: radius),
+        side: review
+            ? BorderSide(color: tokens.review, width: 3)
+            : BorderSide.none,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            spacing.lg,
+            spacing.md,
+            spacing.lg,
+            spacing.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final badge = ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth * 0.5,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Semantics(
+                        label: l10n.scanResultScoreLabel(score, max),
+                        excludeSemantics: true,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: tokens.accent,
+                            borderRadius: BorderRadius.circular(
+                              spacing.radiusCard,
+                            ),
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: spacing.md,
+                              vertical: spacing.xs,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                Text(
+                                  score,
+                                  key: const Key('scanResultScore'),
+                                  style: theme.textTheme.displaySmall!.copyWith(
+                                    color: tokens.onAccent,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                SizedBox(width: spacing.xxs),
+                                Text(
+                                  l10n.scanResultMaxScore(max),
+                                  style: theme.textTheme.titleMedium!.copyWith(
+                                    color: tokens.onAccentTint,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                  final info = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.scanResultCorrect(
+                          grade.correctCount,
+                          grade.questionCount,
+                        ),
+                        style: theme.textTheme.titleMedium!.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(height: spacing.xxs),
+                      Wrap(
+                        spacing: spacing.xxs,
+                        runSpacing: spacing.xxs,
+                        children: [
+                          _InfoChip(
+                            text: l10n.scanResultVariant(read.variantCode),
+                            color: tokens.primary,
+                            background: tokens.primaryTint,
+                          ),
+                          _InfoChip(
+                            text: studentCode == null
+                                ? l10n.scanResultStudentUnread
+                                : l10n.scanResultStudent(studentCode),
+                            color: studentCode == null
+                                ? tokens.review
+                                : tokens.text,
+                            background: studentCode == null
+                                ? tokens.reviewTint
+                                : tokens.background,
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                  // Chữ lớn trên máy hẹp: điểm nằm trên, thông tin bên dưới.
+                  final stacked =
+                      MediaQuery.textScalerOf(context).scale(300) >
+                      constraints.maxWidth;
+                  return stacked
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            badge,
+                            SizedBox(height: spacing.sm),
+                            info,
+                          ],
+                        )
+                      : Row(
+                          children: [
+                            badge,
+                            SizedBox(width: spacing.md),
+                            Expanded(child: info),
+                          ],
+                        );
+                },
+              ),
+              SizedBox(height: spacing.md),
+              _QuestionGrid(outcomes: grade.outcomes),
+              SizedBox(height: spacing.sm),
+              if (review)
+                _StatusLine(
+                  key: const Key('scanResultReview'),
+                  icon: Icons.error_outline,
+                  color: tokens.review,
+                  text: grade.reviewCount > 0
+                      ? l10n.scanResultReviewCount(grade.reviewCount)
+                      : l10n.scanResultReviewSheet,
+                ),
+              _StatusLine(
+                icon: Icons.check_circle_outline,
+                color: tokens.correct,
+                text: l10n.scanResultSaved,
+              ),
+              SizedBox(height: spacing.md),
+              FilledButton(
+                key: const Key('scanResultContinue'),
+                onPressed: onContinue,
+                child: Text(l10n.scanResultContinue),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InfoChip extends StatelessWidget {
+  const _InfoChip({
+    required this.text,
+    required this.color,
+    required this.background,
+  });
+
+  final String text;
+  final Color color;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final spacing = BodeSpacing.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(spacing.radiusChip * 2),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: spacing.xs,
+          vertical: spacing.xxs,
+        ),
+        child: Text(
+          text,
+          style: theme.textTheme.labelMedium!.copyWith(
+            color: color,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusLine extends StatelessWidget {
+  const _StatusLine({
+    super.key,
+    required this.icon,
+    required this.color,
+    required this.text,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final spacing = BodeSpacing.of(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: spacing.xxs / 2),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: color),
+          SizedBox(width: spacing.xs),
+          Expanded(
+            child: Text(
+              text,
+              style: theme.textTheme.bodyMedium!.copyWith(color: color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Ô từng câu, 10 ô một hàng: đúng/sai/bỏ trống/cần xem lại phân biệt bằng
+/// biểu tượng và màu.
+class _QuestionGrid extends StatelessWidget {
+  const _QuestionGrid({required this.outcomes});
+
+  final List<AnswerOutcome> outcomes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final tokens = BodeColorTokens.of(context);
+    final spacing = BodeSpacing.of(context);
+    const perRow = 10;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final gap = spacing.xxs;
+        final width = (constraints.maxWidth - gap * (perRow - 1)) / perRow;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (var i = 0; i < outcomes.length; i++)
+              Semantics(
+                label: switch (outcomes[i]) {
+                  AnswerOutcome.correct => l10n.scanResultQuestionCorrect(
+                    i + 1,
+                  ),
+                  AnswerOutcome.wrong => l10n.scanResultQuestionWrong(i + 1),
+                  AnswerOutcome.blank => l10n.scanResultQuestionBlank(i + 1),
+                  AnswerOutcome.needsReview => l10n.scanResultQuestionReview(
+                    i + 1,
+                  ),
+                },
+                excludeSemantics: true,
+                child: Builder(
+                  builder: (context) {
+                    final (color, background, icon) = switch (outcomes[i]) {
+                      AnswerOutcome.correct => (
+                        tokens.correct,
+                        tokens.correctTint,
+                        Icons.check,
+                      ),
+                      AnswerOutcome.wrong => (
+                        tokens.wrong,
+                        tokens.wrongTint,
+                        Icons.close,
+                      ),
+                      AnswerOutcome.blank => (
+                        tokens.textMuted,
+                        tokens.background,
+                        Icons.remove,
+                      ),
+                      AnswerOutcome.needsReview => (
+                        tokens.review,
+                        tokens.reviewTint,
+                        Icons.priority_high,
+                      ),
+                    };
+                    return Container(
+                      width: width,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: background,
+                        borderRadius: BorderRadius.circular(spacing.radiusChip),
+                      ),
+                      padding: EdgeInsets.all(spacing.xxs / 2),
+                      child: FittedBox(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${i + 1}',
+                              style: theme.textTheme.labelSmall!.copyWith(
+                                color: color,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Icon(icon, size: 14, color: color),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
@@ -510,6 +925,16 @@ class _StatusPill extends ConsumerWidget {
               Icons.check_circle_outline,
               tokens.correct,
               scanReadMessage(l10n, result),
+            ),
+            CaptureGraded(:final read, :final needsReview) => (
+              needsReview ? Icons.error_outline : Icons.check_circle_outline,
+              needsReview ? tokens.review : tokens.correct,
+              scanReadMessage(l10n, read),
+            ),
+            CaptureRepeated() => (
+              Icons.check_circle_outline,
+              tokens.correct,
+              l10n.scanResultRepeated,
             ),
             CaptureRejected(:final failure) => (
               Icons.error_outline,

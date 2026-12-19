@@ -4079,6 +4079,269 @@ class PrintHeadersCompanion extends UpdateCompanion<PrintHeaderRow> {
   }
 }
 
+class $AppSettingsTable extends AppSettings
+    with TableInfo<$AppSettingsTable, AppSettingRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AppSettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _gradingSoundMeta = const VerificationMeta(
+    'gradingSound',
+  );
+  @override
+  late final GeneratedColumn<bool> gradingSound = GeneratedColumn<bool>(
+    'grading_sound',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("grading_sound" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _gradingVibrationMeta = const VerificationMeta(
+    'gradingVibration',
+  );
+  @override
+  late final GeneratedColumn<bool> gradingVibration = GeneratedColumn<bool>(
+    'grading_vibration',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("grading_vibration" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, gradingSound, gradingVibration];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'app_setting';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AppSettingRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('grading_sound')) {
+      context.handle(
+        _gradingSoundMeta,
+        gradingSound.isAcceptableOrUnknown(
+          data['grading_sound']!,
+          _gradingSoundMeta,
+        ),
+      );
+    }
+    if (data.containsKey('grading_vibration')) {
+      context.handle(
+        _gradingVibrationMeta,
+        gradingVibration.isAcceptableOrUnknown(
+          data['grading_vibration']!,
+          _gradingVibrationMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AppSettingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AppSettingRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      gradingSound: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}grading_sound'],
+      )!,
+      gradingVibration: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}grading_vibration'],
+      )!,
+    );
+  }
+
+  @override
+  $AppSettingsTable createAlias(String alias) {
+    return $AppSettingsTable(attachedDatabase, alias);
+  }
+}
+
+class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
+  final int id;
+  final bool gradingSound;
+  final bool gradingVibration;
+  const AppSettingRow({
+    required this.id,
+    required this.gradingSound,
+    required this.gradingVibration,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['grading_sound'] = Variable<bool>(gradingSound);
+    map['grading_vibration'] = Variable<bool>(gradingVibration);
+    return map;
+  }
+
+  AppSettingsCompanion toCompanion(bool nullToAbsent) {
+    return AppSettingsCompanion(
+      id: Value(id),
+      gradingSound: Value(gradingSound),
+      gradingVibration: Value(gradingVibration),
+    );
+  }
+
+  factory AppSettingRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AppSettingRow(
+      id: serializer.fromJson<int>(json['id']),
+      gradingSound: serializer.fromJson<bool>(json['gradingSound']),
+      gradingVibration: serializer.fromJson<bool>(json['gradingVibration']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'gradingSound': serializer.toJson<bool>(gradingSound),
+      'gradingVibration': serializer.toJson<bool>(gradingVibration),
+    };
+  }
+
+  AppSettingRow copyWith({
+    int? id,
+    bool? gradingSound,
+    bool? gradingVibration,
+  }) => AppSettingRow(
+    id: id ?? this.id,
+    gradingSound: gradingSound ?? this.gradingSound,
+    gradingVibration: gradingVibration ?? this.gradingVibration,
+  );
+  AppSettingRow copyWithCompanion(AppSettingsCompanion data) {
+    return AppSettingRow(
+      id: data.id.present ? data.id.value : this.id,
+      gradingSound: data.gradingSound.present
+          ? data.gradingSound.value
+          : this.gradingSound,
+      gradingVibration: data.gradingVibration.present
+          ? data.gradingVibration.value
+          : this.gradingVibration,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppSettingRow(')
+          ..write('id: $id, ')
+          ..write('gradingSound: $gradingSound, ')
+          ..write('gradingVibration: $gradingVibration')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, gradingSound, gradingVibration);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AppSettingRow &&
+          other.id == this.id &&
+          other.gradingSound == this.gradingSound &&
+          other.gradingVibration == this.gradingVibration);
+}
+
+class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
+  final Value<int> id;
+  final Value<bool> gradingSound;
+  final Value<bool> gradingVibration;
+  const AppSettingsCompanion({
+    this.id = const Value.absent(),
+    this.gradingSound = const Value.absent(),
+    this.gradingVibration = const Value.absent(),
+  });
+  AppSettingsCompanion.insert({
+    this.id = const Value.absent(),
+    this.gradingSound = const Value.absent(),
+    this.gradingVibration = const Value.absent(),
+  });
+  static Insertable<AppSettingRow> custom({
+    Expression<int>? id,
+    Expression<bool>? gradingSound,
+    Expression<bool>? gradingVibration,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (gradingSound != null) 'grading_sound': gradingSound,
+      if (gradingVibration != null) 'grading_vibration': gradingVibration,
+    });
+  }
+
+  AppSettingsCompanion copyWith({
+    Value<int>? id,
+    Value<bool>? gradingSound,
+    Value<bool>? gradingVibration,
+  }) {
+    return AppSettingsCompanion(
+      id: id ?? this.id,
+      gradingSound: gradingSound ?? this.gradingSound,
+      gradingVibration: gradingVibration ?? this.gradingVibration,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (gradingSound.present) {
+      map['grading_sound'] = Variable<bool>(gradingSound.value);
+    }
+    if (gradingVibration.present) {
+      map['grading_vibration'] = Variable<bool>(gradingVibration.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppSettingsCompanion(')
+          ..write('id: $id, ')
+          ..write('gradingSound: $gradingSound, ')
+          ..write('gradingVibration: $gradingVibration')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4096,6 +4359,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $ExamSetTagsTable examSetTags = $ExamSetTagsTable(this);
   late final $PrintHeadersTable printHeaders = $PrintHeadersTable(this);
+  late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final Index examSetCreatedAt = Index(
     'exam_set_created_at',
     'CREATE INDEX exam_set_created_at ON exam_set (created_at)',
@@ -4145,6 +4409,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     bankQuestionTags,
     examSetTags,
     printHeaders,
+    appSettings,
     examSetCreatedAt,
     examSetUpdatedAt,
     questionExamSet,
@@ -9152,6 +9417,175 @@ typedef $$PrintHeadersTableProcessedTableManager =
       PrintHeaderRow,
       PrefetchHooks Function()
     >;
+typedef $$AppSettingsTableCreateCompanionBuilder =
+    AppSettingsCompanion Function({
+      Value<int> id,
+      Value<bool> gradingSound,
+      Value<bool> gradingVibration,
+    });
+typedef $$AppSettingsTableUpdateCompanionBuilder =
+    AppSettingsCompanion Function({
+      Value<int> id,
+      Value<bool> gradingSound,
+      Value<bool> gradingVibration,
+    });
+
+class $$AppSettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $AppSettingsTable> {
+  $$AppSettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get gradingSound => $composableBuilder(
+    column: $table.gradingSound,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get gradingVibration => $composableBuilder(
+    column: $table.gradingVibration,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AppSettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AppSettingsTable> {
+  $$AppSettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get gradingSound => $composableBuilder(
+    column: $table.gradingSound,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get gradingVibration => $composableBuilder(
+    column: $table.gradingVibration,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AppSettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AppSettingsTable> {
+  $$AppSettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get gradingSound => $composableBuilder(
+    column: $table.gradingSound,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get gradingVibration => $composableBuilder(
+    column: $table.gradingVibration,
+    builder: (column) => column,
+  );
+}
+
+class $$AppSettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AppSettingsTable,
+          AppSettingRow,
+          $$AppSettingsTableFilterComposer,
+          $$AppSettingsTableOrderingComposer,
+          $$AppSettingsTableAnnotationComposer,
+          $$AppSettingsTableCreateCompanionBuilder,
+          $$AppSettingsTableUpdateCompanionBuilder,
+          (
+            AppSettingRow,
+            BaseReferences<_$AppDatabase, $AppSettingsTable, AppSettingRow>,
+          ),
+          AppSettingRow,
+          PrefetchHooks Function()
+        > {
+  $$AppSettingsTableTableManager(_$AppDatabase db, $AppSettingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AppSettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AppSettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AppSettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<bool> gradingSound = const Value.absent(),
+                Value<bool> gradingVibration = const Value.absent(),
+              }) => AppSettingsCompanion(
+                id: id,
+                gradingSound: gradingSound,
+                gradingVibration: gradingVibration,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<bool> gradingSound = const Value.absent(),
+                Value<bool> gradingVibration = const Value.absent(),
+              }) => AppSettingsCompanion.insert(
+                id: id,
+                gradingSound: gradingSound,
+                gradingVibration: gradingVibration,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AppSettingsTable, AppSettingRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AppSettingsTable,
+                    AppSettingRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AppSettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AppSettingsTable,
+      AppSettingRow,
+      $$AppSettingsTableFilterComposer,
+      $$AppSettingsTableOrderingComposer,
+      $$AppSettingsTableAnnotationComposer,
+      $$AppSettingsTableCreateCompanionBuilder,
+      $$AppSettingsTableUpdateCompanionBuilder,
+      (
+        AppSettingRow,
+        BaseReferences<_$AppDatabase, $AppSettingsTable, AppSettingRow>,
+      ),
+      AppSettingRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9179,4 +9613,6 @@ class $AppDatabaseManager {
       $$ExamSetTagsTableTableManager(_db, _db.examSetTags);
   $$PrintHeadersTableTableManager get printHeaders =>
       $$PrintHeadersTableTableManager(_db, _db.printHeaders);
+  $$AppSettingsTableTableManager get appSettings =>
+      $$AppSettingsTableTableManager(_db, _db.appSettings);
 }

@@ -280,6 +280,22 @@ class PrintHeaders extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// v7 (US-25): app preferences (Cài đặt › Chấm bài). A single row with id 1;
+/// no row means every default.
+@DataClassName('AppSettingRow')
+class AppSettings extends Table {
+  @override
+  String get tableName => 'app_setting';
+
+  IntColumn get id => integer()();
+  BoolColumn get gradingSound => boolean().withDefault(const Constant(true))();
+  BoolColumn get gradingVibration =>
+      boolean().withDefault(const Constant(true))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 class IntListConverter extends TypeConverter<List<int>, String> {
   const IntListConverter();
 
@@ -333,6 +349,7 @@ class DoubleMatrixConverter extends TypeConverter<List<List<double>>, String> {
     BankQuestionTags,
     ExamSetTags,
     PrintHeaders,
+    AppSettings,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -342,7 +359,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -412,6 +429,10 @@ class AppDatabase extends _$AppDatabase {
         // US-21: no set has been exported yet. Databases older than v3 got
         // the column from the rebuild above.
         if (from >= 3) await m.addColumn(examSets, examSets.publishedAt);
+      }
+      if (from < 7) {
+        // US-25: grading sound and vibration, both on by default.
+        await m.createTable(appSettings);
       }
     },
     beforeOpen: (details) async {
