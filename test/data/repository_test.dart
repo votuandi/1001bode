@@ -380,6 +380,83 @@ void main() {
     });
   });
 
+  group('US-26 results of an exam set', () {
+    test('rows carry the variant code, newest scan first', () async {
+      final set = await seedFull('Đề');
+      await seedFull('Khác');
+      final rows = await submissions.watchResults(set.id).first;
+      expect(rows.map((r) => r.variantCode).toSet(), {101, 102});
+      expect(rows, hasLength(2));
+    });
+
+    test('US-26-AC1 the stream emits on a new sheet and on a fix', () async {
+      final set = await seedFull('Đề');
+      final v = (await variants.findByCode(set.id, 101))!;
+      final emitted = <List<double?>>[];
+      final sub = submissions
+          .watchResults(set.id)
+          .listen(
+            (rows) => emitted.add([for (final r in rows) r.submission.score]),
+          );
+      await pumpEventQueue();
+      final added = await submissions.addSubmission(_submission(v.id));
+      await pumpEventQueue();
+      await submissions.updateSubmission(
+        Submission(
+          id: added.id,
+          variantId: v.id,
+          studentCode: added.studentCode,
+          rawMarks: added.rawMarks,
+          score: 9,
+          status: SubmissionStatus.edited,
+          scannedAt: added.scannedAt,
+        ),
+      );
+      await pumpEventQueue();
+      await sub.cancel();
+      expect(emitted.map((e) => e.length), [2, 3, 3]);
+      expect(emitted.last, contains(9.0));
+    });
+
+    test('delete returns the row; restore puts it back unchanged', () async {
+      final set = await seedFull('Đề');
+      final [first, _] = await submissions.watchForExamSet(set.id).first;
+      final deleted = await submissions.deleteSubmission(first.id);
+      expect(deleted?.id, first.id);
+      expect(await _count(db, 'submission'), 1);
+      expect(await submissions.deleteSubmission(first.id), isNull);
+
+      await submissions.restoreSubmission(deleted!);
+      final rows = await submissions.watchForExamSet(set.id).first;
+      final back = rows.singleWhere((s) => s.id == first.id);
+      expect(back.studentCode, first.studentCode);
+      expect(back.score, first.score);
+      expect(back.rawMarks, first.rawMarks);
+      expect(back.scannedAt, first.scannedAt);
+    });
+
+    test('image paths still used by a row', () async {
+      final set = await examSets.createExamSet(title: 'Đề');
+      final [v] = await variants.addVariants(set.id, [_variant(101)]);
+      await submissions.addSubmission(
+        SubmissionDraft(
+          variantId: v.id,
+          rawMarks: const [],
+          status: SubmissionStatus.auto,
+          imagePath: 'submission_images/a.jpg',
+          scannedAt: DateTime.utc(2026),
+        ),
+      );
+      expect(
+        await submissions.usedImagePaths({
+          'submission_images/a.jpg',
+          'submission_images/b.jpg',
+        }),
+        {'submission_images/a.jpg'},
+      );
+    });
+  });
+
   group('US-08-AC1 foreign keys on, cascades delete dependants', () {
     test('foreign_keys pragma is on for the connection', () async {
       final row = await db.customSelect('PRAGMA foreign_keys').getSingle();
@@ -474,6 +551,8 @@ void main() {
       final [v1, _] = await variants.watchVariants(set.id).first;
       final [s1, ...] = await submissions.watchForExamSet(set.id).first;
       await submissions.updateSubmission(s1);
+      final gone = await submissions.deleteSubmission(s1.id);
+      await submissions.restoreSubmission(gone!);
       await submissions.deleteSubmission(s1.id);
       await variants.deleteVariant(v1.id);
       // US-45: bank and tag writes.

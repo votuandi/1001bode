@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app/app.dart';
 import 'app/licenses.dart';
 import 'data/providers.dart';
+import 'features/grading/submission_recorder.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +20,15 @@ Future<void> main() async {
     container
         .read(questionImageStoreProvider)
         .deleteOrphans()
+        .then((_) {}, onError: (Object _) {}),
+  );
+  // Pictures of graded sheets deleted while the app closed during undo.
+  unawaited(
+    container
+        .read(submissionImageStoreProvider)
+        .deleteOrphans(
+          container.read(submissionRepositoryProvider).usedImagePaths,
+        )
         .then((_) {}, onError: (Object _) {}),
   );
   runApp(
