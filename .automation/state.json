@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 543,
-  "active": null,
+  "generation": 544,
+  "active": {
+    "run_id": "9e0826fc-80d6-4c2e-a8d4-0dad175beea8",
+    "task": {
+      "id": "us-53-49ec664354",
+      "title": "[US-53](stories/US-53.md) Hộp thoại trùng SBD khi chấm bằng camera (2 giờ, Should)",
+      "section": "M5 · Chấm bằng camera (tuần 6–7, 38 giờ)",
+      "release": "MVP",
+      "line": 90,
+      "done": false
+    },
+    "base_sha": "6ba7be8b90a7e94eea71e8d86967f67d8d23e084",
+    "branch": "agent/us-53-49ec664354",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "8ee218cf-5de2-4df5-8c1e-37204196f134",
+      "expires_at": 1797670269.2806675
+    },
+    "updated_at": 1797668469.2806675
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
@@ -27482,6 +27508,7 @@
       "us-28-9221085f63",
       "us-29-4d879fceaa",
       "us-30-7b1d66fa5a",
+      "us-53-49ec664354",
       "us-31-9310060a4a",
       "us-32-a7948a4cfe",
       "us-33-37d6ec48b1",
