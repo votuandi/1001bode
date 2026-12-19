@@ -21,12 +21,34 @@ enum ScanErrorCode {
   imageTooBlurry('IMAGE_TOO_BLURRY'),
 
   /// Không giải mã được tệp ảnh.
-  imageUnreadable('IMAGE_UNREADABLE');
+  imageUnreadable('IMAGE_UNREADABLE'),
+
+  /// QR hợp lệ nhưng thuộc bộ đề khác bộ đề đang chấm (US-24).
+  wrongExamSet('WRONG_EXAM_SET'),
+
+  /// Mã đề đọc được (từ QR hoặc lưới tô) không có trong bộ đề đang chấm.
+  variantNotFound('VARIANT_NOT_FOUND'),
+
+  /// Số câu trên phiếu khác số câu của mã đề trong CSDL: QR ghi số câu khác,
+  /// hoặc (khi không có QR) có câu tô ngoài số câu của mã đề.
+  questionCountMismatch('QUESTION_COUNT_MISMATCH');
 
   const ScanErrorCode(this.code);
 
   /// Mã dạng chuỗi ổn định, dùng trong log và giao diện.
   final String code;
+}
+
+/// Lý do một phiếu đọc được vẫn cần giáo viên xem lại.
+enum ScanReviewReason {
+  /// QR không đọc được, mã đề lấy từ lưới tô tay ("Đọc mã đề từ ô tô").
+  variantFromGrid,
+
+  /// Có câu sát ngưỡng (tẩy chưa sạch, tô mờ).
+  answersNeedReview,
+
+  /// SBD thiếu chữ số, mơ hồ hoặc bỏ trống ("SBD chưa đọc được").
+  studentIdUnreadable,
 }
 
 /// Nguồn của mã đề trong kết quả.
@@ -89,6 +111,7 @@ final class ScanFailure extends ScanResult {
     required this.detail,
     required super.elapsedMs,
     this.missingMarkerIds = const [],
+    this.foreignShortId,
   });
 
   final ScanErrorCode error;
@@ -98,6 +121,10 @@ final class ScanFailure extends ScanResult {
 
   /// ID marker không thấy khi [error] là [ScanErrorCode.markerNotFound].
   final List<int> missingMarkerIds;
+
+  /// `short_id` trong QR khi [error] là [ScanErrorCode.wrongExamSet], để giao
+  /// diện tra tên bộ đề của phiếu.
+  final String? foreignShortId;
 
   @override
   String toString() => 'ScanFailure(${error.code}: $detail)';
@@ -147,11 +174,55 @@ final class ScanSuccess extends ScanResult {
 
   bool get questionCountFromQr => payload != null;
 
+  /// Mọi lý do cần giáo viên xem lại; rỗng khi phiếu rõ ràng.
+  Set<ScanReviewReason> get reviewReasons => {
+    if (variantCodeSource == VariantCodeSource.grid)
+      ScanReviewReason.variantFromGrid,
+    if (questions.any((q) => q.status == MarkStatus.needsReview))
+      ScanReviewReason.answersNeedReview,
+    if (studentId.status != DigitFieldStatus.complete)
+      ScanReviewReason.studentIdUnreadable,
+  };
+
   /// Có câu, SBD hoặc mã đề cần giáo viên xem lại.
-  bool get needsReview =>
-      variantCodeSource == VariantCodeSource.grid ||
-      questions.any((q) => q.status == MarkStatus.needsReview) ||
-      studentId.status == DigitFieldStatus.needsReview;
+  bool get needsReview => reviewReasons.isNotEmpty;
+
+  /// Độ tô 4 ô A–D của từng câu theo thứ tự câu, lưu vào `raw_marks`.
+  List<List<double>> get rawMarks => [
+    for (final q in questions) List<double>.unmodifiable(q.fills),
+  ];
+
+  /// Bản sao chỉ giữ [questionCount] câu đầu (bố cục, câu và ô đo). Toạ độ
+  /// câu 1…n giống nhau ở mọi số câu của cùng phiên bản phiếu.
+  ScanSuccess truncatedTo(int questionCount) {
+    final trimmed = layoutFor(
+      questionCount: questionCount,
+      version: layout.version,
+    );
+    return ScanSuccess(
+      payload: payload,
+      variantCode: variantCode,
+      variantCodeSource: variantCodeSource,
+      layout: trimmed,
+      questions: questions.take(questionCount).toList(growable: false),
+      studentId: studentId,
+      variantCodeGrid: variantCodeGrid,
+      bubbles: bubbles
+          .where(
+            (b) => switch (b.bubble) {
+              AnswerBubble(:final question) => question <= questionCount,
+              _ => true,
+            },
+          )
+          .toList(growable: false),
+      threshold: threshold,
+      pxPerMm: pxPerMm,
+      warpedWidth: warpedWidth,
+      warpedHeight: warpedHeight,
+      warpedImage: warpedImage,
+      elapsedMs: elapsedMs,
+    );
+  }
 
   Map<String, Object?> toJson() => {
     'qr': payload?.encode(),

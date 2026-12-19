@@ -7,6 +7,7 @@ export 'src/live/frame_analysis.dart';
 export 'src/live/live_scan_tracker.dart';
 export 'src/omr_base.dart';
 export 'src/scan/fill_classifier.dart';
+export 'src/scan/scan_pipeline.dart';
 export 'src/scan/scan_image.dart';
 export 'src/scan/scan_result.dart';
 export 'src/sheet_layout/sheet_constants.dart';
