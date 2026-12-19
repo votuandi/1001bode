@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- US-12: camera for question illustrations, asked for when "Chụp ảnh"
          is tapped. Phones without a camera can still install the app. -->
     <uses-permission android:name="android.permission.CAMERA"/>
@@ -6,6 +7,10 @@
     <!-- US-35/US-36: crash reports (Sentry) are the only thing the app sends;
          debug and profile builds had this permission, release did not. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- US-36: camera_android_camerax declares the microphone for video; the
+         app only takes pictures (enableAudio: false), so the release build
+         and the store listing ask for no microphone. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
     <!-- No OS backup of questions, SBD, scores or sheet pictures (rule 7):
          Auto Backup off up to Android 11, data_extraction_rules for 12+. -->
     <application

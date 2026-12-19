@@ -10,7 +10,7 @@ ký thật hay quyết định của chủ dự án nằm ở mục **Nợ phát
 | [data-safety.md](data-safety.md) | Câu trả lời Data safety (Google), App Privacy (Apple), chuỗi giải thích quyền |
 | [store-listing.md](store-listing.md) | Mô tả ngắn và dài, 5 ảnh chụp kèm chú thích, kịch bản video 30 giây |
 | `android/key.properties.example` | Mẫu cấu hình upload key |
-| `tool/build_release_android.sh` | Build `.aab` release đã ký và obfuscate |
+| `tool/build_release_android.dart` | Build `.aab` release đã ký và obfuscate |
 
 ## Bản release không có công cụ dev (US-36-AC2)
 
@@ -50,7 +50,7 @@ Google Play dùng **Play App Signing**: Google giữ khoá ký app; ta chỉ gi�
    Ghi vào checklist bên dưới nơi đã cất (không ghi mật khẩu vào repo).
 4. Thiếu upload key, `build.gradle.kts` ký bản release bằng debug key và in cảnh báo,
    để CI và `flutter run --release` vẫn chạy; Play Console từ chối bản ký debug, nên
-   bản đó không thể lên store. `tool/build_release_android.sh` từ chối build khi thiếu key.
+   bản đó không thể lên store. `tool/build_release_android.dart` từ chối build khi thiếu key.
 
 iOS: chứng chỉ phân phối và provisioning profile do Xcode quản lý (Automatically
 manage signing) trong tài khoản Apple Developer; xuất `.p12` của chứng chỉ phân phối và
@@ -68,7 +68,7 @@ Bản đầu tiên: `1.0.0+1`.
 Android (`.aab` cho Play, ký upload key, obfuscate Dart):
 
 ```bash
-SENTRY_DSN=<DSN từ Sentry> tool/build_release_android.sh
+SENTRY_DSN=<DSN từ Sentry> fvm dart run tool/build_release_android.dart
 ```
 
 Thư mục `build/symbols/android/<phiên bản>` chứa symbol để đọc stack trace; cất cùng

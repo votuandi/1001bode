@@ -50,3 +50,5 @@ Security & Privacy) để báo cáo không mang địa chỉ IP; nếu không b�
 | iOS | `NSPhotoLibraryUsageDescription` | Chọn ảnh minh hoạ cho câu hỏi, đáp án hoặc ảnh phiếu trả lời từ thư viện. |
 | Android | `CAMERA` | Hỏi lúc chạy, khi bấm chụp (hộp thoại của hệ thống). Không cần quyền đọc bộ nhớ: chọn ảnh qua Photo Picker. |
 | Android | `INTERNET` | Chỉ để gửi báo lỗi (Sentry); không cần khai báo với người dùng. |
+| Android | `RECORD_AUDIO` | Gỡ khỏi bản build (`tools:node="remove"`): plugin camera khai báo để quay video, app chỉ chụp ảnh. |
+| Android | `WRITE_EXTERNAL_STORAGE` (≤ Android 9) | Do plugin camera khai báo; app không dùng, không hỏi lúc chạy. |
