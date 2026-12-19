@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 609,
+  "generation": 610,
   "active": {
     "run_id": "2913adb0-3f83-40af-9016-124f774ad886",
     "task": {
@@ -14,24 +14,22 @@
     },
     "base_sha": "dc49d8bb364d9469485726f67d0368f0e6476fea",
     "branch": "agent/us-35-f6f2cc2c3f",
-    "phase": "blocked",
+    "phase": "scope",
     "pr_number": null,
     "head_sha": null,
     "evidence_version": 2,
-    "pending": [
-      "Chủ dự án chọn dịch vụ báo crash (Crashlytics hay Sentry) và cung cấp cấu hình (google-services.json/GoogleService-Info.plist hoặc DSN Sentry), cách đưa vào build/CI secret, và bật mặc định hay cần công tắc đồng ý trong Cài đặt"
-    ],
+    "pending": [],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
     "lease": {
       "owner": "fe890e0c-9a1b-402c-bf7e-8f48b54d8060",
-      "expires_at": 1797684577.5891802
+      "expires_at": 1797684595.5975962
     },
-    "updated_at": 1797682777.5891802,
+    "updated_at": 1797682795.5975957,
     "unresolved_failures": [],
-    "next_action": "Sau khi chủ dự án trả lời: gọi lại run-story-auto; worker làm AC1-AC3. Có thể làm AC2 (nhật ký cục bộ 7 ngày, lọc dữ liệu nhạy cảm, Gửi góp ý kèm log.txt) trước nếu chủ dự án đồng ý tách."
+    "next_action": "Chủ dự án chốt 2026-12-19: Sentry; DSN qua --dart-define SENTRY_DSN (CI secret), DSN rỗng thì tắt; công tắc trong Cài đặt, bật mặc định. Worker làm AC1-AC3."
   },
   "history": [
     {
