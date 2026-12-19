@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 641,
-  "active": null,
+  "generation": 642,
+  "active": {
+    "run_id": "cc7bb210-8558-4147-8c33-1257d37644db",
+    "task": {
+      "id": "us-46-bfee8bebc8",
+      "title": "[US-46](stories/US-46.md) Quản lý nhóm tag và tag (5 giờ, Must)",
+      "section": "Phase 2 · sau MVP (93 giờ)",
+      "release": "Phase 2 · sau MVP",
+      "line": 123,
+      "done": false
+    },
+    "base_sha": "bfeb23952c2b992c9476787f9935d26666d34e59",
+    "branch": "agent/us-46-bfee8bebc8",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "fe890e0c-9a1b-402c-bf7e-8f48b54d8060",
+      "expires_at": 1797691932.7529175
+    },
+    "updated_at": 1797690132.7529175
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
@@ -32905,6 +32931,22 @@
       "us-35-f6f2cc2c3f",
       "us-36-192cffd49e",
       "us-37-ba29843605"
+    ],
+    "Phase 2 · sau MVP": [
+      "us-46-bfee8bebc8",
+      "us-47-39d36ec478",
+      "us-48-712af3b7b0",
+      "us-49-9934108060",
+      "us-50-01016a51d0",
+      "us-51-e8c90432f3",
+      "us-52-e6f18f971e",
+      "us-38-4c66650e3a",
+      "us-39-3b35dc6df7",
+      "us-40-dce01d38f8",
+      "us-41-b87f90d08a",
+      "us-42-0fb7ed1165",
+      "us-43-ed7b6862e8",
+      "us-44-eda78a5802"
     ]
   }
 }
