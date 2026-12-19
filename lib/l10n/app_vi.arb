@@ -3803,5 +3803,120 @@
         "type": "String"
       }
     }
+  },
+  "resultsExport": "Xuất Excel",
+  "@resultsExport": {
+    "description": "Nút mở bảng Xuất điểm ở cuối C04"
+  },
+  "scoreExportTitle": "Xuất điểm",
+  "@scoreExportTitle": {
+    "description": "Tiêu đề bảng trượt Xuất điểm (DS-07)"
+  },
+  "scoreExportFormat": "Định dạng",
+  "@scoreExportFormat": {
+    "description": "Nhãn trợ năng của nhóm chọn định dạng"
+  },
+  "scoreExportXlsx": "Excel (.xlsx)",
+  "@scoreExportXlsx": {
+    "description": "Lựa chọn định dạng Excel"
+  },
+  "scoreExportXlsxHint": "Mở bằng Excel, Google Sheets",
+  "@scoreExportXlsxHint": {
+    "description": "Mô tả định dạng Excel"
+  },
+  "scoreExportCsv": "CSV",
+  "@scoreExportCsv": {
+    "description": "Lựa chọn định dạng CSV"
+  },
+  "scoreExportCsvHint": "Cho phần mềm sổ điểm khác",
+  "@scoreExportCsvHint": {
+    "description": "Mô tả định dạng CSV"
+  },
+  "scoreExportWithAnswers": "Kèm đáp án từng câu",
+  "@scoreExportWithAnswers": {
+    "description": "Công tắc thêm cột đáp án từng câu"
+  },
+  "scoreExportWithAnswersHint": "Thêm {count} cột A–D của học sinh",
+  "@scoreExportWithAnswersHint": {
+    "description": "Mô tả công tắc đáp án từng câu",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scoreExportSubmit": "Xuất file",
+  "@scoreExportSubmit": {
+    "description": "Nút xuất trong bảng Xuất điểm"
+  },
+  "scoreExportReviewWarning": "Còn {count} bài cần xem lại. Vẫn xuất?",
+  "@scoreExportReviewWarning": {
+    "description": "Cảnh báo trước khi xuất khi còn bài cần xem lại (US-29-AC3)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scoreExportReviewConfirm": "Vẫn xuất",
+  "@scoreExportReviewConfirm": {
+    "description": "Nút xác nhận xuất dù còn bài cần xem lại"
+  },
+  "scoreExportFailed": "Không xuất được bảng điểm. Hãy thử lại.",
+  "@scoreExportFailed": {
+    "description": "Thông báo khi xuất điểm lỗi"
+  },
+  "scoreExportColumnIndex": "STT",
+  "@scoreExportColumnIndex": {
+    "description": "Cột số thứ tự trong file điểm"
+  },
+  "scoreExportColumnStudent": "SBD",
+  "@scoreExportColumnStudent": {
+    "description": "Cột số báo danh trong file điểm"
+  },
+  "scoreExportColumnName": "Họ tên",
+  "@scoreExportColumnName": {
+    "description": "Cột họ tên trong file điểm (trống đến US-41)"
+  },
+  "scoreExportColumnVariant": "Mã đề",
+  "@scoreExportColumnVariant": {
+    "description": "Cột mã đề trong file điểm"
+  },
+  "scoreExportColumnCorrect": "Số câu đúng",
+  "@scoreExportColumnCorrect": {
+    "description": "Cột số câu đúng trong file điểm"
+  },
+  "scoreExportColumnScore": "Điểm",
+  "@scoreExportColumnScore": {
+    "description": "Cột điểm trong file điểm"
+  },
+  "scoreExportColumnStatus": "Trạng thái",
+  "@scoreExportColumnStatus": {
+    "description": "Cột trạng thái trong file điểm"
+  },
+  "scoreExportColumnTime": "Thời gian chấm",
+  "@scoreExportColumnTime": {
+    "description": "Cột thời gian chấm trong file điểm"
+  },
+  "scoreExportColumnQuestion": "Câu {number}",
+  "@scoreExportColumnQuestion": {
+    "description": "Cột đáp án học sinh chọn ở câu thứ number",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "scoreExportMultiple": "Nhiều",
+  "@scoreExportMultiple": {
+    "description": "Ô của câu tô từ hai đáp án trở lên"
+  },
+  "scoreExportSheetName": "Bảng điểm",
+  "@scoreExportSheetName": {
+    "description": "Tên trang tính trong file Excel"
+  },
+  "scoreExportFileSuffix": "diem",
+  "@scoreExportFileSuffix": {
+    "description": "Đuôi tên file điểm, chữ không dấu, ví dụ KT15p_Toan_10A1_diem.xlsx"
   }
 }

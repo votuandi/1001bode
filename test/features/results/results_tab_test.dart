@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:bode1001/app/app.dart';
@@ -11,11 +12,13 @@ import 'package:bode1001/data/repositories/variant_repository.dart';
 import 'package:bode1001/data/submission_images.dart';
 import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/domain/question.dart';
+import 'package:bode1001/domain/score_export.dart';
 import 'package:bode1001/domain/sheet_review.dart';
 import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/domain/variant.dart';
 import 'package:bode1001/features/grading/submission_recorder.dart';
 import 'package:bode1001/features/results/results_tab.dart';
+import 'package:bode1001/features/results/score_export_sheet.dart';
 import 'package:bode1001/ui/undo_snack_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,6 +60,9 @@ class _Harness {
   late final VariantRepository variants;
   late final SubmissionRepository submissions;
   final variantIds = <int, String>{};
+
+  /// Files handed to the share sheet: name, MIME type and bytes.
+  final shared = <(String, String, Uint8List)>[];
 
   /// A locked set, 10 points, with variants 101–104.
   Future<ExamSet> seed(
@@ -147,6 +153,9 @@ class _Harness {
           appDatabaseProvider.overrideWithValue(db),
           submissionImageStoreProvider.overrideWithValue(images),
           clockProvider.overrideWithValue(() => _now),
+          scoreFileSharerProvider.overrideWithValue(
+            (bytes, name, mime, _) async => shared.add((name, mime, bytes)),
+          ),
         ],
         child: const BodeApp(),
       ),
@@ -501,5 +510,99 @@ void main() {
     // The app bar title of the exam set may be cut; the results may not.
     expectNoClippedText(tester, within: find.byType(ResultsTab));
     expectNoClippedText(tester, within: find.byType(ResultsBottomBar));
+  });
+
+  group('US-29 export', () {
+    Future<void> openSheet(WidgetTester tester) async {
+      await tester.tap(find.text('Xuất Excel'));
+      await settle(tester);
+      expect(find.text('Xuất điểm'), findsOneWidget);
+      expect(find.text('Excel (.xlsx)'), findsOneWidget);
+      expect(find.text('CSV'), findsOneWidget);
+      expect(find.text('Kèm đáp án từng câu'), findsOneWidget);
+    }
+
+    testWidgets('US-29-AC3 warns about sheets to review before exporting', (
+      tester,
+    ) async {
+      await loadAppFonts();
+      setPhone(tester);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.seed(tester);
+      await h.addFive(tester);
+      await h.add(
+        tester,
+        student: '012350',
+        score: 5,
+        status: SubmissionStatus.needsReview,
+        minute: 36,
+      );
+      await h.open(tester, set.id);
+
+      await openSheet(tester);
+      await tester.tap(find.byKey(const Key('scoreExportSubmit')));
+      await settle(tester);
+      expect(find.text('Còn 2 bài cần xem lại. Vẫn xuất?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('scoreExportReviewCancel')));
+      await settle(tester);
+      expect(h.shared, isEmpty, reason: 'cancel exports nothing');
+
+      await openSheet(tester);
+      await tester.tap(find.byKey(const Key('scoreExportSubmit')));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('scoreExportReviewConfirm')));
+      await settle(tester);
+      expect(h.shared, hasLength(1));
+      final (name, mime, bytes) = h.shared.single;
+      expect(name, 'KiemTra15PhutChuong1_Toan_diem.xlsx');
+      expect(mime, ScoreExportFormat.xlsx.mimeType);
+      // A zip (the .xlsx container).
+      expect(bytes.sublist(0, 2), [0x50, 0x4B]);
+    });
+
+    testWidgets('US-29-AC1 CSV with BOM, no warning when all are checked', (
+      tester,
+    ) async {
+      await loadAppFonts();
+      setPhone(tester);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.seed(tester);
+      await h.add(tester, student: '012345', code: 102, score: 8.5);
+      await h.add(tester, student: '012341', score: 3.5, minute: 1);
+      await h.open(tester, set.id);
+
+      await openSheet(tester);
+      await tester.tap(find.byKey(const Key('scoreExport-csv')));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('scoreExportSubmit')));
+      await settle(tester);
+      expect(find.byKey(const Key('scoreExportReviewDialog')), findsNothing);
+      final (name, mime, bytes) = h.shared.single;
+      expect(name, 'KiemTra15PhutChuong1_Toan_diem.csv');
+      expect(mime, 'text/csv');
+      expect(bytes.sublist(0, 3), [0xEF, 0xBB, 0xBF]);
+      final lines = utf8.decode(bytes.sublist(3)).split('\r\n');
+      expect(lines[0], startsWith('STT,SBD,Họ tên,Mã đề'));
+      // Sorted by student number; the score is a number (US-29-AC2).
+      expect(lines[1], startsWith('1,012341,,101,,3.5,Tự động,'));
+      expect(lines[2], startsWith('2,012345,,102,,8.5,Tự động,'));
+    });
+
+    testWidgets('sheet fits at 320 dp and text size 200%', (tester) async {
+      await loadAppFonts();
+      setPhone(tester, logicalSize: const Size(320, 640), textScale: 2);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.seed(tester);
+      await h.addFive(tester);
+      await h.open(tester, set.id);
+
+      await tester.tap(find.text('Xuất Excel'));
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+      expectNoClippedText(tester, within: find.byType(ScoreExportSheet));
+    });
   });
 }

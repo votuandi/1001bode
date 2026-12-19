@@ -3964,6 +3964,156 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{mark} Câu cho điểm mọi bài'**
   String answerKeyScoreAllNote(String mark);
+
+  /// Nút mở bảng Xuất điểm ở cuối C04
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất Excel'**
+  String get resultsExport;
+
+  /// Tiêu đề bảng trượt Xuất điểm (DS-07)
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất điểm'**
+  String get scoreExportTitle;
+
+  /// Nhãn trợ năng của nhóm chọn định dạng
+  ///
+  /// In vi, this message translates to:
+  /// **'Định dạng'**
+  String get scoreExportFormat;
+
+  /// Lựa chọn định dạng Excel
+  ///
+  /// In vi, this message translates to:
+  /// **'Excel (.xlsx)'**
+  String get scoreExportXlsx;
+
+  /// Mô tả định dạng Excel
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bằng Excel, Google Sheets'**
+  String get scoreExportXlsxHint;
+
+  /// Lựa chọn định dạng CSV
+  ///
+  /// In vi, this message translates to:
+  /// **'CSV'**
+  String get scoreExportCsv;
+
+  /// Mô tả định dạng CSV
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phần mềm sổ điểm khác'**
+  String get scoreExportCsvHint;
+
+  /// Công tắc thêm cột đáp án từng câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Kèm đáp án từng câu'**
+  String get scoreExportWithAnswers;
+
+  /// Mô tả công tắc đáp án từng câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm {count} cột A–D của học sinh'**
+  String scoreExportWithAnswersHint(int count);
+
+  /// Nút xuất trong bảng Xuất điểm
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất file'**
+  String get scoreExportSubmit;
+
+  /// Cảnh báo trước khi xuất khi còn bài cần xem lại (US-29-AC3)
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {count} bài cần xem lại. Vẫn xuất?'**
+  String scoreExportReviewWarning(int count);
+
+  /// Nút xác nhận xuất dù còn bài cần xem lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Vẫn xuất'**
+  String get scoreExportReviewConfirm;
+
+  /// Thông báo khi xuất điểm lỗi
+  ///
+  /// In vi, this message translates to:
+  /// **'Không xuất được bảng điểm. Hãy thử lại.'**
+  String get scoreExportFailed;
+
+  /// Cột số thứ tự trong file điểm
+  ///
+  /// In vi, this message translates to:
+  /// **'STT'**
+  String get scoreExportColumnIndex;
+
+  /// Cột số báo danh trong file điểm
+  ///
+  /// In vi, this message translates to:
+  /// **'SBD'**
+  String get scoreExportColumnStudent;
+
+  /// Cột họ tên trong file điểm (trống đến US-41)
+  ///
+  /// In vi, this message translates to:
+  /// **'Họ tên'**
+  String get scoreExportColumnName;
+
+  /// Cột mã đề trong file điểm
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề'**
+  String get scoreExportColumnVariant;
+
+  /// Cột số câu đúng trong file điểm
+  ///
+  /// In vi, this message translates to:
+  /// **'Số câu đúng'**
+  String get scoreExportColumnCorrect;
+
+  /// Cột điểm trong file điểm
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm'**
+  String get scoreExportColumnScore;
+
+  /// Cột trạng thái trong file điểm
+  ///
+  /// In vi, this message translates to:
+  /// **'Trạng thái'**
+  String get scoreExportColumnStatus;
+
+  /// Cột thời gian chấm trong file điểm
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian chấm'**
+  String get scoreExportColumnTime;
+
+  /// Cột đáp án học sinh chọn ở câu thứ number
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number}'**
+  String scoreExportColumnQuestion(int number);
+
+  /// Ô của câu tô từ hai đáp án trở lên
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhiều'**
+  String get scoreExportMultiple;
+
+  /// Tên trang tính trong file Excel
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng điểm'**
+  String get scoreExportSheetName;
+
+  /// Đuôi tên file điểm, chữ không dấu, ví dụ KT15p_Toan_10A1_diem.xlsx
+  ///
+  /// In vi, this message translates to:
+  /// **'diem'**
+  String get scoreExportFileSuffix;
 }
 
 class _AppLocalizationsDelegate

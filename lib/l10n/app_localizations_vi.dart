@@ -2419,4 +2419,85 @@ class AppLocalizationsVi extends AppLocalizations {
   String answerKeyScoreAllNote(String mark) {
     return '$mark Câu cho điểm mọi bài';
   }
+
+  @override
+  String get resultsExport => 'Xuất Excel';
+
+  @override
+  String get scoreExportTitle => 'Xuất điểm';
+
+  @override
+  String get scoreExportFormat => 'Định dạng';
+
+  @override
+  String get scoreExportXlsx => 'Excel (.xlsx)';
+
+  @override
+  String get scoreExportXlsxHint => 'Mở bằng Excel, Google Sheets';
+
+  @override
+  String get scoreExportCsv => 'CSV';
+
+  @override
+  String get scoreExportCsvHint => 'Cho phần mềm sổ điểm khác';
+
+  @override
+  String get scoreExportWithAnswers => 'Kèm đáp án từng câu';
+
+  @override
+  String scoreExportWithAnswersHint(int count) {
+    return 'Thêm $count cột A–D của học sinh';
+  }
+
+  @override
+  String get scoreExportSubmit => 'Xuất file';
+
+  @override
+  String scoreExportReviewWarning(int count) {
+    return 'Còn $count bài cần xem lại. Vẫn xuất?';
+  }
+
+  @override
+  String get scoreExportReviewConfirm => 'Vẫn xuất';
+
+  @override
+  String get scoreExportFailed => 'Không xuất được bảng điểm. Hãy thử lại.';
+
+  @override
+  String get scoreExportColumnIndex => 'STT';
+
+  @override
+  String get scoreExportColumnStudent => 'SBD';
+
+  @override
+  String get scoreExportColumnName => 'Họ tên';
+
+  @override
+  String get scoreExportColumnVariant => 'Mã đề';
+
+  @override
+  String get scoreExportColumnCorrect => 'Số câu đúng';
+
+  @override
+  String get scoreExportColumnScore => 'Điểm';
+
+  @override
+  String get scoreExportColumnStatus => 'Trạng thái';
+
+  @override
+  String get scoreExportColumnTime => 'Thời gian chấm';
+
+  @override
+  String scoreExportColumnQuestion(int number) {
+    return 'Câu $number';
+  }
+
+  @override
+  String get scoreExportMultiple => 'Nhiều';
+
+  @override
+  String get scoreExportSheetName => 'Bảng điểm';
+
+  @override
+  String get scoreExportFileSuffix => 'diem';
 }
