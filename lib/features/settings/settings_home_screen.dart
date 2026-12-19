@@ -187,28 +187,42 @@ class _LinkTile extends StatelessWidget {
     final tokens = BodeColorTokens.of(context);
     final spacing = BodeSpacing.of(context);
     final value = this.value;
+    final valueText = value == null
+        ? null
+        : Text(
+            value,
+            key: Key('$tileKey-value'),
+            style: theme.textTheme.bodyMedium!.copyWith(
+              color: tokens.textMuted,
+            ),
+          );
+    // Very large system text: the value moves under the title so neither
+    // is cut.
+    final stacked = _narrow(context);
     return ListTile(
       key: Key(tileKey),
       leading: Icon(icon, color: tokens.primary),
       title: Text(title),
+      subtitle: stacked ? valueText : null,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (value != null)
-            Text(
-              value,
-              key: Key('$tileKey-value'),
-              style: theme.textTheme.bodyMedium!.copyWith(
-                color: tokens.textMuted,
-              ),
-            ),
-          SizedBox(width: spacing.xxs),
+          if (!stacked && valueText != null) ...[
+            valueText,
+            SizedBox(width: spacing.xxs),
+          ],
           Icon(Icons.chevron_right, color: tokens.textMuted),
         ],
       ),
       onTap: onTap,
     );
   }
+
+  /// Under 150 dp of width per unit of text scale (320 dp at 3×).
+  static bool _narrow(BuildContext context) =>
+      MediaQuery.sizeOf(context).width /
+          MediaQuery.textScalerOf(context).scale(1) <
+      150;
 }
 
 /// "Mặc định cho bộ đề mới" (US-34): copied into each set made afterwards,
