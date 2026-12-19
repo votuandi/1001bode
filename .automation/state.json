@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 440,
-  "active": null,
+  "generation": 441,
+  "active": {
+    "run_id": "d0c9c0ca-7a17-4ab6-9364-5f7f4577148f",
+    "task": {
+      "id": "us-26-a044e3e8f1",
+      "title": "[US-26](stories/US-26.md) Danh sách bài đã chấm (3 giờ, Must)",
+      "section": "M5 · Chấm bằng camera (tuần 6–7, 38 giờ)",
+      "release": "MVP",
+      "line": 80,
+      "done": false
+    },
+    "base_sha": "33775893bdf42d4eb1890a969ac44377f335379c",
+    "branch": "agent/us-26-a044e3e8f1",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "8ee218cf-5de2-4df5-8c1e-37204196f134",
+      "expires_at": 1797645874.1971943
+    },
+    "updated_at": 1797644074.1971943
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
