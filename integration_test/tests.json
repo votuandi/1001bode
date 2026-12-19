@@ -109,5 +109,20 @@
     "lib/data/backup.dart",
     "lib/domain/backup.dart",
     "lib/features/settings/"
+  ],
+  "onboarding_test.dart": [
+    "lib/data/",
+    "lib/features/onboarding/",
+    "lib/features/exam_set/",
+    "lib/app/",
+    "lib/main.dart"
+  ],
+  "sample_sheet_grading_test.dart": [
+    "lib/core/pdf/",
+    "lib/domain/sample_exam_set.dart",
+    "lib/data/repositories/sample_exam_set_repository.dart",
+    "lib/features/onboarding/",
+    "lib/features/grading/",
+    "packages/omr/"
   ]
 }
