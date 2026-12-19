@@ -52,6 +52,10 @@ class ExamSets extends Table {
   /// hành"); null until then and again after "Trộn lại toàn bộ".
   DateTimeColumn get publishedAt => dateTime().nullable()();
 
+  /// v10 (US-33): the "Bộ đề mẫu" made by onboarding; deleted like any set
+  /// and left out of the free-tier limit (US-43).
+  BoolColumn get isSample => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -334,6 +338,11 @@ class AppSettings extends Table {
   BoolColumn get gradingVibration =>
       boolean().withDefault(const Constant(true))();
 
+  /// v10 (US-33): the three intro screens were seen once (finished or
+  /// skipped); they no longer open by themselves.
+  BoolColumn get onboardingDone =>
+      boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -432,7 +441,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -474,13 +483,14 @@ class AppDatabase extends _$AppDatabase {
           TableMigration(
             examSets,
             // The rebuild uses today's table, so it also brings the v5
-            // exam_period and v6 published_at columns (empty); the v5 and
-            // v6 steps then skip them.
+            // exam_period, v6 published_at and v10 is_sample columns
+            // (empty); the v5, v6 and v10 steps then skip them.
             newColumns: [
               examSets.questionCount,
               examSets.updatedAt,
               examSets.examPeriod,
               examSets.publishedAt,
+              examSets.isSample,
             ],
             columnTransformer: {examSets.updatedAt: examSets.createdAt},
           ),
@@ -520,6 +530,17 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(questions, questions.scoreAll);
         await m.createTable(answerChanges);
         await m.createIndex(answerChangeExamSet);
+      }
+      if (from < 10) {
+        // US-33: sample set flag; the v3 rebuild above already brings it.
+        if (from >= 3) await m.addColumn(examSets, examSets.isSample);
+        // The v7 step above creates app_setting with today's columns.
+        if (from >= 7) await m.addColumn(appSettings, appSettings.onboardingDone);
+        // Someone upgrading already knows the app: no intro screens.
+        await customStatement(
+          'INSERT INTO app_setting (id, onboarding_done) VALUES (1, 1) '
+          'ON CONFLICT (id) DO UPDATE SET onboarding_done = 1',
+        );
       }
     },
     beforeOpen: (details) async {
