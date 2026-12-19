@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 513,
-  "active": null,
+  "generation": 514,
+  "active": {
+    "run_id": "25b9d3d1-2bd3-491d-8b73-44e669d7882a",
+    "task": {
+      "id": "us-30-7b1d66fa5a",
+      "title": "[US-30](stories/US-30.md) Chấm từ ảnh trong thư viện (2 giờ, Could)",
+      "section": "M5 · Chấm bằng camera (tuần 6–7, 38 giờ)",
+      "release": "MVP",
+      "line": 88,
+      "done": false
+    },
+    "base_sha": "478355747d5f24b3bd5c8174affe774ebb216bd4",
+    "branch": "agent/us-30-7b1d66fa5a",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "8ee218cf-5de2-4df5-8c1e-37204196f134",
+      "expires_at": 1797661461.0452847
+    },
+    "updated_at": 1797659661.0452847
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
