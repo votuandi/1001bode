@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 635,
+  "generation": 636,
   "active": {
     "run_id": "5517b002-6dac-4ad6-97a9-5da59deb2cdf",
     "task": {
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "fe890e0c-9a1b-402c-bf7e-8f48b54d8060",
-      "expires_at": 1797690807.5771
+      "expires_at": 1797690838.7287345
     },
-    "updated_at": 1797689007.5770996,
+    "updated_at": 1797689038.728734,
     "unresolved_failures": [],
     "next_action": "Review PR #47 (chỉ ghi quyết định chủ dự án; tài liệu beta đã vào main qua #48). US-37-AC1..AC4 là nợ phát hành (beta-android, store-ios deferred before_release); checkbox giữ [ ].",
     "plan": {
