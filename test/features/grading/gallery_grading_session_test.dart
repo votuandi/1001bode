@@ -107,21 +107,24 @@ void main() {
     expect(done, containsAllInOrder([1, 2, 3]));
   });
 
-  test('"Huỷ" stops mid-batch and keeps the sheets saved (US-30-AC1)', () async {
-    final h = _Harness(count: 5)..gate = Completer<void>();
-    final running = h.session.run();
-    await pumpEventQueue();
-    // Picture 0 is being read: cancel, then let it finish.
-    h.session.cancel();
-    h.gate!.complete();
-    await running;
-    final view = h.session.view;
-    expect(view.finished, isTrue);
-    expect(view.cancelled, isTrue);
-    expect(h.scanned, [0]);
-    // Read after "Huỷ": not saved.
-    expect(h.saved, isEmpty);
-  });
+  test(
+    '"Huỷ" stops mid-batch and keeps the sheets saved (US-30-AC1)',
+    () async {
+      final h = _Harness(count: 5)..gate = Completer<void>();
+      final running = h.session.run();
+      await pumpEventQueue();
+      // Picture 0 is being read: cancel, then let it finish.
+      h.session.cancel();
+      h.gate!.complete();
+      await running;
+      final view = h.session.view;
+      expect(view.finished, isTrue);
+      expect(view.cancelled, isTrue);
+      expect(h.scanned, [0]);
+      // Read after "Huỷ": not saved.
+      expect(h.saved, isEmpty);
+    },
+  );
 
   test('cancel after some pictures keeps those sheets', () async {
     final h = _Harness(count: 5);
@@ -218,9 +221,10 @@ void main() {
         if (h.session.view.done == 2) h.session.cancel();
       });
       await h.session.run();
-      expect([for (final c in h.session.view.conflicts) c.studentCode], [
-        '000001',
-      ]);
+      expect(
+        [for (final c in h.session.view.conflicts) c.studentCode],
+        ['000001'],
+      );
     });
   });
 }

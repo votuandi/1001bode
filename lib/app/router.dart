@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 
 import '../features/answer_fix/answer_fix_screen.dart';
 import '../features/dev/component_gallery_screen.dart';
 import '../features/exam_set/exam_set_form_screen.dart';
 import '../features/exam_set/exam_sets_home_screen.dart';
+import '../features/grading/gallery_grading_screen.dart';
 import '../features/grading/grading_camera_screen.dart';
 import '../features/grading/grading_home_screen.dart';
 import '../features/question_editor/question_editor_screen.dart';
@@ -39,6 +41,10 @@ abstract final class AppRoutes {
   /// Questions of one exam set (US-13).
   static String examSetQuestions(String id) => '$examSets/$id';
 
+  /// Results tab of one exam set (US-26), e.g. after grading from the
+  /// library (US-30).
+  static String examSetResults(String id) => '$examSets/$id?tab=results';
+
   /// Question editor of one exam set (S04, US-11), at 0-based [index].
   static String questionEditor(String id, {int index = 0}) =>
       '$examSets/$id/compose?q=$index';
@@ -71,6 +77,10 @@ abstract final class AppRoutes {
   /// Full-screen camera grading one exam set (C02, US-23), above the tabs.
   static String gradingCamera(String id) => '/scan/$id';
 
+  /// Grading pictures from the library (US-30); the picked files go as
+  /// `extra`.
+  static String galleryGrading(String id) => '/scan-gallery/$id';
+
   /// Dev screens live under the first tab (debug builds only reach them).
   static const devGallery = '$examSets/dev/gallery';
   static const devOpenCvCheck = '$examSets/dev/opencv-check';
@@ -87,6 +97,16 @@ GoRouter createAppRouter() {
         path: '/scan/:examSetId',
         builder: (context, state) =>
             GradingCameraScreen(examSetId: state.pathParameters['examSetId']!),
+      ),
+      GoRoute(
+        path: '/scan-gallery/:examSetId',
+        builder: (context, state) => GalleryGradingScreen(
+          examSetId: state.pathParameters['examSetId']!,
+          files: switch (state.extra) {
+            final List<XFile> files => files,
+            _ => const [],
+          },
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -127,6 +147,9 @@ GoRouter createAppRouter() {
                     path: ':examSetId',
                     builder: (context, state) => QuestionListScreen(
                       examSetId: state.pathParameters['examSetId']!,
+                      initialTab: state.uri.queryParameters['tab'] == 'results'
+                          ? QuestionListScreen.resultsTab
+                          : 0,
                     ),
                     routes: [
                       GoRoute(

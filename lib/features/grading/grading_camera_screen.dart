@@ -18,6 +18,7 @@ import '../../domain/grading_feedback_settings.dart';
 import '../../domain/scoring.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/confirm_dialog.dart';
+import 'gallery_grading_screen.dart';
 import 'live_scan_session.dart';
 import 'scan_guide_overlay.dart';
 import 'scan_target.dart';
@@ -40,6 +41,9 @@ class _GradingCameraScreenState extends ConsumerState<GradingCameraScreen> {
   late final LiveScanSession _session;
   late final AppLifecycleListener _lifecycle;
   bool _hidden = false;
+
+  /// Màn chấm ảnh thư viện đang mở phía trên: không mở lại camera.
+  bool _galleryOpen = false;
 
   @override
   void initState() {
@@ -91,6 +95,7 @@ class _GradingCameraScreenState extends ConsumerState<GradingCameraScreen> {
       onShow: () {
         if (!_hidden) return;
         _hidden = false;
+        if (_galleryOpen) return;
         if (_session.view.phase == LiveScanPhase.denied) {
           unawaited(_session.retryAfterSettings());
         } else {
@@ -127,6 +132,28 @@ class _GradingCameraScreenState extends ConsumerState<GradingCameraScreen> {
     if (stop && mounted) context.pop();
   }
 
+  /// Nút thư viện ảnh (US-30): trả camera trong lúc chấm ảnh, mở lại khi
+  /// quay về màn camera.
+  Future<void> _gradeFromGallery() async {
+    if (_hidden || _galleryOpen) return;
+    _galleryOpen = true;
+    var opened = false;
+    try {
+      await gradeFromGallery(
+        context,
+        ref,
+        widget.examSetId,
+        beforeOpen: () {
+          opened = true;
+          return _session.stop();
+        },
+      );
+    } finally {
+      _galleryOpen = false;
+    }
+    if (opened && mounted && !_hidden) await _session.start();
+  }
+
   @override
   Widget build(BuildContext context) {
     // Nạp sẵn cài đặt âm báo và rung để báo ngay khi chấm xong.
@@ -144,6 +171,7 @@ class _GradingCameraScreenState extends ConsumerState<GradingCameraScreen> {
             examSetId: widget.examSetId,
             session: _session,
             onClose: _requestClose,
+            onGallery: _gradeFromGallery,
           ),
         ),
       ),
@@ -204,11 +232,13 @@ class _CameraLayout extends ConsumerWidget {
     required this.examSetId,
     required this.session,
     required this.onClose,
+    required this.onGallery,
   });
 
   final String examSetId;
   final LiveScanSession session;
   final VoidCallback onClose;
+  final VoidCallback onGallery;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -251,6 +281,7 @@ class _CameraLayout extends ConsumerWidget {
             showTorch: view.phase == LiveScanPhase.scanning,
             onClose: onClose,
             onTorch: session.toggleTorch,
+            onGallery: onGallery,
           ),
           Expanded(child: body),
         ],
@@ -266,6 +297,7 @@ class _TopBar extends StatelessWidget {
     required this.showTorch,
     required this.onClose,
     required this.onTorch,
+    required this.onGallery,
   });
 
   final ExamSetSummary? summary;
@@ -273,6 +305,7 @@ class _TopBar extends StatelessWidget {
   final bool showTorch;
   final VoidCallback onClose;
   final VoidCallback onTorch;
+  final VoidCallback onGallery;
 
   @override
   Widget build(BuildContext context) {
@@ -320,6 +353,12 @@ class _TopBar extends StatelessWidget {
                           ),
                         ],
                       ),
+              ),
+              IconButton(
+                key: const Key('scanFromGallery'),
+                tooltip: l10n.scanFromGallery,
+                onPressed: onGallery,
+                icon: const Icon(Icons.photo_library_outlined),
               ),
               if (showTorch)
                 IconButton(

@@ -11,6 +11,7 @@ import '../../ui/app_button.dart';
 import '../../ui/app_card.dart';
 import '../../ui/app_top_bar.dart';
 import '../../ui/empty_state.dart';
+import 'gallery_grading_screen.dart';
 
 /// Tab "Chấm bài" (C01, US-23): các bộ đề đã trộn, bộ đề chấm gần nhất ở
 /// đầu trong thẻ "Tiếp tục chấm". Chạm một bộ đề để mở camera.
@@ -25,6 +26,19 @@ class GradingHomeScreen extends ConsumerWidget {
 
     void openCamera(ExamSetSummary s) =>
         context.push(AppRoutes.gradingCamera(s.examSet.id));
+
+    Future<void> fromGallery(List<ExamSetSummary> list) async {
+      final set = list.length == 1
+          ? list.single
+          : await showModalBottomSheet<ExamSetSummary>(
+              context: context,
+              showDragHandle: true,
+              isScrollControlled: true,
+              builder: (context) => _PickSetSheet(sets: list),
+            );
+      if (set == null || !context.mounted) return;
+      await gradeFromGallery(context, ref, set.examSet.id);
+    }
 
     final Widget body = switch (sets) {
       AsyncData(value: final list) when list.isEmpty => EmptyState(
@@ -60,6 +74,15 @@ class GradingHomeScreen extends ConsumerWidget {
             ),
           ],
           SizedBox(height: spacing.lg),
+          AppButton(
+            key: const Key('gradingFromGallery'),
+            label: l10n.gradingFromGallery,
+            icon: Icons.photo_library_outlined,
+            variant: AppButtonVariant.secondary,
+            expand: true,
+            onPressed: () => fromGallery(list),
+          ),
+          SizedBox(height: spacing.md),
           const _DraftsHint(),
         ],
       ),
@@ -209,6 +232,53 @@ class _SetRow extends StatelessWidget {
               color: tokens.primary,
               onPressed: () => onOpen(summary),
               icon: const Icon(Icons.photo_camera_outlined),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Chọn bộ đề trước khi chấm từ ảnh thư viện (US-30); trả về bộ đề chọn.
+class _PickSetSheet extends StatelessWidget {
+  const _PickSetSheet({required this.sets});
+
+  final List<ExamSetSummary> sets;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final spacing = BodeSpacing.of(context);
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: spacing.screenPaddingX),
+              child: Text(
+                l10n.gradingPickSetTitle,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+            SizedBox(height: spacing.sm),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final s in sets)
+                    ListTile(
+                      title: Text(s.examSet.title),
+                      subtitle: Text(l10n.gradingSetGraded(s.submissionTotal)),
+                      onTap: () => Navigator.of(context).pop(s),
+                    ),
+                ],
+              ),
             ),
           ],
         ),

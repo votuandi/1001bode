@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:flutter/foundation.dart';
@@ -160,7 +159,9 @@ class GalleryGradingSession extends ChangeNotifier {
       if (outcome is GalleryGraded) {
         batchIds.add(outcome.capture.submission.id);
       }
-      _emit(_view.copyWith(items: [..._view.items, GalleryItem(file, outcome)]));
+      _emit(
+        _view.copyWith(items: [..._view.items, GalleryItem(file, outcome)]),
+      );
     }
     var conflicts = const <StudentCodeConflict>[];
     if (batchIds.isNotEmpty && !_disposed) {
