@@ -61,6 +61,8 @@ dependencies:
   camera: ^0.12.2
   wakelock_plus: ^1.8.2
   archive: ^4.7.1
+  file_selector: ^1.1.0
+  sqlite3: ^3.9.3
 
 hooks:
   user_defines:
