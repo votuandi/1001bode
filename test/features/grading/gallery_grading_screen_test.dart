@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:bode1001/app/app.dart';
 import 'package:bode1001/core/camera/scan_camera.dart';
