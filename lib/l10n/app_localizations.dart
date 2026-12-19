@@ -5133,6 +5133,84 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thử lại'**
   String get tagGroupsRetry;
+
+  /// Tiêu đề bảng trượt bộ chọn tag (K04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Gắn tag'**
+  String get tagPickerTitle;
+
+  /// Liên kết mở màn Nhóm tag và tag từ bộ chọn tag (K04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý tag'**
+  String get tagPickerManage;
+
+  /// Gợi ý ô tìm trong bộ chọn tag (K04)
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm hoặc tạo tag mới'**
+  String get tagPickerSearchHint;
+
+  /// Kiểu gắn của nhóm chỉ 1 tag, cạnh tên nhóm trong bộ chọn tag
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn 1 tag'**
+  String get tagPickerSingle;
+
+  /// Kiểu gắn của nhóm nhiều tag, cạnh tên nhóm trong bộ chọn tag
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn nhiều'**
+  String get tagPickerMultiple;
+
+  /// Nút xác nhận bộ chọn tag, kèm số tag đang chọn
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong · {count} tag'**
+  String tagPickerDone(int count);
+
+  /// Dòng gợi ý tạo tag mới khi tìm tên chưa có
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tag ‘{name}’ trong nhóm…'**
+  String tagPickerCreate(String name);
+
+  /// Tiêu đề hộp chọn nhóm cho tag mới
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tag ‘{name}’ trong nhóm'**
+  String tagPickerChooseGroup(String name);
+
+  /// Nhãn trợ năng của tag chỉ gắn cho một số câu (viền nét đứt)
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}, có ở một số mục'**
+  String tagPickerPartial(String name);
+
+  /// Nhãn trợ năng của tag đã chọn
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}, đã chọn'**
+  String tagPickerSelected(String name);
+
+  /// Khi ô tìm không khớp tag nào
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có tag nào khớp'**
+  String get tagPickerNoMatch;
+
+  /// Bộ chọn tag khi không có nhóm trong phạm vi
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có nhóm tag nào dùng cho mục này. Mở Quản lý tag để tạo nhóm.'**
+  String get tagPickerEmpty;
+
+  /// Snackbar khi tạo tag mới từ bộ chọn lỗi
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tạo được tag. Hãy thử lại.'**
+  String get tagPickerCreateFailed;
 }
 
 class _AppLocalizationsDelegate

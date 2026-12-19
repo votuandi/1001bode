@@ -4899,5 +4899,82 @@
   "tagGroupsRetry": "Thử lại",
   "@tagGroupsRetry": {
     "description": "Nút thử lại khi tải nhóm tag lỗi (K07)"
+  },
+  "tagPickerTitle": "Gắn tag",
+  "@tagPickerTitle": {
+    "description": "Tiêu đề bảng trượt bộ chọn tag (K04)"
+  },
+  "tagPickerManage": "Quản lý tag",
+  "@tagPickerManage": {
+    "description": "Liên kết mở màn Nhóm tag và tag từ bộ chọn tag (K04)"
+  },
+  "tagPickerSearchHint": "Tìm hoặc tạo tag mới",
+  "@tagPickerSearchHint": {
+    "description": "Gợi ý ô tìm trong bộ chọn tag (K04)"
+  },
+  "tagPickerSingle": "Chọn 1 tag",
+  "@tagPickerSingle": {
+    "description": "Kiểu gắn của nhóm chỉ 1 tag, cạnh tên nhóm trong bộ chọn tag"
+  },
+  "tagPickerMultiple": "Chọn nhiều",
+  "@tagPickerMultiple": {
+    "description": "Kiểu gắn của nhóm nhiều tag, cạnh tên nhóm trong bộ chọn tag"
+  },
+  "tagPickerDone": "Xong · {count} tag",
+  "@tagPickerDone": {
+    "description": "Nút xác nhận bộ chọn tag, kèm số tag đang chọn",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagPickerCreate": "Tạo tag ‘{name}’ trong nhóm…",
+  "@tagPickerCreate": {
+    "description": "Dòng gợi ý tạo tag mới khi tìm tên chưa có",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagPickerChooseGroup": "Tạo tag ‘{name}’ trong nhóm",
+  "@tagPickerChooseGroup": {
+    "description": "Tiêu đề hộp chọn nhóm cho tag mới",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagPickerPartial": "{name}, có ở một số mục",
+  "@tagPickerPartial": {
+    "description": "Nhãn trợ năng của tag chỉ gắn cho một số câu (viền nét đứt)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagPickerSelected": "{name}, đã chọn",
+  "@tagPickerSelected": {
+    "description": "Nhãn trợ năng của tag đã chọn",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagPickerNoMatch": "Không có tag nào khớp",
+  "@tagPickerNoMatch": {
+    "description": "Khi ô tìm không khớp tag nào"
+  },
+  "tagPickerEmpty": "Chưa có nhóm tag nào dùng cho mục này. Mở Quản lý tag để tạo nhóm.",
+  "@tagPickerEmpty": {
+    "description": "Bộ chọn tag khi không có nhóm trong phạm vi"
+  },
+  "tagPickerCreateFailed": "Không tạo được tag. Hãy thử lại.",
+  "@tagPickerCreateFailed": {
+    "description": "Snackbar khi tạo tag mới từ bộ chọn lỗi"
   }
 }
