@@ -1,3 +1,14 @@
+/// At most this many tag groups (US-46-AC2).
+const maxTagGroups = 20;
+
+/// At most this many tags in one group (US-46-AC2).
+const maxTagsPerGroup = 50;
+
+/// Key two names are compared by: trimmed, lower case. Group names are unique
+/// app-wide and tag names unique inside their group under this key
+/// (US-46-AC1).
+String tagNameKey(String name) => name.trim().toLowerCase();
+
 /// Colour of a tag group: a key of `tagColor` in design/tokens.json.
 enum TagColor { blue, teal, purple, amber, rose, slate }
 
@@ -80,4 +91,91 @@ class TagRuleException implements Exception {
 
   @override
   String toString() => 'TagRuleException: $message';
+}
+
+/// A group or tag name already used (case ignored): another group, or another
+/// tag of the same group.
+class TagNameTakenException extends TagRuleException {
+  const TagNameTakenException(this.name) : super('Name taken: $name');
+
+  final String name;
+}
+
+/// Adding would go past [maxTagGroups] or [maxTagsPerGroup].
+class TagLimitException extends TagRuleException {
+  const TagLimitException(super.message);
+}
+
+/// How many bank questions and exam sets carry a tag (or a group's tags):
+/// what a delete would untag (US-46-AC4).
+class TagUsage {
+  const TagUsage({required this.questions, required this.examSets});
+
+  static const none = TagUsage(questions: 0, examSets: 0);
+
+  final int questions;
+  final int examSets;
+
+  bool get isEmpty => questions == 0 && examSets == 0;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TagUsage &&
+      other.questions == questions &&
+      other.examSets == examSets;
+
+  @override
+  int get hashCode => Object.hash(questions, examSets);
+
+  @override
+  String toString() => 'TagUsage($questions questions, $examSets exam sets)';
+}
+
+/// One tag row of the edit screen (K08): an existing tag when [id] is set,
+/// otherwise a new one.
+class TagEdit {
+  const TagEdit({this.id, required this.name});
+
+  final String? id;
+  final String name;
+}
+
+/// The edit screen (K08) as saved: the group's settings and its tags in
+/// display order. Existing tags missing from [tags] are deleted.
+class TagGroupEdit {
+  const TagGroupEdit({
+    this.id,
+    required this.name,
+    required this.color,
+    required this.singleSelect,
+    required this.forQuestions,
+    required this.forExamSets,
+    required this.tags,
+  });
+
+  /// Null for a new group.
+  final String? id;
+  final String name;
+  final TagColor color;
+  final bool singleSelect;
+  final bool forQuestions;
+  final bool forExamSets;
+  final List<TagEdit> tags;
+
+  TagGroupEdit copyWith({
+    String? name,
+    TagColor? color,
+    bool? singleSelect,
+    bool? forQuestions,
+    bool? forExamSets,
+    List<TagEdit>? tags,
+  }) => TagGroupEdit(
+    id: id,
+    name: name ?? this.name,
+    color: color ?? this.color,
+    singleSelect: singleSelect ?? this.singleSelect,
+    forQuestions: forQuestions ?? this.forQuestions,
+    forExamSets: forExamSets ?? this.forExamSets,
+    tags: tags ?? this.tags,
+  );
 }
