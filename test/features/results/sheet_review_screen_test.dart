@@ -37,6 +37,11 @@ final _machine = [
     },
 ];
 
+/// The same reading with Q7 read as A: nothing unsure, 17 right, 8.5 points.
+final _sure = [for (final (i, a) in _machine.indexed) i == 6 ? _a : a];
+
+const _a = SheetAnswer(choice: 0);
+
 final _rawMarks = [
   for (var i = 0; i < 20; i++) [0.9, 0.05, 0.05, 0.05],
 ];
@@ -83,6 +88,7 @@ class _Harness {
     double score = 8,
     String? image,
     int minute = 0,
+    List<SheetAnswer>? machine,
   }) async => (await runDb(
     tester,
     () => submissions.addSubmission(
@@ -95,7 +101,7 @@ class _Harness {
         status: status,
         imagePath: image,
         scannedAt: DateTime(2026, 12, 19, 14, minute),
-        machineAnswers: _machine,
+        machineAnswers: machine ?? _machine,
       ),
     ),
   ));
@@ -328,15 +334,32 @@ void main() {
   ) async {
     setPhone(tester);
     await h.seed(tester);
-    final sheet = await h.add(tester);
+    final sheet = await h.add(tester, machine: _sure, score: 8.5);
     await h.open(tester);
 
     await _tap(tester, 'reviewConfirm');
     expect(find.byType(SheetReviewScreen), findsNothing);
     final stored = await h.stored(tester, sheet.id);
     expect(stored.status, SubmissionStatus.auto);
-    expect(stored.score, 8);
+    expect(stored.score, 8.5);
     expect(stored.manualAnswers, isNull);
+  });
+
+  testWidgets('rule 2: an unsure question left blocks "Xác nhận đúng" and '
+      'keeps the sheet to review', (tester) async {
+    setPhone(tester);
+    await h.seed(tester);
+    final sheet = await h.add(tester);
+    await h.open(tester);
+
+    expect(find.byKey(const Key('reviewConfirm')), findsNothing);
+    // Fixing Q12 only: Q7 is still unsure.
+    await _tap(tester, 'reviewOption-12-A');
+    await _tap(tester, 'reviewSave');
+    final stored = await h.stored(tester, sheet.id);
+    expect(stored.status, SubmissionStatus.needsReview);
+    expect(stored.manualAnswers![6], _review);
+    expect(stored.score, 8.5);
   });
 
   testWidgets('US-27-AC4 leaving with unsaved changes asks "Bỏ thay đổi?"', (

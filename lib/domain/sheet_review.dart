@@ -164,6 +164,14 @@ class ReviewDraft {
       if (machineAnswers[i].needsReview) i,
   ];
 
+  /// Questions (0-based) still unsure on screen: the teacher has not chosen
+  /// an option or blank for them. While any is left the sheet stays "cần xem
+  /// lại" (AGENTS.md rule 2).
+  List<int> get unresolvedQuestions => [
+    for (var i = 0; i < answers.length; i++)
+      if (answers[i].needsReview) i,
+  ];
+
   /// Something on screen is not saved yet.
   bool get isDirty =>
       studentCode != savedStudentCode || !_same(answers, savedAnswers);
@@ -173,10 +181,15 @@ class ReviewDraft {
       studentCode != machineStudentCode || !_same(answers, machineAnswers);
 
   /// "Xác nhận đúng": a sheet to review whose machine reading is right.
+  /// Never while a question is still unsure: confirming would count it wrong
+  /// with no sign left.
   bool get canConfirm =>
-      savedStatus == SubmissionStatus.needsReview && !isDirty;
+      savedStatus == SubmissionStatus.needsReview &&
+      !isDirty &&
+      unresolvedQuestions.isEmpty;
 
-  /// What to store for the answers and student number on screen.
+  /// What to store for the answers and student number on screen. The sheet
+  /// stays "cần xem lại" while [unresolvedQuestions] is not empty.
   SheetReviewSave save() {
     final g = grade;
     final fromMachine = !differsFromMachine;
@@ -185,12 +198,18 @@ class ReviewDraft {
       manualAnswers: _same(answers, machineAnswers) ? null : answers,
       score: g.score,
       correctCount: g.correctCount,
-      status: fromMachine ? machineStatus : SubmissionStatus.edited,
+      status: unresolvedQuestions.isNotEmpty
+          ? SubmissionStatus.needsReview
+          : fromMachine
+          ? machineStatus
+          : SubmissionStatus.edited,
     );
   }
 
-  /// Keeps the saved result and marks it as checked ("Tự động").
+  /// Keeps the saved result and marks it as checked ("Tự động"). Throws
+  /// [StateError] unless [canConfirm].
   SheetReviewSave confirm() {
+    if (!canConfirm) throw StateError('sheet cannot be confirmed');
     final g = grade;
     return SheetReviewSave(
       studentCode: savedStudentCode.isEmpty ? null : savedStudentCode,

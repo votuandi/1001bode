@@ -24,8 +24,12 @@ final _machine = [
     },
 ];
 
+/// The same sheet with question 7 read as A: nothing left unsure.
+final _sure = [for (final (i, a) in _machine.indexed) i == 6 ? _a : a];
+
 Submission _sheet({
   List<SheetAnswer>? manual,
+  List<SheetAnswer>? machine,
   String? studentCode = '012345',
   SubmissionStatus status = SubmissionStatus.needsReview,
   double score = 8,
@@ -38,7 +42,7 @@ Submission _sheet({
   correctCount: 16,
   status: status,
   scannedAt: DateTime(2026, 12, 19),
-  machineAnswers: _machine,
+  machineAnswers: machine ?? _machine,
   machineStudentCode: '012345',
   machineStatus: SubmissionStatus.needsReview,
   manualAnswers: manual,
@@ -95,7 +99,9 @@ void main() {
     });
 
     test('a new student code alone marks the sheet edited', () {
-      final save = _open(_sheet()).withStudentCode('012346').save();
+      final save = _open(_sheet(machine: _sure))
+          .withStudentCode('012346')
+          .save();
       expect(save.manualAnswers, isNull);
       expect(save.studentCode, '012346');
       expect(save.status, SubmissionStatus.edited);
@@ -147,14 +153,17 @@ void main() {
     });
 
     test('confirm marks a sheet to review as auto, score unchanged', () {
-      final draft = _open(_sheet());
+      final draft = _open(_sheet(machine: _sure, score: 8.5));
       expect(draft.canConfirm, isTrue);
       final save = draft.confirm();
       expect(save.status, SubmissionStatus.auto);
       expect(save.manualAnswers, isNull);
-      expect(save.score, 8);
-      expect(_open(_sheet(status: SubmissionStatus.auto)).canConfirm, isFalse);
-      expect(_open(_sheet()).choose(6, 0).canConfirm, isFalse);
+      expect(save.score, 8.5);
+      expect(
+        _open(_sheet(machine: _sure, status: SubmissionStatus.auto)).canConfirm,
+        isFalse,
+      );
+      expect(_open(_sheet(machine: _sure)).choose(6, 1).canConfirm, isFalse);
     });
 
     test('a sheet without machine answers is all blank, never right', () {
@@ -172,6 +181,36 @@ void main() {
       );
       expect(draft.answers, [_blank, _blank]);
       expect(draft.grade.score, 0);
+    });
+  });
+
+  group('US-27 rule 2: an unsure question never loses its flag', () {
+    test('unresolved questions are the unsure ones still on screen', () {
+      final draft = _open(_sheet());
+      expect(draft.unresolvedQuestions, [6]);
+      expect(draft.choose(6, 1).unresolvedQuestions, isEmpty);
+    });
+
+    test('fixing another question keeps the sheet to review', () {
+      final save = _open(_sheet()).choose(11, 0).save();
+      expect(save.manualAnswers![6], _review);
+      expect(save.status, SubmissionStatus.needsReview);
+    });
+
+    test('a new student code alone keeps the sheet to review', () {
+      final save = _open(_sheet()).withStudentCode('012346').save();
+      expect(save.status, SubmissionStatus.needsReview);
+    });
+
+    test('confirm is refused while a question is unsure', () {
+      final draft = _open(_sheet());
+      expect(draft.canConfirm, isFalse);
+      expect(draft.confirm, throwsStateError);
+    });
+
+    test('once every unsure question is chosen the fix is saved as edited', () {
+      final save = _open(_sheet()).choose(6, 1).save();
+      expect(save.status, SubmissionStatus.edited);
     });
   });
 

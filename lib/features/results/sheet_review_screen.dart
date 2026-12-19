@@ -10,7 +10,6 @@ import '../../app/theme.dart';
 import '../../data/providers.dart';
 import '../../domain/exam_set.dart';
 import '../../domain/grading.dart';
-import '../../domain/results.dart';
 import '../../domain/scoring.dart';
 import '../../domain/sheet_review.dart';
 import '../../domain/submission.dart';
@@ -114,11 +113,13 @@ class _SheetReviewScreenState extends ConsumerState<SheetReviewScreen> {
 
   void _update(ReviewDraft next) => setState(() => _draft = next);
 
-  /// Student numbers of the other sheets of the set.
-  Set<String> _taken() {
+  /// Student numbers of the other sheets of the set; null while they are
+  /// still loading, so a number cannot be saved before it was checked.
+  Set<String>? _taken() {
     final rows = ref.watch(examSetResultsProvider(widget.examSetId)).value;
+    if (rows == null) return null;
     return {
-      for (final r in rows ?? const <GradedSubmission>[])
+      for (final r in rows)
         if (r.id != widget.submissionId) ?r.submission.studentCode,
     };
   }
@@ -309,7 +310,10 @@ class _SheetReviewScreenState extends ConsumerState<SheetReviewScreen> {
           draft: draft,
           grade: grade,
           studentCode: _studentCode,
-          studentCodeProblem: studentCodeProblem(draft.studentCode, _taken()),
+          studentCodeProblem: studentCodeProblem(
+            draft.studentCode,
+            _taken() ?? const {},
+          ),
           enabled: !_saving,
           onStudentCode: (code) => _update(draft.withStudentCode(code)),
         ),
@@ -343,7 +347,9 @@ class _SheetReviewScreenState extends ConsumerState<SheetReviewScreen> {
     final l10n = AppLocalizations.of(context)!;
     final spacing = BodeSpacing.of(context);
     final tokens = BodeColorTokens.of(context);
-    final codeOk = studentCodeProblem(draft.studentCode, _taken()) == null;
+    final taken = _taken();
+    final codeOk =
+        taken != null && studentCodeProblem(draft.studentCode, taken) == null;
     final confirm = draft.canConfirm;
     final VoidCallback? primary = _saving
         ? null
