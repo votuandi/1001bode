@@ -362,6 +362,88 @@ void main() {
         SheetAnswer(multiple: true),
       ]);
       expect(sheet.variant.code, 101);
+      expect(s.status, SubmissionStatus.needsReview);
+      expect(s.score, 3.25);
+      expect(s.correctCount, 1);
+    });
+
+    Future<Submission> migratedSheet({
+      required String rawMarks,
+      required double score,
+      required int correctCount,
+      required String status,
+    }) async {
+      final schema = await verifier.schemaAt(7);
+      final raw = schema.rawDatabase;
+      raw.execute(
+        "INSERT INTO exam_set (id, short_id, title, max_score, rounding_step, "
+        "status, created_at, updated_at) VALUES ('e1', 'ABCDEF', 'Đề cũ', 10, "
+        "0.25, 'locked', 1765000000, 1765000000)",
+      );
+      raw.execute(
+        'INSERT INTO variant (id, exam_set_id, code, seed, question_order, '
+        "option_orders, answer_key, content_hash) VALUES ('v1', 'e1', 101, 7, "
+        "'[0,1,2]', '[[0,1,2,3],[0,1,2,3],[0,1,2,3]]', '[0,1,2]', 'h')",
+      );
+      raw.execute(
+        'INSERT INTO submission (id, variant_id, student_code, raw_marks, '
+        "score, correct_count, status, scanned_at) VALUES ('s1', 'v1', "
+        "'000001', '$rawMarks', $score, $correctCount, '$status', 1765000000)",
+      );
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 8);
+      return (await SubmissionRepository(db).getForReview('s1'))!.submission;
+    }
+
+    test('a question no longer sure is "cần xem lại" and the score follows '
+        'it (rule 2)', () async {
+      // The camera counted Q3 (C, faint) right; read again it is unsure.
+      final s = await migratedSheet(
+        rawMarks:
+            '[[0.92,0.05,0.04,0.06],[0.05,0.06,0.04,0.05],'
+            '[0.05,0.06,0.45,0.04]]',
+        score: 6.75,
+        correctCount: 2,
+        status: 'auto',
+      );
+      expect(s.machineAnswers![2], const SheetAnswer(needsReview: true));
+      expect(s.status, SubmissionStatus.needsReview);
+      expect(s.machineStatus, SubmissionStatus.needsReview);
+      expect(s.correctCount, 1);
+      expect(s.score, 3.25);
+    });
+
+    test('a result that the answers read again do not give is flagged and '
+        'regraded', () async {
+      // Stored as 2 right, but the marks clearly give only Q1 right.
+      final s = await migratedSheet(
+        rawMarks:
+            '[[0.92,0.05,0.04,0.06],[0.05,0.06,0.04,0.05],'
+            '[0.9,0.06,0.04,0.05]]',
+        score: 6.75,
+        correctCount: 2,
+        status: 'auto',
+      );
+      expect(s.status, SubmissionStatus.needsReview);
+      expect(s.machineStatus, SubmissionStatus.needsReview);
+      expect(s.correctCount, 1);
+      expect(s.score, 3.25);
+    });
+
+    test('a sheet read again the same keeps its status and score', () async {
+      final s = await migratedSheet(
+        rawMarks:
+            '[[0.92,0.05,0.04,0.06],[0.05,0.88,0.04,0.05],'
+            '[0.9,0.06,0.04,0.05]]',
+        score: 6.75,
+        correctCount: 2,
+        status: 'auto',
+      );
+      expect(s.status, SubmissionStatus.auto);
+      expect(s.machineStatus, SubmissionStatus.auto);
+      expect(s.correctCount, 2);
+      expect(s.score, 6.75);
     });
   });
 }
