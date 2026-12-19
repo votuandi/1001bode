@@ -114,6 +114,11 @@ final printHeaderProvider = StreamProvider<PrintHeader>(
 );
 
 /// Sound and vibration after a sheet is graded (US-25); updates on save.
+/// "Gửi báo lỗi tự động" (US-35), on until turned off.
+final crashReportsEnabledProvider = StreamProvider<bool>(
+  (ref) => ref.watch(settingsRepositoryProvider).watchCrashReportsEnabled(),
+);
+
 final gradingFeedbackSettingsProvider = StreamProvider<GradingFeedbackSettings>(
   (ref) => ref.watch(settingsRepositoryProvider).watchGradingFeedback(),
 );

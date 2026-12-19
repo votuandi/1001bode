@@ -65,6 +65,8 @@ dependencies:
   sqlite3: ^3.9.3
   url_launcher: ^6.3.3
   package_info_plus: ^10.2.2
+  sentry_flutter: ^10.9.0
+  device_info_plus: ^13.3.0
 
 hooks:
   user_defines:
