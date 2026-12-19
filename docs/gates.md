@@ -32,7 +32,7 @@ Lệnh: `fvm dart run tool/omr_eval.dart --all --require-gate gate2` (số liệ
 
 ### Bộ tổng hợp (không phải số đo gate)
 
-Bộ sinh ca test khép vòng của US-31 (`tool/omr_synth.dart`, 2.000 ca từ seed 1, bộ sinh v1) chỉ dùng để chặn hồi quy trong CI; baseline ở `tool/omr_synth_baseline.json`. Số đo lần đầu (2026-12-19, máy dev Linux x86_64, trước khi có ảnh thật):
+Bộ sinh ca test khép vòng của US-31 (`tool/omr_synth.dart`, 2.000 ca từ seed 1, bộ sinh v1) chỉ dùng để chặn hồi quy trong CI; baseline ở `packages/omr/tool/omr_synth_baseline.json`. Số đo lần đầu (2026-12-19, máy dev Linux x86_64, trước khi có ảnh thật):
 
 | Ô đọc đúng | Ô sát ngưỡng | Ô đọc sai | Phiếu đúng hoàn toàn | Phiếu cần xem lại | Không chấm được | Lỗi im lặng |
 | --- | --- | --- | --- | --- | --- | --- |

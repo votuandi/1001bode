@@ -94,7 +94,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 
 - [ ] [US-31](stories/US-31.md) Hiệu chỉnh OMR và Gate 2 (10 giờ, Must)
   - Gate 2: ≥ 99,5% ô đọc đúng và 0 lỗi im lặng. Chưa đạt thì không phát hành.
-  - Tiến độ (2026-12-19, agent): bộ sinh 2.000 ca tổng hợp (`tool/omr_synth.dart`), `tool/omr_eval.dart --all` báo cáo theo nguồn và tỉ lệ phiếu cần xem lại, báo cáo HTML lọc lỗi im lặng, CI so bộ tổng hợp với `tool/omr_synth_baseline.json` (AC4). Bộ tổng hợp: 0 lỗi im lặng. Chưa xong: AC1–AC3 và AC5 cần ≥ 200 ảnh chụp thật trên ≥ 3 máy (chủ dự án, `test/fixtures/omr/README.md` mục Gate 2).
+  - Tiến độ (2026-12-19, agent): bộ sinh 2.000 ca tổng hợp (`tool/omr_synth.dart`), `tool/omr_eval.dart --all` báo cáo theo nguồn và tỉ lệ phiếu cần xem lại, báo cáo HTML lọc lỗi im lặng, CI so bộ tổng hợp với `packages/omr/tool/omr_synth_baseline.json` (AC4). Bộ tổng hợp: 0 lỗi im lặng. Chưa xong: AC1–AC3 và AC5 cần ≥ 200 ảnh chụp thật trên ≥ 3 máy (chủ dự án, `test/fixtures/omr/README.md` mục Gate 2).
 - [ ] [US-32](stories/US-32.md) Sao lưu và khôi phục dữ liệu (4 giờ, Should)
 - [ ] [US-33](stories/US-33.md) Onboarding và bộ đề mẫu (3 giờ, Should)
 

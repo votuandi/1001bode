@@ -32,7 +32,7 @@ Script in bảng tóm tắt và ghi `report.json` cùng `report.html` (mặc đ�
 | `--write-stubs` | Tạo JSON cho ảnh đặt tên theo kịch bản chụp |
 | `--synth <dir>` | Chấm thêm bộ tổng hợp ở thư mục này; mọi ảnh trong đó phải ghi `"source": "synthetic"` |
 | `--all` | Bộ ảnh thật cộng bộ tổng hợp ở `test_assets/omr_synth` (US-31) |
-| `--baseline <tệp.json>` | So bộ tổng hợp với baseline (`tool/omr_synth_baseline.json`); xấu đi thì thoát 1 |
+| `--baseline <tệp.json>` | So bộ tổng hợp với baseline (`packages/omr/tool/omr_synth_baseline.json`); xấu đi thì thoát 1 |
 | `--write-baseline <tệp.json>` | Ghi số liệu bộ tổng hợp lần này thành baseline |
 | `--tolerance 0.0005` | Mức giảm tỉ lệ ô đọc đúng cho phép so với baseline |
 | `--jobs <n>` | Số isolate chấm song song (mặc định số nhân CPU) |
@@ -49,8 +49,8 @@ fvm dart run tool/omr_eval.dart --all              # chấm ảnh thật + tổn
 ```
 
 - Ảnh tổng hợp không bao giờ được tính cho gate: gate chỉ tính trên ảnh `"source": "real"`, kể cả khi chấm chung bằng `--all`.
-- CI (`.github/workflows/app-checks.yml`) sinh lại 2.000 ca từ seed 1 rồi chấm với `--baseline tool/omr_synth_baseline.json`: đỏ khi có lỗi im lặng, tỉ lệ ô đọc đúng dưới 98%, hoặc xấu đi so với baseline (ô đọc đúng giảm quá 0,05 điểm; phiếu đúng hoàn toàn, phiếu cần xem lại, ảnh không chấm được xấu đi quá 0,5 điểm). Dung sai chỉ để chịu khác biệt dấu phẩy động giữa các CPU.
-- PR cải thiện bộ chấm hoặc đổi bộ sinh (tăng `synthGeneratorVersion`): chạy `fvm dart run tool/omr_eval.dart --synth test_assets/omr_synth --write-baseline tool/omr_synth_baseline.json` và commit baseline mới trong cùng PR, nêu lý do.
+- CI (`.github/workflows/app-checks.yml`) sinh lại 2.000 ca từ seed 1 rồi chấm với `--baseline packages/omr/tool/omr_synth_baseline.json`: đỏ khi có lỗi im lặng, tỉ lệ ô đọc đúng dưới 98%, hoặc xấu đi so với baseline (ô đọc đúng giảm quá 0,05 điểm; phiếu đúng hoàn toàn, phiếu cần xem lại, ảnh không chấm được xấu đi quá 0,5 điểm). Dung sai chỉ để chịu khác biệt dấu phẩy động giữa các CPU.
+- PR cải thiện bộ chấm hoặc đổi bộ sinh (tăng `synthGeneratorVersion`): chạy `fvm dart run tool/omr_eval.dart --synth test_assets/omr_synth --write-baseline packages/omr/tool/omr_synth_baseline.json` và commit baseline mới trong cùng PR, nêu lý do.
 - Báo cáo HTML có danh sách lỗi im lặng ở đầu và bộ lọc "Chỉ lỗi im lặng / Chỉ ảnh thật / Chỉ ảnh tổng hợp". Ảnh tổng hợp chỉ kèm ảnh khoanh ô khi có lỗi im lặng hoặc ô đọc sai.
 
 ## Số đo
