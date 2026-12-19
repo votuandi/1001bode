@@ -1,149 +1,8 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 640,
-  "active": {
-    "run_id": "5517b002-6dac-4ad6-97a9-5da59deb2cdf",
-    "task": {
-      "id": "us-37-ba29843605",
-      "title": "[US-37](stories/US-37.md) Beta với giáo viên và xử lý phản hồi (16 giờ, Must)",
-      "section": "M7 · Phát hành (tuần 9–10, 28 giờ)",
-      "release": "MVP",
-      "line": 117,
-      "done": false
-    },
-    "base_sha": "d55da93d878f4fed77a372c09a9791f12d709e71",
-    "branch": "agent/us-37-ba29843605",
-    "phase": "ci",
-    "pr_number": 47,
-    "head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
-    "evidence_version": 2,
-    "pending": [],
-    "definition_of_done": false,
-    "flatform": "android",
-    "mode": "auto",
-    "session_ref": "",
-    "lease": {
-      "owner": "fe890e0c-9a1b-402c-bf7e-8f48b54d8060",
-      "expires_at": 1797691909.6312096
-    },
-    "updated_at": 1797690109.6312087,
-    "unresolved_failures": [],
-    "next_action": "Review PR #47 (chỉ ghi quyết định chủ dự án; tài liệu beta đã vào main qua #48). US-37-AC1..AC4 là nợ phát hành (beta-android, store-ios deferred before_release); checkbox giữ [ ].",
-    "plan": {
-      "policy_version": 2,
-      "changed_files": [
-        "docs/backlog.md",
-        "docs/release/README.md"
-      ],
-      "scopes": [
-        "tooling"
-      ],
-      "ac_ids": [
-        "US-37-AC1",
-        "US-37-AC2",
-        "US-37-AC3",
-        "US-37-AC4"
-      ],
-      "checks": [
-        {
-          "id": "agent-tests",
-          "type": "agent-tests",
-          "gate": "development",
-          "platform": "host",
-          "ac_ids": [
-            "US-37-AC1",
-            "US-37-AC2",
-            "US-37-AC3",
-            "US-37-AC4"
-          ]
-        },
-        {
-          "id": "beta-android",
-          "type": "android-device",
-          "gate": "release",
-          "platform": "android",
-          "ac_ids": [
-            "US-37-AC1",
-            "US-37-AC2",
-            "US-37-AC3",
-            "US-37-AC4"
-          ]
-        },
-        {
-          "id": "store-ios",
-          "type": "ios-device",
-          "gate": "release",
-          "platform": "ios",
-          "ac_ids": [
-            "US-37-AC4"
-          ]
-        }
-      ]
-    },
-    "verification": {
-      "head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
-      "checks": [
-        {
-          "status": "deferred",
-          "tested_head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
-          "timestamp": 1797688958.8842187,
-          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
-          "build": "source@bb9b5ead97eb",
-          "artifacts": [],
-          "deadline": "before_release",
-          "decision": "Chủ dự án, 2026-12-19: merge tài liệu US-37 ở cổng phát triển, AC1..AC4 thành nợ phát hành",
-          "id": "beta-android",
-          "platform": "android",
-          "device": "physical Android phones of beta testers (not run)",
-          "command": "not run (deferred): closed test Google Play theo docs/release/beta.md",
-          "summary": "not run (deferred): beta với giáo viên chưa chạy",
-          "reason": "Cần ≥12 tester thật liên tục 14 ngày trên closed test Play, phản hồi thật và tài khoản store của chủ dự án; agent không thể chạy. Chủ dự án quyết định 2026-12-19 chuyển thành nợ phát hành.",
-          "method": "Chủ dự án chạy closed test Play theo docs/release/beta.md; đếm tester và giáo viên từ Play Console và Google Form; lọc issue beta+S1; điền docs/beta-feedback.md; Apply for production trên Play Console.",
-          "completion_condition": "AC1: ≥12 tester liên tục 14 ngày, ≥8 giáo viên dùng cho bài kiểm tra thật; AC2: gh issue list --label beta --label S1 --state open rỗng; AC3: docs/beta-feedback.md có dữ liệu thật và thứ tự ưu tiên phase 2; AC4: đã gửi production access trên Play Console."
-        },
-        {
-          "status": "deferred",
-          "tested_head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
-          "timestamp": 1797688958.8842187,
-          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
-          "build": "source@bb9b5ead97eb",
-          "artifacts": [],
-          "deadline": "before_release",
-          "decision": "Chủ dự án, 2026-12-19: merge tài liệu US-37 ở cổng phát triển, AC1..AC4 thành nợ phát hành",
-          "id": "store-ios",
-          "platform": "ios",
-          "device": "iPhone of owner via TestFlight (not run)",
-          "command": "not run (deferred): nộp App Store review",
-          "summary": "not run (deferred): chưa có Mac/Apple Developer và chưa nộp review",
-          "reason": "Nộp App Store review cần Mac, tài khoản Apple Developer và bản TestFlight của chủ dự án; flatform task là android. Chủ dự án quyết định 2026-12-19 chuyển thành nợ phát hành.",
-          "method": "Chủ dự án build iOS trên Mac, tải lên App Store Connect, nộp bản xem xét theo docs/release/README.md.",
-          "completion_condition": "US-37-AC4: App Store Connect hiển thị bản đã nộp xem xét (Waiting for Review hoặc hơn)."
-        },
-        {
-          "id": "agent-tests",
-          "status": "passed",
-          "tested_head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
-          "platform": "host",
-          "command": "python3 scripts/agents/verify.py && python3 scripts/agents/test_setup.py && python3 scripts/agents/test_workflow.py && python3 scripts/agents/test_evidence_tools.py && python3 scripts/agents/test_android.py",
-          "summary": "exit 0 in 24s; 79 log lines",
-          "timestamp": 1797688982.6619267,
-          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
-          "device": "host",
-          "build": "source@bb9b5ead97eb",
-          "artifacts": [
-            ".agents/evidence/logs/agent-tests-bb9b5ead-1797688958.log"
-          ]
-        }
-      ]
-    },
-    "review": {
-      "head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
-      "status": "passed",
-      "kind": "independent",
-      "blocking_findings": []
-    }
-  },
+  "generation": 641,
+  "active": null,
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
@@ -16332,6 +16191,146 @@
         "blocking_findings": []
       },
       "merge_sha": "d55da93d878f4fed77a372c09a9791f12d709e71"
+    },
+    {
+      "run_id": "5517b002-6dac-4ad6-97a9-5da59deb2cdf",
+      "task": {
+        "id": "us-37-ba29843605",
+        "title": "[US-37](stories/US-37.md) Beta với giáo viên và xử lý phản hồi (16 giờ, Must)",
+        "section": "M7 · Phát hành (tuần 9–10, 28 giờ)",
+        "release": "MVP",
+        "line": 117,
+        "done": false
+      },
+      "base_sha": "d55da93d878f4fed77a372c09a9791f12d709e71",
+      "branch": "agent/us-37-ba29843605",
+      "phase": "merged",
+      "pr_number": 47,
+      "head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
+      "evidence_version": 2,
+      "pending": [],
+      "definition_of_done": false,
+      "flatform": "android",
+      "mode": "auto",
+      "session_ref": "",
+      "lease": null,
+      "updated_at": 1797690109.6312087,
+      "unresolved_failures": [],
+      "next_action": "Review PR #47 (chỉ ghi quyết định chủ dự án; tài liệu beta đã vào main qua #48). US-37-AC1..AC4 là nợ phát hành (beta-android, store-ios deferred before_release); checkbox giữ [ ].",
+      "plan": {
+        "policy_version": 2,
+        "changed_files": [
+          "docs/backlog.md",
+          "docs/release/README.md"
+        ],
+        "scopes": [
+          "tooling"
+        ],
+        "ac_ids": [
+          "US-37-AC1",
+          "US-37-AC2",
+          "US-37-AC3",
+          "US-37-AC4"
+        ],
+        "checks": [
+          {
+            "id": "agent-tests",
+            "type": "agent-tests",
+            "gate": "development",
+            "platform": "host",
+            "ac_ids": [
+              "US-37-AC1",
+              "US-37-AC2",
+              "US-37-AC3",
+              "US-37-AC4"
+            ]
+          },
+          {
+            "id": "beta-android",
+            "type": "android-device",
+            "gate": "release",
+            "platform": "android",
+            "ac_ids": [
+              "US-37-AC1",
+              "US-37-AC2",
+              "US-37-AC3",
+              "US-37-AC4"
+            ]
+          },
+          {
+            "id": "store-ios",
+            "type": "ios-device",
+            "gate": "release",
+            "platform": "ios",
+            "ac_ids": [
+              "US-37-AC4"
+            ]
+          }
+        ]
+      },
+      "verification": {
+        "head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
+        "checks": [
+          {
+            "status": "deferred",
+            "tested_head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
+            "timestamp": 1797688958.8842187,
+            "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+            "build": "source@bb9b5ead97eb",
+            "artifacts": [],
+            "deadline": "before_release",
+            "decision": "Chủ dự án, 2026-12-19: merge tài liệu US-37 ở cổng phát triển, AC1..AC4 thành nợ phát hành",
+            "id": "beta-android",
+            "platform": "android",
+            "device": "physical Android phones of beta testers (not run)",
+            "command": "not run (deferred): closed test Google Play theo docs/release/beta.md",
+            "summary": "not run (deferred): beta với giáo viên chưa chạy",
+            "reason": "Cần ≥12 tester thật liên tục 14 ngày trên closed test Play, phản hồi thật và tài khoản store của chủ dự án; agent không thể chạy. Chủ dự án quyết định 2026-12-19 chuyển thành nợ phát hành.",
+            "method": "Chủ dự án chạy closed test Play theo docs/release/beta.md; đếm tester và giáo viên từ Play Console và Google Form; lọc issue beta+S1; điền docs/beta-feedback.md; Apply for production trên Play Console.",
+            "completion_condition": "AC1: ≥12 tester liên tục 14 ngày, ≥8 giáo viên dùng cho bài kiểm tra thật; AC2: gh issue list --label beta --label S1 --state open rỗng; AC3: docs/beta-feedback.md có dữ liệu thật và thứ tự ưu tiên phase 2; AC4: đã gửi production access trên Play Console."
+          },
+          {
+            "status": "deferred",
+            "tested_head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
+            "timestamp": 1797688958.8842187,
+            "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+            "build": "source@bb9b5ead97eb",
+            "artifacts": [],
+            "deadline": "before_release",
+            "decision": "Chủ dự án, 2026-12-19: merge tài liệu US-37 ở cổng phát triển, AC1..AC4 thành nợ phát hành",
+            "id": "store-ios",
+            "platform": "ios",
+            "device": "iPhone of owner via TestFlight (not run)",
+            "command": "not run (deferred): nộp App Store review",
+            "summary": "not run (deferred): chưa có Mac/Apple Developer và chưa nộp review",
+            "reason": "Nộp App Store review cần Mac, tài khoản Apple Developer và bản TestFlight của chủ dự án; flatform task là android. Chủ dự án quyết định 2026-12-19 chuyển thành nợ phát hành.",
+            "method": "Chủ dự án build iOS trên Mac, tải lên App Store Connect, nộp bản xem xét theo docs/release/README.md.",
+            "completion_condition": "US-37-AC4: App Store Connect hiển thị bản đã nộp xem xét (Waiting for Review hoặc hơn)."
+          },
+          {
+            "id": "agent-tests",
+            "status": "passed",
+            "tested_head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
+            "platform": "host",
+            "command": "python3 scripts/agents/verify.py && python3 scripts/agents/test_setup.py && python3 scripts/agents/test_workflow.py && python3 scripts/agents/test_evidence_tools.py && python3 scripts/agents/test_android.py",
+            "summary": "exit 0 in 24s; 79 log lines",
+            "timestamp": 1797688982.6619267,
+            "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+            "device": "host",
+            "build": "source@bb9b5ead97eb",
+            "artifacts": [
+              ".agents/evidence/logs/agent-tests-bb9b5ead-1797688958.log"
+            ]
+          }
+        ]
+      },
+      "review": {
+        "head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
+        "status": "passed",
+        "kind": "independent",
+        "blocking_findings": []
+      },
+      "merge_sha": "bfeb23952c2b992c9476787f9935d26666d34e59"
     }
   ],
   "tasks": {
@@ -32717,6 +32716,151 @@
         "merge_sha": "d55da93d878f4fed77a372c09a9791f12d709e71"
       },
       "merge_sha": "d55da93d878f4fed77a372c09a9791f12d709e71"
+    },
+    "us-37-ba29843605": {
+      "implementation": "merged",
+      "release_status": "unverified",
+      "checkpoint": {
+        "run_id": "5517b002-6dac-4ad6-97a9-5da59deb2cdf",
+        "task": {
+          "id": "us-37-ba29843605",
+          "title": "[US-37](stories/US-37.md) Beta với giáo viên và xử lý phản hồi (16 giờ, Must)",
+          "section": "M7 · Phát hành (tuần 9–10, 28 giờ)",
+          "release": "MVP",
+          "line": 117,
+          "done": false
+        },
+        "base_sha": "d55da93d878f4fed77a372c09a9791f12d709e71",
+        "branch": "agent/us-37-ba29843605",
+        "phase": "merged",
+        "pr_number": 47,
+        "head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
+        "evidence_version": 2,
+        "pending": [],
+        "definition_of_done": false,
+        "flatform": "android",
+        "mode": "auto",
+        "session_ref": "",
+        "lease": null,
+        "updated_at": 1797690109.6312087,
+        "unresolved_failures": [],
+        "next_action": "Review PR #47 (chỉ ghi quyết định chủ dự án; tài liệu beta đã vào main qua #48). US-37-AC1..AC4 là nợ phát hành (beta-android, store-ios deferred before_release); checkbox giữ [ ].",
+        "plan": {
+          "policy_version": 2,
+          "changed_files": [
+            "docs/backlog.md",
+            "docs/release/README.md"
+          ],
+          "scopes": [
+            "tooling"
+          ],
+          "ac_ids": [
+            "US-37-AC1",
+            "US-37-AC2",
+            "US-37-AC3",
+            "US-37-AC4"
+          ],
+          "checks": [
+            {
+              "id": "agent-tests",
+              "type": "agent-tests",
+              "gate": "development",
+              "platform": "host",
+              "ac_ids": [
+                "US-37-AC1",
+                "US-37-AC2",
+                "US-37-AC3",
+                "US-37-AC4"
+              ]
+            },
+            {
+              "id": "beta-android",
+              "type": "android-device",
+              "gate": "release",
+              "platform": "android",
+              "ac_ids": [
+                "US-37-AC1",
+                "US-37-AC2",
+                "US-37-AC3",
+                "US-37-AC4"
+              ]
+            },
+            {
+              "id": "store-ios",
+              "type": "ios-device",
+              "gate": "release",
+              "platform": "ios",
+              "ac_ids": [
+                "US-37-AC4"
+              ]
+            }
+          ]
+        },
+        "verification": {
+          "head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
+          "checks": [
+            {
+              "status": "deferred",
+              "tested_head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
+              "timestamp": 1797688958.8842187,
+              "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+              "build": "source@bb9b5ead97eb",
+              "artifacts": [],
+              "deadline": "before_release",
+              "decision": "Chủ dự án, 2026-12-19: merge tài liệu US-37 ở cổng phát triển, AC1..AC4 thành nợ phát hành",
+              "id": "beta-android",
+              "platform": "android",
+              "device": "physical Android phones of beta testers (not run)",
+              "command": "not run (deferred): closed test Google Play theo docs/release/beta.md",
+              "summary": "not run (deferred): beta với giáo viên chưa chạy",
+              "reason": "Cần ≥12 tester thật liên tục 14 ngày trên closed test Play, phản hồi thật và tài khoản store của chủ dự án; agent không thể chạy. Chủ dự án quyết định 2026-12-19 chuyển thành nợ phát hành.",
+              "method": "Chủ dự án chạy closed test Play theo docs/release/beta.md; đếm tester và giáo viên từ Play Console và Google Form; lọc issue beta+S1; điền docs/beta-feedback.md; Apply for production trên Play Console.",
+              "completion_condition": "AC1: ≥12 tester liên tục 14 ngày, ≥8 giáo viên dùng cho bài kiểm tra thật; AC2: gh issue list --label beta --label S1 --state open rỗng; AC3: docs/beta-feedback.md có dữ liệu thật và thứ tự ưu tiên phase 2; AC4: đã gửi production access trên Play Console."
+            },
+            {
+              "status": "deferred",
+              "tested_head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
+              "timestamp": 1797688958.8842187,
+              "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+              "build": "source@bb9b5ead97eb",
+              "artifacts": [],
+              "deadline": "before_release",
+              "decision": "Chủ dự án, 2026-12-19: merge tài liệu US-37 ở cổng phát triển, AC1..AC4 thành nợ phát hành",
+              "id": "store-ios",
+              "platform": "ios",
+              "device": "iPhone of owner via TestFlight (not run)",
+              "command": "not run (deferred): nộp App Store review",
+              "summary": "not run (deferred): chưa có Mac/Apple Developer và chưa nộp review",
+              "reason": "Nộp App Store review cần Mac, tài khoản Apple Developer và bản TestFlight của chủ dự án; flatform task là android. Chủ dự án quyết định 2026-12-19 chuyển thành nợ phát hành.",
+              "method": "Chủ dự án build iOS trên Mac, tải lên App Store Connect, nộp bản xem xét theo docs/release/README.md.",
+              "completion_condition": "US-37-AC4: App Store Connect hiển thị bản đã nộp xem xét (Waiting for Review hoặc hơn)."
+            },
+            {
+              "id": "agent-tests",
+              "status": "passed",
+              "tested_head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
+              "platform": "host",
+              "command": "python3 scripts/agents/verify.py && python3 scripts/agents/test_setup.py && python3 scripts/agents/test_workflow.py && python3 scripts/agents/test_evidence_tools.py && python3 scripts/agents/test_android.py",
+              "summary": "exit 0 in 24s; 79 log lines",
+              "timestamp": 1797688982.6619267,
+              "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+              "device": "host",
+              "build": "source@bb9b5ead97eb",
+              "artifacts": [
+                ".agents/evidence/logs/agent-tests-bb9b5ead-1797688958.log"
+              ]
+            }
+          ]
+        },
+        "review": {
+          "head_sha": "bb9b5ead97ebab0dac80d889ed3f6548975073a5",
+          "status": "passed",
+          "kind": "independent",
+          "blocking_findings": []
+        },
+        "merge_sha": "bfeb23952c2b992c9476787f9935d26666d34e59"
+      },
+      "merge_sha": "bfeb23952c2b992c9476787f9935d26666d34e59"
     }
   },
   "scope_tasks": {
