@@ -7,6 +7,7 @@ import 'package:omr/omr.dart';
 import '../../core/camera/scan_camera.dart';
 import '../../core/vision/live_frame_analyzer.dart';
 import '../../domain/grading.dart';
+import '../../domain/student_code_conflicts.dart';
 import '../../domain/submission.dart';
 
 /// Giai đoạn của màn camera.
@@ -35,6 +36,7 @@ class LiveScanView {
     this.captureCount = 0,
     this.lastCapture,
     this.showResult = false,
+    this.conflict,
   });
 
   final LiveScanPhase phase;
@@ -53,6 +55,13 @@ class LiveScanView {
   /// Thẻ kết quả của [lastCapture] (một [CaptureGraded]) đang hiện.
   final bool showResult;
 
+  /// Phiếu vừa lưu có SBD đã có bài khác trong bộ đề (US-53): hỏi giáo viên
+  /// giữ bài nào; camera không chấm phiếu khác cho tới khi trả lời.
+  final StudentCodeConflict? conflict;
+
+  /// Camera đang chờ câu trả lời cho [conflict].
+  bool get paused => conflict != null;
+
   LiveScanView copyWith({
     LiveScanPhase? phase,
     LiveScanState? tracking,
@@ -61,6 +70,7 @@ class LiveScanView {
     int? captureCount,
     CaptureOutcome? lastCapture,
     bool? showResult,
+    StudentCodeConflict? Function()? conflict,
   }) => LiveScanView(
     phase: phase ?? this.phase,
     tracking: tracking ?? this.tracking,
@@ -69,6 +79,7 @@ class LiveScanView {
     captureCount: captureCount ?? this.captureCount,
     lastCapture: lastCapture ?? this.lastCapture,
     showResult: showResult ?? this.showResult,
+    conflict: conflict == null ? this.conflict : conflict(),
   );
 }
 
@@ -127,6 +138,17 @@ typedef ReadHandler = Future<CaptureOutcome> Function(ScanSuccess read);
 
 Future<CaptureOutcome> _reportRead(ScanSuccess read) async => CaptureRead(read);
 
+/// Các bài cùng SBD với phiếu vừa lưu [saved]; null khi không trùng (US-53).
+typedef ConflictFinder = Future<StudentCodeConflict?> Function(
+  Submission saved,
+);
+
+/// Xoá các bài [ids] cùng ảnh của chúng.
+typedef SubmissionsDeleter = Future<void> Function(Set<String> ids);
+
+Future<StudentCodeConflict?> _noConflict(Submission _) async => null;
+Future<void> _deleteNothing(Set<String> _) async {}
+
 /// Một phiên camera chấm bài (C02, US-23): hỏi quyền, mở camera, giữ màn hình
 /// sáng, gửi tối đa 8 khung/giây sang isolate (bỏ khung khi isolate còn bận),
 /// gộp kết quả thành dòng trạng thái, tự chụp khi phiếu giữ yên 0,5 giây.
@@ -140,9 +162,13 @@ class LiveScanSession extends ChangeNotifier {
     required this._screenAwake,
     required this._onCapture,
     ReadHandler? onRead,
+    ConflictFinder? findConflict,
+    SubmissionsDeleter? deleteSubmissions,
     Duration Function()? clock,
     this.resultDuration = const Duration(seconds: 2),
   }) : _onRead = onRead ?? _reportRead,
+       _findConflict = findConflict ?? _noConflict,
+       _deleteSubmissions = deleteSubmissions ?? _deleteNothing,
        _clock = clock ?? _monotonic;
 
   static final _stopwatch = Stopwatch()..start();
@@ -154,6 +180,8 @@ class LiveScanSession extends ChangeNotifier {
   final ScreenAwake _screenAwake;
   final CaptureHandler _onCapture;
   final ReadHandler _onRead;
+  final ConflictFinder _findConflict;
+  final SubmissionsDeleter _deleteSubmissions;
   final Duration Function() _clock;
 
   /// Thẻ kết quả tự thu lại sau chừng này nếu không chạm gì.
@@ -278,14 +306,17 @@ class LiveScanSession extends ChangeNotifier {
 
   /// Nút chụp thủ công.
   Future<void> captureNow() async {
-    if (_camera == null || _view.capturing) return;
+    if (_camera == null || _view.capturing || _view.paused) return;
     _tracker.markCaptured();
     await _capture();
   }
 
   void _onFrame(LumaFrame frame) {
     final analyzer = _analyzer;
-    if (analyzer == null || _busy || _view.capturing) return;
+    // Hộp thoại trùng SBD đang mở: không gửi khung. Bộ theo dõi giữ nguyên
+    // trạng thái, nên phiếu vừa chụp còn nằm dưới camera không bị chụp lại
+    // khi đóng hộp thoại (US-53-AC3).
+    if (analyzer == null || _busy || _view.capturing || _view.paused) return;
     final now = _clock();
     final last = _lastSent;
     if (last != null && now - last < LiveScanTuning.minFrameInterval) return;
@@ -295,7 +326,7 @@ class LiveScanSession extends ChangeNotifier {
     analyzer.analyze(frame).then((analysis) {
       _busy = false;
       if (analysis == null || generation != _generation || _disposed) return;
-      if (_view.capturing) return;
+      if (_view.capturing || _view.paused) return;
       final tracking = _tracker.update(analysis, now);
       _emit(_view.copyWith(tracking: tracking));
       if (tracking.capture) unawaited(_capture());
@@ -325,15 +356,47 @@ class LiveScanSession extends ChangeNotifier {
       outcome = const CaptureFailed();
     }
     if (generation != _generation) return;
+    // Tìm bài trùng SBD trước khi thôi "đang chụp", để không khung nào kịp
+    // chụp phiếu khác trước khi hộp thoại hiện (US-53-AC3).
+    StudentCodeConflict? conflict;
+    if (outcome is CaptureGraded) {
+      try {
+        conflict = await _findConflict(outcome.submission);
+      } on Object {
+        // Cả hai bài vẫn lưu; giáo viên thấy chúng trong danh sách kết quả.
+        conflict = null;
+      }
+      if (generation != _generation) return;
+    }
     final graded = outcome is CaptureGraded;
     _emit(
       _view.copyWith(
         capturing: false,
         lastCapture: outcome,
         showResult: graded,
+        conflict: () => conflict,
       ),
     );
     if (graded) _resultTimer = Timer(resultDuration, dismissResult);
+  }
+
+  /// Câu trả lời của giáo viên cho [LiveScanView.conflict] (DS-06, US-53):
+  /// xoá bài bị bỏ theo cùng quy tắc với chấm ảnh thư viện (US-30), rồi
+  /// camera chấm tiếp. "Giữ bài cũ" thu luôn thẻ kết quả của bài vừa bỏ.
+  Future<void> resolveConflict(DuplicateStudentChoice choice) async {
+    final conflict = _view.conflict;
+    if (conflict == null) return;
+    final drop = submissionsToDrop([conflict], choice);
+    try {
+      if (drop.isNotEmpty) await _deleteSubmissions(drop);
+    } on Object {
+      // Không xoá được: mọi bài vẫn còn, như "Lưu cả hai".
+    }
+    final dropNew = drop.contains(conflict.added.last.id);
+    if (dropNew) _resultTimer?.cancel();
+    _emit(
+      _view.copyWith(conflict: () => null, showResult: dropNew ? false : null),
+    );
   }
 
   @override
