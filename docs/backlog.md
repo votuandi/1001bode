@@ -116,6 +116,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
   - Trước phát hành: đo Gate 2 (hoãn từ US-31 theo quyết định chủ dự án 2026-12-19, `docs/gates.md`) trên ≥ 200 ảnh thật; chưa đạt thì không phát hành.
 - [ ] [US-37](stories/US-37.md) Beta với giáo viên và xử lý phản hồi (16 giờ, Must)
   - Ghi chú (2026-12-19): đã có kế hoạch beta, câu hỏi Google Form, mức độ lỗi S1–S3 (`docs/release/beta.md`) và khung `docs/beta-feedback.md` (chưa có dữ liệu). Cả 4 AC cần beta thật và tài khoản store, do chủ dự án làm; ghi ở nợ phát hành trong `docs/release/README.md`.
+  - Quyết định (2026-12-19, chủ dự án): merge phần tài liệu ở cổng phát triển (PR #47); US-37-AC1..AC4 thành nợ kiểm chứng phát hành (before_release: chủ dự án chạy beta, nộp store). Chưa AC nào đạt; giữ `[ ]` tới khi đủ Definition of Done.
 
 ## Phase 2 · sau MVP (93 giờ)
 
