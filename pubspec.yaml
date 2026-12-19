@@ -63,6 +63,8 @@ dependencies:
   archive: ^4.7.1
   file_selector: ^1.1.0
   sqlite3: ^3.9.3
+  url_launcher: ^6.3.3
+  package_info_plus: ^10.2.2
 
 hooks:
   user_defines:

@@ -56,6 +56,14 @@ class ExamSets extends Table {
   /// and left out of the free-tier limit (US-43).
   BoolColumn get isSample => boolean().withDefault(const Constant(false))();
 
+  /// v11 (US-34): "Số mã đề" first offered by "Trộn đề", copied from the
+  /// defaults in Cài đặt when the set is made; null for older sets (4).
+  IntColumn get variantCount => integer().nullable()();
+
+  /// v11 (US-34): exam paper font size, copied from the defaults in Cài đặt
+  /// when the set is made; null for older sets (12 pt).
+  RealColumn get pdfFontSize => real().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -343,6 +351,18 @@ class AppSettings extends Table {
   BoolColumn get onboardingDone =>
       boolean().withDefault(const Constant(false))();
 
+  /// v11 (US-34): "Tự chuyển phiếu tiếp sau 2 giây".
+  BoolColumn get gradingAutoAdvance =>
+      boolean().withDefault(const Constant(true))();
+
+  /// v11 (US-34): "Mặc định cho bộ đề mới", copied into each new set.
+  RealColumn get defaultMaxScore => real().withDefault(const Constant(10))();
+  RealColumn get defaultRoundingStep =>
+      real().withDefault(const Constant(0.25))();
+  IntColumn get defaultVariantCount =>
+      integer().withDefault(const Constant(4))();
+  RealColumn get defaultPdfFontSize => real().withDefault(const Constant(12))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -441,7 +461,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -483,14 +503,17 @@ class AppDatabase extends _$AppDatabase {
           TableMigration(
             examSets,
             // The rebuild uses today's table, so it also brings the v5
-            // exam_period, v6 published_at and v10 is_sample columns
-            // (empty); the v5, v6 and v10 steps then skip them.
+            // exam_period, v6 published_at, v10 is_sample and v11
+            // variant_count, pdf_font_size columns (empty); the later steps
+            // then skip them.
             newColumns: [
               examSets.questionCount,
               examSets.updatedAt,
               examSets.examPeriod,
               examSets.publishedAt,
               examSets.isSample,
+              examSets.variantCount,
+              examSets.pdfFontSize,
             ],
             columnTransformer: {examSets.updatedAt: examSets.createdAt},
           ),
@@ -543,6 +566,22 @@ class AppDatabase extends _$AppDatabase {
           'INSERT INTO app_setting (id, onboarding_done) VALUES (1, 1) '
           'ON CONFLICT (id) DO UPDATE SET onboarding_done = 1',
         );
+      }
+      if (from < 11) {
+        // US-34: defaults for new sets and auto-advance. Existing sets keep
+        // null (the old fixed 4 variants and 12 pt); the v3 rebuild and the
+        // v7 table creation above already bring today's columns.
+        if (from >= 3) {
+          await m.addColumn(examSets, examSets.variantCount);
+          await m.addColumn(examSets, examSets.pdfFontSize);
+        }
+        if (from >= 7) {
+          await m.addColumn(appSettings, appSettings.gradingAutoAdvance);
+          await m.addColumn(appSettings, appSettings.defaultMaxScore);
+          await m.addColumn(appSettings, appSettings.defaultRoundingStep);
+          await m.addColumn(appSettings, appSettings.defaultVariantCount);
+          await m.addColumn(appSettings, appSettings.defaultPdfFontSize);
+        }
       }
     },
     beforeOpen: (details) async {

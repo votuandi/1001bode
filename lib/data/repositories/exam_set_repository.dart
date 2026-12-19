@@ -141,6 +141,8 @@ class ExamSetRepository {
     int? questionCount,
     String? examPeriod,
     bool isSample = false,
+    int? variantCount,
+    double? pdfFontSize,
   }) => _db.transaction(() async {
     final shortId = await _unusedShortId();
     final now = _clock();
@@ -159,6 +161,8 @@ class ExamSetRepository {
       updatedAt: now,
       examPeriod: examPeriod,
       isSample: isSample,
+      variantCount: variantCount,
+      pdfFontSize: pdfFontSize,
     );
     await _db.into(_db.examSets).insert(_examSetCompanion(row));
     return row;
@@ -396,6 +400,8 @@ class ExamSetRepository {
           questionCount: source.questionCount,
           updatedAt: now,
           examPeriod: source.examPeriod,
+          variantCount: source.variantCount,
+          pdfFontSize: source.pdfFontSize,
         );
         await _db.into(_db.examSets).insert(_examSetCompanion(copy));
         final questions = _groupOptions(await _questionsQuery(id).get());
@@ -826,6 +832,8 @@ class ExamSetRepository {
         examPeriod: Value(e.examPeriod),
         publishedAt: Value(e.publishedAt),
         isSample: Value(e.isSample),
+        variantCount: Value(e.variantCount),
+        pdfFontSize: Value(e.pdfFontSize),
       );
 
   static QuestionsCompanion _questionCompanion(Question q) =>

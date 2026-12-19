@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 
 import '../../domain/exam_header.dart';
 import '../../domain/grading_feedback_settings.dart';
+import '../../domain/new_exam_set_defaults.dart';
+import '../../domain/scoring.dart';
 import '../database.dart';
 
 /// App-wide settings kept on this device only (rule 7).
@@ -19,7 +21,8 @@ class SettingsRepository {
   SimpleSelectStatement<$AppSettingsTable, AppSettingRow> get _appQuery =>
       _db.select(_db.appSettings)..where((t) => t.id.equals(_appSettingId));
 
-  /// Sound and vibration after a sheet is graded; both on until changed.
+  /// Sound, vibration and auto-advance after a sheet is graded; all on until
+  /// changed.
   Future<GradingFeedbackSettings> getGradingFeedback() async =>
       _toFeedback(await _appQuery.getSingleOrNull());
 
@@ -27,19 +30,42 @@ class SettingsRepository {
   Stream<GradingFeedbackSettings> watchGradingFeedback() =>
       _appQuery.watchSingleOrNull().map(_toFeedback);
 
-  Future<void> saveGradingFeedback(GradingFeedbackSettings settings) {
-    final row = AppSettingsCompanion(
-      gradingSound: Value(settings.sound),
-      gradingVibration: Value(settings.vibration),
-    );
-    // Leaves the other columns (onboarding_done) as they are.
-    return _db
-        .into(_db.appSettings)
-        .insert(
-          row.copyWith(id: const Value(_appSettingId)),
-          onConflict: DoUpdate((_) => row),
-        );
-  }
+  Future<void> saveGradingFeedback(GradingFeedbackSettings settings) =>
+      _saveAppSettings(
+        AppSettingsCompanion(
+          gradingSound: Value(settings.sound),
+          gradingVibration: Value(settings.vibration),
+          gradingAutoAdvance: Value(settings.autoAdvance),
+        ),
+      );
+
+  /// "Mặc định cho bộ đề mới" (US-34); 10 điểm, làm tròn 0,25, 4 mã, 12 pt
+  /// until changed.
+  Future<NewExamSetDefaults> getNewExamSetDefaults() async =>
+      _toDefaults(await _appQuery.getSingleOrNull());
+
+  /// [getNewExamSetDefaults], updated on every save.
+  Stream<NewExamSetDefaults> watchNewExamSetDefaults() =>
+      _appQuery.watchSingleOrNull().map(_toDefaults);
+
+  Future<void> saveNewExamSetDefaults(NewExamSetDefaults defaults) =>
+      _saveAppSettings(
+        AppSettingsCompanion(
+          defaultMaxScore: Value(defaults.maxScore),
+          defaultRoundingStep: Value(defaults.rounding.step),
+          defaultVariantCount: Value(defaults.variantCount),
+          defaultPdfFontSize: Value(defaults.pdfFontSize),
+        ),
+      );
+
+  /// Writes [row] into the only app_setting row, leaving the columns it does
+  /// not set as they are.
+  Future<void> _saveAppSettings(AppSettingsCompanion row) => _db
+      .into(_db.appSettings)
+      .insert(
+        row.copyWith(id: const Value(_appSettingId)),
+        onConflict: DoUpdate((_) => row),
+      );
 
   /// Whether the intro screens were seen (finished or skipped, US-33-AC1);
   /// false on a fresh install.
@@ -64,6 +90,16 @@ class SettingsRepository {
       : GradingFeedbackSettings(
           sound: row.gradingSound,
           vibration: row.gradingVibration,
+          autoAdvance: row.gradingAutoAdvance,
+        );
+
+  static NewExamSetDefaults _toDefaults(AppSettingRow? row) => row == null
+      ? const NewExamSetDefaults()
+      : NewExamSetDefaults(
+          maxScore: row.defaultMaxScore,
+          rounding: ScoreRounding.fromStep(row.defaultRoundingStep),
+          variantCount: row.defaultVariantCount,
+          pdfFontSize: row.defaultPdfFontSize,
         );
 
   SimpleSelectStatement<$PrintHeadersTable, PrintHeaderRow> get _headerQuery =>

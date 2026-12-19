@@ -176,6 +176,28 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _variantCountMeta = const VerificationMeta(
+    'variantCount',
+  );
+  @override
+  late final GeneratedColumn<int> variantCount = GeneratedColumn<int>(
+    'variant_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pdfFontSizeMeta = const VerificationMeta(
+    'pdfFontSize',
+  );
+  @override
+  late final GeneratedColumn<double> pdfFontSize = GeneratedColumn<double>(
+    'pdf_font_size',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -193,6 +215,8 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
     examPeriod,
     publishedAt,
     isSample,
+    variantCount,
+    pdfFontSize,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -309,6 +333,24 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
         isSample.isAcceptableOrUnknown(data['is_sample']!, _isSampleMeta),
       );
     }
+    if (data.containsKey('variant_count')) {
+      context.handle(
+        _variantCountMeta,
+        variantCount.isAcceptableOrUnknown(
+          data['variant_count']!,
+          _variantCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pdf_font_size')) {
+      context.handle(
+        _pdfFontSizeMeta,
+        pdfFontSize.isAcceptableOrUnknown(
+          data['pdf_font_size']!,
+          _pdfFontSizeMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -380,6 +422,14 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
         DriftSqlType.bool,
         data['${effectivePrefix}is_sample'],
       )!,
+      variantCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}variant_count'],
+      ),
+      pdfFontSize: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}pdf_font_size'],
+      ),
     );
   }
 
@@ -408,6 +458,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
   final Value<String?> examPeriod;
   final Value<DateTime?> publishedAt;
   final Value<bool> isSample;
+  final Value<int?> variantCount;
+  final Value<double?> pdfFontSize;
   final Value<int> rowid;
   const ExamSetsCompanion({
     this.id = const Value.absent(),
@@ -425,6 +477,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     this.examPeriod = const Value.absent(),
     this.publishedAt = const Value.absent(),
     this.isSample = const Value.absent(),
+    this.variantCount = const Value.absent(),
+    this.pdfFontSize = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExamSetsCompanion.insert({
@@ -443,6 +497,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     this.examPeriod = const Value.absent(),
     this.publishedAt = const Value.absent(),
     this.isSample = const Value.absent(),
+    this.variantCount = const Value.absent(),
+    this.pdfFontSize = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        shortId = Value(shortId),
@@ -466,6 +522,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     Expression<String>? examPeriod,
     Expression<DateTime>? publishedAt,
     Expression<bool>? isSample,
+    Expression<int>? variantCount,
+    Expression<double>? pdfFontSize,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -484,6 +542,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
       if (examPeriod != null) 'exam_period': examPeriod,
       if (publishedAt != null) 'published_at': publishedAt,
       if (isSample != null) 'is_sample': isSample,
+      if (variantCount != null) 'variant_count': variantCount,
+      if (pdfFontSize != null) 'pdf_font_size': pdfFontSize,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -504,6 +564,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     Value<String?>? examPeriod,
     Value<DateTime?>? publishedAt,
     Value<bool>? isSample,
+    Value<int?>? variantCount,
+    Value<double?>? pdfFontSize,
     Value<int>? rowid,
   }) {
     return ExamSetsCompanion(
@@ -522,6 +584,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
       examPeriod: examPeriod ?? this.examPeriod,
       publishedAt: publishedAt ?? this.publishedAt,
       isSample: isSample ?? this.isSample,
+      variantCount: variantCount ?? this.variantCount,
+      pdfFontSize: pdfFontSize ?? this.pdfFontSize,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -576,6 +640,12 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     if (isSample.present) {
       map['is_sample'] = Variable<bool>(isSample.value);
     }
+    if (variantCount.present) {
+      map['variant_count'] = Variable<int>(variantCount.value);
+    }
+    if (pdfFontSize.present) {
+      map['pdf_font_size'] = Variable<double>(pdfFontSize.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -600,6 +670,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
           ..write('examPeriod: $examPeriod, ')
           ..write('publishedAt: $publishedAt, ')
           ..write('isSample: $isSample, ')
+          ..write('variantCount: $variantCount, ')
+          ..write('pdfFontSize: $pdfFontSize, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4362,12 +4434,78 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _gradingAutoAdvanceMeta =
+      const VerificationMeta('gradingAutoAdvance');
+  @override
+  late final GeneratedColumn<bool> gradingAutoAdvance = GeneratedColumn<bool>(
+    'grading_auto_advance',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("grading_auto_advance" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _defaultMaxScoreMeta = const VerificationMeta(
+    'defaultMaxScore',
+  );
+  @override
+  late final GeneratedColumn<double> defaultMaxScore = GeneratedColumn<double>(
+    'default_max_score',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(10),
+  );
+  static const VerificationMeta _defaultRoundingStepMeta =
+      const VerificationMeta('defaultRoundingStep');
+  @override
+  late final GeneratedColumn<double> defaultRoundingStep =
+      GeneratedColumn<double>(
+        'default_rounding_step',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0.25),
+      );
+  static const VerificationMeta _defaultVariantCountMeta =
+      const VerificationMeta('defaultVariantCount');
+  @override
+  late final GeneratedColumn<int> defaultVariantCount = GeneratedColumn<int>(
+    'default_variant_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(4),
+  );
+  static const VerificationMeta _defaultPdfFontSizeMeta =
+      const VerificationMeta('defaultPdfFontSize');
+  @override
+  late final GeneratedColumn<double> defaultPdfFontSize =
+      GeneratedColumn<double>(
+        'default_pdf_font_size',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(12),
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     gradingSound,
     gradingVibration,
     onboardingDone,
+    gradingAutoAdvance,
+    defaultMaxScore,
+    defaultRoundingStep,
+    defaultVariantCount,
+    defaultPdfFontSize,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4411,6 +4549,51 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('grading_auto_advance')) {
+      context.handle(
+        _gradingAutoAdvanceMeta,
+        gradingAutoAdvance.isAcceptableOrUnknown(
+          data['grading_auto_advance']!,
+          _gradingAutoAdvanceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_max_score')) {
+      context.handle(
+        _defaultMaxScoreMeta,
+        defaultMaxScore.isAcceptableOrUnknown(
+          data['default_max_score']!,
+          _defaultMaxScoreMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_rounding_step')) {
+      context.handle(
+        _defaultRoundingStepMeta,
+        defaultRoundingStep.isAcceptableOrUnknown(
+          data['default_rounding_step']!,
+          _defaultRoundingStepMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_variant_count')) {
+      context.handle(
+        _defaultVariantCountMeta,
+        defaultVariantCount.isAcceptableOrUnknown(
+          data['default_variant_count']!,
+          _defaultVariantCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_pdf_font_size')) {
+      context.handle(
+        _defaultPdfFontSizeMeta,
+        defaultPdfFontSize.isAcceptableOrUnknown(
+          data['default_pdf_font_size']!,
+          _defaultPdfFontSizeMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4436,6 +4619,26 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.bool,
         data['${effectivePrefix}onboarding_done'],
       )!,
+      gradingAutoAdvance: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}grading_auto_advance'],
+      )!,
+      defaultMaxScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}default_max_score'],
+      )!,
+      defaultRoundingStep: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}default_rounding_step'],
+      )!,
+      defaultVariantCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}default_variant_count'],
+      )!,
+      defaultPdfFontSize: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}default_pdf_font_size'],
+      )!,
     );
   }
 
@@ -4453,11 +4656,25 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
   /// v10 (US-33): the three intro screens were seen once (finished or
   /// skipped); they no longer open by themselves.
   final bool onboardingDone;
+
+  /// v11 (US-34): "Tự chuyển phiếu tiếp sau 2 giây".
+  final bool gradingAutoAdvance;
+
+  /// v11 (US-34): "Mặc định cho bộ đề mới", copied into each new set.
+  final double defaultMaxScore;
+  final double defaultRoundingStep;
+  final int defaultVariantCount;
+  final double defaultPdfFontSize;
   const AppSettingRow({
     required this.id,
     required this.gradingSound,
     required this.gradingVibration,
     required this.onboardingDone,
+    required this.gradingAutoAdvance,
+    required this.defaultMaxScore,
+    required this.defaultRoundingStep,
+    required this.defaultVariantCount,
+    required this.defaultPdfFontSize,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4466,6 +4683,11 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     map['grading_sound'] = Variable<bool>(gradingSound);
     map['grading_vibration'] = Variable<bool>(gradingVibration);
     map['onboarding_done'] = Variable<bool>(onboardingDone);
+    map['grading_auto_advance'] = Variable<bool>(gradingAutoAdvance);
+    map['default_max_score'] = Variable<double>(defaultMaxScore);
+    map['default_rounding_step'] = Variable<double>(defaultRoundingStep);
+    map['default_variant_count'] = Variable<int>(defaultVariantCount);
+    map['default_pdf_font_size'] = Variable<double>(defaultPdfFontSize);
     return map;
   }
 
@@ -4475,6 +4697,11 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       gradingSound: Value(gradingSound),
       gradingVibration: Value(gradingVibration),
       onboardingDone: Value(onboardingDone),
+      gradingAutoAdvance: Value(gradingAutoAdvance),
+      defaultMaxScore: Value(defaultMaxScore),
+      defaultRoundingStep: Value(defaultRoundingStep),
+      defaultVariantCount: Value(defaultVariantCount),
+      defaultPdfFontSize: Value(defaultPdfFontSize),
     );
   }
 
@@ -4488,6 +4715,17 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       gradingSound: serializer.fromJson<bool>(json['gradingSound']),
       gradingVibration: serializer.fromJson<bool>(json['gradingVibration']),
       onboardingDone: serializer.fromJson<bool>(json['onboardingDone']),
+      gradingAutoAdvance: serializer.fromJson<bool>(json['gradingAutoAdvance']),
+      defaultMaxScore: serializer.fromJson<double>(json['defaultMaxScore']),
+      defaultRoundingStep: serializer.fromJson<double>(
+        json['defaultRoundingStep'],
+      ),
+      defaultVariantCount: serializer.fromJson<int>(
+        json['defaultVariantCount'],
+      ),
+      defaultPdfFontSize: serializer.fromJson<double>(
+        json['defaultPdfFontSize'],
+      ),
     );
   }
   @override
@@ -4498,6 +4736,11 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       'gradingSound': serializer.toJson<bool>(gradingSound),
       'gradingVibration': serializer.toJson<bool>(gradingVibration),
       'onboardingDone': serializer.toJson<bool>(onboardingDone),
+      'gradingAutoAdvance': serializer.toJson<bool>(gradingAutoAdvance),
+      'defaultMaxScore': serializer.toJson<double>(defaultMaxScore),
+      'defaultRoundingStep': serializer.toJson<double>(defaultRoundingStep),
+      'defaultVariantCount': serializer.toJson<int>(defaultVariantCount),
+      'defaultPdfFontSize': serializer.toJson<double>(defaultPdfFontSize),
     };
   }
 
@@ -4506,11 +4749,21 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     bool? gradingSound,
     bool? gradingVibration,
     bool? onboardingDone,
+    bool? gradingAutoAdvance,
+    double? defaultMaxScore,
+    double? defaultRoundingStep,
+    int? defaultVariantCount,
+    double? defaultPdfFontSize,
   }) => AppSettingRow(
     id: id ?? this.id,
     gradingSound: gradingSound ?? this.gradingSound,
     gradingVibration: gradingVibration ?? this.gradingVibration,
     onboardingDone: onboardingDone ?? this.onboardingDone,
+    gradingAutoAdvance: gradingAutoAdvance ?? this.gradingAutoAdvance,
+    defaultMaxScore: defaultMaxScore ?? this.defaultMaxScore,
+    defaultRoundingStep: defaultRoundingStep ?? this.defaultRoundingStep,
+    defaultVariantCount: defaultVariantCount ?? this.defaultVariantCount,
+    defaultPdfFontSize: defaultPdfFontSize ?? this.defaultPdfFontSize,
   );
   AppSettingRow copyWithCompanion(AppSettingsCompanion data) {
     return AppSettingRow(
@@ -4524,6 +4777,21 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       onboardingDone: data.onboardingDone.present
           ? data.onboardingDone.value
           : this.onboardingDone,
+      gradingAutoAdvance: data.gradingAutoAdvance.present
+          ? data.gradingAutoAdvance.value
+          : this.gradingAutoAdvance,
+      defaultMaxScore: data.defaultMaxScore.present
+          ? data.defaultMaxScore.value
+          : this.defaultMaxScore,
+      defaultRoundingStep: data.defaultRoundingStep.present
+          ? data.defaultRoundingStep.value
+          : this.defaultRoundingStep,
+      defaultVariantCount: data.defaultVariantCount.present
+          ? data.defaultVariantCount.value
+          : this.defaultVariantCount,
+      defaultPdfFontSize: data.defaultPdfFontSize.present
+          ? data.defaultPdfFontSize.value
+          : this.defaultPdfFontSize,
     );
   }
 
@@ -4533,14 +4801,28 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
           ..write('id: $id, ')
           ..write('gradingSound: $gradingSound, ')
           ..write('gradingVibration: $gradingVibration, ')
-          ..write('onboardingDone: $onboardingDone')
+          ..write('onboardingDone: $onboardingDone, ')
+          ..write('gradingAutoAdvance: $gradingAutoAdvance, ')
+          ..write('defaultMaxScore: $defaultMaxScore, ')
+          ..write('defaultRoundingStep: $defaultRoundingStep, ')
+          ..write('defaultVariantCount: $defaultVariantCount, ')
+          ..write('defaultPdfFontSize: $defaultPdfFontSize')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, gradingSound, gradingVibration, onboardingDone);
+  int get hashCode => Object.hash(
+    id,
+    gradingSound,
+    gradingVibration,
+    onboardingDone,
+    gradingAutoAdvance,
+    defaultMaxScore,
+    defaultRoundingStep,
+    defaultVariantCount,
+    defaultPdfFontSize,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4548,7 +4830,12 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
           other.id == this.id &&
           other.gradingSound == this.gradingSound &&
           other.gradingVibration == this.gradingVibration &&
-          other.onboardingDone == this.onboardingDone);
+          other.onboardingDone == this.onboardingDone &&
+          other.gradingAutoAdvance == this.gradingAutoAdvance &&
+          other.defaultMaxScore == this.defaultMaxScore &&
+          other.defaultRoundingStep == this.defaultRoundingStep &&
+          other.defaultVariantCount == this.defaultVariantCount &&
+          other.defaultPdfFontSize == this.defaultPdfFontSize);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
@@ -4556,29 +4843,58 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
   final Value<bool> gradingSound;
   final Value<bool> gradingVibration;
   final Value<bool> onboardingDone;
+  final Value<bool> gradingAutoAdvance;
+  final Value<double> defaultMaxScore;
+  final Value<double> defaultRoundingStep;
+  final Value<int> defaultVariantCount;
+  final Value<double> defaultPdfFontSize;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.gradingSound = const Value.absent(),
     this.gradingVibration = const Value.absent(),
     this.onboardingDone = const Value.absent(),
+    this.gradingAutoAdvance = const Value.absent(),
+    this.defaultMaxScore = const Value.absent(),
+    this.defaultRoundingStep = const Value.absent(),
+    this.defaultVariantCount = const Value.absent(),
+    this.defaultPdfFontSize = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
     this.gradingSound = const Value.absent(),
     this.gradingVibration = const Value.absent(),
     this.onboardingDone = const Value.absent(),
+    this.gradingAutoAdvance = const Value.absent(),
+    this.defaultMaxScore = const Value.absent(),
+    this.defaultRoundingStep = const Value.absent(),
+    this.defaultVariantCount = const Value.absent(),
+    this.defaultPdfFontSize = const Value.absent(),
   });
   static Insertable<AppSettingRow> custom({
     Expression<int>? id,
     Expression<bool>? gradingSound,
     Expression<bool>? gradingVibration,
     Expression<bool>? onboardingDone,
+    Expression<bool>? gradingAutoAdvance,
+    Expression<double>? defaultMaxScore,
+    Expression<double>? defaultRoundingStep,
+    Expression<int>? defaultVariantCount,
+    Expression<double>? defaultPdfFontSize,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (gradingSound != null) 'grading_sound': gradingSound,
       if (gradingVibration != null) 'grading_vibration': gradingVibration,
       if (onboardingDone != null) 'onboarding_done': onboardingDone,
+      if (gradingAutoAdvance != null)
+        'grading_auto_advance': gradingAutoAdvance,
+      if (defaultMaxScore != null) 'default_max_score': defaultMaxScore,
+      if (defaultRoundingStep != null)
+        'default_rounding_step': defaultRoundingStep,
+      if (defaultVariantCount != null)
+        'default_variant_count': defaultVariantCount,
+      if (defaultPdfFontSize != null)
+        'default_pdf_font_size': defaultPdfFontSize,
     });
   }
 
@@ -4587,12 +4903,22 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     Value<bool>? gradingSound,
     Value<bool>? gradingVibration,
     Value<bool>? onboardingDone,
+    Value<bool>? gradingAutoAdvance,
+    Value<double>? defaultMaxScore,
+    Value<double>? defaultRoundingStep,
+    Value<int>? defaultVariantCount,
+    Value<double>? defaultPdfFontSize,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
       gradingSound: gradingSound ?? this.gradingSound,
       gradingVibration: gradingVibration ?? this.gradingVibration,
       onboardingDone: onboardingDone ?? this.onboardingDone,
+      gradingAutoAdvance: gradingAutoAdvance ?? this.gradingAutoAdvance,
+      defaultMaxScore: defaultMaxScore ?? this.defaultMaxScore,
+      defaultRoundingStep: defaultRoundingStep ?? this.defaultRoundingStep,
+      defaultVariantCount: defaultVariantCount ?? this.defaultVariantCount,
+      defaultPdfFontSize: defaultPdfFontSize ?? this.defaultPdfFontSize,
     );
   }
 
@@ -4611,6 +4937,23 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     if (onboardingDone.present) {
       map['onboarding_done'] = Variable<bool>(onboardingDone.value);
     }
+    if (gradingAutoAdvance.present) {
+      map['grading_auto_advance'] = Variable<bool>(gradingAutoAdvance.value);
+    }
+    if (defaultMaxScore.present) {
+      map['default_max_score'] = Variable<double>(defaultMaxScore.value);
+    }
+    if (defaultRoundingStep.present) {
+      map['default_rounding_step'] = Variable<double>(
+        defaultRoundingStep.value,
+      );
+    }
+    if (defaultVariantCount.present) {
+      map['default_variant_count'] = Variable<int>(defaultVariantCount.value);
+    }
+    if (defaultPdfFontSize.present) {
+      map['default_pdf_font_size'] = Variable<double>(defaultPdfFontSize.value);
+    }
     return map;
   }
 
@@ -4620,7 +4963,12 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
           ..write('id: $id, ')
           ..write('gradingSound: $gradingSound, ')
           ..write('gradingVibration: $gradingVibration, ')
-          ..write('onboardingDone: $onboardingDone')
+          ..write('onboardingDone: $onboardingDone, ')
+          ..write('gradingAutoAdvance: $gradingAutoAdvance, ')
+          ..write('defaultMaxScore: $defaultMaxScore, ')
+          ..write('defaultRoundingStep: $defaultRoundingStep, ')
+          ..write('defaultVariantCount: $defaultVariantCount, ')
+          ..write('defaultPdfFontSize: $defaultPdfFontSize')
           ..write(')'))
         .toString();
   }
@@ -5226,6 +5574,8 @@ typedef $$ExamSetsTableCreateCompanionBuilder = ExamSetsCompanion Function({
   Value<String?> examPeriod,
   Value<DateTime?> publishedAt,
   Value<bool> isSample,
+  Value<int?> variantCount,
+  Value<double?> pdfFontSize,
   Value<int> rowid,
 });
 typedef $$ExamSetsTableUpdateCompanionBuilder = ExamSetsCompanion Function({
@@ -5244,6 +5594,8 @@ typedef $$ExamSetsTableUpdateCompanionBuilder = ExamSetsCompanion Function({
   Value<String?> examPeriod,
   Value<DateTime?> publishedAt,
   Value<bool> isSample,
+  Value<int?> variantCount,
+  Value<double?> pdfFontSize,
   Value<int> rowid,
 });
 
@@ -5407,6 +5759,16 @@ class $$ExamSetsTableFilterComposer
 
   ColumnFilters<bool> get isSample => $composableBuilder(
     column: $table.isSample,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get variantCount => $composableBuilder(
+    column: $table.variantCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get pdfFontSize => $composableBuilder(
+    column: $table.pdfFontSize,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5594,6 +5956,16 @@ class $$ExamSetsTableOrderingComposer
     column: $table.isSample,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get variantCount => $composableBuilder(
+    column: $table.variantCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get pdfFontSize => $composableBuilder(
+    column: $table.pdfFontSize,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ExamSetsTableAnnotationComposer
@@ -5659,6 +6031,16 @@ class $$ExamSetsTableAnnotationComposer
 
   GeneratedColumn<bool> get isSample =>
       $composableBuilder(column: $table.isSample, builder: (column) => column);
+
+  GeneratedColumn<int> get variantCount => $composableBuilder(
+    column: $table.variantCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get pdfFontSize => $composableBuilder(
+    column: $table.pdfFontSize,
+    builder: (column) => column,
+  );
 
   Expression<T> questionsRefs<T extends Object>(
     Expression<T> Function($$QuestionsTableAnnotationComposer a) f,
@@ -5809,6 +6191,8 @@ class $$ExamSetsTableTableManager
                 Value<String?> examPeriod = const Value.absent(),
                 Value<DateTime?> publishedAt = const Value.absent(),
                 Value<bool> isSample = const Value.absent(),
+                Value<int?> variantCount = const Value.absent(),
+                Value<double?> pdfFontSize = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExamSetsCompanion(
                 id: id,
@@ -5826,6 +6210,8 @@ class $$ExamSetsTableTableManager
                 examPeriod: examPeriod,
                 publishedAt: publishedAt,
                 isSample: isSample,
+                variantCount: variantCount,
+                pdfFontSize: pdfFontSize,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5845,6 +6231,8 @@ class $$ExamSetsTableTableManager
                 Value<String?> examPeriod = const Value.absent(),
                 Value<DateTime?> publishedAt = const Value.absent(),
                 Value<bool> isSample = const Value.absent(),
+                Value<int?> variantCount = const Value.absent(),
+                Value<double?> pdfFontSize = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExamSetsCompanion.insert(
                 id: id,
@@ -5862,6 +6250,8 @@ class $$ExamSetsTableTableManager
                 examPeriod: examPeriod,
                 publishedAt: publishedAt,
                 isSample: isSample,
+                variantCount: variantCount,
+                pdfFontSize: pdfFontSize,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -10460,6 +10850,11 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> gradingSound,
       Value<bool> gradingVibration,
       Value<bool> onboardingDone,
+      Value<bool> gradingAutoAdvance,
+      Value<double> defaultMaxScore,
+      Value<double> defaultRoundingStep,
+      Value<int> defaultVariantCount,
+      Value<double> defaultPdfFontSize,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -10467,6 +10862,11 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> gradingSound,
       Value<bool> gradingVibration,
       Value<bool> onboardingDone,
+      Value<bool> gradingAutoAdvance,
+      Value<double> defaultMaxScore,
+      Value<double> defaultRoundingStep,
+      Value<int> defaultVariantCount,
+      Value<double> defaultPdfFontSize,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -10495,6 +10895,31 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get onboardingDone => $composableBuilder(
     column: $table.onboardingDone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get gradingAutoAdvance => $composableBuilder(
+    column: $table.gradingAutoAdvance,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get defaultMaxScore => $composableBuilder(
+    column: $table.defaultMaxScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get defaultRoundingStep => $composableBuilder(
+    column: $table.defaultRoundingStep,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get defaultVariantCount => $composableBuilder(
+    column: $table.defaultVariantCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get defaultPdfFontSize => $composableBuilder(
+    column: $table.defaultPdfFontSize,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -10527,6 +10952,31 @@ class $$AppSettingsTableOrderingComposer
     column: $table.onboardingDone,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get gradingAutoAdvance => $composableBuilder(
+    column: $table.gradingAutoAdvance,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get defaultMaxScore => $composableBuilder(
+    column: $table.defaultMaxScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get defaultRoundingStep => $composableBuilder(
+    column: $table.defaultRoundingStep,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get defaultVariantCount => $composableBuilder(
+    column: $table.defaultVariantCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get defaultPdfFontSize => $composableBuilder(
+    column: $table.defaultPdfFontSize,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -10553,6 +11003,31 @@ class $$AppSettingsTableAnnotationComposer
 
   GeneratedColumn<bool> get onboardingDone => $composableBuilder(
     column: $table.onboardingDone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get gradingAutoAdvance => $composableBuilder(
+    column: $table.gradingAutoAdvance,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get defaultMaxScore => $composableBuilder(
+    column: $table.defaultMaxScore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get defaultRoundingStep => $composableBuilder(
+    column: $table.defaultRoundingStep,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get defaultVariantCount => $composableBuilder(
+    column: $table.defaultVariantCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get defaultPdfFontSize => $composableBuilder(
+    column: $table.defaultPdfFontSize,
     builder: (column) => column,
   );
 }
@@ -10592,11 +11067,21 @@ class $$AppSettingsTableTableManager
                 Value<bool> gradingSound = const Value.absent(),
                 Value<bool> gradingVibration = const Value.absent(),
                 Value<bool> onboardingDone = const Value.absent(),
+                Value<bool> gradingAutoAdvance = const Value.absent(),
+                Value<double> defaultMaxScore = const Value.absent(),
+                Value<double> defaultRoundingStep = const Value.absent(),
+                Value<int> defaultVariantCount = const Value.absent(),
+                Value<double> defaultPdfFontSize = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 gradingSound: gradingSound,
                 gradingVibration: gradingVibration,
                 onboardingDone: onboardingDone,
+                gradingAutoAdvance: gradingAutoAdvance,
+                defaultMaxScore: defaultMaxScore,
+                defaultRoundingStep: defaultRoundingStep,
+                defaultVariantCount: defaultVariantCount,
+                defaultPdfFontSize: defaultPdfFontSize,
               ),
           createCompanionCallback:
               ({
@@ -10604,11 +11089,21 @@ class $$AppSettingsTableTableManager
                 Value<bool> gradingSound = const Value.absent(),
                 Value<bool> gradingVibration = const Value.absent(),
                 Value<bool> onboardingDone = const Value.absent(),
+                Value<bool> gradingAutoAdvance = const Value.absent(),
+                Value<double> defaultMaxScore = const Value.absent(),
+                Value<double> defaultRoundingStep = const Value.absent(),
+                Value<int> defaultVariantCount = const Value.absent(),
+                Value<double> defaultPdfFontSize = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 gradingSound: gradingSound,
                 gradingVibration: gradingVibration,
                 onboardingDone: onboardingDone,
+                gradingAutoAdvance: gradingAutoAdvance,
+                defaultMaxScore: defaultMaxScore,
+                defaultRoundingStep: defaultRoundingStep,
+                defaultVariantCount: defaultVariantCount,
+                defaultPdfFontSize: defaultPdfFontSize,
               ),
           withReferenceMapper: (p0) => p0
               .map(
