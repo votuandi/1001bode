@@ -5,20 +5,26 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../data/providers.dart';
+import '../../core/links/external_links.dart';
+import '../../core/pdf/exam_paper_pdf.dart';
 import '../../domain/grading_feedback_settings.dart';
+import '../../domain/new_exam_set_defaults.dart';
+import '../../domain/scoring.dart';
+import '../../domain/variant_plan.dart';
+import '../exam_set/exam_set_form_logic.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_card.dart';
 import '../../ui/app_top_bar.dart';
+import 'settings_dialogs.dart';
 
-/// Root of the "Cài đặt" tab (T01). Only the entries built so far are listed;
-/// the rest of T01 comes with US-34.
+/// Root of the "Cài đặt" tab (T01, US-34): every setting in six groups,
+/// each saved as soon as it changes.
 class SettingsHomeScreen extends ConsumerWidget {
   const SettingsHomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final tokens = BodeColorTokens.of(context);
     final spacing = BodeSpacing.of(context);
     return Scaffold(
       appBar: buildRootAppBar(context, title: l10n.tabSettings),
@@ -27,19 +33,19 @@ class SettingsHomeScreen extends ConsumerWidget {
           padding: EdgeInsets.all(spacing.screenPaddingX),
           children: [
             _SectionHeader(l10n.settingsSectionPrinting),
-            AppCard(
-              padding: EdgeInsets.zero,
-              child: ListTile(
-                key: const Key('settingsPrintHeader'),
-                leading: Icon(
-                  Icons.description_outlined,
-                  color: tokens.primary,
+            _TileCard(
+              children: [
+                _LinkTile(
+                  tileKey: 'settingsPrintHeader',
+                  icon: Icons.description_outlined,
+                  title: l10n.printHeaderTitle,
+                  onTap: () => context.push(AppRoutes.printHeader),
                 ),
-                title: Text(l10n.printHeaderTitle),
-                trailing: Icon(Icons.chevron_right, color: tokens.textMuted),
-                onTap: () => context.push(AppRoutes.printHeader),
-              ),
+              ],
             ),
+            SizedBox(height: spacing.lg),
+            _SectionHeader(l10n.settingsSectionDefaults),
+            const _NewSetDefaultsCard(),
             SizedBox(height: spacing.lg),
             _SectionHeader(l10n.settingsSectionGrading),
             const _GradingFeedbackCard(),
@@ -48,19 +54,299 @@ class SettingsHomeScreen extends ConsumerWidget {
             const _BackupEntry(),
             SizedBox(height: spacing.lg),
             _SectionHeader(l10n.settingsSectionHelp),
-            AppCard(
-              padding: EdgeInsets.zero,
-              child: ListTile(
-                key: const Key('settingsViewGuide'),
-                leading: Icon(Icons.help_outline, color: tokens.primary),
-                title: Text(l10n.settingsViewGuide),
-                trailing: Icon(Icons.chevron_right, color: tokens.textMuted),
-                onTap: () => context.push(AppRoutes.onboarding),
-              ),
+            _TileCard(
+              children: [
+                _LinkTile(
+                  tileKey: 'settingsViewGuide',
+                  icon: Icons.help_outline,
+                  title: l10n.settingsViewGuide,
+                  onTap: () => context.push(AppRoutes.onboarding),
+                ),
+                _LinkTile(
+                  tileKey: 'settingsSendFeedback',
+                  icon: Icons.mail_outline,
+                  title: l10n.settingsSendFeedback,
+                  onTap: () => _open(context, ref, (links, info) {
+                    final subject = l10n.settingsFeedbackSubject(info.version);
+                    return links.openExternal(AppLinks.feedback(subject));
+                  }),
+                ),
+                _LinkTile(
+                  tileKey: 'settingsRateApp',
+                  icon: Icons.star_outline,
+                  title: l10n.settingsRateApp,
+                  onTap: () => _open(
+                    context,
+                    ref,
+                    (links, info) => links.openExternal(
+                      AppLinks.store(
+                        packageName: info.packageName,
+                        ios: info.ios,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
+            SizedBox(height: spacing.lg),
+            _SectionHeader(l10n.settingsSectionAbout),
+            _TileCard(
+              children: [
+                _LinkTile(
+                  tileKey: 'settingsPrivacyPolicy',
+                  icon: Icons.shield_outlined,
+                  title: l10n.settingsPrivacyPolicy,
+                  onTap: () => _open(
+                    context,
+                    ref,
+                    (links, _) => links.openPage(AppLinks.privacyPolicy),
+                  ),
+                ),
+                _LinkTile(
+                  tileKey: 'settingsTerms',
+                  icon: Icons.gavel_outlined,
+                  title: l10n.settingsTerms,
+                  onTap: () => _open(
+                    context,
+                    ref,
+                    (links, _) => links.openPage(AppLinks.terms),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: spacing.md),
+            const _VersionLine(),
           ],
         ),
       ),
+    );
+  }
+
+  /// Runs [launch]; says so when nothing could open it (no silent errors).
+  static Future<void> _open(
+    BuildContext context,
+    WidgetRef ref,
+    Future<bool> Function(ExternalLinks links, AppInfo info) launch,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = AppLocalizations.of(context)!.settingsOpenFailed;
+    var opened = false;
+    try {
+      final info = await ref.read(appInfoProvider.future);
+      opened = await launch(ref.read(externalLinksProvider), info);
+    } on Exception {
+      opened = false;
+    }
+    if (!opened) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(failed)));
+    }
+  }
+}
+
+/// White card of rows split by thin lines (T01).
+class _TileCard extends StatelessWidget {
+  const _TileCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    padding: EdgeInsets.zero,
+    child: Column(
+      children: [
+        for (final (i, child) in children.indexed) ...[
+          if (i > 0) const Divider(height: 1),
+          child,
+        ],
+      ],
+    ),
+  );
+}
+
+/// A row that opens something: icon, title, optional value, chevron.
+class _LinkTile extends StatelessWidget {
+  const _LinkTile({
+    required this.tileKey,
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.value,
+  });
+
+  final String tileKey;
+  final IconData icon;
+  final String title;
+  final String? value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = BodeColorTokens.of(context);
+    final spacing = BodeSpacing.of(context);
+    final value = this.value;
+    return ListTile(
+      key: Key(tileKey),
+      leading: Icon(icon, color: tokens.primary),
+      title: Text(title),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (value != null)
+            Text(
+              value,
+              key: Key('$tileKey-value'),
+              style: theme.textTheme.bodyMedium!.copyWith(
+                color: tokens.textMuted,
+              ),
+            ),
+          SizedBox(width: spacing.xxs),
+          Icon(Icons.chevron_right, color: tokens.textMuted),
+        ],
+      ),
+      onTap: onTap,
+    );
+  }
+}
+
+/// "Mặc định cho bộ đề mới" (US-34): copied into each set made afterwards,
+/// so sets already made keep theirs (US-34-AC2).
+class _NewSetDefaultsCard extends ConsumerWidget {
+  const _NewSetDefaultsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final defaults = ref.watch(newExamSetDefaultsProvider).value;
+    void save(NewExamSetDefaults next) =>
+        ref.read(settingsRepositoryProvider).saveNewExamSetDefaults(next);
+    String rounding(ScoreRounding r) => switch (r) {
+      ScoreRounding.quarter => l10n.examSetRoundingQuarter,
+      ScoreRounding.tenth => l10n.examSetRoundingTenth,
+      ScoreRounding.none => l10n.examSetRoundingNone,
+    };
+    String fontSize(double size) => l10n.examPdfFontSizeValue(size.round());
+    final hint = l10n.settingsDefaultsHint;
+
+    return _TileCard(
+      children: [
+        _LinkTile(
+          tileKey: 'settingsDefaultMaxScore',
+          icon: Icons.star_border,
+          title: l10n.settingsDefaultMaxScore,
+          value: defaults == null ? null : formatScore(defaults.maxScore),
+          onTap: () async {
+            if (defaults == null) return;
+            final picked = await showSettingsNumberDialog<double>(
+              context,
+              title: l10n.settingsDefaultMaxScore,
+              hint: hint,
+              initial: formatScore(defaults.maxScore),
+              decimal: true,
+              fieldKey: 'settingsDefaultMaxScoreField',
+              parse: (text) => switch (validateMaxScore(text)) {
+                null => (value: parseDecimal(text), error: null),
+                MaxScoreError.missing => (
+                  value: null,
+                  error: l10n.examSetMaxScoreRequired,
+                ),
+                MaxScoreError.outOfRange => (
+                  value: null,
+                  error: l10n.examSetMaxScoreRange,
+                ),
+              },
+            );
+            if (picked != null) save(defaults.copyWith(maxScore: picked));
+          },
+        ),
+        _LinkTile(
+          tileKey: 'settingsDefaultRounding',
+          icon: Icons.autorenew,
+          title: l10n.settingsDefaultRounding,
+          value: defaults == null ? null : rounding(defaults.rounding),
+          onTap: () async {
+            if (defaults == null) return;
+            final picked = await showSettingsChoiceDialog<ScoreRounding>(
+              context,
+              title: l10n.settingsDefaultRounding,
+              hint: hint,
+              selected: defaults.rounding,
+              keyPrefix: 'settingsDefaultRoundingOption',
+              options: [for (final r in ScoreRounding.values) (r, rounding(r))],
+            );
+            if (picked != null) save(defaults.copyWith(rounding: picked));
+          },
+        ),
+        _LinkTile(
+          tileKey: 'settingsDefaultVariantCount',
+          icon: Icons.shuffle,
+          title: l10n.settingsDefaultVariantCount,
+          value: defaults == null ? null : '${defaults.variantCount}',
+          onTap: () async {
+            if (defaults == null) return;
+            final picked = await showSettingsNumberDialog<int>(
+              context,
+              title: l10n.settingsDefaultVariantCount,
+              hint: hint,
+              initial: '${defaults.variantCount}',
+              decimal: false,
+              fieldKey: 'settingsDefaultVariantCountField',
+              parse: (text) => switch (parseWhole(text)) {
+                final n? when n >= 1 && n <= maxVariantCount => (
+                  value: n,
+                  error: null,
+                ),
+                _ => (
+                  value: null,
+                  error: l10n.settingsVariantCountRange(maxVariantCount),
+                ),
+              },
+            );
+            if (picked != null) save(defaults.copyWith(variantCount: picked));
+          },
+        ),
+        _LinkTile(
+          tileKey: 'settingsDefaultFontSize',
+          icon: Icons.edit_outlined,
+          title: l10n.settingsDefaultFontSize,
+          value: defaults == null ? null : fontSize(defaults.pdfFontSize),
+          onTap: () async {
+            if (defaults == null) return;
+            final picked = await showSettingsChoiceDialog<double>(
+              context,
+              title: l10n.settingsDefaultFontSize,
+              hint: hint,
+              selected: defaults.pdfFontSize,
+              keyPrefix: 'settingsDefaultFontSizeOption',
+              options: [
+                for (final size in examPaperFontSizes) (size, fontSize(size)),
+              ],
+            );
+            if (picked != null) save(defaults.copyWith(pdfFontSize: picked));
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// "1001 bộ đề · phiên bản 1.0.0", read from the build (US-34-AC3).
+class _VersionLine extends ConsumerWidget {
+  const _VersionLine();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final tokens = BodeColorTokens.of(context);
+    final version = ref.watch(appInfoProvider).value?.version;
+    if (version == null) return const SizedBox.shrink();
+    return Text(
+      AppLocalizations.of(context)!.settingsVersion(version),
+      key: const Key('settingsVersion'),
+      textAlign: TextAlign.center,
+      style: theme.textTheme.bodySmall!.copyWith(color: tokens.textMuted),
     );
   }
 }
@@ -89,7 +375,8 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-/// "Âm báo khi chấm xong" and "Rung" (US-25-AC4), saved on every change.
+/// "Âm báo khi chấm xong", "Rung" (US-25-AC4) and "Tự chuyển phiếu tiếp
+/// sau 2 giây" (US-34), saved on every change.
 class _GradingFeedbackCard extends ConsumerWidget {
   const _GradingFeedbackCard();
 
@@ -99,29 +386,33 @@ class _GradingFeedbackCard extends ConsumerWidget {
     final settings = ref.watch(gradingFeedbackSettingsProvider).value;
     void save(GradingFeedbackSettings next) =>
         ref.read(settingsRepositoryProvider).saveGradingFeedback(next);
-    return AppCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          SwitchListTile(
-            key: const Key('settingsGradingSound'),
-            title: Text(l10n.settingsGradingSound),
-            value: settings?.sound ?? true,
-            onChanged: settings == null
-                ? null
-                : (on) => save(settings.copyWith(sound: on)),
-          ),
-          const Divider(height: 1),
-          SwitchListTile(
-            key: const Key('settingsGradingVibration'),
-            title: Text(l10n.settingsGradingVibration),
-            value: settings?.vibration ?? true,
-            onChanged: settings == null
-                ? null
-                : (on) => save(settings.copyWith(vibration: on)),
-          ),
-        ],
-      ),
+    return _TileCard(
+      children: [
+        SwitchListTile(
+          key: const Key('settingsGradingSound'),
+          title: Text(l10n.settingsGradingSound),
+          value: settings?.sound ?? true,
+          onChanged: settings == null
+              ? null
+              : (on) => save(settings.copyWith(sound: on)),
+        ),
+        SwitchListTile(
+          key: const Key('settingsGradingVibration'),
+          title: Text(l10n.settingsGradingVibration),
+          value: settings?.vibration ?? true,
+          onChanged: settings == null
+              ? null
+              : (on) => save(settings.copyWith(vibration: on)),
+        ),
+        SwitchListTile(
+          key: const Key('settingsGradingAutoAdvance'),
+          title: Text(l10n.settingsGradingAutoAdvance),
+          value: settings?.autoAdvance ?? true,
+          onChanged: settings == null
+              ? null
+              : (on) => save(settings.copyWith(autoAdvance: on)),
+        ),
+      ],
     );
   }
 }

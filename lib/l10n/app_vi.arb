@@ -4399,7 +4399,7 @@
       }
     }
   },
-  "settingsSectionHelp": "TRỢ GIÚP",
+  "settingsSectionHelp": "HỖ TRỢ",
   "@settingsSectionHelp": {
     "description": "T01: tiêu đề nhóm Trợ giúp"
   },
@@ -4418,5 +4418,84 @@
   "sampleSheetRetry": "Thử lại",
   "@sampleSheetRetry": {
     "description": "Màn PDF phiếu mẫu: dựng lại phiếu"
+  },
+  "settingsSectionDefaults": "MẶC ĐỊNH CHO BỘ ĐỀ MỚI",
+  "@settingsSectionDefaults": {
+    "description": "Cài đặt: tiêu đề nhóm mặc định cho bộ đề mới (US-34)"
+  },
+  "settingsSectionAbout": "VỀ APP",
+  "@settingsSectionAbout": {
+    "description": "Cài đặt: tiêu đề nhóm về app"
+  },
+  "settingsDefaultMaxScore": "Điểm tối đa",
+  "@settingsDefaultMaxScore": {
+    "description": "Cài đặt: điểm tối đa mặc định của bộ đề mới"
+  },
+  "settingsDefaultRounding": "Làm tròn điểm",
+  "@settingsDefaultRounding": {
+    "description": "Cài đặt: làm tròn điểm mặc định của bộ đề mới"
+  },
+  "settingsDefaultVariantCount": "Số mã đề",
+  "@settingsDefaultVariantCount": {
+    "description": "Cài đặt: số mã đề mặc định khi trộn lần đầu"
+  },
+  "settingsDefaultFontSize": "Cỡ chữ trên đề",
+  "@settingsDefaultFontSize": {
+    "description": "Cài đặt: cỡ chữ PDF đề mặc định"
+  },
+  "settingsDefaultsHint": "Chỉ áp dụng cho bộ đề tạo sau khi đổi.",
+  "@settingsDefaultsHint": {
+    "description": "Cài đặt: lời nhắc trong hộp thoại đổi mặc định, bộ đề đã tạo giữ nguyên"
+  },
+  "settingsVariantCountRange": "Số mã đề từ 1 đến {max}",
+  "@settingsVariantCountRange": {
+    "description": "Cài đặt: lỗi khi số mã đề ngoài khoảng",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsGradingAutoAdvance": "Tự chuyển phiếu tiếp sau 2 giây",
+  "@settingsGradingAutoAdvance": {
+    "description": "Cài đặt: tự thu thẻ kết quả để chấm phiếu tiếp"
+  },
+  "settingsSendFeedback": "Gửi góp ý",
+  "@settingsSendFeedback": {
+    "description": "Cài đặt: mở email góp ý soạn sẵn"
+  },
+  "settingsRateApp": "Đánh giá app",
+  "@settingsRateApp": {
+    "description": "Cài đặt: mở trang app trên cửa hàng"
+  },
+  "settingsPrivacyPolicy": "Chính sách quyền riêng tư",
+  "@settingsPrivacyPolicy": {
+    "description": "Cài đặt: mở trang chính sách quyền riêng tư"
+  },
+  "settingsTerms": "Điều khoản sử dụng",
+  "@settingsTerms": {
+    "description": "Cài đặt: mở trang điều khoản sử dụng"
+  },
+  "settingsVersion": "1001 bộ đề · phiên bản {version}",
+  "@settingsVersion": {
+    "description": "Cài đặt: dòng phiên bản cuối màn hình",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsFeedbackSubject": "Góp ý 1001 bộ đề v{version}",
+  "@settingsFeedbackSubject": {
+    "description": "Tiêu đề email góp ý",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsOpenFailed": "Không mở được. Kiểm tra trình duyệt hoặc ứng dụng email trên máy.",
+  "@settingsOpenFailed": {
+    "description": "Cài đặt: báo lỗi khi không mở được liên kết hay email"
   }
 }

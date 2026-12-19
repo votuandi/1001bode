@@ -48,33 +48,34 @@ class _Harness {
   Object? renderError;
   late GoRouter router;
 
-  Future<ExamSet> seed(WidgetTester tester) async => (await tester.runAsync(
-    () async {
-      final repo = ExamSetRepository(db);
-      await SettingsRepository(db)
-          .savePrintHeader(const PrintHeader(school: 'Trường THPT Chu Văn An'));
-      final set = await repo.createExamSet(
-        title: 'Kiểm tra 15 phút – Chương 1',
-        subject: 'Toán',
-        grade: 10,
-        questionCount: _count,
-        examPeriod: 'Kiểm tra giữa kỳ I',
-      );
-      for (var i = 0; i < _count; i++) {
-        await repo.addQuestion(
-          set.id,
-          content: 'Nội dung câu gốc $i',
-          options: [
-            for (var k = 0; k < 4; k++)
-              OptionDraft(content: 'Đáp án $i-$k', isCorrect: k == 0),
-          ],
+  Future<ExamSet> seed(WidgetTester tester, {double? pdfFontSize}) async =>
+      (await tester.runAsync(() async {
+        final repo = ExamSetRepository(db);
+        await SettingsRepository(
+          db,
+        ).savePrintHeader(const PrintHeader(school: 'Trường THPT Chu Văn An'));
+        final set = await repo.createExamSet(
+          title: 'Kiểm tra 15 phút – Chương 1',
+          subject: 'Toán',
+          grade: 10,
+          questionCount: _count,
+          examPeriod: 'Kiểm tra giữa kỳ I',
+          pdfFontSize: pdfFontSize,
         );
-      }
-      await VariantRepository(db)
-          .addVariants(set.id, [_draft(101), _draft(102)]);
-      return set;
-    },
-  ))!;
+        for (var i = 0; i < _count; i++) {
+          await repo.addQuestion(
+            set.id,
+            content: 'Nội dung câu gốc $i',
+            options: [
+              for (var k = 0; k < 4; k++)
+                OptionDraft(content: 'Đáp án $i-$k', isCorrect: k == 0),
+            ],
+          );
+        }
+        await VariantRepository(db)
+            .addVariants(set.id, [_draft(101), _draft(102)]);
+        return set;
+      }))!;
 
   Future<void> open(WidgetTester tester, String id, int code) async {
     await tester.pumpWidget(
@@ -160,6 +161,28 @@ void main() {
     expect(h.papers.last.texts.variantCode, 'Mã đề 102');
     expect(find.text('PDF 2'), findsOneWidget);
     expect(find.text('11 pt'), findsOneWidget);
+  });
+
+  testWidgets('US-34 a set made with "Cỡ chữ trên đề" 13 opens at 13 pt', (
+    tester,
+  ) async {
+    setPhone(tester);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    final set = await h.seed(tester, pdfFontSize: 13);
+    await h.open(tester, set.id, 101);
+    await tester.tap(find.byKey(const Key('variantPreviewPdf')));
+    await settle(tester);
+
+    expect(h.papers.map((p) => p.fontSize), [13]);
+    expect(
+      tester
+          .widget<SegmentedButton<double>>(
+            find.byKey(const Key('examPdfFontSize')),
+          )
+          .selected,
+      {13},
+    );
   });
 
   testWidgets('a paper that cannot be built shows an error, not a blank '

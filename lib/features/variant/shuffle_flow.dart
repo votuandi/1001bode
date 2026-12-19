@@ -62,6 +62,7 @@ Future<int?> runShuffleFlow(
       maxScore: formatScore(examSet.maxScore),
       takenCodes: codes,
       initial: initial,
+      firstCount: examSet.firstVariantCount,
     );
     if (settings == null || !context.mounted) return null;
 

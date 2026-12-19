@@ -43,7 +43,7 @@ ExamPaper examPaperFor({
   required List<QuestionWithOptions> questions,
   required Map<String, Uint8List> images,
   required AppLocalizations l10n,
-  double fontSize = examPaperDefaultFontSize,
+  double? fontSize,
 }) {
   final printed = previewVariant(variant, questions);
   final header = buildExamHeader(
@@ -71,7 +71,8 @@ ExamPaper examPaperFor({
   return ExamPaper(
     headerLeft: [for (final l in header.left) line(l)],
     headerRight: [for (final l in header.right) line(l)],
-    fontSize: fontSize,
+    // The set's size (Cài đặt defaults, US-34) unless the screen picks one.
+    fontSize: fontSize ?? examSet.paperFontSize,
     questions: [
       for (final q in printed)
         ExamPaperQuestion(

@@ -7,6 +7,7 @@ import '../domain/backup.dart';
 import '../domain/exam_header.dart';
 import '../domain/exam_set.dart';
 import '../domain/grading_feedback_settings.dart';
+import '../domain/new_exam_set_defaults.dart';
 import '../domain/question.dart';
 import '../domain/results.dart';
 import '../domain/variant.dart';
@@ -115,6 +116,11 @@ final printHeaderProvider = StreamProvider<PrintHeader>(
 /// Sound and vibration after a sheet is graded (US-25); updates on save.
 final gradingFeedbackSettingsProvider = StreamProvider<GradingFeedbackSettings>(
   (ref) => ref.watch(settingsRepositoryProvider).watchGradingFeedback(),
+);
+
+/// "Mặc định cho bộ đề mới" (US-34); updates on save.
+final newExamSetDefaultsProvider = StreamProvider<NewExamSetDefaults>(
+  (ref) => ref.watch(settingsRepositoryProvider).watchNewExamSetDefaults(),
 );
 
 final devDataRepositoryProvider = Provider<DevDataRepository>(

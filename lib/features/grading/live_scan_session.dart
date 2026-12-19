@@ -166,10 +166,14 @@ class LiveScanSession extends ChangeNotifier {
     SubmissionsDeleter? deleteSubmissions,
     Duration Function()? clock,
     this.resultDuration = const Duration(seconds: 2),
+    bool Function()? autoAdvance,
   }) : _onRead = onRead ?? _reportRead,
+       _autoAdvance = autoAdvance ?? _always,
        _findConflict = findConflict ?? _noConflict,
        _deleteSubmissions = deleteSubmissions ?? _deleteNothing,
        _clock = clock ?? _monotonic;
+
+  static bool _always() => true;
 
   static final _stopwatch = Stopwatch()..start();
   static Duration _monotonic() => _stopwatch.elapsed;
@@ -186,6 +190,10 @@ class LiveScanSession extends ChangeNotifier {
 
   /// Thẻ kết quả tự thu lại sau chừng này nếu không chạm gì.
   final Duration resultDuration;
+
+  /// "Tự chuyển phiếu tiếp sau 2 giây" (Cài đặt, US-34), đọc lúc chấm xong
+  /// mỗi phiếu; tắt thì thẻ kết quả nằm đó đến khi bấm "Tiếp tục".
+  final bool Function() _autoAdvance;
   Timer? _resultTimer;
   final _tracker = LiveScanTracker();
 
@@ -377,7 +385,9 @@ class LiveScanSession extends ChangeNotifier {
         conflict: () => conflict,
       ),
     );
-    if (graded) _resultTimer = Timer(resultDuration, dismissResult);
+    if (graded && _autoAdvance()) {
+      _resultTimer = Timer(resultDuration, dismissResult);
+    }
   }
 
   /// Câu trả lời của giáo viên cho [LiveScanView.conflict] (DS-06, US-53):
