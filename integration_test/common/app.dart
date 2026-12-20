@@ -38,3 +38,30 @@ Future<void> pumpBodeApp(WidgetTester tester, {File? databaseFile}) async {
   );
   await tester.pumpAndSettle();
 }
+
+/// Closes the on-screen keyboard and waits until the view has no bottom
+/// inset. The integration binding uses the device's real keyboard, whose
+/// insets arrive after `pumpAndSettle`; a tap aimed before they settle can
+/// land on a sheet that is still moving.
+Future<void> hideKeyboard(WidgetTester tester) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  for (var i = 0; i < 100 && tester.view.viewInsets.bottom > 0; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  expect(tester.view.viewInsets.bottom, 0, reason: 'keyboard still shown');
+  await tester.pumpAndSettle();
+}
+
+/// Waits until the on-screen keyboard stops moving (its bottom inset is the
+/// same for half a second), without taking focus away from the field.
+Future<void> settleKeyboard(WidgetTester tester) async {
+  var last = tester.view.viewInsets.bottom;
+  var stableFrames = 0;
+  for (var i = 0; i < 100 && stableFrames < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+    final now = tester.view.viewInsets.bottom;
+    stableFrames = now == last ? stableFrames + 1 : 0;
+    last = now;
+  }
+  await tester.pumpAndSettle();
+}

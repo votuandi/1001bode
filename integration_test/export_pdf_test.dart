@@ -79,6 +79,7 @@ void main() {
       '$_copies',
     );
     await tester.pumpAndSettle();
+    await hideKeyboard(tester);
     final create = find.byKey(const Key('exportCreate'));
     await tester.ensureVisible(create);
     await tester.pumpAndSettle();
