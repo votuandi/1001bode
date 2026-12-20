@@ -1,4 +1,5 @@
 import 'package:bode1001/domain/question.dart';
+import 'package:bode1001/domain/question_bank.dart';
 import 'package:bode1001/domain/question_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -196,5 +197,41 @@ void main() {
       expect(draft.isComplete, isTrue);
       expect(draft.duplicateOf(1), isNull);
     });
+  });
+
+  test('a bank question opens as a draft with its answers and lock', () {
+    final now = DateTime(2026, 12, 20);
+    final draft = QuestionDraft.fromBank(
+      BankQuestionWithOptions(
+        BankQuestion(
+          id: 'b',
+          type: QuestionType.mcq4,
+          content: 'Câu kho',
+          imagePath: 'images/q.jpg',
+          lockOptionOrder: true,
+          contentHash: 'h',
+          createdAt: now,
+          updatedAt: now,
+        ),
+        [
+          for (final (i, text) in ['D', 'B', 'A', 'C'].indexed)
+            BankOption(
+              id: 'o$i',
+              bankQuestionId: 'b',
+              originalIndex: 'ABCD'.indexOf(text),
+              content: text,
+              isCorrect: text == 'C',
+            ),
+        ],
+        const {},
+      ),
+    );
+    expect(draft.content, 'Câu kho');
+    expect(draft.imagePath, 'images/q.jpg');
+    expect(draft.options, ['A', 'B', 'C', 'D']);
+    expect(draft.correctIndex, 2);
+    expect(draft.lockOptionOrder, isTrue);
+    expect(draft.keepPosition, isFalse);
+    expect(draft.isComplete, isTrue);
   });
 }

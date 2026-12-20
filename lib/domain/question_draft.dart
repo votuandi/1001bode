@@ -1,4 +1,5 @@
 import 'question.dart';
+import 'question_bank.dart';
 
 /// Number of answer options of a [QuestionType.mcq4] question (A–D).
 const optionCount = 4;
@@ -33,26 +34,58 @@ class QuestionDraft {
 
   /// Draft of a stored question, options in A–D order. A stored question with
   /// several correct answers keeps the first one.
-  factory QuestionDraft.fromQuestion(QuestionWithOptions stored) {
-    final options = List.filled(optionCount, '');
+  factory QuestionDraft.fromQuestion(QuestionWithOptions stored) =>
+      QuestionDraft._fromStored(
+        content: stored.question.content,
+        imagePath: stored.question.imagePath,
+        options: [
+          for (final o in stored.options)
+            (o.originalIndex, o.content, o.imagePath, o.isCorrect),
+        ],
+        keepPosition: stored.question.keepPosition,
+        lockOptionOrder: stored.question.lockOptionOrder,
+        optionLockHintDone: stored.question.optionLockHintDone,
+      );
+
+  /// Draft of a bank question (US-49), as [QuestionDraft.fromQuestion].
+  /// The bank has no fixed position, and the lock hint is not stored there.
+  factory QuestionDraft.fromBank(BankQuestionWithOptions stored) =>
+      QuestionDraft._fromStored(
+        content: stored.question.content,
+        imagePath: stored.question.imagePath,
+        options: [
+          for (final o in stored.options)
+            (o.originalIndex, o.content, o.imagePath, o.isCorrect),
+        ],
+        lockOptionOrder: stored.question.lockOptionOrder,
+      );
+
+  factory QuestionDraft._fromStored({
+    required String content,
+    required String? imagePath,
+    required List<(int, String, String?, bool)> options,
+    bool keepPosition = false,
+    bool lockOptionOrder = false,
+    bool optionLockHintDone = false,
+  }) {
+    final texts = List.filled(optionCount, '');
     final images = List<String?>.filled(optionCount, null);
     int? correct;
-    for (final option in stored.options) {
-      final index = option.originalIndex;
+    for (final (index, text, image, isCorrect) in options) {
       if (index < 0 || index >= optionCount) continue;
-      options[index] = option.content;
-      images[index] = option.imagePath;
-      if (option.isCorrect) correct ??= index;
+      texts[index] = text;
+      images[index] = image;
+      if (isCorrect) correct ??= index;
     }
     return QuestionDraft(
-      content: stored.question.content,
-      options: List.unmodifiable(options),
+      content: content,
+      options: List.unmodifiable(texts),
       correctIndex: correct,
-      imagePath: stored.question.imagePath,
+      imagePath: imagePath,
       optionImages: List.unmodifiable(images),
-      keepPosition: stored.question.keepPosition,
-      lockOptionOrder: stored.question.lockOptionOrder,
-      optionLockHintDone: stored.question.optionLockHintDone,
+      keepPosition: keepPosition,
+      lockOptionOrder: lockOptionOrder,
+      optionLockHintDone: optionLockHintDone,
     );
   }
 
