@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 680,
+  "generation": 681,
   "active": {
     "run_id": "0a38d886-c92d-46d5-8865-f3959298ea8d",
     "task": {
@@ -14,20 +14,19 @@
     },
     "base_sha": "fdb0fdcf78624ebd0efd69c5bd1930d39563ed5a",
     "branch": "agent/us-48-712af3b7b0",
-    "phase": "review",
+    "phase": "blocked",
     "pr_number": 51,
     "head_sha": "20407bcb6a48fc21a5ace605640a94b1cd2d31c6",
     "evidence_version": 2,
-    "pending": [],
+    "pending": [
+      "android-integration failed on 20407bc only in pre-existing tests: exam_paper_pdf_test (timing < 3 s under suite load) and export_pdf_test (OpenCV QR decode of rastered sheet returns no text, 3/7 runs on branch). Review r1 passed on 20407bc (independent, no findings). Owner decision needed: fix flakes first or rerun."
+    ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "055e0b91-3c9a-4a18-bb95-a4d62e2e51c3",
-      "expires_at": 1797734107.0297759
-    },
-    "updated_at": 1797732307.0297754,
+    "lease": null,
+    "updated_at": 1797732351.855382,
     "unresolved_failures": [
       "android-integration"
     ],
@@ -392,7 +391,8 @@
           "runtime": true
         }
       ]
-    }
+    },
+    "next_action": "owner decides how to handle flaky PDF integration tests, then rerun android-integration and continue to ci/merge"
   },
   "history": [
     {
