@@ -52,16 +52,72 @@ class QuestionBankRepository {
     return BankQuestionWithOptions(question, options, tagIds.toSet());
   }
 
-  /// Bank questions whose normalized content and answers equal these.
+  /// Bank questions whose normalized content and answers equal these
+  /// (US-49-AC2), leaving out [excludeId] (the question being edited).
   Future<List<BankQuestion>> findDuplicates(
     String content,
-    List<OptionDraft> options,
-  ) {
+    List<OptionDraft> options, {
+    String? excludeId,
+  }) {
     final hash = questionContentHash(content, options);
-    return (_db.select(
-      _db.bankQuestions,
-    )..where((t) => t.contentHash.equals(hash))).get();
+    final query = _db.select(_db.bankQuestions)
+      ..where((t) => t.contentHash.equals(hash));
+    if (excludeId != null) query.where((t) => t.id.equals(excludeId).not());
+    query.orderBy([(t) => OrderingTerm.desc(t.updatedAt)]);
+    return query.get();
   }
+
+  /// Number of exam sets holding a copy of bank question [id].
+  Future<int> countExamSetsUsing(String id) async {
+    final row = await _db
+        .customSelect(
+          'SELECT COUNT(DISTINCT exam_set_id) AS c FROM question '
+          'WHERE source_bank_id = ?',
+          variables: [Variable.withString(id)],
+          readsFrom: {_db.questions},
+        )
+        .getSingle();
+    return row.read<int>('c');
+  }
+
+  /// Tags of the bank question saved last (added or edited), which a new
+  /// question starts with (US-49); empty when the bank is empty.
+  Future<Set<String>> lastSavedTagIds() async {
+    final rows = await _db
+        .customSelect(
+          'SELECT tag_id FROM bank_question_tag WHERE bank_question_id = '
+          '(SELECT id FROM bank_question '
+          'ORDER BY updated_at DESC, rowid DESC LIMIT 1)',
+          readsFrom: {_db.bankQuestions, _db.bankQuestionTags},
+        )
+        .get();
+    return {for (final r in rows) r.read<String>('tag_id')};
+  }
+
+  /// Copies bank question [id] into a new bank question with the same
+  /// content, answers, pictures and tags (US-49-AC3). Exam sets using the
+  /// source are not linked to the copy. Throws [StateError] when missing.
+  Future<BankQuestion> duplicateBankQuestion(String id) =>
+      _db.transaction(() async {
+        final source = await getBankQuestion(id);
+        if (source == null) throw StateError('Bank question $id not found');
+        final q = source.question;
+        return addBankQuestion(
+          content: q.content,
+          imagePath: q.imagePath,
+          lockOptionOrder: q.lockOptionOrder,
+          type: q.type,
+          tagIds: source.tagIds,
+          options: [
+            for (final o in source.options)
+              OptionDraft(
+                content: o.content,
+                imagePath: o.imagePath,
+                isCorrect: o.isCorrect,
+              ),
+          ],
+        );
+      });
 
   /// Adds a bank question with [options] as A–D and [tagIds] (tag rules are
   /// checked; a violation throws [TagRuleException] and nothing is stored).
@@ -105,12 +161,14 @@ class QuestionBankRepository {
     return question;
   });
 
-  /// Saves [question]'s fields and replaces its options. Exam sets that
-  /// copied it earlier keep their own copy unchanged.
+  /// Saves [question]'s fields and replaces its options, and its tags when
+  /// [tagIds] is given (tag rules are checked as in [addBankQuestion]).
+  /// Exam sets that copied it earlier keep their own copy unchanged.
   Future<void> updateBankQuestion(
     BankQuestion question,
-    List<OptionDraft> options,
-  ) => _db.transaction(() async {
+    List<OptionDraft> options, {
+    Set<String>? tagIds,
+  }) => _db.transaction(() async {
     final updated =
         await (_db.update(
           _db.bankQuestions,
@@ -131,6 +189,9 @@ class QuestionBankRepository {
       _db.bankOptions,
     )..where((t) => t.bankQuestionId.equals(question.id))).go();
     await _insertOptions(question.id, options);
+    if (tagIds != null) {
+      await TagRepository(_db).setBankQuestionTags(question.id, tagIds);
+    }
   });
 
   /// Deletes a bank question with its options and tag links. Exam sets
