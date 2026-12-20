@@ -27,7 +27,7 @@ Future<void> _openGallery(WidgetTester tester) async {
 void main() {
   setUpAll(loadAppFonts);
 
-  group('US-07-AC1 three tabs keep their state', () {
+  group('US-07-AC1 tabs keep their state (four since US-48)', () {
     testWidgets(
       'opens on Bộ đề; Chấm bài shows a placeholder, Cài đặt its list',
       (tester) async {
@@ -35,7 +35,14 @@ void main() {
         await _pumpApp(tester);
 
         final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-        expect(bar.destinations, hasLength(3));
+        expect(bar.destinations, hasLength(4));
+        expect(
+          [
+            for (final d in bar.destinations)
+              (d as NavigationDestination).label,
+          ],
+          ['Bộ đề', 'Kho câu hỏi', 'Chấm bài', 'Cài đặt'],
+        );
         expect(bar.selectedIndex, 0);
         expect(find.text('Chưa có bộ đề nào'), findsOneWidget);
 
@@ -45,7 +52,7 @@ void main() {
           tester
               .widget<NavigationBar>(find.byType(NavigationBar))
               .selectedIndex,
-          1,
+          2,
         );
         expect(find.text('Chưa có bộ đề để chấm'), findsOneWidget);
 
@@ -55,7 +62,7 @@ void main() {
           tester
               .widget<NavigationBar>(find.byType(NavigationBar))
               .selectedIndex,
-          2,
+          3,
         );
         expect(find.text('Thông tin in trên đề'), findsOneWidget);
       },

@@ -17,7 +17,7 @@ Future<void> _settle(WidgetTester tester) async {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('US-07: three tabs keep state, gallery reachable, Back pops', (
+  testWidgets('US-07: tabs keep state, gallery reachable, Back pops', (
     tester,
   ) async {
     await pumpBodeApp(tester);
@@ -37,6 +37,10 @@ void main() {
     );
 
     // US-07-AC1: switch tabs and come back to the same sub-screen and state.
+    // Kho câu hỏi is the second tab since US-48.
+    await tester.tap(_tab('Kho câu hỏi'));
+    await _settle(tester);
+    expect(find.text('Kho câu hỏi đang trống'), findsOneWidget);
     await tester.tap(_tab('Chấm bài'));
     await _settle(tester);
     expect(find.text('Chưa có bộ đề để chấm'), findsOneWidget);

@@ -15,6 +15,7 @@ import '../features/grading/grading_home_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/onboarding/sample_sheet_try_screen.dart';
 import '../features/question_editor/question_editor_screen.dart';
+import '../features/question_bank/question_bank_screen.dart';
 import '../features/question_list/question_list_screen.dart';
 import '../features/pdf/exam_pdf_screen.dart';
 import '../features/pdf/sample_sheet_screen.dart';
@@ -38,6 +39,9 @@ import 'app_shell.dart';
 abstract final class AppRoutes {
   static const examSets = '/exam-sets';
   static const grading = '/grading';
+
+  /// "Kho câu hỏi" (K01, US-48).
+  static const questionBank = '/question-bank';
   static const settings = '/settings';
 
   /// The three intro screens (O01, US-33), above the tabs.
@@ -261,6 +265,14 @@ GoRouter createAppRouter({bool onboarding = false, bool devTools = false}) {
                     ],
                   ),
                 ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.questionBank,
+                builder: (context, state) => const QuestionBankScreen(),
               ),
             ],
           ),

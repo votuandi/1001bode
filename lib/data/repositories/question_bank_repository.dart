@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../domain/bank_list.dart';
 import '../../domain/exam_set.dart';
 import '../../domain/question.dart';
 import '../../domain/question_bank.dart';
@@ -72,6 +73,7 @@ class QuestionBankRepository {
     QuestionType type = QuestionType.mcq4,
     Set<String> tagIds = const {},
   }) => _db.transaction(() async {
+    final now = _clock();
     final question = BankQuestion(
       id: newId(),
       type: type,
@@ -79,7 +81,8 @@ class QuestionBankRepository {
       imagePath: imagePath,
       lockOptionOrder: lockOptionOrder,
       contentHash: questionContentHash(content, options),
-      createdAt: _clock(),
+      createdAt: now,
+      updatedAt: now,
     );
     await _db
         .into(_db.bankQuestions)
@@ -92,6 +95,7 @@ class QuestionBankRepository {
             lockOptionOrder: Value(question.lockOptionOrder),
             contentHash: question.contentHash,
             createdAt: question.createdAt,
+            updatedAt: question.updatedAt,
           ),
         );
     await _insertOptions(question.id, options);
@@ -117,6 +121,7 @@ class QuestionBankRepository {
             imagePath: Value(question.imagePath),
             lockOptionOrder: Value(question.lockOptionOrder),
             contentHash: Value(questionContentHash(question.content, options)),
+            updatedAt: Value(_clock()),
           ),
         );
     if (updated == 0) {
@@ -128,10 +133,50 @@ class QuestionBankRepository {
     await _insertOptions(question.id, options);
   });
 
-  /// Deletes a bank question with its options and tag links.
-  Future<void> deleteBankQuestion(String id) => _db.transaction(() async {
-    await (_db.delete(_db.bankQuestions)..where((t) => t.id.equals(id))).go();
-  });
+  /// Deletes a bank question with its options and tag links. Exam sets
+  /// that copied it keep their copy (US-48-AC4).
+  Future<void> deleteBankQuestion(String id) => deleteBankQuestions({id});
+
+  /// Deletes several bank questions at once, as [deleteBankQuestion].
+  Future<void> deleteBankQuestions(Set<String> ids) => _db.transaction(
+    () async {
+      await (_db.delete(_db.bankQuestions)..where((t) => t.id.isIn(ids))).go();
+    },
+  );
+
+  /// Every bank question with its tags, correct answer and the number of
+  /// exam sets holding a copy, for the bank list (K01, US-48); updates on
+  /// every change. Unordered: [buildBankList] sorts.
+  Stream<List<BankQuestionSummary>> watchBankQuestionSummaries() => _db
+      .customSelect(
+        'SELECT b.*, '
+        '(SELECT group_concat(t.tag_id) FROM bank_question_tag t '
+        'WHERE t.bank_question_id = b.id) AS tag_ids, '
+        '(SELECT MIN(o.original_index) FROM bank_option o '
+        'WHERE o.bank_question_id = b.id AND o.is_correct = 1) '
+        'AS correct_index, '
+        '(SELECT COUNT(DISTINCT q.exam_set_id) FROM question q '
+        'WHERE q.source_bank_id = b.id) AS exam_set_count '
+        'FROM bank_question b',
+        readsFrom: {
+          _db.bankQuestions,
+          _db.bankQuestionTags,
+          _db.bankOptions,
+          _db.questions,
+        },
+      )
+      .watch()
+      .map(
+        (rows) => [
+          for (final row in rows)
+            BankQuestionSummary(
+              question: _db.bankQuestions.map(row.data),
+              tagIds: {...?row.readNullable<String>('tag_ids')?.split(',')},
+              correctIndex: row.readNullable<int>('correct_index'),
+              examSetCount: row.read<int>('exam_set_count'),
+            ),
+        ],
+      );
 
   /// Copies a bank question to the end of a draft exam set.
   ///

@@ -5,6 +5,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../domain/answer_fix.dart';
+import '../domain/bank_list.dart';
 import '../domain/exam_set.dart';
 import '../domain/grading.dart';
 import '../domain/question.dart';
@@ -70,6 +71,7 @@ class ExamSets extends Table {
 
 @UseRowClass(Question)
 @TableIndex(name: 'question_exam_set', columns: {#examSetId, #position})
+@TableIndex(name: 'question_source_bank', columns: {#sourceBankId})
 class Questions extends Table {
   @override
   String get tableName => 'question';
@@ -225,6 +227,9 @@ class BankQuestions extends Table {
   TextColumn get contentHash => text()();
   DateTimeColumn get createdAt => dateTime()();
 
+  /// v13 (US-48): last save of the content or answers, for "Mới sửa".
+  DateTimeColumn get updatedAt => dateTime()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -366,6 +371,14 @@ class AppSettings extends Table {
   /// v12 (US-35): "Gửi báo lỗi tự động"; on until the teacher turns it off.
   BoolColumn get crashReports => boolean().withDefault(const Constant(true))();
 
+  /// v13 (US-48): filter, sort and grouping of the question bank (K01, K02).
+  /// Tag ids as a JSON array; the group is a tag group id, null for none.
+  TextColumn get bankFilterTagIds => text().withDefault(const Constant('[]'))();
+  TextColumn get bankSort => textEnum<BankSort>().withDefault(
+    Constant(BankSort.recentlyEdited.name),
+  )();
+  TextColumn get bankGroupBy => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -464,7 +477,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -590,6 +603,31 @@ class AppDatabase extends _$AppDatabase {
         // US-35: crash reports on, as for a fresh install.
         if (from >= 7) {
           await m.addColumn(appSettings, appSettings.crashReports);
+        }
+      }
+      if (from < 13) {
+        // US-48: last-edited time of bank questions (old ones start at
+        // created_at; the table is rebuilt for the NOT NULL column, foreign
+        // keys being off so options and tag links stay; alterTable recreates
+        // its index), an index to count
+        // exam sets using a bank question, and the bank list preferences.
+        // Databases older than v2 or v7 got today's tables above.
+        if (from >= 2) {
+          await m.alterTable(
+            TableMigration(
+              bankQuestions,
+              newColumns: [bankQuestions.updatedAt],
+              columnTransformer: {
+                bankQuestions.updatedAt: bankQuestions.createdAt,
+              },
+            ),
+          );
+        }
+        await m.createIndex(questionSourceBank);
+        if (from >= 7) {
+          await m.addColumn(appSettings, appSettings.bankFilterTagIds);
+          await m.addColumn(appSettings, appSettings.bankSort);
+          await m.addColumn(appSettings, appSettings.bankGroupBy);
         }
       }
     },

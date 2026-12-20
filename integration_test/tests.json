@@ -132,5 +132,12 @@
     "lib/features/settings/",
     "lib/features/tags/",
     "lib/ui/"
+  ],
+  "question_bank_test.dart": [
+    "lib/data/",
+    "lib/domain/bank_list.dart",
+    "lib/domain/question_bank.dart",
+    "lib/features/question_bank/",
+    "lib/ui/"
   ]
 }
