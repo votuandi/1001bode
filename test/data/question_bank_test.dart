@@ -306,6 +306,7 @@ void main() {
               content: 'Câu $i',
               contentHash: 'h$i',
               createdAt: now.add(Duration(seconds: i)),
+              updatedAt: now.add(Duration(seconds: i)),
             ),
           );
           for (var k = 0; k < 4; k++) {
@@ -436,6 +437,7 @@ void main() {
           lockOptionOrder: false,
           contentHash: source.contentHash,
           createdAt: source.createdAt,
+          updatedAt: source.updatedAt,
         ),
         const [
           OptionDraft(content: 'W'),

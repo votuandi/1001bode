@@ -2468,6 +2468,17 @@ class $BankQuestionsTable extends BankQuestions
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2477,6 +2488,7 @@ class $BankQuestionsTable extends BankQuestions
     lockOptionOrder,
     contentHash,
     createdAt,
+    updatedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2537,6 +2549,14 @@ class $BankQuestionsTable extends BankQuestions
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
     return context;
   }
 
@@ -2576,6 +2596,10 @@ class $BankQuestionsTable extends BankQuestions
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
@@ -2596,6 +2620,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
   final Value<bool> lockOptionOrder;
   final Value<String> contentHash;
   final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
   final Value<int> rowid;
   const BankQuestionsCompanion({
     this.id = const Value.absent(),
@@ -2605,6 +2630,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
     this.lockOptionOrder = const Value.absent(),
     this.contentHash = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BankQuestionsCompanion.insert({
@@ -2615,12 +2641,14 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
     this.lockOptionOrder = const Value.absent(),
     required String contentHash,
     required DateTime createdAt,
+    required DateTime updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        type = Value(type),
        content = Value(content),
        contentHash = Value(contentHash),
-       createdAt = Value(createdAt);
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
   static Insertable<BankQuestion> custom({
     Expression<String>? id,
     Expression<String>? type,
@@ -2629,6 +2657,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
     Expression<bool>? lockOptionOrder,
     Expression<String>? contentHash,
     Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2639,6 +2668,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
       if (lockOptionOrder != null) 'lock_option_order': lockOptionOrder,
       if (contentHash != null) 'content_hash': contentHash,
       if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2651,6 +2681,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
     Value<bool>? lockOptionOrder,
     Value<String>? contentHash,
     Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
     return BankQuestionsCompanion(
@@ -2661,6 +2692,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
       lockOptionOrder: lockOptionOrder ?? this.lockOptionOrder,
       contentHash: contentHash ?? this.contentHash,
       createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2691,6 +2723,9 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2707,6 +2742,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
           ..write('lockOptionOrder: $lockOptionOrder, ')
           ..write('contentHash: $contentHash, ')
           ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4510,6 +4546,39 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _bankFilterTagIdsMeta = const VerificationMeta(
+    'bankFilterTagIds',
+  );
+  @override
+  late final GeneratedColumn<String> bankFilterTagIds = GeneratedColumn<String>(
+    'bank_filter_tag_ids',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<BankSort, String> bankSort =
+      GeneratedColumn<String>(
+        'bank_sort',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(BankSort.recentlyEdited.name),
+      ).withConverter<BankSort>($AppSettingsTable.$converterbankSort);
+  static const VerificationMeta _bankGroupByMeta = const VerificationMeta(
+    'bankGroupBy',
+  );
+  @override
+  late final GeneratedColumn<String> bankGroupBy = GeneratedColumn<String>(
+    'bank_group_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4522,6 +4591,9 @@ class $AppSettingsTable extends AppSettings
     defaultVariantCount,
     defaultPdfFontSize,
     crashReports,
+    bankFilterTagIds,
+    bankSort,
+    bankGroupBy,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4619,6 +4691,24 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('bank_filter_tag_ids')) {
+      context.handle(
+        _bankFilterTagIdsMeta,
+        bankFilterTagIds.isAcceptableOrUnknown(
+          data['bank_filter_tag_ids']!,
+          _bankFilterTagIdsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('bank_group_by')) {
+      context.handle(
+        _bankGroupByMeta,
+        bankGroupBy.isAcceptableOrUnknown(
+          data['bank_group_by']!,
+          _bankGroupByMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4668,6 +4758,20 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.bool,
         data['${effectivePrefix}crash_reports'],
       )!,
+      bankFilterTagIds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank_filter_tag_ids'],
+      )!,
+      bankSort: $AppSettingsTable.$converterbankSort.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}bank_sort'],
+        )!,
+      ),
+      bankGroupBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank_group_by'],
+      ),
     );
   }
 
@@ -4675,6 +4779,9 @@ class $AppSettingsTable extends AppSettings
   $AppSettingsTable createAlias(String alias) {
     return $AppSettingsTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<BankSort, String, String> $converterbankSort =
+      const EnumNameConverter<BankSort>(BankSort.values);
 }
 
 class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
@@ -4697,6 +4804,12 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
 
   /// v12 (US-35): "Gửi báo lỗi tự động"; on until the teacher turns it off.
   final bool crashReports;
+
+  /// v13 (US-48): filter, sort and grouping of the question bank (K01, K02).
+  /// Tag ids as a JSON array; the group is a tag group id, null for none.
+  final String bankFilterTagIds;
+  final BankSort bankSort;
+  final String? bankGroupBy;
   const AppSettingRow({
     required this.id,
     required this.gradingSound,
@@ -4708,6 +4821,9 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     required this.defaultVariantCount,
     required this.defaultPdfFontSize,
     required this.crashReports,
+    required this.bankFilterTagIds,
+    required this.bankSort,
+    this.bankGroupBy,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4722,6 +4838,15 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     map['default_variant_count'] = Variable<int>(defaultVariantCount);
     map['default_pdf_font_size'] = Variable<double>(defaultPdfFontSize);
     map['crash_reports'] = Variable<bool>(crashReports);
+    map['bank_filter_tag_ids'] = Variable<String>(bankFilterTagIds);
+    {
+      map['bank_sort'] = Variable<String>(
+        $AppSettingsTable.$converterbankSort.toSql(bankSort),
+      );
+    }
+    if (!nullToAbsent || bankGroupBy != null) {
+      map['bank_group_by'] = Variable<String>(bankGroupBy);
+    }
     return map;
   }
 
@@ -4737,6 +4862,11 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       defaultVariantCount: Value(defaultVariantCount),
       defaultPdfFontSize: Value(defaultPdfFontSize),
       crashReports: Value(crashReports),
+      bankFilterTagIds: Value(bankFilterTagIds),
+      bankSort: Value(bankSort),
+      bankGroupBy: bankGroupBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankGroupBy),
     );
   }
 
@@ -4762,6 +4892,11 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
         json['defaultPdfFontSize'],
       ),
       crashReports: serializer.fromJson<bool>(json['crashReports']),
+      bankFilterTagIds: serializer.fromJson<String>(json['bankFilterTagIds']),
+      bankSort: $AppSettingsTable.$converterbankSort.fromJson(
+        serializer.fromJson<String>(json['bankSort']),
+      ),
+      bankGroupBy: serializer.fromJson<String?>(json['bankGroupBy']),
     );
   }
   @override
@@ -4778,6 +4913,11 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       'defaultVariantCount': serializer.toJson<int>(defaultVariantCount),
       'defaultPdfFontSize': serializer.toJson<double>(defaultPdfFontSize),
       'crashReports': serializer.toJson<bool>(crashReports),
+      'bankFilterTagIds': serializer.toJson<String>(bankFilterTagIds),
+      'bankSort': serializer.toJson<String>(
+        $AppSettingsTable.$converterbankSort.toJson(bankSort),
+      ),
+      'bankGroupBy': serializer.toJson<String?>(bankGroupBy),
     };
   }
 
@@ -4792,6 +4932,9 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     int? defaultVariantCount,
     double? defaultPdfFontSize,
     bool? crashReports,
+    String? bankFilterTagIds,
+    BankSort? bankSort,
+    Value<String?> bankGroupBy = const Value.absent(),
   }) => AppSettingRow(
     id: id ?? this.id,
     gradingSound: gradingSound ?? this.gradingSound,
@@ -4803,6 +4946,9 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     defaultVariantCount: defaultVariantCount ?? this.defaultVariantCount,
     defaultPdfFontSize: defaultPdfFontSize ?? this.defaultPdfFontSize,
     crashReports: crashReports ?? this.crashReports,
+    bankFilterTagIds: bankFilterTagIds ?? this.bankFilterTagIds,
+    bankSort: bankSort ?? this.bankSort,
+    bankGroupBy: bankGroupBy.present ? bankGroupBy.value : this.bankGroupBy,
   );
   AppSettingRow copyWithCompanion(AppSettingsCompanion data) {
     return AppSettingRow(
@@ -4834,6 +4980,13 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       crashReports: data.crashReports.present
           ? data.crashReports.value
           : this.crashReports,
+      bankFilterTagIds: data.bankFilterTagIds.present
+          ? data.bankFilterTagIds.value
+          : this.bankFilterTagIds,
+      bankSort: data.bankSort.present ? data.bankSort.value : this.bankSort,
+      bankGroupBy: data.bankGroupBy.present
+          ? data.bankGroupBy.value
+          : this.bankGroupBy,
     );
   }
 
@@ -4849,7 +5002,10 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
           ..write('defaultRoundingStep: $defaultRoundingStep, ')
           ..write('defaultVariantCount: $defaultVariantCount, ')
           ..write('defaultPdfFontSize: $defaultPdfFontSize, ')
-          ..write('crashReports: $crashReports')
+          ..write('crashReports: $crashReports, ')
+          ..write('bankFilterTagIds: $bankFilterTagIds, ')
+          ..write('bankSort: $bankSort, ')
+          ..write('bankGroupBy: $bankGroupBy')
           ..write(')'))
         .toString();
   }
@@ -4866,6 +5022,9 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     defaultVariantCount,
     defaultPdfFontSize,
     crashReports,
+    bankFilterTagIds,
+    bankSort,
+    bankGroupBy,
   );
   @override
   bool operator ==(Object other) =>
@@ -4880,7 +5039,10 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
           other.defaultRoundingStep == this.defaultRoundingStep &&
           other.defaultVariantCount == this.defaultVariantCount &&
           other.defaultPdfFontSize == this.defaultPdfFontSize &&
-          other.crashReports == this.crashReports);
+          other.crashReports == this.crashReports &&
+          other.bankFilterTagIds == this.bankFilterTagIds &&
+          other.bankSort == this.bankSort &&
+          other.bankGroupBy == this.bankGroupBy);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
@@ -4894,6 +5056,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
   final Value<int> defaultVariantCount;
   final Value<double> defaultPdfFontSize;
   final Value<bool> crashReports;
+  final Value<String> bankFilterTagIds;
+  final Value<BankSort> bankSort;
+  final Value<String?> bankGroupBy;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.gradingSound = const Value.absent(),
@@ -4905,6 +5070,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     this.defaultVariantCount = const Value.absent(),
     this.defaultPdfFontSize = const Value.absent(),
     this.crashReports = const Value.absent(),
+    this.bankFilterTagIds = const Value.absent(),
+    this.bankSort = const Value.absent(),
+    this.bankGroupBy = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -4917,6 +5085,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     this.defaultVariantCount = const Value.absent(),
     this.defaultPdfFontSize = const Value.absent(),
     this.crashReports = const Value.absent(),
+    this.bankFilterTagIds = const Value.absent(),
+    this.bankSort = const Value.absent(),
+    this.bankGroupBy = const Value.absent(),
   });
   static Insertable<AppSettingRow> custom({
     Expression<int>? id,
@@ -4929,6 +5100,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     Expression<int>? defaultVariantCount,
     Expression<double>? defaultPdfFontSize,
     Expression<bool>? crashReports,
+    Expression<String>? bankFilterTagIds,
+    Expression<String>? bankSort,
+    Expression<String>? bankGroupBy,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4945,6 +5119,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
       if (defaultPdfFontSize != null)
         'default_pdf_font_size': defaultPdfFontSize,
       if (crashReports != null) 'crash_reports': crashReports,
+      if (bankFilterTagIds != null) 'bank_filter_tag_ids': bankFilterTagIds,
+      if (bankSort != null) 'bank_sort': bankSort,
+      if (bankGroupBy != null) 'bank_group_by': bankGroupBy,
     });
   }
 
@@ -4959,6 +5136,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     Value<int>? defaultVariantCount,
     Value<double>? defaultPdfFontSize,
     Value<bool>? crashReports,
+    Value<String>? bankFilterTagIds,
+    Value<BankSort>? bankSort,
+    Value<String?>? bankGroupBy,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -4971,6 +5151,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
       defaultVariantCount: defaultVariantCount ?? this.defaultVariantCount,
       defaultPdfFontSize: defaultPdfFontSize ?? this.defaultPdfFontSize,
       crashReports: crashReports ?? this.crashReports,
+      bankFilterTagIds: bankFilterTagIds ?? this.bankFilterTagIds,
+      bankSort: bankSort ?? this.bankSort,
+      bankGroupBy: bankGroupBy ?? this.bankGroupBy,
     );
   }
 
@@ -5009,6 +5192,17 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     if (crashReports.present) {
       map['crash_reports'] = Variable<bool>(crashReports.value);
     }
+    if (bankFilterTagIds.present) {
+      map['bank_filter_tag_ids'] = Variable<String>(bankFilterTagIds.value);
+    }
+    if (bankSort.present) {
+      map['bank_sort'] = Variable<String>(
+        $AppSettingsTable.$converterbankSort.toSql(bankSort.value),
+      );
+    }
+    if (bankGroupBy.present) {
+      map['bank_group_by'] = Variable<String>(bankGroupBy.value);
+    }
     return map;
   }
 
@@ -5024,7 +5218,10 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
           ..write('defaultRoundingStep: $defaultRoundingStep, ')
           ..write('defaultVariantCount: $defaultVariantCount, ')
           ..write('defaultPdfFontSize: $defaultPdfFontSize, ')
-          ..write('crashReports: $crashReports')
+          ..write('crashReports: $crashReports, ')
+          ..write('bankFilterTagIds: $bankFilterTagIds, ')
+          ..write('bankSort: $bankSort, ')
+          ..write('bankGroupBy: $bankGroupBy')
           ..write(')'))
         .toString();
   }
@@ -5472,6 +5669,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'question_exam_set',
     'CREATE INDEX question_exam_set ON question (exam_set_id, position)',
   );
+  late final Index questionSourceBank = Index(
+    'question_source_bank',
+    'CREATE INDEX question_source_bank ON question (source_bank_id)',
+  );
   late final Index submissionVariant = Index(
     'submission_variant',
     'CREATE INDEX submission_variant ON submission (variant_id)',
@@ -5518,6 +5719,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     examSetCreatedAt,
     examSetUpdatedAt,
     questionExamSet,
+    questionSourceBank,
     submissionVariant,
     bankQuestionContentHash,
     tagGroupPosition,
@@ -8400,6 +8602,7 @@ typedef $$BankQuestionsTableCreateCompanionBuilder =
       Value<bool> lockOptionOrder,
       required String contentHash,
       required DateTime createdAt,
+      required DateTime updatedAt,
       Value<int> rowid,
     });
 typedef $$BankQuestionsTableUpdateCompanionBuilder =
@@ -8411,6 +8614,7 @@ typedef $$BankQuestionsTableUpdateCompanionBuilder =
       Value<bool> lockOptionOrder,
       Value<String> contentHash,
       Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
       Value<int> rowid,
     });
 
@@ -8503,6 +8707,11 @@ class $$BankQuestionsTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8600,6 +8809,11 @@ class $$BankQuestionsTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BankQuestionsTableAnnotationComposer
@@ -8635,6 +8849,9 @@ class $$BankQuestionsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
   Expression<T> bankOptionsRefs<T extends Object>(
     Expression<T> Function($$BankOptionsTableAnnotationComposer a) f,
@@ -8725,6 +8942,7 @@ class $$BankQuestionsTableTableManager
                 Value<bool> lockOptionOrder = const Value.absent(),
                 Value<String> contentHash = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BankQuestionsCompanion(
                 id: id,
@@ -8734,6 +8952,7 @@ class $$BankQuestionsTableTableManager
                 lockOptionOrder: lockOptionOrder,
                 contentHash: contentHash,
                 createdAt: createdAt,
+                updatedAt: updatedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8745,6 +8964,7 @@ class $$BankQuestionsTableTableManager
                 Value<bool> lockOptionOrder = const Value.absent(),
                 required String contentHash,
                 required DateTime createdAt,
+                required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => BankQuestionsCompanion.insert(
                 id: id,
@@ -8754,6 +8974,7 @@ class $$BankQuestionsTableTableManager
                 lockOptionOrder: lockOptionOrder,
                 contentHash: contentHash,
                 createdAt: createdAt,
+                updatedAt: updatedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -10912,6 +11133,9 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<int> defaultVariantCount,
       Value<double> defaultPdfFontSize,
       Value<bool> crashReports,
+      Value<String> bankFilterTagIds,
+      Value<BankSort> bankSort,
+      Value<String?> bankGroupBy,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -10925,6 +11149,9 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<int> defaultVariantCount,
       Value<double> defaultPdfFontSize,
       Value<bool> crashReports,
+      Value<String> bankFilterTagIds,
+      Value<BankSort> bankSort,
+      Value<String?> bankGroupBy,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -10983,6 +11210,22 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get crashReports => $composableBuilder(
     column: $table.crashReports,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bankFilterTagIds => $composableBuilder(
+    column: $table.bankFilterTagIds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<BankSort, BankSort, String> get bankSort =>
+      $composableBuilder(
+        column: $table.bankSort,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get bankGroupBy => $composableBuilder(
+    column: $table.bankGroupBy,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -11045,6 +11288,21 @@ class $$AppSettingsTableOrderingComposer
     column: $table.crashReports,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get bankFilterTagIds => $composableBuilder(
+    column: $table.bankFilterTagIds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bankSort => $composableBuilder(
+    column: $table.bankSort,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bankGroupBy => $composableBuilder(
+    column: $table.bankGroupBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -11103,6 +11361,19 @@ class $$AppSettingsTableAnnotationComposer
     column: $table.crashReports,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get bankFilterTagIds => $composableBuilder(
+    column: $table.bankFilterTagIds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<BankSort, String> get bankSort =>
+      $composableBuilder(column: $table.bankSort, builder: (column) => column);
+
+  GeneratedColumn<String> get bankGroupBy => $composableBuilder(
+    column: $table.bankGroupBy,
+    builder: (column) => column,
+  );
 }
 
 class $$AppSettingsTableTableManager
@@ -11146,6 +11417,9 @@ class $$AppSettingsTableTableManager
                 Value<int> defaultVariantCount = const Value.absent(),
                 Value<double> defaultPdfFontSize = const Value.absent(),
                 Value<bool> crashReports = const Value.absent(),
+                Value<String> bankFilterTagIds = const Value.absent(),
+                Value<BankSort> bankSort = const Value.absent(),
+                Value<String?> bankGroupBy = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 gradingSound: gradingSound,
@@ -11157,6 +11431,9 @@ class $$AppSettingsTableTableManager
                 defaultVariantCount: defaultVariantCount,
                 defaultPdfFontSize: defaultPdfFontSize,
                 crashReports: crashReports,
+                bankFilterTagIds: bankFilterTagIds,
+                bankSort: bankSort,
+                bankGroupBy: bankGroupBy,
               ),
           createCompanionCallback:
               ({
@@ -11170,6 +11447,9 @@ class $$AppSettingsTableTableManager
                 Value<int> defaultVariantCount = const Value.absent(),
                 Value<double> defaultPdfFontSize = const Value.absent(),
                 Value<bool> crashReports = const Value.absent(),
+                Value<String> bankFilterTagIds = const Value.absent(),
+                Value<BankSort> bankSort = const Value.absent(),
+                Value<String?> bankGroupBy = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 gradingSound: gradingSound,
@@ -11181,6 +11461,9 @@ class $$AppSettingsTableTableManager
                 defaultVariantCount: defaultVariantCount,
                 defaultPdfFontSize: defaultPdfFontSize,
                 crashReports: crashReports,
+                bankFilterTagIds: bankFilterTagIds,
+                bankSort: bankSort,
+                bankGroupBy: bankGroupBy,
               ),
           withReferenceMapper: (p0) => p0
               .map(

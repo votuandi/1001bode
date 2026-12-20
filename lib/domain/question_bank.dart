@@ -18,6 +18,7 @@ class BankQuestion {
     required this.lockOptionOrder,
     required this.contentHash,
     required this.createdAt,
+    required this.updatedAt,
   });
 
   final String id;
@@ -29,6 +30,9 @@ class BankQuestion {
   /// [questionContentHash] of the content and options; equal for duplicates.
   final String contentHash;
   final DateTime createdAt;
+
+  /// Last time the content or answers were saved; [createdAt] until then.
+  final DateTime updatedAt;
 }
 
 /// One answer choice of a [BankQuestion].

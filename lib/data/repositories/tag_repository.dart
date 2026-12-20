@@ -389,6 +389,16 @@ class TagRepository {
         }
       });
 
+  /// Replaces the tags of several bank questions in one transaction: each
+  /// key gets its value. A rule violation stores nothing.
+  Future<void> setTagsOfBankQuestions(
+    Map<String, Set<String>> tagIdsByQuestion,
+  ) => _db.transaction(() async {
+    for (final MapEntry(key: id, value: tagIds) in tagIdsByQuestion.entries) {
+      await setBankQuestionTags(id, tagIds);
+    }
+  });
+
   /// Replaces the tags of an exam set with [tagIds].
   Future<void> setExamSetTags(String examSetId, Set<String> tagIds) =>
       _db.transaction(() async {

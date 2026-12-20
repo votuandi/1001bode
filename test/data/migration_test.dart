@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:bode1001/data/database.dart';
 import 'package:bode1001/data/repositories/exam_set_repository.dart';
+import 'package:bode1001/data/repositories/question_bank_repository.dart';
 import 'package:bode1001/data/repositories/settings_repository.dart';
+import 'package:bode1001/domain/bank_list.dart';
 import 'package:bode1001/domain/exam_header.dart';
 import 'package:bode1001/domain/grading.dart';
 import 'package:bode1001/domain/grading_feedback_settings.dart';
@@ -23,20 +25,20 @@ void main() {
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
   group('US-08-AC3 migration from an empty database', () {
-    test('schemaVersion is 12', () {
+    test('schemaVersion is 13', () {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      expect(db.schemaVersion, 12);
+      expect(db.schemaVersion, 13);
     });
 
     test(
-      'an empty database migrates to exactly the frozen v12 schema',
+      'an empty database migrates to exactly the frozen v13 schema',
       () async {
         final db = AppDatabase(NativeDatabase.memory());
         addTearDown(db.close);
         // Opens the empty database (runs onCreate), then compares every table,
-        // index and constraint with test/data/drift_schemas/drift_schema_v12.json.
-        await verifier.migrateAndValidate(db, 12);
+        // index and constraint with test/data/drift_schemas/drift_schema_v13.json.
+        await verifier.migrateAndValidate(db, 13);
       },
     );
 
@@ -63,10 +65,10 @@ void main() {
     final version = await second
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.data.values.single, 12);
+    expect(version.data.values.single, 13);
   });
 
-  group('US-45-AC1 migration v1 → v12 on a database with data', () {
+  group('US-45-AC1 migration v1 → v13 on a database with data', () {
     Future<AppDatabase> migratedV1WithData() async {
       final schema = await verifier.schemaAt(1);
       final raw = schema.rawDatabase;
@@ -96,11 +98,11 @@ void main() {
         "'000001', '[[0.9,0.1,0.0,0.0]]', 10, 1, 'auto', 1765000000)",
       );
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 12);
+      await verifier.migrateAndValidate(db, 13);
       return db;
     }
 
-    test('the upgraded schema equals the frozen v12 schema', () async {
+    test('the upgraded schema equals the frozen v13 schema', () async {
       final db = await migratedV1WithData();
       addTearDown(db.close);
       await db.validateDatabaseSchema();
@@ -142,7 +144,7 @@ void main() {
     });
   });
 
-  group('US-09 migration v2 → v12 on a database with data', () {
+  group('US-09 migration v2 → v13 on a database with data', () {
     Future<AppDatabase> migratedV2WithData() async {
       final schema = await verifier.schemaAt(2);
       final raw = schema.rawDatabase;
@@ -179,11 +181,11 @@ void main() {
         "INSERT INTO exam_set_tag (exam_set_id, tag_id) VALUES ('e1', 't1')",
       );
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 12);
+      await verifier.migrateAndValidate(db, 13);
       return db;
     }
 
-    test('the upgraded schema equals the frozen v12 schema', () async {
+    test('the upgraded schema equals the frozen v13 schema', () async {
       final db = await migratedV2WithData();
       addTearDown(db.close);
       await db.validateDatabaseSchema();
@@ -217,7 +219,7 @@ void main() {
     });
   });
 
-  group('US-14-AC1 migration v3 → v12 on a database with data', () {
+  group('US-14-AC1 migration v3 → v13 on a database with data', () {
     Future<AppDatabase> migratedV3WithData() async {
       final schema = await verifier.schemaAt(3);
       final raw = schema.rawDatabase;
@@ -231,7 +233,7 @@ void main() {
         "lock_option_order) VALUES ('q1', 'e1', 0, 'mcq4', 'Câu cũ', 1)",
       );
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 12);
+      await verifier.migrateAndValidate(db, 13);
       return db;
     }
 
@@ -247,7 +249,7 @@ void main() {
       },
     );
   });
-  group('US-19 migration v4 → v12 on a database with data', () {
+  group('US-19 migration v4 → v13 on a database with data', () {
     Future<AppDatabase> migratedV4WithData() async {
       final schema = await verifier.schemaAt(4);
       final raw = schema.rawDatabase;
@@ -257,7 +259,7 @@ void main() {
         "0.25, 'locked', 1765000000, 1765000000)",
       );
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 12);
+      await verifier.migrateAndValidate(db, 13);
       return db;
     }
 
@@ -282,7 +284,7 @@ void main() {
     });
   });
 
-  group('US-21-AC4 migration v5 → v12 on a database with data', () {
+  group('US-21-AC4 migration v5 → v13 on a database with data', () {
     test('old sets are not published until exported', () async {
       final schema = await verifier.schemaAt(5);
       schema.rawDatabase.execute(
@@ -292,7 +294,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 12);
+      await verifier.migrateAndValidate(db, 13);
       final repo = ExamSetRepository(db);
       final set = (await repo.getExamSet('e1'))!;
       expect(set.title, 'Đề cũ');
@@ -302,7 +304,7 @@ void main() {
     });
   });
 
-  group('US-25-AC4 migration v6 → v12 on a database with data', () {
+  group('US-25-AC4 migration v6 → v13 on a database with data', () {
     test('grading sound and vibration start on and can be turned off', () async {
       final schema = await verifier.schemaAt(6);
       schema.rawDatabase.execute(
@@ -312,7 +314,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 12);
+      await verifier.migrateAndValidate(db, 13);
       expect((await ExamSetRepository(db).getExamSet('e1'))!.title, 'Đề cũ');
       final settings = SettingsRepository(db);
       expect(
@@ -329,7 +331,7 @@ void main() {
     });
   });
 
-  group('US-27-AC1 migration v7 → v12 on a database with data', () {
+  group('US-27-AC1 migration v7 → v13 on a database with data', () {
     test('old sheets keep their result as the machine result', () async {
       final schema = await verifier.schemaAt(7);
       final raw = schema.rawDatabase;
@@ -352,7 +354,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 12);
+      await verifier.migrateAndValidate(db, 13);
       final sheet = (await SubmissionRepository(db).getForReview('s1'))!;
       final s = sheet.submission;
       expect(s.rawMarks.first, [0.92, 0.05, 0.04, 0.06]);
@@ -396,7 +398,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 12);
+      await verifier.migrateAndValidate(db, 13);
       return (await SubmissionRepository(db).getForReview('s1'))!.submission;
     }
 
@@ -451,7 +453,7 @@ void main() {
     });
   });
 
-  group('US-28 migration v8 → v12 on a database with data', () {
+  group('US-28 migration v8 → v13 on a database with data', () {
     test('old questions are not "cho điểm mọi bài" and the log starts '
         'empty', () async {
       final schema = await verifier.schemaAt(8);
@@ -467,7 +469,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 12);
+      await verifier.migrateAndValidate(db, 13);
       final questions = await ExamSetRepository(db).getQuestions('e1');
       expect(questions.single.question.content, 'Câu 1');
       expect(questions.single.question.scoreAll, isFalse);
@@ -476,7 +478,7 @@ void main() {
     });
   });
 
-  group('US-33 migration v9 → v12 on a database with data', () {
+  group('US-33 migration v9 → v13 on a database with data', () {
     test('old sets are not samples and the intro screens stay closed', () async {
       final schema = await verifier.schemaAt(9);
       schema.rawDatabase.execute(
@@ -490,7 +492,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 12);
+      await verifier.migrateAndValidate(db, 13);
       final repo = ExamSetRepository(db);
       expect((await repo.getExamSet('e1'))!.isSample, isFalse);
       expect(await repo.countOwnExamSets(), 1);
@@ -506,7 +508,7 @@ void main() {
       final schema = await verifier.schemaAt(6);
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 12);
+      await verifier.migrateAndValidate(db, 13);
       final settings = SettingsRepository(db);
       expect(await settings.isOnboardingDone(), isTrue);
       expect(
@@ -516,7 +518,7 @@ void main() {
     });
   });
 
-  group('US-34 migration v10 → v12 on a database with data', () {
+  group('US-34 migration v10 → v13 on a database with data', () {
     test('old sets keep their score settings and the old fixed variant count '
         'and font size; settings start at the old defaults', () async {
       final schema = await verifier.schemaAt(10);
@@ -531,7 +533,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 12);
+      await verifier.migrateAndValidate(db, 13);
       final set = (await ExamSetRepository(db).getExamSet('e1'))!;
       expect(set.maxScore, 20);
       expect(set.roundingStep, 0.1);
@@ -551,7 +553,7 @@ void main() {
     });
   });
 
-  group('US-35 migration v11 → v12 on a database with data', () {
+  group('US-35 migration v11 → v13 on a database with data', () {
     test('crash reports start on and other settings stay', () async {
       final schema = await verifier.schemaAt(11);
       schema.rawDatabase.execute(
@@ -560,7 +562,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 12);
+      await verifier.migrateAndValidate(db, 13);
       final settings = SettingsRepository(db);
       expect(await settings.getCrashReportsEnabled(), isTrue);
       expect(
@@ -568,6 +570,66 @@ void main() {
         const GradingFeedbackSettings(sound: false),
       );
       expect(await settings.isOnboardingDone(), isTrue);
+    });
+  });
+
+  group('US-48 migration v12 → v13 on a database with data', () {
+    Future<AppDatabase> migratedV12() async {
+      final schema = await verifier.schemaAt(12);
+      final raw = schema.rawDatabase;
+      raw.execute(
+        "INSERT INTO bank_question (id, type, content, lock_option_order, "
+        "content_hash, created_at) VALUES ('b1', 'mcq4', 'Câu kho', 0, 'h', "
+        '1765000000)',
+      );
+      raw.execute(
+        'INSERT INTO bank_option (id, bank_question_id, original_index, '
+        "content, is_correct) VALUES ('bo1', 'b1', 0, 'A', 1)",
+      );
+      raw.execute(
+        "INSERT INTO tag_group (id, name, color, single_select, "
+        "for_questions, for_exam_sets, position) VALUES ('g1', 'Chương', "
+        "'blue', 0, 1, 0, 9)",
+      );
+      raw.execute(
+        "INSERT INTO tag (id, group_id, name, position) VALUES ('t1', 'g1', "
+        "'Chương 1', 0)",
+      );
+      raw.execute(
+        'INSERT INTO bank_question_tag (bank_question_id, tag_id) '
+        "VALUES ('b1', 't1')",
+      );
+      raw.execute(
+        'INSERT INTO app_setting (id, grading_sound, crash_reports) '
+        'VALUES (1, 0, 0)',
+      );
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 13);
+      return db;
+    }
+
+    test('bank questions keep options and tags, edited time = created '
+        'time', () async {
+      final db = await migratedV12();
+      addTearDown(db.close);
+      final bank = QuestionBankRepository(db);
+      final q = (await bank.getBankQuestion('b1'))!;
+      expect(q.question.content, 'Câu kho');
+      expect(q.question.updatedAt, q.question.createdAt);
+      expect(q.options.single.isCorrect, isTrue);
+      expect(q.tagIds, {'t1'});
+    });
+
+    test('the bank list starts unfiltered and other settings stay', () async {
+      final db = await migratedV12();
+      addTearDown(db.close);
+      final settings = SettingsRepository(db);
+      expect(await settings.getBankListPrefs(), const BankListPrefs());
+      expect(await settings.getCrashReportsEnabled(), isFalse);
+      expect(
+        await settings.getGradingFeedback(),
+        const GradingFeedbackSettings(sound: false),
+      );
     });
   });
 }

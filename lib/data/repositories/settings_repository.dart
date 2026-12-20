@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
+import '../../domain/bank_list.dart';
 import '../../domain/exam_header.dart';
 import '../../domain/grading_feedback_settings.dart';
 import '../../domain/new_exam_set_defaults.dart';
@@ -66,6 +69,34 @@ class SettingsRepository {
         row.copyWith(id: const Value(_appSettingId)),
         onConflict: DoUpdate((_) => row),
       );
+
+  /// Filter, sort and grouping of the question bank (US-48-AC3); every
+  /// question, last edited first, not grouped until changed.
+  Future<BankListPrefs> getBankListPrefs() async =>
+      _toBankListPrefs(await _appQuery.getSingleOrNull());
+
+  /// [getBankListPrefs], updated on every save.
+  Stream<BankListPrefs> watchBankListPrefs() =>
+      _appQuery.watchSingleOrNull().map(_toBankListPrefs);
+
+  Future<void> saveBankListPrefs(BankListPrefs prefs) => _saveAppSettings(
+    AppSettingsCompanion(
+      bankFilterTagIds: Value(jsonEncode(prefs.tagIds.toList()..sort())),
+      bankSort: Value(prefs.sort),
+      bankGroupBy: Value(prefs.groupById),
+    ),
+  );
+
+  static BankListPrefs _toBankListPrefs(AppSettingRow? row) => row == null
+      ? const BankListPrefs()
+      : BankListPrefs(
+          tagIds: {
+            for (final id in jsonDecode(row.bankFilterTagIds) as List<dynamic>)
+              id as String,
+          },
+          sort: row.bankSort,
+          groupById: row.bankGroupBy,
+        );
 
   /// "Gửi báo lỗi tự động" (US-35); on until the teacher turns it off.
   Future<bool> getCrashReportsEnabled() async =>
