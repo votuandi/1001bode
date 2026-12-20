@@ -133,10 +133,7 @@ void main() {
         expectNoClippedText(tester);
 
         await _tap(tester, find.text('Tạo câu hỏi'));
-        expect(
-          find.text('Tính năng này có trong bản cập nhật tới.'),
-          findsOneWidget,
-        );
+        expect(find.text('Câu hỏi mới'), findsOneWidget);
       });
     }
   });

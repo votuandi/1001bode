@@ -6,23 +6,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
 import '../../app/theme.dart';
-import '../../core/images/illustration_cropper.dart';
-import '../../core/images/illustration_picker.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/exam_set_repository.dart';
 import '../../domain/exam_set.dart';
-import '../../domain/option_lock_hint.dart';
 import '../../domain/question.dart';
 import '../../domain/question_draft.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
-import '../../ui/app_card.dart';
-import '../../ui/confirm_dialog.dart';
 import '../../ui/empty_state.dart';
-import '../../ui/labeled_text_field.dart';
-import '../../ui/undo_snack_bar.dart';
 import 'autosaver.dart';
-import 'illustration_widgets.dart';
+import 'question_form.dart';
+import 'question_image_editing.dart';
 
 /// "Câu n/N" (S04, US-11): one question at a time, saved as it is typed.
 ///
@@ -48,7 +42,8 @@ class QuestionEditorScreen extends ConsumerStatefulWidget {
 
 enum _SaveStatus { idle, pending, saved, failed }
 
-class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
+class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
+    with QuestionImageEditing {
   final _content = TextEditingController();
   final _options = List.generate(optionCount, (_) => TextEditingController());
   final _contentFocus = FocusNode();
@@ -73,18 +68,20 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
   var _loadFailed = false;
   var _moving = false;
 
-  /// Pictures taken out of the draft (replaced or removed); their files go
-  /// once the change is saved and no row uses them (US-12-AC3).
-  final _dropped = <String>{};
-
-  /// A picture is being picked or compressed.
-  var _imageBusy = false;
-
   /// Answer (0 = A) whose text names other answers, while the hint to lock
   /// the answer order is on screen (US-14); null when it is not shown.
   int? _lockHintOption;
 
   bool get _locked => _set?.status == ExamSetStatus.locked;
+
+  @override
+  QuestionDraft get imageDraft => _draft;
+
+  @override
+  bool get imagesLocked => _locked;
+
+  @override
+  void applyImageEdit(QuestionDraft next) => _edit(next);
 
   @override
   void initState() {
@@ -134,7 +131,9 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
   Future<void> _persist() async {
     final draft = _draft;
     final stored = _stored;
-    final dropped = {..._dropped};
+    // Pictures taken out of the draft go once the change is saved and no row
+    // uses them (US-12-AC3).
+    final dropped = {...droppedImages};
     if (stored == null) {
       _stored = await _repo.addQuestion(
         widget.examSetId,
@@ -156,14 +155,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
       await _repo.updateQuestion(next, draft.toOptionDrafts());
       _stored = next;
     }
-    _dropped.removeAll(dropped);
-    try {
-      await ref
-          .read(questionImageStoreProvider)
-          .deleteUnused(dropped.difference(draft.imagePaths));
-    } catch (_) {
-      // The save itself worked; the start-up sweep removes the files.
-    }
+    await deleteDroppedImages(dropped, keep: draft.imagePaths);
   }
 
   /// Loads question [index] (or a new one when it is past the end).
@@ -204,13 +196,9 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
     if (_locked || next == _draft) return;
     // The hint shows once per question (US-14-AC2): the moment it appears
     // is saved, so neither "Bỏ qua" nor leaving brings it back.
-    int? hint;
-    if (!next.lockOptionOrder && !next.optionLockHintDone) {
-      hint = optionNamingOthers(next.options);
-      if (hint != null) next = next.withOptionLockHintDone();
-    }
+    final (draft, hint) = withLockHint(next);
     setState(() {
-      _draft = next;
+      _draft = draft;
       if (hint != null) _lockHintOption = hint;
       _status = _SaveStatus.pending;
     });
@@ -240,128 +228,6 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
       if (_draft.isBlank && !_locked) _contentFocus.requestFocus();
     } finally {
       _moving = false;
-    }
-  }
-
-  String? _imageOf(int? option) =>
-      option == null ? _draft.imagePath : _draft.optionImages[option];
-
-  void _setImage(int? option, String? path) {
-    if (_locked) return;
-    final old = _imageOf(option);
-    if (old != null) _dropped.add(old);
-    _edit(
-      option == null
-          ? _draft.withImage(path)
-          : _draft.withOptionImage(option, path),
-    );
-  }
-
-  /// "Ảnh minh hoạ" sheet for the question ([option] null) or an answer.
-  Future<void> _changeImage(int? option, {bool allowRemove = true}) async {
-    if (_locked || _imageBusy) return;
-    final choice = await showIllustrationSheet(
-      context,
-      canRemove: allowRemove && _imageOf(option) != null,
-    );
-    if (choice == null || !mounted) return;
-    switch (choice) {
-      case IllustrationChoice.remove:
-        _setImage(option, null);
-      case IllustrationChoice.camera:
-        await _pickImage(option, IllustrationSource.camera);
-      case IllustrationChoice.gallery:
-        await _pickImage(option, IllustrationSource.gallery);
-    }
-  }
-
-  /// Opens the camera or library (the permission is asked only now, US-12-
-  /// AC2), then the crop screen; "Xong" compresses the cropped picture into
-  /// the app folder and shows it, cancelling keeps the old one.
-  Future<void> _pickImage(int? option, IllustrationSource source) async {
-    final l10n = AppLocalizations.of(context)!;
-    final cropStyle = IllustrationCropStyle(
-      title: l10n.illustrationCropTitle,
-      doneLabel: l10n.illustrationCropDone,
-      cancelLabel: l10n.actionCancel,
-      colors: Theme.of(context).colorScheme,
-    );
-    final picker = ref.read(illustrationPickerProvider);
-    final cropper = ref.read(illustrationCropperProvider);
-    final store = ref.read(questionImageStoreProvider);
-    setState(() => _imageBusy = true);
-    try {
-      final result = await picker.pick(source);
-      if (!mounted) return;
-      switch (result) {
-        case IllustrationCancelled():
-          return;
-        case IllustrationAccessDenied():
-          await _explainDenied(picker, source);
-        case IllustrationPicked(:final bytes):
-          // A set locked meanwhile never opens the crop screen.
-          if (_locked) return;
-          final cropped = await cropper.crop(bytes, cropStyle);
-          if (cropped == null || !mounted) return;
-          final path = await store.importImage(cropped);
-          if (!mounted || _locked) {
-            await store.deleteUnused([path]);
-            return;
-          }
-          _setImage(option, path);
-      }
-    } catch (_) {
-      if (mounted) showInfoSnackBar(context, l10n.illustrationFailed);
-    } finally {
-      if (mounted) setState(() => _imageBusy = false);
-    }
-  }
-
-  /// Access was refused: only the system Settings can allow it again.
-  Future<void> _explainDenied(
-    IllustrationPicker picker,
-    IllustrationSource source,
-  ) async {
-    final l10n = AppLocalizations.of(context)!;
-    final camera = source == IllustrationSource.camera;
-    final open = await showConfirmDialog(
-      context,
-      title: camera
-          ? l10n.illustrationCameraDeniedTitle
-          : l10n.illustrationLibraryDeniedTitle,
-      message: camera
-          ? l10n.illustrationCameraDeniedMessage
-          : l10n.illustrationLibraryDeniedMessage,
-      confirmLabel: l10n.illustrationOpenSettings,
-      cancelLabel: l10n.illustrationLater,
-      icon: camera
-          ? Icons.no_photography_outlined
-          : Icons.image_not_supported_outlined,
-    );
-    if (open) await picker.openSettings();
-  }
-
-  /// Full-screen picture with "Thay ảnh" and "Xoá ảnh".
-  Future<void> _viewImage(int? option) async {
-    final path = _imageOf(option);
-    if (path == null) return;
-    final l10n = AppLocalizations.of(context)!;
-    final action = await IllustrationViewer.open(
-      context,
-      path: path,
-      title: option == null
-          ? l10n.illustrationOfQuestion
-          : l10n.illustrationOfOption(optionLetter(option)),
-      editable: !_locked,
-    );
-    if (!mounted) return;
-    switch (action) {
-      case null:
-        return;
-      case IllustrationViewerAction.remove:
-        _setImage(option, null);
-      case IllustrationViewerAction.replace:
-        await _changeImage(option, allowRemove: false);
     }
   }
 
@@ -458,8 +324,6 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
   Widget _form(AppLocalizations l10n) {
     final theme = Theme.of(context);
     final spacing = BodeSpacing.of(context);
-    final tokens = BodeColorTokens.of(context);
-    final missingContent = _showMissing && _draft.missingContent;
 
     // Not a lazy list: "Tiếp" must be able to focus a field off screen.
     return SingleChildScrollView(
@@ -472,305 +336,24 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen> {
             Text(l10n.questionEditorLocked, style: theme.textTheme.bodyMedium),
             SizedBox(height: spacing.md),
           ],
-          FieldLabel(label: l10n.questionEditorContentLabel),
-          SizedBox(height: spacing.xs),
-          Semantics(
-            label: l10n.questionEditorContentLabel,
-            child: TextField(
-              key: const Key('questionContent'),
-              controller: _content,
-              focusNode: _contentFocus,
-              readOnly: _locked,
-              keyboardType: TextInputType.multiline,
-              textInputAction: TextInputAction.next,
-              minLines: 3,
-              maxLines: null,
-              style: theme.textTheme.bodyLarge,
-              onChanged: (v) => _edit(_draft.withContent(v)),
-              onEditingComplete: () => _optionFocus.first.requestFocus(),
-              decoration: InputDecoration(
-                hintText: l10n.questionEditorContentHint,
-                enabledBorder: missingContent
-                    ? _border(tokens.review, 2)
-                    : null,
-                error: missingContent
-                    ? _Warning(l10n.questionEditorMissingField)
-                    : null,
-                errorBorder: missingContent ? _border(tokens.review, 2) : null,
-                focusedErrorBorder: missingContent
-                    ? _border(tokens.review, 2)
-                    : null,
-              ),
-            ),
-          ),
-          _questionImage(l10n),
-          SizedBox(height: spacing.lg),
-          Text.rich(
-            TextSpan(
-              text: l10n.questionEditorAnswersLabel,
-              children: [
-                TextSpan(
-                  text: ' · ${l10n.questionEditorAnswersHelp}',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
-            style: theme.textTheme.titleSmall!.copyWith(color: tokens.text),
-          ),
-          SizedBox(height: spacing.xs),
-          RadioGroup<int>(
-            groupValue: _draft.correctIndex,
-            onChanged: (i) {
-              if (i != null) _edit(_draft.withCorrect(i));
-            },
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < optionCount; i++) ...[
-                  if (i > 0) SizedBox(height: spacing.xs),
-                  _optionRow(l10n, i),
-                ],
-              ],
-            ),
-          ),
-          if (_showMissing && _draft.missingCorrect) ...[
-            SizedBox(height: spacing.xs),
-            _Warning(l10n.questionEditorMissingCorrect),
-          ],
-          if (_lockHintOption case final hint?
-              when !_draft.lockOptionOrder && !_locked) ...[
-            SizedBox(height: spacing.sm),
-            _LockHintBanner(
-              letter: optionLetter(hint),
-              onAccept: _acceptLockHint,
-              onDismiss: _dismissLockHint,
-            ),
-          ],
-          SizedBox(height: spacing.md),
-          _shuffleOptions(l10n),
-        ],
-      ),
-    );
-  }
-
-  /// "Tuỳ chọn trộn" (S04, US-14): two switches, off by default.
-  Widget _shuffleOptions(AppLocalizations l10n) {
-    final theme = Theme.of(context);
-    final spacing = BodeSpacing.of(context);
-    return AppCard(
-      padding: EdgeInsets.fromLTRB(
-        spacing.md,
-        spacing.sm,
-        spacing.md,
-        spacing.xxs,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              l10n.questionEditorShuffleOptions,
-              style: theme.textTheme.titleSmall,
-            ),
-          ),
-          SwitchListTile(
-            key: const Key('questionKeepPosition'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.questionEditorKeepPosition),
-            value: _draft.keepPosition,
-            onChanged: _locked
-                ? null
-                : (v) => _edit(_draft.withKeepPosition(v)),
-          ),
-          SwitchListTile(
-            key: const Key('questionLockOptionOrder'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.questionEditorLockOptionOrder),
-            value: _draft.lockOptionOrder,
-            onChanged: _locked
-                ? null
-                : (v) => _edit(_draft.withLockOptionOrder(v)),
+          QuestionForm(
+            draft: _draft,
+            content: _content,
+            options: _options,
+            contentFocus: _contentFocus,
+            optionFocus: _optionFocus,
+            readOnly: _locked,
+            showMissing: _showMissing,
+            imageBusy: imageBusy,
+            onChanged: _edit,
+            onChangeImage: changeImage,
+            onViewImage: viewImage,
+            lockHintOption: _lockHintOption,
+            onAcceptLockHint: _acceptLockHint,
+            onDismissLockHint: _dismissLockHint,
           ),
         ],
       ),
-    );
-  }
-
-  /// Picture of the question, or the "Thêm ảnh minh hoạ" button.
-  Widget _questionImage(AppLocalizations l10n) {
-    final spacing = BodeSpacing.of(context);
-    final path = _draft.imagePath;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (path != null) ...[
-          SizedBox(height: spacing.xs),
-          IllustrationThumbnail(
-            key: const Key('questionImage'),
-            path: path,
-            label: l10n.illustrationOfQuestion,
-            width: spacing.xxl * 3,
-            height: spacing.xxl * 2,
-            onTap: () => _viewImage(null),
-          ),
-        ] else if (!_locked) ...[
-          SizedBox(height: spacing.xxs),
-          TextButton.icon(
-            key: const Key('questionAddImage'),
-            icon: const Icon(Icons.image_outlined),
-            label: Text(l10n.illustrationAdd),
-            onPressed: _imageBusy ? null : () => _changeImage(null),
-          ),
-        ],
-        if (_imageBusy) ...[
-          SizedBox(height: spacing.xs),
-          Semantics(
-            liveRegion: true,
-            label: l10n.illustrationProcessing,
-            child: const LinearProgressIndicator(),
-          ),
-        ],
-      ],
-    );
-  }
-
-  /// Picture of answer [i] (tap to view) or the button that adds one.
-  Widget _optionImage(AppLocalizations l10n, int i) {
-    final spacing = BodeSpacing.of(context);
-    final letter = optionLetter(i);
-    final path = _draft.optionImages[i];
-    if (path != null) {
-      return Padding(
-        padding: EdgeInsets.only(left: spacing.xxs),
-        child: IllustrationThumbnail(
-          key: Key('questionOptionImage$i'),
-          path: path,
-          label: l10n.illustrationOfOption(letter),
-          width: spacing.xl + spacing.xs,
-          height: spacing.xl + spacing.xs,
-          onTap: () => _viewImage(i),
-        ),
-      );
-    }
-    if (_locked) return const SizedBox.shrink();
-    return IconButton(
-      key: Key('questionOptionAddImage$i'),
-      tooltip: l10n.illustrationAddForOption(letter),
-      icon: const Icon(Icons.add_photo_alternate_outlined),
-      onPressed: _imageBusy ? null : () => _changeImage(i),
-    );
-  }
-
-  OutlineInputBorder _border(Color color, double width) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(BodeSpacing.of(context).radiusControl),
-    borderSide: BorderSide(color: color, width: width),
-  );
-
-  Widget _optionRow(AppLocalizations l10n, int i) {
-    final theme = Theme.of(context);
-    final spacing = BodeSpacing.of(context);
-    final tokens = BodeColorTokens.of(context);
-    final letter = optionLetter(i);
-    final correct = _draft.correctIndex == i;
-    final missing = _showMissing && _draft.missingOptions.contains(i);
-    final duplicate = _draft.duplicateOf(i);
-
-    final borderColor = correct
-        ? tokens.correct
-        : missing
-        ? tokens.review
-        : tokens.inputBorder;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        DecoratedBox(
-          key: Key('questionOption$i'),
-          decoration: BoxDecoration(
-            color: correct ? tokens.correctTint : tokens.surface,
-            borderRadius: BorderRadius.circular(spacing.radiusControl),
-            border: Border.all(
-              color: borderColor,
-              width: correct || missing ? 2 : 1.5,
-            ),
-          ),
-          child: Padding(
-            padding: EdgeInsets.only(right: spacing.sm),
-            child: Row(
-              children: [
-                Semantics(
-                  label: l10n.questionEditorChooseCorrect(letter),
-                  child: Radio<int>(
-                    key: Key('questionCorrect$i'),
-                    value: i,
-                    enabled: !_locked,
-                  ),
-                ),
-                _LetterBadge(letter: letter, correct: correct),
-                SizedBox(width: spacing.xs),
-                Expanded(
-                  child: Semantics(
-                    label: l10n.questionEditorOptionLabel(letter),
-                    child: TextField(
-                      key: Key('questionOptionText$i'),
-                      controller: _options[i],
-                      focusNode: _optionFocus[i],
-                      readOnly: _locked,
-                      keyboardType: TextInputType.multiline,
-                      textInputAction: i == optionCount - 1
-                          ? TextInputAction.done
-                          : TextInputAction.next,
-                      minLines: 1,
-                      maxLines: null,
-                      style: theme.textTheme.bodyLarge,
-                      onChanged: (v) => _edit(_draft.withOption(i, v)),
-                      onEditingComplete: () => i == optionCount - 1
-                          ? _optionFocus[i].unfocus()
-                          : _optionFocus[i + 1].requestFocus(),
-                      decoration: InputDecoration(
-                        hintText: l10n.questionEditorOptionHint(letter),
-                        filled: false,
-                        isDense: true,
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        disabledBorder: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: spacing.xxs,
-                          vertical: spacing.sm,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                _optionImage(l10n, i),
-                if (correct) ...[
-                  SizedBox(width: spacing.xs),
-                  // Shares the row with the answer, wrapping at large text.
-                  Flexible(
-                    child: _Pill(
-                      icon: Icons.check,
-                      label: l10n.questionEditorCorrectChip,
-                      foreground: tokens.correct,
-                      background: tokens.surface,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-        if (duplicate != null) ...[
-          SizedBox(height: spacing.xxs),
-          _Warning(
-            l10n.questionEditorDuplicate(letter, optionLetter(duplicate)),
-          ),
-        ] else if (missing) ...[
-          SizedBox(height: spacing.xxs),
-          _Warning(l10n.questionEditorMissingField),
-        ],
-      ],
     );
   }
 
@@ -927,85 +510,6 @@ class _ProgressBar extends StatelessWidget {
   }
 }
 
-class _LetterBadge extends StatelessWidget {
-  const _LetterBadge({required this.letter, required this.correct});
-
-  final String letter;
-  final bool correct;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final spacing = BodeSpacing.of(context);
-    final tokens = BodeColorTokens.of(context);
-    return ExcludeSemantics(
-      child: Container(
-        constraints: BoxConstraints(
-          minWidth: spacing.xl,
-          minHeight: spacing.xl,
-        ),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: correct ? tokens.correct : tokens.primaryTint,
-          borderRadius: BorderRadius.circular(spacing.radiusChip),
-        ),
-        child: Text(
-          letter,
-          style: theme.textTheme.titleSmall!.copyWith(
-            color: correct ? tokens.surface : tokens.primary,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Small rounded label with an icon ("Đã lưu", "Đáp án đúng").
-class _Pill extends StatelessWidget {
-  const _Pill({
-    required this.icon,
-    required this.label,
-    required this.foreground,
-    required this.background,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color foreground;
-  final Color background;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final spacing = BodeSpacing.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(spacing.radiusChip * 2),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: spacing.xs,
-          vertical: spacing.xxs,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: spacing.md, color: foreground),
-            SizedBox(width: spacing.xxs),
-            Flexible(
-              child: Text(
-                label,
-                style: theme.textTheme.labelMedium!.copyWith(color: foreground),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _SaveChip extends StatelessWidget {
   const _SaveChip({required this.status, required this.onRetry});
 
@@ -1022,14 +526,14 @@ class _SaveChip extends StatelessWidget {
       case _SaveStatus.idle:
         return const SizedBox.shrink();
       case _SaveStatus.pending:
-        pill = _Pill(
+        pill = StatusPill(
           icon: Icons.sync,
           label: l10n.questionEditorSaving,
           foreground: tokens.textMuted,
           background: tokens.primaryTint,
         );
       case _SaveStatus.saved:
-        pill = _Pill(
+        pill = StatusPill(
           icon: Icons.check,
           label: l10n.questionEditorSaved,
           foreground: tokens.correct,
@@ -1038,7 +542,7 @@ class _SaveChip extends StatelessWidget {
       case _SaveStatus.failed:
         pill = InkWell(
           onTap: onRetry,
-          child: _Pill(
+          child: StatusPill(
             icon: Icons.error_outline,
             label: l10n.questionEditorSaveFailed,
             foreground: tokens.wrong,
@@ -1057,118 +561,6 @@ class _SaveChip extends StatelessWidget {
         key: const Key('questionSaveStatus'),
         liveRegion: true,
         child: pill,
-      ),
-    );
-  }
-}
-
-/// Orange note under a field: shown with an icon, never by color alone.
-class _Warning extends StatelessWidget {
-  const _Warning(this.message);
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final tokens = BodeColorTokens.of(context);
-    final spacing = BodeSpacing.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          Icons.warning_amber_rounded,
-          size: spacing.md,
-          color: tokens.review,
-        ),
-        SizedBox(width: spacing.xxs),
-        Expanded(
-          child: Text(
-            message,
-            style: theme.textTheme.bodySmall!.copyWith(color: tokens.review),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Yellow hint (US-14): answer [letter] names other answers, so offer to
-/// keep A–D in place.
-class _LockHintBanner extends StatelessWidget {
-  const _LockHintBanner({
-    required this.letter,
-    required this.onAccept,
-    required this.onDismiss,
-  });
-
-  final String letter;
-  final VoidCallback onAccept;
-  final VoidCallback onDismiss;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final tokens = BodeColorTokens.of(context);
-    final spacing = BodeSpacing.of(context);
-    return Semantics(
-      key: const Key('questionLockHint'),
-      container: true,
-      liveRegion: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: tokens.accentTint,
-          borderRadius: BorderRadius.circular(spacing.radiusControl),
-        ),
-        child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            spacing.sm,
-            spacing.sm,
-            spacing.xs,
-            spacing.xxs,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.lightbulb_outline, color: tokens.onAccentTint),
-                  SizedBox(width: spacing.xs),
-                  Expanded(
-                    child: Text(
-                      l10n.questionEditorLockHint(letter),
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ),
-                ],
-              ),
-              OverflowBar(
-                alignment: MainAxisAlignment.end,
-                spacing: spacing.xxs,
-                children: [
-                  TextButton(
-                    key: const Key('questionLockHintDismiss'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: tokens.onAccentTint,
-                    ),
-                    onPressed: onDismiss,
-                    child: Text(l10n.questionEditorLockHintDismiss),
-                  ),
-                  TextButton(
-                    key: const Key('questionLockHintAccept'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: tokens.onAccentTint,
-                    ),
-                    onPressed: onAccept,
-                    child: Text(l10n.questionEditorLockHintAccept),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

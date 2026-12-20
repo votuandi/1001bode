@@ -5511,6 +5511,150 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã chọn'**
   String get bankSelectedLabel;
+
+  /// Tiêu đề màn soạn câu hỏi mới trong kho (K03)
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi mới'**
+  String get bankEditorNewTitle;
+
+  /// Tiêu đề màn sửa một câu trong kho (K03)
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa câu hỏi'**
+  String get bankEditorEditTitle;
+
+  /// Nút Lưu trên thanh tiêu đề màn soạn câu trong kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu'**
+  String get bankEditorSave;
+
+  /// Nút lưu câu vào kho rồi mở form trống, giữ tag
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu, soạn tiếp'**
+  String get bankEditorSaveAndNext;
+
+  /// Nút chính lưu câu vào kho rồi quay lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu vào kho'**
+  String get bankEditorSaveToBank;
+
+  /// Nhãn khu vực tag ở đầu màn soạn câu trong kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Tag'**
+  String get bankEditorTags;
+
+  /// Nút mở bộ chọn tag ở màn soạn câu trong kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm tag'**
+  String get bankEditorAddTag;
+
+  /// Snackbar sau khi lưu câu vào kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu vào kho'**
+  String get bankEditorSaved;
+
+  /// Thông báo khi lưu câu thiếu nội dung, đáp án hoặc đáp án đúng
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu chưa hoàn chỉnh'**
+  String get bankEditorIncomplete;
+
+  /// Tiêu đề cảnh báo câu trùng
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu này đã có trong kho'**
+  String get bankEditorDuplicateTitle;
+
+  /// Nội dung cảnh báo câu trùng
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho đã có một câu cùng nội dung và đáp án.'**
+  String get bankEditorDuplicateMessage;
+
+  /// Nút mở câu đã có trong kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem câu đó'**
+  String get bankEditorDuplicateView;
+
+  /// Nút vẫn lưu câu trùng
+  ///
+  /// In vi, this message translates to:
+  /// **'Vẫn lưu'**
+  String get bankEditorDuplicateSaveAnyway;
+
+  /// Mục menu nhân bản câu trong kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân bản'**
+  String get bankEditorDuplicate;
+
+  /// Snackbar sau khi nhân bản câu trong kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã nhân bản câu hỏi'**
+  String get bankEditorDuplicated;
+
+  /// Snackbar khi nhân bản lúc còn thay đổi chưa lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy lưu thay đổi trước khi nhân bản.'**
+  String get bankEditorSaveBeforeDuplicate;
+
+  /// Nhãn trợ năng của nút menu trên màn soạn câu trong kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm thao tác'**
+  String get bankEditorMore;
+
+  /// Tiêu đề hỏi khi rời màn soạn câu trong kho lúc chưa lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ thay đổi chưa lưu?'**
+  String get bankEditorDiscardTitle;
+
+  /// Nội dung hỏi khi rời màn soạn câu chưa lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung vừa nhập sẽ không được lưu vào kho.'**
+  String get bankEditorDiscardMessage;
+
+  /// Nút xác nhận bỏ thay đổi chưa lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ thay đổi'**
+  String get bankEditorDiscardConfirm;
+
+  /// Nút ở lại màn soạn câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Soạn tiếp'**
+  String get bankEditorKeepEditing;
+
+  /// Lỗi khi không đọc được câu trong kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được câu hỏi'**
+  String get bankEditorLoadFailed;
+
+  /// Gợi ý khi không mở được câu trong kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu này có thể đã bị xoá. Hãy quay lại kho câu hỏi.'**
+  String get bankEditorLoadFailedMessage;
+
+  /// Banner khi sửa câu trong kho đã được chép vào bộ đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã dùng trong {count} bộ đề – sửa ở đây không làm đổi các đề đó'**
+  String bankEditorUsedIn(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -5254,5 +5254,106 @@
   "bankSelectedLabel": "Đã chọn",
   "@bankSelectedLabel": {
     "description": "Nhãn trợ năng của thẻ câu hỏi đang được chọn"
+  },
+  "bankEditorNewTitle": "Câu hỏi mới",
+  "@bankEditorNewTitle": {
+    "description": "Tiêu đề màn soạn câu hỏi mới trong kho (K03)"
+  },
+  "bankEditorEditTitle": "Sửa câu hỏi",
+  "@bankEditorEditTitle": {
+    "description": "Tiêu đề màn sửa một câu trong kho (K03)"
+  },
+  "bankEditorSave": "Lưu",
+  "@bankEditorSave": {
+    "description": "Nút Lưu trên thanh tiêu đề màn soạn câu trong kho"
+  },
+  "bankEditorSaveAndNext": "Lưu, soạn tiếp",
+  "@bankEditorSaveAndNext": {
+    "description": "Nút lưu câu vào kho rồi mở form trống, giữ tag"
+  },
+  "bankEditorSaveToBank": "Lưu vào kho",
+  "@bankEditorSaveToBank": {
+    "description": "Nút chính lưu câu vào kho rồi quay lại"
+  },
+  "bankEditorTags": "Tag",
+  "@bankEditorTags": {
+    "description": "Nhãn khu vực tag ở đầu màn soạn câu trong kho"
+  },
+  "bankEditorAddTag": "Thêm tag",
+  "@bankEditorAddTag": {
+    "description": "Nút mở bộ chọn tag ở màn soạn câu trong kho"
+  },
+  "bankEditorSaved": "Đã lưu vào kho",
+  "@bankEditorSaved": {
+    "description": "Snackbar sau khi lưu câu vào kho"
+  },
+  "bankEditorIncomplete": "Câu chưa hoàn chỉnh",
+  "@bankEditorIncomplete": {
+    "description": "Thông báo khi lưu câu thiếu nội dung, đáp án hoặc đáp án đúng"
+  },
+  "bankEditorDuplicateTitle": "Câu này đã có trong kho",
+  "@bankEditorDuplicateTitle": {
+    "description": "Tiêu đề cảnh báo câu trùng"
+  },
+  "bankEditorDuplicateMessage": "Kho đã có một câu cùng nội dung và đáp án.",
+  "@bankEditorDuplicateMessage": {
+    "description": "Nội dung cảnh báo câu trùng"
+  },
+  "bankEditorDuplicateView": "Xem câu đó",
+  "@bankEditorDuplicateView": {
+    "description": "Nút mở câu đã có trong kho"
+  },
+  "bankEditorDuplicateSaveAnyway": "Vẫn lưu",
+  "@bankEditorDuplicateSaveAnyway": {
+    "description": "Nút vẫn lưu câu trùng"
+  },
+  "bankEditorDuplicate": "Nhân bản",
+  "@bankEditorDuplicate": {
+    "description": "Mục menu nhân bản câu trong kho"
+  },
+  "bankEditorDuplicated": "Đã nhân bản câu hỏi",
+  "@bankEditorDuplicated": {
+    "description": "Snackbar sau khi nhân bản câu trong kho"
+  },
+  "bankEditorSaveBeforeDuplicate": "Hãy lưu thay đổi trước khi nhân bản.",
+  "@bankEditorSaveBeforeDuplicate": {
+    "description": "Snackbar khi nhân bản lúc còn thay đổi chưa lưu"
+  },
+  "bankEditorMore": "Thêm thao tác",
+  "@bankEditorMore": {
+    "description": "Nhãn trợ năng của nút menu trên màn soạn câu trong kho"
+  },
+  "bankEditorDiscardTitle": "Bỏ thay đổi chưa lưu?",
+  "@bankEditorDiscardTitle": {
+    "description": "Tiêu đề hỏi khi rời màn soạn câu trong kho lúc chưa lưu"
+  },
+  "bankEditorDiscardMessage": "Nội dung vừa nhập sẽ không được lưu vào kho.",
+  "@bankEditorDiscardMessage": {
+    "description": "Nội dung hỏi khi rời màn soạn câu chưa lưu"
+  },
+  "bankEditorDiscardConfirm": "Bỏ thay đổi",
+  "@bankEditorDiscardConfirm": {
+    "description": "Nút xác nhận bỏ thay đổi chưa lưu"
+  },
+  "bankEditorKeepEditing": "Soạn tiếp",
+  "@bankEditorKeepEditing": {
+    "description": "Nút ở lại màn soạn câu"
+  },
+  "bankEditorLoadFailed": "Không mở được câu hỏi",
+  "@bankEditorLoadFailed": {
+    "description": "Lỗi khi không đọc được câu trong kho"
+  },
+  "bankEditorLoadFailedMessage": "Câu này có thể đã bị xoá. Hãy quay lại kho câu hỏi.",
+  "@bankEditorLoadFailedMessage": {
+    "description": "Gợi ý khi không mở được câu trong kho"
+  },
+  "bankEditorUsedIn": "Đã dùng trong {count} bộ đề – sửa ở đây không làm đổi các đề đó",
+  "@bankEditorUsedIn": {
+    "description": "Banner khi sửa câu trong kho đã được chép vào bộ đề",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
