@@ -3364,4 +3364,82 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get bankSelectedLabel => 'Đã chọn';
+
+  @override
+  String get bankEditorNewTitle => 'Câu hỏi mới';
+
+  @override
+  String get bankEditorEditTitle => 'Sửa câu hỏi';
+
+  @override
+  String get bankEditorSave => 'Lưu';
+
+  @override
+  String get bankEditorSaveAndNext => 'Lưu, soạn tiếp';
+
+  @override
+  String get bankEditorSaveToBank => 'Lưu vào kho';
+
+  @override
+  String get bankEditorTags => 'Tag';
+
+  @override
+  String get bankEditorAddTag => 'Thêm tag';
+
+  @override
+  String get bankEditorSaved => 'Đã lưu vào kho';
+
+  @override
+  String get bankEditorIncomplete => 'Câu chưa hoàn chỉnh';
+
+  @override
+  String get bankEditorDuplicateTitle => 'Câu này đã có trong kho';
+
+  @override
+  String get bankEditorDuplicateMessage =>
+      'Kho đã có một câu cùng nội dung và đáp án.';
+
+  @override
+  String get bankEditorDuplicateView => 'Xem câu đó';
+
+  @override
+  String get bankEditorDuplicateSaveAnyway => 'Vẫn lưu';
+
+  @override
+  String get bankEditorDuplicate => 'Nhân bản';
+
+  @override
+  String get bankEditorDuplicated => 'Đã nhân bản câu hỏi';
+
+  @override
+  String get bankEditorSaveBeforeDuplicate =>
+      'Hãy lưu thay đổi trước khi nhân bản.';
+
+  @override
+  String get bankEditorMore => 'Thêm thao tác';
+
+  @override
+  String get bankEditorDiscardTitle => 'Bỏ thay đổi chưa lưu?';
+
+  @override
+  String get bankEditorDiscardMessage =>
+      'Nội dung vừa nhập sẽ không được lưu vào kho.';
+
+  @override
+  String get bankEditorDiscardConfirm => 'Bỏ thay đổi';
+
+  @override
+  String get bankEditorKeepEditing => 'Soạn tiếp';
+
+  @override
+  String get bankEditorLoadFailed => 'Không mở được câu hỏi';
+
+  @override
+  String get bankEditorLoadFailedMessage =>
+      'Câu này có thể đã bị xoá. Hãy quay lại kho câu hỏi.';
+
+  @override
+  String bankEditorUsedIn(int count) {
+    return 'Đã dùng trong $count bộ đề – sửa ở đây không làm đổi các đề đó';
+  }
 }

@@ -138,13 +138,14 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
                   IconButton(
                     tooltip: l10n.bankAddTooltip,
                     icon: const Icon(Icons.add),
-                    onPressed: _comingSoon,
+                    onPressed: _create,
                   ),
                 ],
               ),
         floatingActionButton: view != null && !_selecting
             ? FloatingActionButton.extended(
-                onPressed: _comingSoon,
+                key: const ValueKey('bankAddFab'),
+                onPressed: _create,
                 backgroundColor: tokens.accent,
                 foregroundColor: tokens.onAccent,
                 icon: const Icon(Icons.add),
@@ -165,7 +166,7 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
       label: l10n.bankCreateQuestion,
       icon: Icons.add,
       variant: AppButtonVariant.accent,
-      onPressed: _comingSoon,
+      onPressed: _create,
     ),
     secondaryAction: AppButton(
       label: l10n.bankSaveFromExamSets,
@@ -373,7 +374,9 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
                     selected: _selected.contains(summary.question.id),
                     onTap: () => _selecting
                         ? _toggleSelected(summary.question.id)
-                        : _comingSoon(),
+                        : context.push(
+                            AppRoutes.bankQuestionEdit(summary.question.id),
+                          ),
                     onLongPress: () => _toggleSelected(summary.question.id),
                   ),
                 ),
@@ -474,6 +477,8 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
   void _toggleSelected(String id) => setState(() {
     if (!_selected.remove(id)) _selected.add(id);
   });
+
+  void _create() => context.push(AppRoutes.bankQuestionNew);
 
   void _comingSoon() =>
       showInfoSnackBar(context, AppLocalizations.of(context)!.bankComingSoon);

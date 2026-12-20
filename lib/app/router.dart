@@ -15,6 +15,7 @@ import '../features/grading/grading_home_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/onboarding/sample_sheet_try_screen.dart';
 import '../features/question_editor/question_editor_screen.dart';
+import '../features/question_bank/bank_question_editor_screen.dart';
 import '../features/question_bank/question_bank_screen.dart';
 import '../features/question_list/question_list_screen.dart';
 import '../features/pdf/exam_pdf_screen.dart';
@@ -42,6 +43,12 @@ abstract final class AppRoutes {
 
   /// "Kho câu hỏi" (K01, US-48).
   static const questionBank = '/question-bank';
+
+  /// New bank question (K03, US-49).
+  static const bankQuestionNew = '$questionBank/new';
+
+  /// Edit one bank question (K03, US-49).
+  static String bankQuestionEdit(String id) => '$questionBank/$id';
   static const settings = '/settings';
 
   /// The three intro screens (O01, US-33), above the tabs.
@@ -273,6 +280,19 @@ GoRouter createAppRouter({bool onboarding = false, bool devTools = false}) {
               GoRoute(
                 path: AppRoutes.questionBank,
                 builder: (context, state) => const QuestionBankScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'new',
+                    builder: (context, state) =>
+                        const BankQuestionEditorScreen(),
+                  ),
+                  GoRoute(
+                    path: ':bankQuestionId',
+                    builder: (context, state) => BankQuestionEditorScreen(
+                      bankQuestionId: state.pathParameters['bankQuestionId'],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
