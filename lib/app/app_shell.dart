@@ -6,7 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import 'theme.dart';
 
-/// Bottom navigation with the three MVP tabs: Bộ đề, Chấm bài, Cài đặt.
+/// Bottom navigation with the four tabs (DS-05): Bộ đề, Kho câu hỏi (US-48),
+/// Chấm bài, Cài đặt.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
 
@@ -40,6 +41,11 @@ class AppShell extends StatelessWidget {
             icon: const Icon(Icons.description_outlined),
             selectedIcon: const Icon(Icons.description),
             label: l10n.tabExamSets,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.inventory_2_outlined),
+            selectedIcon: const Icon(Icons.inventory_2),
+            label: l10n.tabQuestionBank,
           ),
           NavigationDestination(
             icon: const Icon(Icons.photo_camera_outlined),

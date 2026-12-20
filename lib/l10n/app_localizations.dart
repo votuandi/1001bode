@@ -5211,6 +5211,306 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không tạo được tag. Hãy thử lại.'**
   String get tagPickerCreateFailed;
+
+  /// Nhãn tab Kho câu hỏi ở thanh điều hướng dưới và tiêu đề màn gốc (K01)
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho câu hỏi'**
+  String get tabQuestionBank;
+
+  /// Nhãn trợ năng nút + trên thanh tiêu đề Kho câu hỏi
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm câu hỏi'**
+  String get bankAddTooltip;
+
+  /// Nút nổi vàng thêm câu hỏi vào kho (K01)
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi'**
+  String get bankAddQuestion;
+
+  /// Gợi ý ô tìm của Kho câu hỏi, kèm số câu trong kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm trong {count} câu hỏi'**
+  String bankSearchHint(int count);
+
+  /// Chip mở bảng Lọc, sắp xếp, nhóm (K01)
+  ///
+  /// In vi, this message translates to:
+  /// **'Lọc'**
+  String get bankFilter;
+
+  /// Nhãn trợ năng số trên chip Lọc
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} bộ lọc đang bật'**
+  String bankFilterActive(int count);
+
+  /// Chip chọn cách nhóm danh sách, kèm tên nhóm tag đang dùng
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhóm: {name}'**
+  String bankGroupChip(String name);
+
+  /// Chip chọn cách nhóm khi danh sách chưa nhóm
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhóm'**
+  String get bankGroupChipNone;
+
+  /// Nhãn trợ năng nút × trên chip tag đang lọc
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ tag {name}'**
+  String bankRemoveTag(String name);
+
+  /// Số câu trong kho khi không lọc
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} câu'**
+  String bankCount(int count);
+
+  /// Phần sau số câu khớp bộ lọc (in đậm): trên tổng số câu trong kho, ví dụ “34 / 126 câu”
+  ///
+  /// In vi, this message translates to:
+  /// **'/ {total} câu'**
+  String bankCountOfTotal(int total);
+
+  /// Nhãn trợ năng nút đổi cách sắp xếp
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp xếp'**
+  String get bankSortTooltip;
+
+  /// Sắp xếp: sửa gần nhất lên đầu
+  ///
+  /// In vi, this message translates to:
+  /// **'Mới sửa'**
+  String get bankSortRecent;
+
+  /// Sắp xếp: thêm sớm nhất lên đầu
+  ///
+  /// In vi, this message translates to:
+  /// **'Cũ nhất'**
+  String get bankSortOldest;
+
+  /// Sắp xếp: theo nội dung câu hỏi từ A đến Z
+  ///
+  /// In vi, this message translates to:
+  /// **'A → Z'**
+  String get bankSortAz;
+
+  /// Sắp xếp: dùng trong nhiều bộ đề nhất lên đầu
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng nhiều nhất'**
+  String get bankSortMostUsed;
+
+  /// Tiêu đề mục cuối khi nhóm: câu chưa có tag nào của nhóm đó
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gắn tag'**
+  String get bankUntagged;
+
+  /// Nhãn trợ năng tiêu đề mục khi nhóm
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}, {count} câu'**
+  String bankSectionCount(String name, int count);
+
+  /// Đáp án đúng trên thẻ câu hỏi trong kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án {letter}'**
+  String bankAnswer(String letter);
+
+  /// Thẻ câu hỏi trong kho khi chưa có đáp án đúng
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chọn đáp án đúng'**
+  String get bankNoAnswer;
+
+  /// Số bộ đề đã dùng câu hỏi, trên thẻ câu hỏi
+  ///
+  /// In vi, this message translates to:
+  /// **'dùng trong {count} bộ đề'**
+  String bankUsedIn(int count);
+
+  /// Thẻ câu hỏi khi chưa bộ đề nào dùng câu này
+  ///
+  /// In vi, this message translates to:
+  /// **'chưa dùng'**
+  String get bankUnused;
+
+  /// Tiêu đề trạng thái trống của Kho câu hỏi (DS-08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho câu hỏi đang trống'**
+  String get bankEmptyTitle;
+
+  /// Mô tả trạng thái trống của Kho câu hỏi (DS-08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Soạn câu hỏi để dùng lại cho nhiều đề, hoặc lưu câu từ các bộ đề bạn đã có.'**
+  String get bankEmptyMessage;
+
+  /// Nút chính ở trạng thái trống của Kho câu hỏi
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo câu hỏi'**
+  String get bankCreateQuestion;
+
+  /// Nút phụ ở trạng thái trống của Kho câu hỏi
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu từ bộ đề có sẵn'**
+  String get bankSaveFromExamSets;
+
+  /// Snackbar khi chạm thao tác soạn câu hỏi trong kho chưa có ở bản này
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính năng này có trong bản cập nhật tới.'**
+  String get bankComingSoon;
+
+  /// Tiêu đề khi lọc hoặc tìm ra 0 câu (DS-08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có câu nào khớp bộ lọc'**
+  String get bankNoMatchTitle;
+
+  /// Các tag đang lọc khi không có câu nào khớp, nối bằng ·
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang lọc: {tags}'**
+  String bankNoMatchFilters(String tags);
+
+  /// Mô tả khi tìm ra 0 câu và không lọc tag
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có câu nào chứa “{query}”.'**
+  String bankNoMatchSearch(String query);
+
+  /// Nút bỏ mọi tag đang lọc và nội dung tìm khi không có câu nào khớp
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bộ lọc'**
+  String get bankClearFilters;
+
+  /// Tiêu đề khi không đọc được kho câu hỏi
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được kho câu hỏi'**
+  String get bankLoadError;
+
+  /// Mô tả khi không đọc được kho câu hỏi
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy đóng app rồi mở lại.'**
+  String get bankLoadErrorMessage;
+
+  /// Tiêu đề bảng trượt K02
+  ///
+  /// In vi, this message translates to:
+  /// **'Lọc, sắp xếp, nhóm'**
+  String get bankFilterTitle;
+
+  /// Nút bỏ mọi tag đã chọn trong bảng Lọc, sắp xếp, nhóm
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá lọc'**
+  String get bankFilterClear;
+
+  /// Giải thích cách lọc theo tag trong bảng K02
+  ///
+  /// In vi, this message translates to:
+  /// **'Trong một nhóm: câu có một trong các tag đã chọn. Giữa các nhóm: câu phải khớp tất cả nhóm.'**
+  String get bankFilterRule;
+
+  /// Tiêu đề phần sắp xếp trong bảng K02
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp xếp'**
+  String get bankSortLabel;
+
+  /// Tiêu đề phần nhóm trong bảng K02
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhóm theo'**
+  String get bankGroupLabel;
+
+  /// Lựa chọn không nhóm danh sách
+  ///
+  /// In vi, this message translates to:
+  /// **'Không nhóm'**
+  String get bankGroupNone;
+
+  /// Nút áp dụng bảng Lọc, sắp xếp, nhóm, kèm số câu sẽ hiện
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem {count} câu'**
+  String bankFilterApply(int count);
+
+  /// Tiêu đề thanh chọn nhiều trong Kho câu hỏi
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn {count} câu'**
+  String bankSelectedCount(int count);
+
+  /// Chọn mọi câu đang hiện trong chế độ chọn nhiều
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn tất cả'**
+  String get bankSelectAll;
+
+  /// Nút gắn tag cho các câu đang chọn
+  ///
+  /// In vi, this message translates to:
+  /// **'Gắn tag'**
+  String get bankTagSelected;
+
+  /// Nút xoá các câu đang chọn
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá'**
+  String get bankDeleteSelected;
+
+  /// Tiêu đề dialog xác nhận xoá câu hỏi trong kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá {count} câu hỏi khỏi kho?'**
+  String bankDeleteTitle(int count);
+
+  /// Nội dung dialog xác nhận xoá câu hỏi trong kho (US-48-AC4)
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề đã dùng các câu này vẫn giữ nguyên bản sao của mình.'**
+  String get bankDeleteMessage;
+
+  /// Nút xác nhận xoá câu hỏi trong kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá'**
+  String get bankDeleteConfirm;
+
+  /// Snackbar sau khi xoá câu hỏi trong kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá {count} câu hỏi'**
+  String bankDeleted(int count);
+
+  /// Snackbar khi gắn tag hoặc xoá câu hỏi trong kho lỗi
+  ///
+  /// In vi, this message translates to:
+  /// **'Không lưu được thay đổi. Hãy thử lại.'**
+  String get bankActionFailed;
+
+  /// Nhãn trợ năng của thẻ câu hỏi đang được chọn
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn'**
+  String get bankSelectedLabel;
 }
 
 class _AppLocalizationsDelegate

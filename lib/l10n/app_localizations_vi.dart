@@ -3181,4 +3181,187 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tagPickerCreateFailed => 'Không tạo được tag. Hãy thử lại.';
+
+  @override
+  String get tabQuestionBank => 'Kho câu hỏi';
+
+  @override
+  String get bankAddTooltip => 'Thêm câu hỏi';
+
+  @override
+  String get bankAddQuestion => 'Câu hỏi';
+
+  @override
+  String bankSearchHint(int count) {
+    return 'Tìm trong $count câu hỏi';
+  }
+
+  @override
+  String get bankFilter => 'Lọc';
+
+  @override
+  String bankFilterActive(int count) {
+    return '$count bộ lọc đang bật';
+  }
+
+  @override
+  String bankGroupChip(String name) {
+    return 'Nhóm: $name';
+  }
+
+  @override
+  String get bankGroupChipNone => 'Nhóm';
+
+  @override
+  String bankRemoveTag(String name) {
+    return 'Bỏ tag $name';
+  }
+
+  @override
+  String bankCount(int count) {
+    return '$count câu';
+  }
+
+  @override
+  String bankCountOfTotal(int total) {
+    return '/ $total câu';
+  }
+
+  @override
+  String get bankSortTooltip => 'Sắp xếp';
+
+  @override
+  String get bankSortRecent => 'Mới sửa';
+
+  @override
+  String get bankSortOldest => 'Cũ nhất';
+
+  @override
+  String get bankSortAz => 'A → Z';
+
+  @override
+  String get bankSortMostUsed => 'Dùng nhiều nhất';
+
+  @override
+  String get bankUntagged => 'Chưa gắn tag';
+
+  @override
+  String bankSectionCount(String name, int count) {
+    return '$name, $count câu';
+  }
+
+  @override
+  String bankAnswer(String letter) {
+    return 'Đáp án $letter';
+  }
+
+  @override
+  String get bankNoAnswer => 'Chưa chọn đáp án đúng';
+
+  @override
+  String bankUsedIn(int count) {
+    return 'dùng trong $count bộ đề';
+  }
+
+  @override
+  String get bankUnused => 'chưa dùng';
+
+  @override
+  String get bankEmptyTitle => 'Kho câu hỏi đang trống';
+
+  @override
+  String get bankEmptyMessage =>
+      'Soạn câu hỏi để dùng lại cho nhiều đề, hoặc lưu câu từ các bộ đề bạn đã có.';
+
+  @override
+  String get bankCreateQuestion => 'Tạo câu hỏi';
+
+  @override
+  String get bankSaveFromExamSets => 'Lưu từ bộ đề có sẵn';
+
+  @override
+  String get bankComingSoon => 'Tính năng này có trong bản cập nhật tới.';
+
+  @override
+  String get bankNoMatchTitle => 'Không có câu nào khớp bộ lọc';
+
+  @override
+  String bankNoMatchFilters(String tags) {
+    return 'Đang lọc: $tags';
+  }
+
+  @override
+  String bankNoMatchSearch(String query) {
+    return 'Không có câu nào chứa “$query”.';
+  }
+
+  @override
+  String get bankClearFilters => 'Xoá bộ lọc';
+
+  @override
+  String get bankLoadError => 'Không mở được kho câu hỏi';
+
+  @override
+  String get bankLoadErrorMessage => 'Hãy đóng app rồi mở lại.';
+
+  @override
+  String get bankFilterTitle => 'Lọc, sắp xếp, nhóm';
+
+  @override
+  String get bankFilterClear => 'Xoá lọc';
+
+  @override
+  String get bankFilterRule =>
+      'Trong một nhóm: câu có một trong các tag đã chọn. Giữa các nhóm: câu phải khớp tất cả nhóm.';
+
+  @override
+  String get bankSortLabel => 'Sắp xếp';
+
+  @override
+  String get bankGroupLabel => 'Nhóm theo';
+
+  @override
+  String get bankGroupNone => 'Không nhóm';
+
+  @override
+  String bankFilterApply(int count) {
+    return 'Xem $count câu';
+  }
+
+  @override
+  String bankSelectedCount(int count) {
+    return 'Đã chọn $count câu';
+  }
+
+  @override
+  String get bankSelectAll => 'Chọn tất cả';
+
+  @override
+  String get bankTagSelected => 'Gắn tag';
+
+  @override
+  String get bankDeleteSelected => 'Xoá';
+
+  @override
+  String bankDeleteTitle(int count) {
+    return 'Xoá $count câu hỏi khỏi kho?';
+  }
+
+  @override
+  String get bankDeleteMessage =>
+      'Bộ đề đã dùng các câu này vẫn giữ nguyên bản sao của mình.';
+
+  @override
+  String get bankDeleteConfirm => 'Xoá';
+
+  @override
+  String bankDeleted(int count) {
+    return 'Đã xoá $count câu hỏi';
+  }
+
+  @override
+  String get bankActionFailed => 'Không lưu được thay đổi. Hãy thử lại.';
+
+  @override
+  String get bankSelectedLabel => 'Đã chọn';
 }

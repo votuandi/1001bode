@@ -4,6 +4,7 @@ import '../core/images/illustration_cropper.dart';
 import '../core/images/illustration_picker.dart';
 import '../domain/answer_fix.dart';
 import '../domain/backup.dart';
+import '../domain/bank_list.dart';
 import '../domain/exam_header.dart';
 import '../domain/exam_set.dart';
 import '../domain/grading_feedback_settings.dart';
@@ -83,6 +84,19 @@ final tagRepositoryProvider = Provider<TagRepository>(
 /// Pickers and filters read this so they share that order.
 final tagGroupsProvider = StreamProvider<List<TagGroupWithTags>>(
   (ref) => ref.watch(tagRepositoryProvider).watchTagGroups(),
+);
+
+/// Every bank question with its tags, answer and use count, for the bank
+/// list (K01, US-48); updates on every change.
+final bankQuestionSummariesProvider = StreamProvider<List<BankQuestionSummary>>(
+  (ref) =>
+      ref.watch(questionBankRepositoryProvider).watchBankQuestionSummaries(),
+);
+
+/// Filter, sort and grouping of the bank list, kept between app starts
+/// (US-48-AC3).
+final bankListPrefsProvider = StreamProvider<BankListPrefs>(
+  (ref) => ref.watch(settingsRepositoryProvider).watchBankListPrefs(),
 );
 
 /// Bank questions per tag of one group, for the edit screen (K08).

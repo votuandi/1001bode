@@ -4976,5 +4976,283 @@
   "tagPickerCreateFailed": "Không tạo được tag. Hãy thử lại.",
   "@tagPickerCreateFailed": {
     "description": "Snackbar khi tạo tag mới từ bộ chọn lỗi"
+  },
+  "tabQuestionBank": "Kho câu hỏi",
+  "@tabQuestionBank": {
+    "description": "Nhãn tab Kho câu hỏi ở thanh điều hướng dưới và tiêu đề màn gốc (K01)"
+  },
+  "bankAddTooltip": "Thêm câu hỏi",
+  "@bankAddTooltip": {
+    "description": "Nhãn trợ năng nút + trên thanh tiêu đề Kho câu hỏi"
+  },
+  "bankAddQuestion": "Câu hỏi",
+  "@bankAddQuestion": {
+    "description": "Nút nổi vàng thêm câu hỏi vào kho (K01)"
+  },
+  "bankSearchHint": "Tìm trong {count} câu hỏi",
+  "@bankSearchHint": {
+    "description": "Gợi ý ô tìm của Kho câu hỏi, kèm số câu trong kho",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bankFilter": "Lọc",
+  "@bankFilter": {
+    "description": "Chip mở bảng Lọc, sắp xếp, nhóm (K01)"
+  },
+  "bankFilterActive": "{count} bộ lọc đang bật",
+  "@bankFilterActive": {
+    "description": "Nhãn trợ năng số trên chip Lọc",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bankGroupChip": "Nhóm: {name}",
+  "@bankGroupChip": {
+    "description": "Chip chọn cách nhóm danh sách, kèm tên nhóm tag đang dùng",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bankGroupChipNone": "Nhóm",
+  "@bankGroupChipNone": {
+    "description": "Chip chọn cách nhóm khi danh sách chưa nhóm"
+  },
+  "bankRemoveTag": "Bỏ tag {name}",
+  "@bankRemoveTag": {
+    "description": "Nhãn trợ năng nút × trên chip tag đang lọc",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bankCount": "{count} câu",
+  "@bankCount": {
+    "description": "Số câu trong kho khi không lọc",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bankCountOfTotal": "/ {total} câu",
+  "@bankCountOfTotal": {
+    "description": "Phần sau số câu khớp bộ lọc (in đậm): trên tổng số câu trong kho, ví dụ “34 / 126 câu”",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bankSortTooltip": "Sắp xếp",
+  "@bankSortTooltip": {
+    "description": "Nhãn trợ năng nút đổi cách sắp xếp"
+  },
+  "bankSortRecent": "Mới sửa",
+  "@bankSortRecent": {
+    "description": "Sắp xếp: sửa gần nhất lên đầu"
+  },
+  "bankSortOldest": "Cũ nhất",
+  "@bankSortOldest": {
+    "description": "Sắp xếp: thêm sớm nhất lên đầu"
+  },
+  "bankSortAz": "A → Z",
+  "@bankSortAz": {
+    "description": "Sắp xếp: theo nội dung câu hỏi từ A đến Z"
+  },
+  "bankSortMostUsed": "Dùng nhiều nhất",
+  "@bankSortMostUsed": {
+    "description": "Sắp xếp: dùng trong nhiều bộ đề nhất lên đầu"
+  },
+  "bankUntagged": "Chưa gắn tag",
+  "@bankUntagged": {
+    "description": "Tiêu đề mục cuối khi nhóm: câu chưa có tag nào của nhóm đó"
+  },
+  "bankSectionCount": "{name}, {count} câu",
+  "@bankSectionCount": {
+    "description": "Nhãn trợ năng tiêu đề mục khi nhóm",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bankAnswer": "Đáp án {letter}",
+  "@bankAnswer": {
+    "description": "Đáp án đúng trên thẻ câu hỏi trong kho",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "bankNoAnswer": "Chưa chọn đáp án đúng",
+  "@bankNoAnswer": {
+    "description": "Thẻ câu hỏi trong kho khi chưa có đáp án đúng"
+  },
+  "bankUsedIn": "dùng trong {count} bộ đề",
+  "@bankUsedIn": {
+    "description": "Số bộ đề đã dùng câu hỏi, trên thẻ câu hỏi",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bankUnused": "chưa dùng",
+  "@bankUnused": {
+    "description": "Thẻ câu hỏi khi chưa bộ đề nào dùng câu này"
+  },
+  "bankEmptyTitle": "Kho câu hỏi đang trống",
+  "@bankEmptyTitle": {
+    "description": "Tiêu đề trạng thái trống của Kho câu hỏi (DS-08)"
+  },
+  "bankEmptyMessage": "Soạn câu hỏi để dùng lại cho nhiều đề, hoặc lưu câu từ các bộ đề bạn đã có.",
+  "@bankEmptyMessage": {
+    "description": "Mô tả trạng thái trống của Kho câu hỏi (DS-08)"
+  },
+  "bankCreateQuestion": "Tạo câu hỏi",
+  "@bankCreateQuestion": {
+    "description": "Nút chính ở trạng thái trống của Kho câu hỏi"
+  },
+  "bankSaveFromExamSets": "Lưu từ bộ đề có sẵn",
+  "@bankSaveFromExamSets": {
+    "description": "Nút phụ ở trạng thái trống của Kho câu hỏi"
+  },
+  "bankComingSoon": "Tính năng này có trong bản cập nhật tới.",
+  "@bankComingSoon": {
+    "description": "Snackbar khi chạm thao tác soạn câu hỏi trong kho chưa có ở bản này"
+  },
+  "bankNoMatchTitle": "Không có câu nào khớp bộ lọc",
+  "@bankNoMatchTitle": {
+    "description": "Tiêu đề khi lọc hoặc tìm ra 0 câu (DS-08)"
+  },
+  "bankNoMatchFilters": "Đang lọc: {tags}",
+  "@bankNoMatchFilters": {
+    "description": "Các tag đang lọc khi không có câu nào khớp, nối bằng ·",
+    "placeholders": {
+      "tags": {
+        "type": "String"
+      }
+    }
+  },
+  "bankNoMatchSearch": "Không có câu nào chứa “{query}”.",
+  "@bankNoMatchSearch": {
+    "description": "Mô tả khi tìm ra 0 câu và không lọc tag",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "bankClearFilters": "Xoá bộ lọc",
+  "@bankClearFilters": {
+    "description": "Nút bỏ mọi tag đang lọc và nội dung tìm khi không có câu nào khớp"
+  },
+  "bankLoadError": "Không mở được kho câu hỏi",
+  "@bankLoadError": {
+    "description": "Tiêu đề khi không đọc được kho câu hỏi"
+  },
+  "bankLoadErrorMessage": "Hãy đóng app rồi mở lại.",
+  "@bankLoadErrorMessage": {
+    "description": "Mô tả khi không đọc được kho câu hỏi"
+  },
+  "bankFilterTitle": "Lọc, sắp xếp, nhóm",
+  "@bankFilterTitle": {
+    "description": "Tiêu đề bảng trượt K02"
+  },
+  "bankFilterClear": "Xoá lọc",
+  "@bankFilterClear": {
+    "description": "Nút bỏ mọi tag đã chọn trong bảng Lọc, sắp xếp, nhóm"
+  },
+  "bankFilterRule": "Trong một nhóm: câu có một trong các tag đã chọn. Giữa các nhóm: câu phải khớp tất cả nhóm.",
+  "@bankFilterRule": {
+    "description": "Giải thích cách lọc theo tag trong bảng K02"
+  },
+  "bankSortLabel": "Sắp xếp",
+  "@bankSortLabel": {
+    "description": "Tiêu đề phần sắp xếp trong bảng K02"
+  },
+  "bankGroupLabel": "Nhóm theo",
+  "@bankGroupLabel": {
+    "description": "Tiêu đề phần nhóm trong bảng K02"
+  },
+  "bankGroupNone": "Không nhóm",
+  "@bankGroupNone": {
+    "description": "Lựa chọn không nhóm danh sách"
+  },
+  "bankFilterApply": "Xem {count} câu",
+  "@bankFilterApply": {
+    "description": "Nút áp dụng bảng Lọc, sắp xếp, nhóm, kèm số câu sẽ hiện",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bankSelectedCount": "Đã chọn {count} câu",
+  "@bankSelectedCount": {
+    "description": "Tiêu đề thanh chọn nhiều trong Kho câu hỏi",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bankSelectAll": "Chọn tất cả",
+  "@bankSelectAll": {
+    "description": "Chọn mọi câu đang hiện trong chế độ chọn nhiều"
+  },
+  "bankTagSelected": "Gắn tag",
+  "@bankTagSelected": {
+    "description": "Nút gắn tag cho các câu đang chọn"
+  },
+  "bankDeleteSelected": "Xoá",
+  "@bankDeleteSelected": {
+    "description": "Nút xoá các câu đang chọn"
+  },
+  "bankDeleteTitle": "Xoá {count} câu hỏi khỏi kho?",
+  "@bankDeleteTitle": {
+    "description": "Tiêu đề dialog xác nhận xoá câu hỏi trong kho",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bankDeleteMessage": "Bộ đề đã dùng các câu này vẫn giữ nguyên bản sao của mình.",
+  "@bankDeleteMessage": {
+    "description": "Nội dung dialog xác nhận xoá câu hỏi trong kho (US-48-AC4)"
+  },
+  "bankDeleteConfirm": "Xoá",
+  "@bankDeleteConfirm": {
+    "description": "Nút xác nhận xoá câu hỏi trong kho"
+  },
+  "bankDeleted": "Đã xoá {count} câu hỏi",
+  "@bankDeleted": {
+    "description": "Snackbar sau khi xoá câu hỏi trong kho",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bankActionFailed": "Không lưu được thay đổi. Hãy thử lại.",
+  "@bankActionFailed": {
+    "description": "Snackbar khi gắn tag hoặc xoá câu hỏi trong kho lỗi"
+  },
+  "bankSelectedLabel": "Đã chọn",
+  "@bankSelectedLabel": {
+    "description": "Nhãn trợ năng của thẻ câu hỏi đang được chọn"
   }
 }
