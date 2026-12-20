@@ -1,11 +1,11 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:bode1001/app/app.dart';
 import 'package:bode1001/app/router.dart';
 import 'package:bode1001/core/pdf/exam_package_pdf.dart';
 import 'package:bode1001/core/pdf/exam_paper_pdf.dart';
-import 'package:bode1001/core/sheet_layout/sheet_layout.dart';
 import 'package:bode1001/data/providers.dart';
 import 'package:bode1001/domain/exam_header.dart';
 import 'package:bode1001/domain/question.dart';
@@ -16,6 +16,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:omr/omr.dart'
+    show ScanResult, ScanSuccess, VariantCodeSource, scanImage;
 import 'package:opencv_dart/opencv.dart' as cv;
 import 'package:path_provider/path_provider.dart';
 import 'package:printing/printing.dart';
@@ -137,9 +139,12 @@ void main() {
       expect(total, _codes.length * _copies * perCode[101]!);
     }
 
-    // AC1: the sheet closing each copy reads back, through pdfium and
-    // OpenCV, as that copy's code, 40 questions and this set. Copies after
-    // the first reuse its page content, so a later round is checked too.
+    // AC1: the sheet closing each copy reads back, through pdfium and the
+    // app's grading pipeline (markers, perspective, QR), as that copy's
+    // code, 40 questions and this set. Copies after the first reuse its page
+    // content, so a later round is checked too. The short id is random, so
+    // the QR must read for any payload; packages/omr/test/qr_reader_test.dart
+    // sweeps seeded payloads deterministically.
     final sheetPages = <int>[];
     var at = 0;
     for (final c in order) {
@@ -152,19 +157,20 @@ void main() {
       pages: checked,
       dpi: 150,
     ).toList();
-    final detector = cv.QRCodeDetector.empty();
     for (final (i, page) in rasters.indexed) {
-      final gray = _onWhitePaper(page);
-      final (text, points, _) = detector.detectAndDecode(gray);
-      final qr = SheetQrPayload.decode(text);
       final copy = sheetPages.indexOf(checked[i]);
+      final gray = _onWhitePaper(page);
+      final (_, png) = cv.imencode('.png', gray);
+      gray.dispose();
+      final scan = await _scan(png);
+      expect(scan, isA<ScanSuccess>(), reason: 'sheet ${copy + 1}: $scan');
+      scan as ScanSuccess;
+      expect(scan.variantCodeSource, VariantCodeSource.qr);
+      final qr = scan.payload!;
       expect(qr.variantCode, '${order[copy]}', reason: 'sheet ${copy + 1}');
       expect(qr.questionCount, _count);
       expect(qr.shortId, set.shortId);
-      points.dispose();
-      gray.dispose();
     }
-    detector.dispose();
 
     // Journey 5: "Lưu vào máy" copies both files into Download.
     final save = find.byKey(const Key('exportSave'));
@@ -187,6 +193,11 @@ void main() {
     expect(dir.existsSync(), isFalse);
   });
 }
+
+/// Grades [png] off the UI isolate, as the app does (top level so the
+/// isolate closure captures nothing but the bytes).
+Future<ScanResult> _scan(Uint8List png) =>
+    Isolate.run(() => scanImage(png, includeWarpedImage: false));
 
 cv.Mat _onWhitePaper(PdfRaster page) {
   final rgba = page.pixels;

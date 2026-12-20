@@ -89,7 +89,8 @@
     "lib/core/pdf/",
     "lib/features/pdf/export/",
     "lib/features/variant/variant_list_tab.dart",
-    "lib/domain/export_file_name.dart"
+    "lib/domain/export_file_name.dart",
+    "packages/omr/lib/src/scan/"
   ],
   "grading_camera_test.dart": [
     "lib/core/camera/",
