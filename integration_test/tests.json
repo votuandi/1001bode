@@ -139,5 +139,13 @@
     "lib/domain/question_bank.dart",
     "lib/features/question_bank/",
     "lib/ui/"
+  ],
+  "bank_question_editor_test.dart": [
+    "lib/data/",
+    "lib/domain/question_bank.dart",
+    "lib/domain/question_draft.dart",
+    "lib/features/question_bank/",
+    "lib/features/question_editor/",
+    "lib/ui/"
   ]
 }
