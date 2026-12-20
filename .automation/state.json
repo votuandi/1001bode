@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 679,
+  "generation": 680,
   "active": {
     "run_id": "0a38d886-c92d-46d5-8865-f3959298ea8d",
     "task": {
@@ -18,19 +18,19 @@
     "pr_number": 51,
     "head_sha": "20407bcb6a48fc21a5ace605640a94b1cd2d31c6",
     "evidence_version": 2,
-    "pending": [
-      "android-build: not run — Windows adb.exe fails with 'protocol fault (couldn't read status)' because another adb relay (luna-dev/adb-relay.py, not started by this worker) listens on WSL 127.0.0.1:5037; bode-android-start cannot start; needs that relay stopped (owner) then rerun android-build"
-    ],
+    "pending": [],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
     "lease": {
       "owner": "055e0b91-3c9a-4a18-bb95-a4d62e2e51c3",
-      "expires_at": 1797733883.0242915
+      "expires_at": 1797734107.0297759
     },
-    "updated_at": 1797732083.0242906,
-    "unresolved_failures": [],
+    "updated_at": 1797732307.0297754,
+    "unresolved_failures": [
+      "android-integration"
+    ],
     "plan": {
       "policy_version": 2,
       "changed_files": [
@@ -105,7 +105,12 @@
           "type": "android-build",
           "gate": "development",
           "platform": "android",
-          "ac_ids": []
+          "ac_ids": [
+            "US-48-AC1",
+            "US-48-AC2",
+            "US-48-AC3",
+            "US-48-AC4"
+          ]
         },
         {
           "id": "android-device",
@@ -148,7 +153,12 @@
           "type": "invariants",
           "gate": "development",
           "platform": "host",
-          "ac_ids": []
+          "ac_ids": [
+            "US-48-AC1",
+            "US-48-AC2",
+            "US-48-AC3",
+            "US-48-AC4"
+          ]
         },
         {
           "id": "ios-device",
@@ -218,23 +228,6 @@
           "reason": "Release-gate check; development runs on the emulator.",
           "method": "Run the mapped AC on a physical device with a development build of the recorded head.",
           "completion_condition": "android-device passed with artifacts for every mapped AC.",
-          "deadline": "before_release"
-        },
-        {
-          "id": "android-integration",
-          "status": "deferred",
-          "tested_head_sha": "20407bcb6a48fc21a5ace605640a94b1cd2d31c6",
-          "platform": "android",
-          "command": "not run (deferred)",
-          "summary": "Deferred to release: android-integration on android native runtime.",
-          "timestamp": 1797726892.2954617,
-          "os": "not run (deferred)",
-          "device": "not run (deferred)",
-          "build": "not run (deferred)",
-          "artifacts": [],
-          "reason": "Release-gate check; development runs on the emulator.",
-          "method": "Run the mapped AC on android native runtime with a development build of the recorded head.",
-          "completion_condition": "android-integration passed with artifacts for every mapped AC.",
           "deadline": "before_release"
         },
         {
@@ -362,6 +355,41 @@
           "artifacts": [
             ".agents/evidence/logs/widget-20407bcb-1797727081.log"
           ]
+        },
+        {
+          "id": "android-build",
+          "status": "passed",
+          "tested_head_sha": "20407bcb6a48fc21a5ace605640a94b1cd2d31c6",
+          "platform": "android",
+          "command": "python3 scripts/agents/android.py build",
+          "summary": "exit 0 in 1s; 1 log lines",
+          "timestamp": 1797727722.8697674,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "emulator-5554",
+          "build": "20407bc",
+          "artifacts": [
+            ".agents/evidence/logs/android-build-20407bcb-1797727721.log",
+            ".agents/evidence/android-build.json"
+          ],
+          "build_kind": "development"
+        },
+        {
+          "id": "android-integration",
+          "status": "failed",
+          "tested_head_sha": "20407bcb6a48fc21a5ace605640a94b1cd2d31c6",
+          "platform": "android",
+          "command": "python3 scripts/agents/android.py integration",
+          "summary": "exit 1 in 1400s; 1 log lines",
+          "timestamp": 1797732280.1096299,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "emulator-5554",
+          "build": "20407bc",
+          "artifacts": [
+            ".agents/evidence/logs/android-integration-20407bcb-1797730879.log",
+            ".agents/evidence/integration/report.json"
+          ],
+          "build_kind": "development",
+          "runtime": true
         }
       ]
     }
