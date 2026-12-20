@@ -14,6 +14,9 @@ TagRepository _repo(WidgetTester tester) =>
         .read(tagRepositoryProvider);
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
+  // The device's real keyboard, opened by the previous enterText, may still
+  // be resizing the layout; aim only once it has stopped.
+  await settleKeyboard(tester);
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);

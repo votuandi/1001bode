@@ -8,6 +8,7 @@ import '../sheet_layout/sheet_constants.dart';
 import '../sheet_layout/sheet_layout.dart';
 import '../sheet_qr_payload.dart';
 import 'fill_classifier.dart';
+import 'qr_reader.dart';
 import 'scan_result.dart';
 import 'sharpness.dart';
 
@@ -433,18 +434,10 @@ String _decodeQr(cv.Mat warped, MmRect qr, List<cv.Mat> owned) {
   );
   region.dispose();
   owned.add(padded);
-  final detector = cv.QRCodeDetector.empty();
-  try {
-    for (final image in [padded, warped]) {
-      final (text, points, straight) = detector.detectAndDecode(image);
-      points.dispose();
-      straight.dispose();
-      if (text.isNotEmpty) return text;
-    }
-    return '';
-  } finally {
-    detector.dispose();
-  }
+  // Vùng QR theo SheetLayout đọc bằng cả OpenCV lẫn ZXing; cả trang đã nắn
+  // chỉ là phương án dự phòng của OpenCV khi phép nắn lệch khỏi vùng QR.
+  final text = decodeQrText(padded);
+  return text.isNotEmpty ? text : decodeQrText(warped, zxing: false);
 }
 
 /// Chia ảnh cho ảnh nền (lọc max ở độ phân giải thấp) để bóng tay, đèn lệch

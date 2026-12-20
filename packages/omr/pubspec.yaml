@@ -10,6 +10,7 @@ environment:
 dependencies:
   dartcv4: ^2.3.3
   qr: ^3.0.3
+  zxing2: ^0.2.4
 
 hooks:
   user_defines:
