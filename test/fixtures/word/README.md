@@ -32,3 +32,10 @@ US-12; nhiều ảnh trong cùng một trường được ghép theo thứ tự 
 Ảnh thiếu/định dạng không đọc được và Equation/OLE được đánh dấu chưa hỗ trợ,
 không được nhập như câu hợp lệ. File tối đa 32 MB, tổng dữ liệu giải nén tối đa
 128 MB; không tải ảnh được liên kết tới địa chỉ ngoài.
+
+Bảng dữ liệu trong câu/đáp án được giữ theo thứ tự ô, không suy ra đáp án từ
+các cặp số và chữ A–D. Bảng đáp án cần đứng sau câu đã đủ bốn lựa chọn và có
+tiêu đề mục “Bảng đáp án”/“Đáp án”, hoặc là bảng cuối đề có nhãn cột/hàng
+“Câu” và “Đáp án”. Bảng thiếu ngữ cảnh được giữ làm nội dung; đáp án chưa rõ
+vẫn cần giáo viên chọn lại. Nội dung trong content control (`w:sdtContent`)
+được đọc theo thứ tự tài liệu, kể cả ảnh và cảnh báo Equation.
