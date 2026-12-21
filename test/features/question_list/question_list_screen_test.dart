@@ -182,6 +182,60 @@ void main() {
     ]);
   });
 
+  testWidgets('US-50 empty bank, narrow screen and larger text', (
+    tester,
+  ) async {
+    await loadAppFonts();
+    setPhone(tester, logicalSize: const Size(320, 640), textScale: 2);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    final set = await h.seed(tester);
+    await h.open(tester, set.id);
+    h.router.push(AppRoutes.pickQuestions(set.id));
+    await settle(tester);
+    expect(find.text('Kho câu hỏi đang trống'), findsOneWidget);
+    await runDb(
+      tester,
+      () =>
+          QuestionBankRepository(h.db)
+              .addBankQuestion(content: 'Câu mới', options: _options()),
+    );
+    await settle(tester);
+    expect(find.text('Còn 1 chỗ trống'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final error in [true, false]) {
+    testWidgets('US-50 bank loading or error (error = $error)', (tester) async {
+      setPhone(tester);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.seed(tester);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(h.db),
+            bankQuestionSummariesProvider.overrideWith(
+              (ref) => error
+                  ? Stream.error(StateError('load'))
+                  : const Stream.empty(),
+            ),
+          ],
+          child: const BodeApp(),
+        ),
+      );
+      await settle(tester);
+      ProviderScope.containerOf(tester.element(find.byType(BodeApp)))
+          .read(appRouterProvider)
+          .push(AppRoutes.pickQuestions(set.id));
+      await settle(tester);
+      expect(
+        error ? find.text('Thử lại') : find.byType(CircularProgressIndicator),
+        findsOneWidget,
+      );
+    });
+  }
+
   testWidgets('US-50 tags, search, skip duplicates and fill remaining seats', (
     tester,
   ) async {
