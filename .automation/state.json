@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 790,
+  "generation": 791,
   "active": {
     "run_id": "b37927ec-fe34-4906-9b96-16143160bc11",
     "task": {
@@ -27,9 +27,9 @@
     "session_ref": "",
     "lease": {
       "owner": "46400c9c-9fc3-4daf-831e-16f434d62201",
-      "expires_at": 1797867050.5607352
+      "expires_at": 1797867615.3528595
     },
-    "updated_at": 1797865250.5607345,
+    "updated_at": 1797865815.3528583,
     "unresolved_failures": [],
     "summary": "Đã hoàn tất yêu cầu mock test tại head 5b2725c6b3223d7418cf09cb02dfc2339a21ed38: 21 fixtures tái lập, parser thật đạt 52/52 câu trên 15 file hợp lệ (8 nội dung khác nhau), 722 đối chiếu và 49 assertions service. Các ca cảnh báo/file lỗi kiểm riêng. Review độc lập riêng diff mock passed, CI verify/app-checks success. Review này không bao gồm phần triển khai trước 0ba85e5 và không gỡ AC1.",
     "next_action": "Khi có bộ Word thật, đo AC1, review toàn bộ story và kiểm CI commit cuối. PR #57 vẫn draft. Kết quả mock ở test/fixtures/word/mock/RESULTS.md.",
