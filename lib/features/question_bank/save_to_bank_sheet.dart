@@ -34,13 +34,7 @@ Future<bool> showSaveToBank(
       return false;
     }
     final duplicates = await repo.countInBank(set.id, ids);
-    final initial = await tags.watchExamSetTagIds(set.id).first;
-    final groups = await tags.watchTagGroups().first;
-    final allowed = {
-      for (final g in groups)
-        if (g.group.forQuestions)
-          for (final t in g.tags) t.id,
-    };
+    final initial = await tags.bankTagsFromExam(set.id);
     if (!context.mounted) return false;
     final saved = await showModalBottomSheet<List<String>>(
       context: context,
@@ -52,7 +46,7 @@ Future<bool> showSaveToBank(
         exam: set,
         ids: ids,
         duplicates: duplicates,
-        initial: initial.intersection(allowed),
+        initial: initial,
       ),
     );
     if (saved == null || !context.mounted) return false;
