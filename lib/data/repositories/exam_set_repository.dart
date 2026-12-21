@@ -583,6 +583,10 @@ class ExamSetRepository {
         examSetId,
         content: question.content,
         options: question.toOptionDrafts(),
+        imagePath: question.imagePath,
+        keepPosition: question.keepPosition,
+        lockOptionOrder: question.lockOptionOrder,
+        optionLockHintDone: question.optionLockHintDone,
       );
     }
   });
