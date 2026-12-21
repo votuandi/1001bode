@@ -127,6 +127,40 @@ void main() {
       expect(find.text('NỘI DUNG CÂU 1'), findsNothing);
     },
   );
+
+  testWidgets('US-51-AC2/3 locked set menu can explicitly save duplicates', (
+    tester,
+  ) async {
+    setPhone(tester);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    final set = await h.seed(tester, written: 1, locked: true);
+    final bank = QuestionBankRepository(h.db);
+    final old = await runDb(
+      tester,
+      () =>
+          bank.addBankQuestion(content: 'Nội dung câu 1', options: _options()),
+    );
+    await h.open(tester, set.id);
+    await tester.tap(find.byTooltip('Thêm thao tác'));
+    await settle(tester);
+    await tester.tap(find.text('Lưu cả bộ đề vào kho'));
+    await settle(tester);
+    expect(find.text('Lưu 0 câu'), findsOneWidget);
+    await tester.tap(find.text('Vẫn lưu thành câu mới'));
+    await settle(tester);
+    await tester.tap(find.text('Lưu 1 câu'));
+    await settle(tester);
+    expect(find.text('Đã lưu 1 câu vào kho'), findsOneWidget);
+    final copies = await runDb(tester, () => bank.filterByTags({}));
+    final row = (await runDb(tester, () => h.repo.getQuestions(set.id))).single;
+    expect(copies, hasLength(2));
+    expect(
+      row.question.sourceBankId,
+      copies.singleWhere((q) => q.id != old.id).id,
+    );
+  });
+
   testWidgets('journey 1: header, rows with the correct answer and a warning '
       'on the incomplete question', (tester) async {
     setPhone(tester);
