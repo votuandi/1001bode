@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 775,
+  "generation": 776,
   "active": {
     "run_id": "b37927ec-fe34-4906-9b96-16143160bc11",
     "task": {
@@ -27,9 +27,9 @@
     "session_ref": "",
     "lease": {
       "owner": "46400c9c-9fc3-4daf-831e-16f434d62201",
-      "expires_at": 1797842614.637547
+      "expires_at": 1797842680.6338217
     },
-    "updated_at": 1797840814.6375465,
+    "updated_at": 1797840880.6338198,
     "unresolved_failures": [],
     "summary": "Đã triển khai AC2–AC4; analyze, format, unit (Flutter và hai package), widget, invariants, agent-tests, Android build/integration đều passed ở commit cuối. AC1 chưa đo do thiếu bộ đề Word thật. PR #57 vẫn nháp; CI verify passed, app-checks đang chạy.",
     "next_action": "Cần ít nhất 10 đề Word thật từ các giáo viên khác nhau để đo AC1 ≥90%; điều phối review độc lập PR #57 và theo dõi CI.",
