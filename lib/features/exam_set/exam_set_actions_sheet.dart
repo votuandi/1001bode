@@ -9,6 +9,7 @@ enum ExamSetAction {
   edit,
   tag,
   paste,
+  word,
   reshuffle,
   fixAnswer,
   saveBank,
@@ -85,6 +86,12 @@ Future<ExamSetAction?> showExamSetActionsSheet(
                 leading: const Icon(Icons.content_paste_outlined),
                 title: Text(l10n.examSetActionPaste),
                 onTap: () => Navigator.of(context).pop(ExamSetAction.paste),
+              ),
+            if (actions.contains(ExamSetAction.word))
+              ListTile(
+                leading: const Icon(Icons.description_outlined),
+                title: Text(l10n.wordImportTitle),
+                onTap: () => Navigator.of(context).pop(ExamSetAction.word),
               ),
             if (actions.contains(ExamSetAction.reshuffle))
               ListTile(

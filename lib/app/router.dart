@@ -103,6 +103,7 @@ abstract final class AppRoutes {
 
   /// "Dán nhiều câu" of an exam set (S06, US-15).
   static String pasteQuestions(String id) => '$examSets/$id/paste';
+  static String wordQuestions(String id) => '$examSets/$id/word';
 
   /// Preview of one variant ("mã đề") of an exam set (S10, US-18).
   static String variantPreview(String id, int code) =>
@@ -224,6 +225,13 @@ GoRouter createAppRouter({bool onboarding = false, bool devTools = false}) {
                         path: 'paste',
                         builder: (context, state) => PasteQuestionsScreen(
                           examSetId: state.pathParameters['examSetId']!,
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'word',
+                        builder: (context, state) => PasteQuestionsScreen(
+                          examSetId: state.pathParameters['examSetId']!,
+                          wordImport: true,
                         ),
                       ),
                       GoRoute(

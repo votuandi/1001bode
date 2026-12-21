@@ -7,7 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../data/providers.dart';
 import '../../domain/paste_parser.dart';
+import '../../domain/docx_parser.dart';
 import '../../domain/question_draft.dart';
+import '../../data/question_images.dart';
+import '../question_editor/illustration_widgets.dart';
+import '../word_import/word_import_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
 import '../../ui/confirm_dialog.dart';
@@ -20,9 +24,14 @@ import '../../ui/undo_snack_bar.dart';
 ///
 /// Pops with the number of questions added.
 class PasteQuestionsScreen extends ConsumerStatefulWidget {
-  const PasteQuestionsScreen({super.key, required this.examSetId});
+  const PasteQuestionsScreen({
+    super.key,
+    required this.examSetId,
+    this.wordImport = false,
+  });
 
   final String examSetId;
+  final bool wordImport;
 
   @override
   ConsumerState<PasteQuestionsScreen> createState() =>
@@ -44,18 +53,110 @@ class _PasteQuestionsScreenState extends ConsumerState<PasteQuestionsScreen> {
 
   var _found = 0;
   var _adding = false;
+  var _reading = false;
+  String? _wordError;
+  late final QuestionImageStore _imageStore;
+  final _importedImages = <String>{};
 
   @override
   void initState() {
     super.initState();
     _text.addListener(_countFound);
+    _imageStore = ref.read(questionImageStoreProvider);
+    if (widget.wordImport) scheduleMicrotask(_chooseWord);
   }
 
   @override
   void dispose() {
     _text.dispose();
     _disposeFields();
+    if (!_adding) unawaited(_cleanupImages());
     super.dispose();
+  }
+
+  Future<void> _cleanupImages() async {
+    final paths = _importedImages.toList();
+    _importedImages.clear();
+    await _imageStore.deleteUnused(paths);
+  }
+
+  Future<void> _chooseWord() async {
+    if (_reading || !mounted) return;
+    setState(() {
+      _reading = true;
+      _wordError = null;
+    });
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final file = await ref.read(wordFilePickerProvider)();
+      if (!mounted || file == null) return;
+      final questions = await ref.read(wordImportServiceProvider).read(file);
+      final paths = {for (final q in questions) ...q.draft.imagePaths};
+      if (!mounted) {
+        await _imageStore.deleteUnused(paths);
+        return;
+      }
+      _importedImages.addAll(paths);
+      if (questions.isEmpty) {
+        setState(() => _wordError = l10n.wordNothingFound);
+      } else {
+        _openPreview(questions);
+      }
+    } on DocxException catch (error) {
+      if (!mounted) return;
+      setState(
+        () => _wordError = switch (error.failure) {
+          DocxFailure.wrongType => l10n.wordWrongType,
+          DocxFailure.damaged => l10n.wordDamaged,
+          DocxFailure.tooLarge => l10n.wordTooLarge,
+        },
+      );
+    } catch (_) {
+      if (mounted) setState(() => _wordError = l10n.wordReadFailed);
+    } finally {
+      if (mounted) setState(() => _reading = false);
+    }
+  }
+
+  Widget _wordStep() {
+    final l10n = AppLocalizations.of(context)!;
+    final spacing = BodeSpacing.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.wordImportTitle)),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(spacing.screenPaddingX),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_reading) ...[
+                const LinearProgressIndicator(),
+                SizedBox(height: spacing.md),
+                Text(l10n.wordReading),
+              ] else ...[
+                Icon(
+                  _wordError == null
+                      ? Icons.description_outlined
+                      : Icons.error_outline,
+                ),
+                SizedBox(height: spacing.md),
+                Text(
+                  _wordError ?? l10n.wordChooseHint,
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: spacing.md),
+                FilledButton.icon(
+                  key: const Key('wordChoose'),
+                  onPressed: _chooseWord,
+                  icon: const Icon(Icons.folder_open_outlined),
+                  label: Text(l10n.wordChoose),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _disposeFields() {
@@ -74,11 +175,13 @@ class _PasteQuestionsScreenState extends ConsumerState<PasteQuestionsScreen> {
   Widget build(BuildContext context) {
     final questions = _questions;
     return PopScope<Object?>(
-      canPop: questions == null && _text.text.trim().isEmpty,
+      canPop: !_adding && questions == null && _text.text.trim().isEmpty,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(_back());
       },
-      child: questions == null ? _pasteStep() : _previewStep(questions),
+      child: questions == null
+          ? (widget.wordImport ? _wordStep() : _pasteStep())
+          : _previewStep(questions),
     );
   }
 
@@ -103,6 +206,7 @@ class _PasteQuestionsScreenState extends ConsumerState<PasteQuestionsScreen> {
   void _closePreview() => setState(() {
     _questions = null;
     _disposeFields();
+    if (widget.wordImport) unawaited(_cleanupImages());
   });
 
   // S06 ----------------------------------------------------------------------
@@ -164,6 +268,10 @@ class _PasteQuestionsScreenState extends ConsumerState<PasteQuestionsScreen> {
       return;
     }
     FocusScope.of(context).unfocus();
+    _openPreview(questions);
+  }
+
+  void _openPreview(List<PastedQuestion> questions) {
     _disposeFields();
     final withProblems = [
       for (final (i, q) in questions.indexed)
@@ -320,6 +428,10 @@ class _PasteQuestionsScreenState extends ConsumerState<PasteQuestionsScreen> {
       if (!mounted) return;
       setState(() => _adding = false);
       showInfoSnackBar(context, l10n.examSetActionFailed);
+    } finally {
+      // Also cleans pictures of skipped questions; persisted rows keep theirs.
+      // If saving failed while still on screen, retain pictures for retry.
+      if (!mounted) await _cleanupImages();
     }
   }
 
@@ -561,6 +673,15 @@ class _QuestionCard extends StatelessWidget {
       SizedBox(height: spacing.xs),
     ];
 
+    Widget illustration(String path) => Padding(
+      padding: EdgeInsets.symmetric(vertical: spacing.xs),
+      child: SizedBox(
+        height: spacing.buttonHeightLarge * 2,
+        child: StoredImage(path: path, fit: BoxFit.contain),
+      ),
+    );
+    if (draft.imagePath case final String path) body.add(illustration(path));
+
     if (fields == null) {
       body.add(Text(draft.content, style: theme.textTheme.bodyLarge));
       body.add(SizedBox(height: spacing.xs));
@@ -569,7 +690,14 @@ class _QuestionCard extends StatelessWidget {
           _OptionRow(
             letter: optionLetter(i),
             correct: draft.correctIndex == i,
-            child: Text(draft.options[i]),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(draft.options[i]),
+                if (draft.optionImages[i] case final String path)
+                  illustration(path),
+              ],
+            ),
           ),
         );
       }
@@ -613,18 +741,27 @@ class _QuestionCard extends StatelessWidget {
                       value: i,
                     ),
                   ),
-                  child: TextField(
-                    key: Key('pasteOption${index}_$i'),
-                    controller: fields.options[i],
-                    keyboardType: TextInputType.multiline,
-                    minLines: 1,
-                    maxLines: null,
-                    style: theme.textTheme.bodyMedium,
-                    decoration: InputDecoration(
-                      hintText: l10n.questionEditorOptionHint(optionLetter(i)),
-                      isDense: true,
-                    ),
-                    onChanged: (v) => onEdit(draft.withOption(i, v)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextField(
+                        key: Key('pasteOption${index}_$i'),
+                        controller: fields.options[i],
+                        keyboardType: TextInputType.multiline,
+                        minLines: 1,
+                        maxLines: null,
+                        style: theme.textTheme.bodyMedium,
+                        decoration: InputDecoration(
+                          hintText: l10n.questionEditorOptionHint(
+                            optionLetter(i),
+                          ),
+                          isDense: true,
+                        ),
+                        onChanged: (v) => onEdit(draft.withOption(i, v)),
+                      ),
+                      if (draft.optionImages[i] case final String path)
+                        illustration(path),
+                    ],
                   ),
                 ),
             ],
@@ -667,6 +804,8 @@ String _problemText(AppLocalizations l10n, PasteProblem problem) {
       letter,
     ),
     PasteProblemKind.extraOption => l10n.pasteProblemExtraOption(letter),
+    PasteProblemKind.unsupportedEquation => l10n.wordUnsupportedEquation,
+    PasteProblemKind.unsupportedImage => l10n.wordUnsupportedImage,
   };
 }
 

@@ -5597,5 +5597,16 @@
         "type": "int"
       }
     }
-  }
+  },
+  "wordImportTitle": "Nhập từ file Word",
+  "wordChoose": "Chọn file Word",
+  "wordChooseHint": "Chọn file .docx có câu hỏi và 4 đáp án A–D. App nhận dấu *, gạch chân, chữ đỏ, in đậm, dòng Đáp án hoặc bảng đáp án cuối file.",
+  "wordReading": "Đang đọc file Word…",
+  "wordWrongType": "File không phải tài liệu Word .docx. Hãy lưu lại dưới dạng .docx rồi chọn lại.",
+  "wordDamaged": "File Word bị lỗi hoặc không đọc được. Hãy mở và lưu lại bằng Word rồi thử lại.",
+  "wordTooLarge": "File Word quá lớn. Hãy chia thành file nhỏ hơn (tối đa 32 MB).",
+  "wordReadFailed": "Chưa đọc được file Word. Hãy kiểm tra file rồi chọn lại.",
+  "wordNothingFound": "Không tìm thấy câu hỏi. Hãy kiểm tra cách viết Câu 1, A., B., C., D. trong file.",
+  "wordUnsupportedEquation": "Chứa công thức Equation — chưa hỗ trợ",
+  "wordUnsupportedImage": "Ảnh nhúng chưa đọc được đầy đủ — cần kiểm tra file gốc"
 }

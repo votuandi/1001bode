@@ -22,6 +22,12 @@ enum PasteProblemKind {
 
   /// An answer past D ([PasteProblem.option] is 4 for E); it is dropped.
   extraOption,
+
+  /// Word Equation/OLE cannot be represented until US-39.
+  unsupportedEquation,
+
+  /// Missing, unsupported or multiple embedded pictures in one field.
+  unsupportedImage,
 }
 
 /// One problem of a [PastedQuestion]; [option] is the answer index (0 = A)
@@ -82,8 +88,16 @@ class PastedQuestion {
 
   /// The question after the teacher fixed it in the preview: only [draft]
   /// decides what is still wrong.
-  PastedQuestion edited(QuestionDraft draft) =>
-      PastedQuestion(number: number, draft: draft);
+  PastedQuestion edited(QuestionDraft draft) => PastedQuestion(
+    number: number,
+    draft: draft,
+    readProblems: [
+      for (final problem in readProblems)
+        if (problem.kind == PasteProblemKind.unsupportedEquation ||
+            problem.kind == PasteProblemKind.unsupportedImage)
+          problem,
+    ],
+  );
 }
 
 /// Splits [text] pasted from Word, Zalo or a web page into questions

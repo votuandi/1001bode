@@ -630,6 +630,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
         if (codes.isNotEmpty) ExamSetAction.grade,
         ExamSetAction.edit,
         if (set.status != ExamSetStatus.locked) ExamSetAction.paste,
+        if (set.status != ExamSetStatus.locked) ExamSetAction.word,
         if (codes.isNotEmpty) ExamSetAction.reshuffle,
         if (set.status == ExamSetStatus.locked && codes.isNotEmpty)
           ExamSetAction.fixAnswer,
@@ -648,6 +649,14 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
         await context.push(AppRoutes.answerFix(set.id));
       case ExamSetAction.paste:
         await _paste(set);
+      case ExamSetAction.word:
+        final added = await context.push<int>(AppRoutes.wordQuestions(set.id));
+        if (mounted && added != null && added > 0) {
+          showInfoSnackBar(
+            _snack,
+            AppLocalizations.of(context)!.pasteAdded(added),
+          );
+        }
       case ExamSetAction.reshuffle:
         await _shuffle(set, status, ShuffleSheetMode.reshuffle, codes);
       case ExamSetAction.saveBank:

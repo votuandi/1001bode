@@ -5871,6 +5871,72 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{name}, {count} bộ đề'**
   String examSectionCount(String name, int count);
+
+  /// No description provided for @wordImportTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập từ file Word'**
+  String get wordImportTitle;
+
+  /// No description provided for @wordChoose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn file Word'**
+  String get wordChoose;
+
+  /// No description provided for @wordChooseHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn file .docx có câu hỏi và 4 đáp án A–D. App nhận dấu *, gạch chân, chữ đỏ, in đậm, dòng Đáp án hoặc bảng đáp án cuối file.'**
+  String get wordChooseHint;
+
+  /// No description provided for @wordReading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đọc file Word…'**
+  String get wordReading;
+
+  /// No description provided for @wordWrongType.
+  ///
+  /// In vi, this message translates to:
+  /// **'File không phải tài liệu Word .docx. Hãy lưu lại dưới dạng .docx rồi chọn lại.'**
+  String get wordWrongType;
+
+  /// No description provided for @wordDamaged.
+  ///
+  /// In vi, this message translates to:
+  /// **'File Word bị lỗi hoặc không đọc được. Hãy mở và lưu lại bằng Word rồi thử lại.'**
+  String get wordDamaged;
+
+  /// No description provided for @wordTooLarge.
+  ///
+  /// In vi, this message translates to:
+  /// **'File Word quá lớn. Hãy chia thành file nhỏ hơn (tối đa 32 MB).'**
+  String get wordTooLarge;
+
+  /// No description provided for @wordReadFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc được file Word. Hãy kiểm tra file rồi chọn lại.'**
+  String get wordReadFailed;
+
+  /// No description provided for @wordNothingFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy câu hỏi. Hãy kiểm tra cách viết Câu 1, A., B., C., D. trong file.'**
+  String get wordNothingFound;
+
+  /// No description provided for @wordUnsupportedEquation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chứa công thức Equation — chưa hỗ trợ'**
+  String get wordUnsupportedEquation;
+
+  /// No description provided for @wordUnsupportedImage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh nhúng chưa đọc được đầy đủ — cần kiểm tra file gốc'**
+  String get wordUnsupportedImage;
 }
 
 class _AppLocalizationsDelegate

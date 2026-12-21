@@ -1,0 +1,405 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
+import 'package:xml/xml.dart';
+
+import 'paste_parser.dart';
+import 'question_draft.dart';
+
+enum DocxFailure { wrongType, damaged, tooLarge }
+
+/// Carries no file contents, names or XML into error reporting.
+class DocxException implements Exception {
+  const DocxException(this.failure);
+  final DocxFailure failure;
+}
+
+class DocxDocument {
+  const DocxDocument({required this.questions, required this.images});
+
+  final List<PastedQuestion> questions;
+
+  /// Temporary image identifiers used by drafts, not filesystem paths.
+  final Map<String, Uint8List> images;
+}
+
+const maxDocxBytes = 32 * 1024 * 1024;
+const _maxUnpackedBytes = 128 * 1024 * 1024;
+const _equation = '\uE002';
+const _badImage = '\uE003';
+final _imageToken = RegExp('\uE000(\\d+)\uE001');
+
+/// Reads OOXML locally. Run in an isolate; no external relationships are fetched.
+/// The text grammar and ambiguity handling remain those of US-15.
+DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
+  if (!fileName.toLowerCase().endsWith('.docx')) {
+    throw const DocxException(DocxFailure.wrongType);
+  }
+  if (bytes.length > maxDocxBytes) {
+    throw const DocxException(DocxFailure.tooLarge);
+  }
+  try {
+    final archive = ZipDecoder().decodeBytes(bytes, verify: true);
+    if (archive.length > 5000 ||
+        archive.fold<int>(0, (n, f) => n + f.size) > _maxUnpackedBytes) {
+      throw const DocxException(DocxFailure.tooLarge);
+    }
+    final entries = {for (final f in archive) f.name: f};
+    XmlDocument? xml(String name) {
+      final part = entries[name];
+      if (part == null) return null;
+      if (part.size > 16 * 1024 * 1024) {
+        throw const DocxException(DocxFailure.tooLarge);
+      }
+      return XmlDocument.parse(utf8.decode(part.content));
+    }
+
+    final document = xml('word/document.xml');
+    final types = xml('[Content_Types].xml');
+    if (document == null ||
+        types == null ||
+        !_elements(types, 'Override').any(
+          (e) => _attr(e, 'ContentType') == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',
+        )) {
+      throw const DocxException(DocxFailure.wrongType);
+    }
+    final body = _elements(document, 'body').firstOrNull;
+    if (body == null) throw const DocxException(DocxFailure.damaged);
+    final relationships = <String, String>{};
+    final rels = xml('word/_rels/document.xml.rels');
+    if (rels != null) {
+      for (final rel in _elements(rels, 'Relationship')) {
+        if (_attr(rel, 'TargetMode') == 'External') continue;
+        final target = _attr(rel, 'Target');
+        final id = _attr(rel, 'Id');
+        if (id == null || target == null) continue;
+        final path = Uri.parse('word/document.xml').resolve(target).path;
+        if (path.startsWith('word/media/')) relationships[id] = path;
+      }
+    }
+    final stylesDoc = xml('word/styles.xml');
+    final styles = <String, XmlElement>{
+      if (stylesDoc != null)
+        for (final s in _elements(stylesDoc, 'style'))
+          if (_attr(s, 'styleId') case final String id) id: s,
+    };
+    final imageNames = <String>[];
+    final images = <String, Uint8List>{};
+
+    String picture(XmlElement node) {
+      final id = _attr(node, 'embed') ?? _attr(node, 'id');
+      final path = relationships[id];
+      final part = entries[path];
+      if (part == null) return _badImage;
+      images[path!] = part.content;
+      imageNames.add(path);
+      return '\uE000${imageNames.length - 1}\uE001';
+    }
+
+    _RunStyle styleOf(
+      XmlElement? properties, [
+      _RunStyle inherited = const _RunStyle(),
+    ]) {
+      var result = inherited;
+      if (properties == null) return result;
+      for (final item in properties.childElements) {
+        final value = _attr(item, 'val');
+        final enabled = !['0', 'false', 'off', 'none'].contains(value);
+        switch (item.name.local) {
+          case 'b':
+            result = result.copy(bold: enabled);
+          case 'u':
+            result = result.copy(underline: enabled);
+          case 'color':
+            final rgb = int.tryParse(value ?? '', radix: 16);
+            result = result.copy(
+              red:
+                  rgb != null &&
+                  (rgb >> 16 & 255) >= 180 &&
+                  (rgb >> 8 & 255) < 100 &&
+                  (rgb & 255) < 100,
+            );
+        }
+      }
+      return result;
+    }
+
+    _RunStyle namedStyle(String? id, [Set<String>? seen]) {
+      final visited = seen ?? <String>{};
+      if (id == null || !visited.add(id)) return const _RunStyle();
+      final s = styles[id];
+      if (s == null) return const _RunStyle();
+      return styleOf(
+        _child(s, 'rPr'),
+        namedStyle(_attr(_child(s, 'basedOn'), 'val'), visited),
+      );
+    }
+
+    String paragraph(XmlElement p) {
+      final buffer = StringBuffer();
+      final marked = <bool>[];
+      final pPr = _child(p, 'pPr');
+      final base = namedStyle(_attr(_child(pPr, 'pStyle'), 'val'));
+      void add(String text, [bool correct = false]) {
+        buffer.write(text);
+        marked.addAll(List.filled(text.length, correct));
+      }
+
+      void visit(XmlElement node, _RunStyle style) {
+        final name = node.name.local;
+        if (['pPr', 'rPr', 'del', 'instrText'].contains(name)) return;
+        if (name == 'oMath' || name == 'oMathPara' || name == 'object') {
+          add(_equation);
+          return;
+        }
+        if (name == 'r') {
+          final rPr = _child(node, 'rPr');
+          final styleId = _attr(_child(rPr, 'rStyle'), 'val');
+          final runBase = styleId == null ? style : namedStyle(styleId);
+          style = styleOf(rPr, runBase);
+        }
+        switch (name) {
+          case 't':
+            add(node.innerText, style.marked);
+            return;
+          case 'tab':
+            add('\t');
+            return;
+          case 'br':
+          case 'cr':
+            add('\n');
+            return;
+          case 'blip':
+          case 'imagedata':
+            add(picture(node));
+            return;
+        }
+        for (final child in node.childElements) {
+          visit(child, style);
+        }
+      }
+
+      for (final child in p.childElements) {
+        visit(child, base);
+      }
+      final text = buffer.toString();
+      // Only parse inline labels when consecutive, or at the start of a line.
+      final labels = RegExp(r'(?<!\S)(\*?\s*([A-Da-d])[.)]\s*\*?)')
+          .allMatches(text)
+          .toList();
+      final validLabels =
+          labels.length > 1 &&
+          [
+            for (var i = 1; i < labels.length; i++)
+              labels[i][2]!.toUpperCase().codeUnitAt(0) ==
+                  labels[i - 1][2]!.toUpperCase().codeUnitAt(0) + 1,
+          ].every((v) => v);
+      final out = StringBuffer();
+      var cursor = 0;
+      for (var i = 0; i < labels.length; i++) {
+        final m = labels[i];
+        if (!validLabels &&
+            text.substring(0, m.start).trim().isNotEmpty &&
+            text[m.start - 1] != '\n')
+          continue;
+        out.write(text.substring(cursor, m.start));
+        if (m.start > 0 && validLabels) out.write('\n');
+        final letterAt = m.start + m[0]!.indexOf(m[2]!);
+        final end = i + 1 < labels.length ? labels[i + 1].start : text.length;
+        final contentChars = [
+          for (var j = m.end; j < end; j++)
+            if (text[j].trim().isNotEmpty) j,
+        ];
+        if (!m[0]!.contains('*') &&
+            (marked[letterAt] ||
+                (contentChars.isNotEmpty &&
+                    contentChars.every((j) => marked[j]))))
+          out.write('*');
+        out.write(m[0]);
+        cursor = m.end;
+      }
+      out.write(text.substring(cursor));
+      return out.toString();
+    }
+
+    final text = StringBuffer();
+    final answers = <int, Set<int>>{};
+    void answer(int n, int index) =>
+        answers.putIfAbsent(n, () => {}).add(index);
+    var answerSection = false;
+    for (final block in body.childElements) {
+      if (block.name.local == 'p') {
+        final line = paragraph(block);
+        if (RegExp(
+          r'^\s*(?:bảng\s+)?đáp\s*án\s*[:.]?\s*$',
+          caseSensitive: false,
+        ).hasMatch(line)) {
+          answerSection = true;
+          continue;
+        }
+        if (answerSection) {
+          for (final match in RegExp(
+            r'(\d+)\s*[.\-:)]?\s*([A-D])\b',
+            caseSensitive: false,
+          ).allMatches(line)) {
+            answer(int.parse(match[1]!), _letter(match[2]!));
+          }
+        } else {
+          text.writeln(line);
+        }
+      } else if (block.name.local == 'tbl') {
+        final rows = [
+          for (final row in block.childElements.where(
+            (e) => e.name.local == 'tr',
+          ))
+            [
+              for (final cell in row.childElements.where(
+                (e) => e.name.local == 'tc',
+              ))
+                _elements(cell, 'p').map(paragraph).join('\n').trim(),
+            ],
+        ];
+        if (!_readAnswerTable(rows, answer)) {
+          for (final row in rows) {
+            for (final cell in row) {
+              text.writeln(cell);
+            }
+          }
+        }
+      }
+    }
+
+    final questions = <PastedQuestion>[];
+    for (final q in parsePastedQuestions(text.toString())) {
+      final problems = [...q.readProblems];
+      String clean(String value) {
+        if (value.contains(_equation))
+          problems.add(
+            const PasteProblem(PasteProblemKind.unsupportedEquation),
+          );
+        if (value.contains(_badImage))
+          problems.add(const PasteProblem(PasteProblemKind.unsupportedImage));
+        return value
+            .replaceAll(_imageToken, '')
+            .replaceAll(_equation, '')
+            .replaceAll(_badImage, '')
+            .trim();
+      }
+
+      String? image(String value) {
+        final matches = _imageToken.allMatches(value).toList();
+        if (matches.isEmpty) return null;
+        // The app has one image slot per field. Keep extra pictures explicit
+        // instead of silently dropping them.
+        if (matches.length > 1)
+          problems.add(const PasteProblem(PasteProblemKind.unsupportedImage));
+        return imageNames[int.parse(matches.first[1]!)];
+      }
+
+      final draft = q.draft;
+      final content = clean(draft.content);
+      final options = draft.options.map(clean).toList();
+      final path = image(draft.content);
+      final optionImages = draft.options.map(image).toList();
+      final named = answers[q.number];
+      var correct = draft.correctIndex;
+      if (named != null) {
+        if (named.length != 1 ||
+            (correct != null && !named.contains(correct))) {
+          correct = null;
+          problems.add(const PasteProblem(PasteProblemKind.conflictingAnswer));
+        } else if (!problems.any(
+          (p) =>
+              p.kind == PasteProblemKind.multipleCorrect ||
+              p.kind == PasteProblemKind.conflictingAnswer,
+        )) {
+          correct = named.single;
+        }
+      }
+      questions.add(
+        PastedQuestion(
+          number: q.number,
+          draft: QuestionDraft(
+            content: content,
+            options: options,
+            correctIndex: correct,
+            imagePath: path,
+            optionImages: optionImages,
+          ),
+          readProblems: problems.toSet().toList(),
+        ),
+      );
+    }
+    return DocxDocument(
+      questions: List.unmodifiable(questions),
+      images: Map.unmodifiable(images),
+    );
+  } on DocxException {
+    rethrow;
+  } catch (_) {
+    throw const DocxException(DocxFailure.damaged);
+  }
+}
+
+Iterable<XmlElement> _elements(XmlNode node, String name) =>
+    node.descendants.whereType<XmlElement>().where((e) => e.name.local == name);
+XmlElement? _child(XmlElement? node, String name) =>
+    node?.childElements.where((e) => e.name.local == name).firstOrNull;
+String? _attr(XmlElement? node, String name) =>
+    node?.attributes.where((a) => a.name.local == name).firstOrNull?.value;
+int _letter(String value) => value.toUpperCase().codeUnitAt(0) - 65;
+
+bool _readAnswerTable(List<List<String>> rows, void Function(int, int) answer) {
+  if (rows.isEmpty) return false;
+  final first = rows.first;
+  final hasHeader =
+      first.isNotEmpty &&
+      RegExp(
+        r'^(câu|câu hỏi|stt)$',
+        caseSensitive: false,
+      ).hasMatch(first.first);
+  final letter = RegExp(r'^[A-D]$', caseSensitive: false);
+  if (hasHeader &&
+      rows.length == 2 &&
+      first.length > 1 &&
+      rows[1].length == first.length &&
+      first.skip(1).every((s) => int.tryParse(s) != null) &&
+      rows[1].skip(1).every(letter.hasMatch)) {
+    for (var i = 1; i < first.length; i++) {
+      answer(int.parse(first[i]), _letter(rows[1][i]));
+    }
+    return true;
+  }
+  final data = hasHeader ? rows.skip(1).toList() : rows;
+  if (data.isNotEmpty &&
+      data.every(
+        (r) =>
+            r.length == 2 &&
+            int.tryParse(r[0]) != null &&
+            letter.hasMatch(r[1]),
+      )) {
+    for (final r in data) {
+      answer(int.parse(r[0]), _letter(r[1]));
+    }
+    return true;
+  }
+  return false;
+}
+
+class _RunStyle {
+  const _RunStyle({
+    this.bold = false,
+    this.underline = false,
+    this.red = false,
+  });
+  final bool bold;
+  final bool underline;
+  final bool red;
+  bool get marked => bold || underline || red;
+  _RunStyle copy({bool? bold, bool? underline, bool? red}) => _RunStyle(
+    bold: bold ?? this.bold,
+    underline: underline ?? this.underline,
+    red: red ?? this.red,
+  );
+}
