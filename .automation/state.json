@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 739,
+  "generation": 740,
   "active": {
     "run_id": "e8fe405e-45d4-4eec-9580-c4f8eb64d41b",
     "task": {
@@ -14,24 +14,22 @@
     },
     "base_sha": "801fb0cebc6cb81e9aa6403233c43d20df1d99c3",
     "branch": "agent/us-51-e8c90432f3",
-    "phase": "blocked",
+    "phase": "scope",
     "pr_number": null,
     "head_sha": null,
     "evidence_version": 2,
-    "pending": [
-      "Herdr blocked_ui tại bd-worker-us-51, chưa có kết quả worker"
-    ],
+    "pending": [],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
     "lease": {
       "owner": "46400c9c-9fc3-4daf-831e-16f434d62201",
-      "expires_at": 1797823298.0190465
+      "expires_at": 1797823312.4932933
     },
-    "updated_at": 1797821498.0190465,
+    "updated_at": 1797821512.493293,
     "unresolved_failures": [],
-    "next_action": "Chủ dự án xử lý hộp thoại trong bd-worker-us-51. Khi tiếp tục, nhận lại lease US-51 và kiểm tra worker hiện có trước khi giao lại."
+    "next_action": "Worker triển khai US-51"
   },
   "history": [
     {
