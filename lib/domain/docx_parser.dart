@@ -21,7 +21,7 @@ class DocxDocument {
   final List<PastedQuestion> questions;
 
   /// Temporary image identifiers used by drafts, not filesystem paths.
-  final Map<String, Uint8List> images;
+  final Map<String, List<Uint8List>> images;
 }
 
 const maxDocxBytes = 32 * 1024 * 1024;
@@ -85,14 +85,15 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
           if (_attr(s, 'styleId') case final String id) id: s,
     };
     final imageNames = <String>[];
-    final images = <String, Uint8List>{};
+    final rawImages = <String, Uint8List>{};
+    final images = <String, List<Uint8List>>{};
 
     String picture(XmlElement node) {
       final id = _attr(node, 'embed') ?? _attr(node, 'id');
       final path = relationships[id];
       final part = entries[path];
       if (part == null) return _badImage;
-      images[path!] = part.content;
+      rawImages[path!] = part.content;
       imageNames.add(path);
       return '\uE000${imageNames.length - 1}\uE001';
     }
@@ -201,8 +202,9 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
         final m = labels[i];
         if (!validLabels &&
             text.substring(0, m.start).trim().isNotEmpty &&
-            text[m.start - 1] != '\n')
+            text[m.start - 1] != '\n') {
           continue;
+        }
         out.write(text.substring(cursor, m.start));
         if (m.start > 0 && validLabels) out.write('\n');
         final letterAt = m.start + m[0]!.indexOf(m[2]!);
@@ -214,8 +216,9 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
         if (!m[0]!.contains('*') &&
             (marked[letterAt] ||
                 (contentChars.isNotEmpty &&
-                    contentChars.every((j) => marked[j]))))
+                    contentChars.every((j) => marked[j])))) {
           out.write('*');
+        }
         out.write(m[0]);
         cursor = m.end;
       }
@@ -274,12 +277,14 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
     for (final q in parsePastedQuestions(text.toString())) {
       final problems = [...q.readProblems];
       String clean(String value) {
-        if (value.contains(_equation))
+        if (value.contains(_equation)) {
           problems.add(
             const PasteProblem(PasteProblemKind.unsupportedEquation),
           );
-        if (value.contains(_badImage))
+        }
+        if (value.contains(_badImage)) {
           problems.add(const PasteProblem(PasteProblemKind.unsupportedImage));
+        }
         return value
             .replaceAll(_imageToken, '')
             .replaceAll(_equation, '')
@@ -290,11 +295,12 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
       String? image(String value) {
         final matches = _imageToken.allMatches(value).toList();
         if (matches.isEmpty) return null;
-        // The app has one image slot per field. Keep extra pictures explicit
-        // instead of silently dropping them.
-        if (matches.length > 1)
-          problems.add(const PasteProblem(PasteProblemKind.unsupportedImage));
-        return imageNames[int.parse(matches.first[1]!)];
+        // A field has one slot in the app: compose its pictures, in document
+        // order, into one illustration when materializing the import.
+        final names = [for (final m in matches) imageNames[int.parse(m[1]!)]];
+        final key = names.join('|');
+        images[key] = [for (final name in names) rawImages[name]!];
+        return key;
       }
 
       final draft = q.draft;

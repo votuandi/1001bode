@@ -25,7 +25,7 @@ Uint8List docxFixture(String body, {Map<String, List<int>> parts = const {}}) {
   for (final entry in entries.entries) {
     archive.addFile(ArchiveFile(entry.key, entry.value.length, entry.value));
   }
-  return ZipEncoder().encode(archive);
+  return Uint8List.fromList(ZipEncoder().encode(archive));
 }
 
 String wordParagraph(String text, {String properties = ''}) =>

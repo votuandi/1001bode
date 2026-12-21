@@ -1,7 +1,9 @@
 import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image/image.dart' as img;
 
 import '../../data/providers.dart';
 import '../../data/question_images.dart';
@@ -52,7 +54,11 @@ class WordImportService {
     try {
       for (final entry in document.images.entries) {
         try {
-          paths[entry.key] = await images.importImage(entry.value);
+          final pictures = entry.value;
+          final bytes = pictures.length == 1
+              ? pictures.single
+              : await Isolate.run(() => _combinePictures(pictures));
+          paths[entry.key] = await images.importImage(bytes);
         } on FormatException {
           unreadable.add(entry.key);
         }
@@ -79,4 +85,27 @@ class WordImportService {
       rethrow;
     }
   }
+}
+
+Uint8List _combinePictures(List<Uint8List> pictures) {
+  final decoded = [for (final bytes in pictures) img.decodeImage(bytes)];
+  if (decoded.any((image) => image == null)) {
+    throw const FormatException('Unsupported Word illustration');
+  }
+  final scaled = [
+    for (final image in decoded)
+      if (image!.width > 1600) img.copyResize(image, width: 1600) else image,
+  ];
+  final width = scaled
+      .map((image) => image.width)
+      .reduce((a, b) => a > b ? a : b);
+  final height = scaled.fold<int>(0, (sum, image) => sum + image.height);
+  final combined = img.Image(width: width, height: height)
+    ..clear(img.ColorRgb8(255, 255, 255));
+  var y = 0;
+  for (final image in scaled) {
+    img.compositeImage(combined, image, dstY: y);
+    y += image.height;
+  }
+  return img.encodePng(combined);
 }

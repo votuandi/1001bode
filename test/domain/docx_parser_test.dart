@@ -81,13 +81,10 @@ void main() {
     });
     test('options in a Word table stay in document order', () {
       final body =
-          wordParagraph('Câu 1. Chọn đáp án') +
-          '<w:tbl><w:tr>' +
-          [
-            for (final s in ['A. Một', '*B. Hai', 'C. Ba', 'D. Bốn'])
-              '<w:tc>${wordParagraph(s)}</w:tc>',
-          ].join() +
-          '</w:tr></w:tbl>';
+          '${wordParagraph('Câu 1. Chọn đáp án')}<w:tbl><w:tr>'
+          '${[
+            for (final s in ['A. Một', '*B. Hai', 'C. Ba', 'D. Bốn']) '<w:tc>${wordParagraph(s)}</w:tc>',
+          ].join()}</w:tr></w:tbl>';
       final q = parseDocx(docxFixture(body)).questions.single;
       expect(q.draft.options, ['Một', 'Hai', 'Ba', 'Bốn']);
       expect(q.draft.correctIndex, 1);
@@ -121,7 +118,7 @@ void main() {
     expect(draft.imagePath, isNotNull);
     expect(draft.optionImages[2], isNotNull);
     expect(draft.optionImages[0], isNull);
-    expect(result.images[draft.imagePath], [1, 2, 3]);
+    expect(result.images[draft.imagePath]!.single, [1, 2, 3]);
     expect(draft.content, 'Nội dung 1');
     expect(draft.options[2], 'Lựa chọn 2');
   });
