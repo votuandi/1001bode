@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'common/app.dart';
+
 ExamSetRepository _repo(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(BodeApp)))
         .read(examSetRepositoryProvider);

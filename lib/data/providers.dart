@@ -14,6 +14,18 @@ import '../domain/question.dart';
 import '../domain/results.dart';
 import '../domain/tag.dart';
 import '../domain/variant.dart';
+import 'backup.dart';
+import 'database.dart';
+import 'question_images.dart';
+import 'repositories/answer_fix_repository.dart';
+import 'repositories/dev_data_repository.dart';
+import 'repositories/exam_set_repository.dart';
+import 'repositories/question_bank_repository.dart';
+import 'repositories/sample_exam_set_repository.dart';
+import 'repositories/settings_repository.dart';
+import 'repositories/submission_repository.dart';
+import 'repositories/tag_repository.dart';
+import 'repositories/variant_repository.dart';
 
 /// The one database connection of the app. Tests override it with an
 /// in-memory database. Only lib/data/ may read it; screens use repositories.

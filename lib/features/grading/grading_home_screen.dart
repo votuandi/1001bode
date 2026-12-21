@@ -14,6 +14,7 @@ import '../../ui/app_card.dart';
 import '../../ui/app_top_bar.dart';
 import '../../ui/empty_state.dart';
 import '../exam_set/exam_filter_bar.dart';
+import 'gallery_grading_screen.dart';
 
 /// Tab "Chấm bài" (C01, US-23): các bộ đề đã trộn, bộ đề chấm gần nhất ở
 /// đầu trong thẻ "Tiếp tục chấm". Chạm một bộ đề để mở camera.

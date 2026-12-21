@@ -1,4 +1,4 @@
-
+import 'tag.dart';
 
 /// Common controls for K01 and K09, with separate sort options and storage.
 abstract class TagListPrefs<S extends Enum, P> {

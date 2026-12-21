@@ -10,6 +10,8 @@ import '../../domain/variant.dart';
 import '../database.dart';
 import '../ids.dart';
 import '../question_images.dart';
+import 'submission_repository.dart';
+import 'tag_repository.dart';
 
 /// Exam sets, their questions and answer options.
 ///

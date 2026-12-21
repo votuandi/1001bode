@@ -14,6 +14,8 @@ import '../domain/question_bank.dart';
 import '../domain/submission.dart';
 import '../domain/tag.dart';
 import '../domain/variant.dart';
+import 'default_tag_groups.dart';
+import 'machine_results_backfill.dart';
 
 part 'database.g.dart';
 
