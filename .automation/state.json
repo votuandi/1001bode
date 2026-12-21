@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 718,
+  "generation": 719,
   "active": {
     "run_id": "593cdb0a-1bff-4cfd-973e-7f2a16665ca1",
     "task": {
@@ -23,8 +23,11 @@
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": null,
-    "updated_at": 1797819161.406694,
+    "lease": {
+      "owner": "5c99bfdf-921c-41b3-93c5-725bed0ec0b3",
+      "expires_at": 1797820966.9076097
+    },
+    "updated_at": 1797819166.9076097,
     "unresolved_failures": [],
     "next_action": "Chủ dự án hủy phiên đã ngắt và yêu cầu tiếp tục US-50 trong phiên mới."
   },
