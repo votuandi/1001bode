@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 783,
+  "generation": 784,
   "active": {
     "run_id": "b37927ec-fe34-4906-9b96-16143160bc11",
     "task": {
@@ -27,11 +27,11 @@
     "session_ref": "",
     "lease": {
       "owner": "46400c9c-9fc3-4daf-831e-16f434d62201",
-      "expires_at": 1797844595.079186
+      "expires_at": 1797844673.9136562
     },
-    "updated_at": 1797842795.0791855,
+    "updated_at": 1797842873.9136558,
     "unresolved_failures": [],
-    "summary": "Hoàn tất mock được giao: 21 file tái lập, expected độc lập; parser thật đạt 52/52 câu trên 15 mẫu hợp lệ, 722 đối chiếu; 10 câu cảnh báo/4 file lỗi và 1 câu raster hỏng kiểm riêng. Analyze, format, invariants, agent-tests, unit (924 Flutter/20 shuffler/256 OMR), widget, Android build (cache) và integration đều passed tại head cuối. AC1 vẫn blocked, 0 nguồn giáo viên thật; PR #57 vẫn nháp. CI verify passed, app-checks đang chạy.",
+    "summary": "Hoàn tất mock được giao: 21 file tái lập, expected độc lập; parser thật đạt 52/52 câu trên 15 mẫu hợp lệ, 722 đối chiếu; 10 câu cảnh báo/4 file lỗi và 1 câu raster hỏng kiểm riêng. Analyze, format, invariants, agent-tests, unit (924 Flutter/20 shuffler/256 OMR), widget, Android build (cache) và integration đều passed tại head cuối. AC1 vẫn blocked, 0 nguồn giáo viên thật; PR #57 vẫn nháp. CI verify passed, app-checks đang chạy. Hot reload qua Dart MCP thành công, không có runtime errors; bằng chứng bổ sung ở hot-reload.json. PR đã cập nhật bảng mô phỏng và nợ thực.",
     "next_action": "Điều phối review độc lập phần mock của PR #57 và theo dõi CI ở head 5b2725c; cần ít nhất 10 đề Word thật từ các giáo viên khác nhau để đo AC1 ≥90% trước khi gỡ blocker. Không coi mock là dữ liệu giáo viên.",
     "plan": {
       "policy_version": 2,
