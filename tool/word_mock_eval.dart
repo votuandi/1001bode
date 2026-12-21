@@ -23,8 +23,9 @@ void main(List<String> args) {
   );
   if (result['passed'] != true) {
     for (final file in result['files'] as List<Map<String, dynamic>>) {
-      if ((file['mismatches'] as List<dynamic>).isNotEmpty)
+      if ((file['mismatches'] as List<dynamic>).isNotEmpty) {
         stdout.writeln(file);
+      }
     }
     exitCode = 1;
   }
