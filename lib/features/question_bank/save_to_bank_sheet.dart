@@ -28,8 +28,9 @@ Future<bool> showSaveToBank(
         selection ??
         {for (final row in await exams.getQuestions(set.id)) row.question.id};
     if (ids.isEmpty) {
-      if (context.mounted)
+      if (context.mounted) {
         showInfoSnackBar(context, l10n.questionListEmptyTitle);
+      }
       return false;
     }
     final duplicates = await repo.countInBank(set.id, ids);
@@ -63,8 +64,9 @@ Future<bool> showSaveToBank(
           action: SnackBarAction(
             label: l10n.saveBankView,
             onPressed: () {
-              if (context.mounted)
+              if (context.mounted) {
                 context.push(AppRoutes.bankSaved, extra: saved.toSet());
+              }
             },
           ),
         ),
@@ -103,8 +105,9 @@ class _SaveSheetState extends ConsumerState<_SaveSheet> {
       target: TagTarget.bankQuestion,
       itemTagIds: [_tags],
     );
-    if (mounted && result != null)
+    if (mounted && result != null) {
       setState(() => _tags = result.applyTo(_tags));
+    }
   }
 
   Future<void> _save() async {
@@ -121,11 +124,12 @@ class _SaveSheetState extends ConsumerState<_SaveSheet> {
           );
       if (mounted) Navigator.pop(context, saved);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _busy = false;
           _failed = true;
         });
+      }
     }
   }
 

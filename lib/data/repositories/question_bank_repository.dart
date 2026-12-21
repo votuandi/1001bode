@@ -286,8 +286,9 @@ class QuestionBankRepository {
     final rows = (await ExamSetRepository(_db).getQuestions(examSetId))
         .where((r) => ids.contains(r.question.id))
         .toList();
-    if (rows.length != ids.length)
+    if (rows.length != ids.length) {
       throw StateError('Question selection changed');
+    }
     final hashes = {
       for (final r in rows)
         r.question.id: questionContentHash(r.question.content, _drafts(r)),
