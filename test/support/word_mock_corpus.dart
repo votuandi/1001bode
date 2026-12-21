@@ -23,8 +23,10 @@ List<Map<String, dynamic>> expectedQuestions(
 
 /// Compare every field with an independently authored oracle, not isValid alone.
 /// Does not modify the draft or infer the expected answer from input OOXML.
-Map<String, dynamic> evaluateWordMockCorpus() {
-  final corpus = readWordExpectations();
+Map<String, dynamic> evaluateWordMockCorpus({
+  Map<String, dynamic>? expectations,
+}) {
+  final corpus = expectations ?? readWordExpectations();
   final results = <Map<String, dynamic>>[];
   var assertions = 0;
   var original = 0;
@@ -85,6 +87,18 @@ Map<String, dynamic> evaluateWordMockCorpus() {
             '${p.kind.name}${p.option == null ? '' : ':${p.option}'}',
         ], oracle['problems'] ?? <String>[]);
         check('question[$i].valid', q.isValid, valid);
+        if (!valid &&
+            q.readProblems.any(
+              (p) =>
+                  p.kind.name == 'unsupportedEquation' ||
+                  p.kind.name == 'unsupportedImage',
+            )) {
+          check(
+            'question[$i].blockedAfterAnswerEdit',
+            q.edited(draft.withCorrect(0)).isValid,
+            false,
+          );
+        }
         final imageOracle =
             oracle['images'] as List<dynamic>? ?? List.filled(5, <String>[]);
         final paths = [draft.imagePath, ...draft.optionImages];

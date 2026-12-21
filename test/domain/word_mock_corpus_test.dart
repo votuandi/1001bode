@@ -12,6 +12,55 @@ import '../support/word_mock_corpus.dart';
 
 void main() {
   test(
+    'measurement rejects wrong text, answer, order, counts and image order',
+    () {
+      for (final field in [
+        'content',
+        'options',
+        'correct',
+        'number',
+        'images',
+        'count',
+      ]) {
+        final corpus = readWordExpectations();
+        final files = (corpus['files'] as List<dynamic>)
+            .cast<Map<String, dynamic>>();
+        final basic =
+            (corpus['questionSets'] as Map<String, dynamic>)['basic']
+                as List<dynamic>;
+        final first = basic.first as Map<String, dynamic>;
+        switch (field) {
+          case 'content':
+            first['content'] = 'Nội dung sai nhưng vẫn hợp lệ';
+          case 'options':
+            first['options'] = ['Huế', 'Hà Nội', 'Đà Nẵng', 'Cần Thơ'];
+          case 'correct':
+            first['correct'] = 3;
+          case 'number':
+            first['number'] = 999;
+          case 'images':
+            final sample = files.singleWhere(
+              (f) => f['file'] == '13-images.docx',
+            );
+            final q =
+                (sample['questions'] as List<dynamic>).first
+                    as Map<String, dynamic>;
+            (q['images'] as List<dynamic>)[0] = ['blue.png', 'red.png'];
+          case 'count':
+            basic.removeLast();
+        }
+        final report = evaluateWordMockCorpus(expectations: corpus);
+        expect(report['passed'], isFalse, reason: field);
+        expect(
+          report['correctWithoutEdits'],
+          lessThan(report['originalValidQuestions'] as int),
+          reason: field,
+        );
+      }
+    },
+  );
+
+  test(
     'US-38: real parser matches the independent synthetic corpus oracle',
     () {
       final report = evaluateWordMockCorpus();
