@@ -55,8 +55,9 @@ List<TagSection<T>> tagSections<T>(
   TagGroupWithTags? groupBy,
   Set<String> Function(T) tagsOf,
 ) {
-  if (groupBy == null)
+  if (groupBy == null) {
     return [if (matched.isNotEmpty) TagSection(null, matched)];
+  }
   final byTag = {for (final t in groupBy.tags) t.id: <T>[]};
   final untagged = <T>[];
   for (final q in matched) {

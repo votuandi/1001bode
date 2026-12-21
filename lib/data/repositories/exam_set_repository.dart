@@ -182,8 +182,9 @@ class ExamSetRepository {
       pdfFontSize: pdfFontSize,
     );
     await _db.into(_db.examSets).insert(_examSetCompanion(row));
-    if (tagIds.isNotEmpty)
+    if (tagIds.isNotEmpty) {
       await TagRepository(_db).setExamSetTags(row.id, tagIds);
+    }
     return row;
   });
 
@@ -262,8 +263,9 @@ class ExamSetRepository {
             .go();
       }
       await updateExamSet(examSet);
-      if (tagIds != null)
+      if (tagIds != null) {
         await TagRepository(_db).setExamSetTags(examSet.id, tagIds);
+      }
       if (rescore) await _rescore(examSet);
     });
     await _images?.deleteUnused(removedImages);

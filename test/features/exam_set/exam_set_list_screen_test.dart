@@ -183,6 +183,7 @@ void main() {
       await h.pump(tester);
       Future<void> tap(Finder f) async {
         await tester.ensureVisible(f);
+        await tester.pump();
         await tester.tap(f);
         await settle(tester);
       }

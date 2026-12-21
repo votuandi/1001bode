@@ -107,7 +107,7 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
     final spacing = BodeSpacing.of(context);
     final tags = ref.watch(tagGroupsProvider);
     final saved = ref.watch(examListPrefsProvider);
-    if (tags.hasError || saved.hasError)
+    if (tags.hasError || saved.hasError) {
       return EmptyState(
         icon: Icons.error_outline,
         title: l10n.examSetsLoadError,
@@ -120,8 +120,10 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
           },
         ),
       );
-    if (!tags.hasValue || !saved.hasValue)
+    }
+    if (!tags.hasValue || !saved.hasValue) {
       return const Center(child: CircularProgressIndicator());
+    }
     final groups = tags.requireValue.where((g) => g.group.forExamSets).toList();
     final prefs = saved.requireValue.pruned(groups);
     final matches = tagMatcher(groups, prefs.tagIds);
@@ -251,7 +253,7 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
               itemBuilder: (context, index) {
                 final (section, summary) = rows[index];
                 final id = section.tag?.id ?? '';
-                if (summary == null)
+                if (summary == null) {
                   return BankSectionHeader(
                     exam: true,
                     title:
@@ -264,6 +266,7 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
                       if (!_collapsed.remove(id)) _collapsed.add(id);
                     }),
                   );
+                }
                 final cardTags = [
                   for (final tagId in summary.tagIds) ?shown[tagId],
                 ]..sort((a, b) => a.order.compareTo(b.order));
@@ -291,11 +294,12 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
     try {
       await ref.read(settingsRepositoryProvider).saveExamListPrefs(prefs);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         showInfoSnackBar(
           context,
           AppLocalizations.of(context)!.examSetActionFailed,
         );
+      }
     }
   }
 
@@ -307,18 +311,20 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
     );
     if (!mounted ||
         result == null ||
-        result.add.isEmpty && result.remove.isEmpty)
+        result.add.isEmpty && result.remove.isEmpty) {
       return;
+    }
     try {
       await ref
           .read(tagRepositoryProvider)
           .setExamSetTags(summary.examSet.id, result.applyTo(summary.tagIds));
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         showInfoSnackBar(
           context,
           AppLocalizations.of(context)!.examSetActionFailed,
         );
+      }
     }
   }
 

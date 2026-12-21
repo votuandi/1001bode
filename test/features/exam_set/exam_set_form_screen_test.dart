@@ -197,6 +197,7 @@ void main() {
     await _enter(tester, 'examSetQuestionCountField', '20');
     final suggest = find.text('Gắn tag Toán?');
     await tester.ensureVisible(suggest);
+    await tester.pump();
     await tester.tap(suggest);
     await settle(tester);
     expect(suggest, findsNothing);
@@ -209,10 +210,11 @@ void main() {
     expect(saved.title, 'Kiểm tra 15 phút – Chương 1');
     expect(saved.subject, 'Toán');
     expect(
-      (await runDb(
-        tester,
-        () => h.examSets.getExamSetSummary(saved.id),
-      ))!.tagIds,
+      ProviderScope.containerOf(tester.element(find.byType(BodeApp)))
+          .read(examSetSummariesProvider)
+          .requireValue
+          .single
+          .tagIds,
       hasLength(1),
     );
     expect(saved.durationMin, 15);

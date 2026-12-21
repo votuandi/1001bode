@@ -378,8 +378,9 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
       target: TagTarget.examSet,
       itemTagIds: [_tags],
     );
-    if (mounted && result != null)
+    if (mounted && result != null) {
       setState(() => _tags = result.applyTo(_tags));
+    }
   }
 
   Widget _tagField(AppLocalizations l10n) {

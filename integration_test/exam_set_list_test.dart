@@ -78,6 +78,7 @@ void main() {
     await pumpBodeApp(tester);
     Future<void> tap(Finder f) async {
       await tester.ensureVisible(f);
+      await tester.pump();
       await tester.tap(f);
       await tester.pumpAndSettle();
     }
