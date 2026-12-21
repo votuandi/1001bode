@@ -409,8 +409,9 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
         _openQuestion(status.written);
       case _Source.bank:
         final added = await context.push<int>(AppRoutes.pickQuestions(set.id));
-        if (added != null && mounted)
+        if (added != null && mounted) {
           showInfoSnackBar(_snack, l10n.pickAdded(added));
+        }
       case _Source.paste:
         await _paste(set);
       case null:

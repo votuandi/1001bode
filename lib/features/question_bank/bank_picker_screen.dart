@@ -12,6 +12,7 @@ import '../../domain/question_bank.dart';
 import '../../domain/tag.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
+import '../../ui/app_top_bar.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/undo_snack_bar.dart';
 import 'bank_filter_sheet.dart';
@@ -106,7 +107,9 @@ class _BankPickerState extends ConsumerState<BankPickerScreen> {
       final selectedHashes = <String>{};
       _selected.retainWhere((id) {
         final q = available[id];
-        return q != null && selectedHashes.add(q.contentHash);
+        return q != null &&
+            (capacity == null || selectedHashes.length < capacity) &&
+            selectedHashes.add(q.contentHash);
       });
       final prefs = (_filters ?? BankListPrefs(tagIds: tags.requireValue))
           .pruned(groups.requireValue);
@@ -124,7 +127,7 @@ class _BankPickerState extends ConsumerState<BankPickerScreen> {
     return PopScope(
       canPop: !_saving,
       child: Scaffold(
-        appBar: AppBar(title: Text(l.pickTitle)),
+        appBar: buildAppBar(context, title: l.pickTitle),
         body: SafeArea(
           child: AbsorbPointer(absorbing: _saving, child: body),
         ),
@@ -220,8 +223,9 @@ class _BankPickerState extends ConsumerState<BankPickerScreen> {
                           groups: groups,
                           countFor: (p) => filter(p).matched,
                         );
-                        if (mounted && chosen != null)
+                        if (mounted && chosen != null) {
                           setState(() => _filters = chosen);
+                        }
                       },
                     ),
                     for (final t in tags)

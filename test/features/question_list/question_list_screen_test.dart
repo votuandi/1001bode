@@ -208,9 +208,12 @@ void main() {
     await tester.tap(find.text('Chọn từ kho câu hỏi'));
     await settle(tester);
     expect(find.text('4 câu phù hợp'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('bankPickSearch')), 'noi dung');
+    await settle(tester);
     expect(find.text('Đã có trong đề này'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('bankPickSearch')), 'toan');
     await settle(tester);
+    await tester.ensureVisible(find.text('Toán một'));
     await tester.tap(find.text('Toán một'));
     await settle(tester);
     expect(find.text('Còn 1 chỗ trống'), findsOneWidget);
