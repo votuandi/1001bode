@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../domain/bank_list.dart';
 import '../../domain/tag.dart';
+import '../../domain/tag_list.dart';
 import '../../l10n/app_localizations.dart';
 import '../tags/tag_widgets.dart';
 
@@ -22,34 +23,66 @@ Future<BankListPrefs?> showBankFilterSheet(
   required BankListPrefs prefs,
   required List<TagGroupWithTags> groups,
   required int Function(BankListPrefs prefs) countFor,
-}) => showModalBottomSheet<BankListPrefs>(
+}) => showTagFilterSheet<BankSort, BankListPrefs>(
+  context,
+  prefs: prefs,
+  groups: groups,
+  countFor: countFor,
+  sorts: BankSort.values,
+  sortLabel: bankSortLabel,
+);
+
+Future<P?> showTagFilterSheet<S extends Enum, P extends TagListPrefs<S, P>>(
+  BuildContext context, {
+  required P prefs,
+  required List<TagGroupWithTags> groups,
+  required int Function(P) countFor,
+  required List<S> sorts,
+  required String Function(AppLocalizations, S) sortLabel,
+  bool exam = false,
+  bool filterOnly = false,
+}) => showModalBottomSheet<P>(
   context: context,
   useRootNavigator: true,
   isScrollControlled: true,
   showDragHandle: true,
   useSafeArea: true,
-  builder: (context) =>
-      BankFilterSheet(prefs: prefs, groups: groups, countFor: countFor),
+  builder: (context) => _TagFilterSheet<S, P>(
+    prefs: prefs,
+    groups: groups,
+    countFor: countFor,
+    sorts: sorts,
+    sortLabel: sortLabel,
+    exam: exam,
+    filterOnly: filterOnly,
+  ),
 );
 
-/// Content of the filter sheet; see [showBankFilterSheet].
-class BankFilterSheet extends StatefulWidget {
-  const BankFilterSheet({
-    super.key,
+class _TagFilterSheet<S extends Enum, P extends TagListPrefs<S, P>>
+    extends StatefulWidget {
+  const _TagFilterSheet({
     required this.prefs,
     required this.groups,
     required this.countFor,
+    required this.sorts,
+    required this.sortLabel,
+    required this.exam,
+    required this.filterOnly,
   });
-
-  final BankListPrefs prefs;
+  final P prefs;
   final List<TagGroupWithTags> groups;
-  final int Function(BankListPrefs prefs) countFor;
+  final int Function(P) countFor;
+  final List<S> sorts;
+  final String Function(AppLocalizations, S) sortLabel;
+  final bool exam;
+  final bool filterOnly;
 
   @override
-  State<BankFilterSheet> createState() => _BankFilterSheetState();
+  State<_TagFilterSheet<S, P>> createState() => _TagFilterSheetState<S, P>();
 }
 
-class _BankFilterSheetState extends State<BankFilterSheet> {
+class _TagFilterSheetState<S extends Enum, P extends TagListPrefs<S, P>>
+    extends State<_TagFilterSheet<S, P>> {
   late var _draft = widget.prefs;
 
   void _toggleTag(String id) => setState(() {
@@ -84,7 +117,7 @@ class _BankFilterSheetState extends State<BankFilterSheet> {
             children: [
               Expanded(
                 child: Text(
-                  l10n.bankFilterTitle,
+                  widget.filterOnly ? l10n.bankFilter : l10n.bankFilterTitle,
                   style: theme.textTheme.titleLarge,
                 ),
               ),
@@ -144,7 +177,7 @@ class _BankFilterSheetState extends State<BankFilterSheet> {
                       ),
                     ),
                     child: Text(
-                      l10n.bankFilterRule,
+                      widget.exam ? l10n.examFilterRule : l10n.bankFilterRule,
                       style: theme.textTheme.bodySmall!.copyWith(
                         color: tokens.textMuted,
                       ),
@@ -152,46 +185,48 @@ class _BankFilterSheetState extends State<BankFilterSheet> {
                   ),
                   SizedBox(height: spacing.lg),
                 ],
-                label(l10n.bankSortLabel),
-                Wrap(
-                  spacing: spacing.xs,
-                  runSpacing: spacing.xs,
-                  children: [
-                    for (final sort in BankSort.values)
-                      ChoiceChip(
-                        label: Text(bankSortLabel(l10n, sort)),
-                        selected: _draft.sort == sort,
-                        onSelected: (_) => setState(
-                          () => _draft = _draft.copyWith(sort: sort),
-                        ),
-                      ),
-                  ],
-                ),
-                SizedBox(height: spacing.lg),
-                label(l10n.bankGroupLabel),
-                Wrap(
-                  spacing: spacing.xs,
-                  runSpacing: spacing.xs,
-                  children: [
-                    ChoiceChip(
-                      label: Text(l10n.bankGroupNone),
-                      selected: _draft.groupById == null,
-                      onSelected: (_) => setState(
-                        () => _draft = _draft.copyWith(groupById: () => null),
-                      ),
-                    ),
-                    for (final group in widget.groups)
-                      ChoiceChip(
-                        label: Text(group.group.name),
-                        selected: _draft.groupById == group.group.id,
-                        onSelected: (_) => setState(
-                          () => _draft = _draft.copyWith(
-                            groupById: () => group.group.id,
+                if (!widget.filterOnly) ...[
+                  label(l10n.bankSortLabel),
+                  Wrap(
+                    spacing: spacing.xs,
+                    runSpacing: spacing.xs,
+                    children: [
+                      for (final sort in widget.sorts)
+                        ChoiceChip(
+                          label: Text(widget.sortLabel(l10n, sort)),
+                          selected: _draft.sort == sort,
+                          onSelected: (_) => setState(
+                            () => _draft = _draft.copyWith(sort: sort),
                           ),
                         ),
+                    ],
+                  ),
+                  SizedBox(height: spacing.lg),
+                  label(l10n.bankGroupLabel),
+                  Wrap(
+                    spacing: spacing.xs,
+                    runSpacing: spacing.xs,
+                    children: [
+                      ChoiceChip(
+                        label: Text(l10n.bankGroupNone),
+                        selected: _draft.groupById == null,
+                        onSelected: (_) => setState(
+                          () => _draft = _draft.copyWith(groupById: () => null),
+                        ),
                       ),
-                  ],
-                ),
+                      for (final group in widget.groups)
+                        ChoiceChip(
+                          label: Text(group.group.name),
+                          selected: _draft.groupById == group.group.id,
+                          onSelected: (_) => setState(
+                            () => _draft = _draft.copyWith(
+                              groupById: () => group.group.id,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -201,10 +236,137 @@ class _BankFilterSheetState extends State<BankFilterSheet> {
           child: FilledButton(
             key: const Key('bankFilterApply'),
             onPressed: () => Navigator.of(context).pop(_draft),
-            child: Text(l10n.bankFilterApply(widget.countFor(_draft))),
+            child: Text(
+              (widget.exam ? l10n.examFilterApply : l10n.bankFilterApply)(
+                widget.countFor(_draft),
+              ),
+            ),
           ),
         ),
       ],
     );
   }
 }
+
+class TagFilterBar extends StatelessWidget {
+  const TagFilterBar({
+    super.key,
+    required this.groups,
+    required this.tagIds,
+    required this.onOpen,
+    required this.onRemove,
+    this.onGroup,
+    this.groupById,
+  });
+  final List<TagGroupWithTags> groups;
+  final Set<String> tagIds;
+  final VoidCallback onOpen;
+  final ValueChanged<String> onRemove;
+  final ValueChanged<String?>? onGroup;
+  final String? groupById;
+  @override
+  Widget build(BuildContext context) {
+    final spacing = BodeSpacing.of(context);
+    final tokens = BodeColorTokens.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    return Wrap(
+      spacing: spacing.xs,
+      runSpacing: spacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        ActionChip(
+          key: const Key('bankFilterChip'),
+          avatar: const Icon(Icons.tune),
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.bankFilter),
+              if (tagIds.isNotEmpty) ...[
+                SizedBox(width: spacing.xxs),
+                Badge(
+                  label: Text(
+                    '${tagIds.length}',
+                    semanticsLabel: l10n.bankFilterActive(tagIds.length),
+                  ),
+                  backgroundColor: tokens.primary,
+                ),
+              ],
+            ],
+          ),
+          onPressed: onOpen,
+        ),
+        if (onGroup != null)
+          _GroupChip(
+            groups: groups,
+            groupById: groupById,
+            onSelected: onGroup!,
+          ),
+        for (final group in groups)
+          for (final tag in group.tags)
+            if (tagIds.contains(tag.id))
+              InputChip(
+                label: Text(tag.name),
+                onDeleted: () => onRemove(tag.id),
+                deleteButtonTooltipMessage: l10n.bankRemoveTag(tag.name),
+              ),
+      ],
+    );
+  }
+}
+
+/// "Nhóm: Chương ▾": picks the tag group splitting the list, or none.
+class _GroupChip extends StatelessWidget {
+  const _GroupChip({
+    required this.groups,
+    required this.groupById,
+    required this.onSelected,
+  });
+
+  final List<TagGroupWithTags> groups;
+  final String? groupById;
+  final ValueChanged<String?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final current = groups.where((g) => g.group.id == groupById).firstOrNull;
+    return MenuAnchor(
+      menuChildren: [
+        MenuItemButton(
+          leadingIcon: _groupCheck(current == null),
+          onPressed: () => onSelected(null),
+          child: Text(l10n.bankGroupNone),
+        ),
+        for (final g in groups)
+          MenuItemButton(
+            leadingIcon: _groupCheck(g.group.id == groupById),
+            onPressed: () => onSelected(g.group.id),
+            child: Text(g.group.name),
+          ),
+      ],
+      builder: (context, controller, _) => ActionChip(
+        key: const Key('bankGroupChip'),
+        label: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                current == null
+                    ? l10n.bankGroupChipNone
+                    : l10n.bankGroupChip(current.group.name),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const Icon(Icons.arrow_drop_down),
+          ],
+        ),
+        onPressed: () =>
+            controller.isOpen ? controller.close() : controller.open(),
+      ),
+    );
+  }
+}
+
+Widget _groupCheck(bool on) =>
+    on ? const Icon(Icons.check) : const SizedBox.square(dimension: 24);

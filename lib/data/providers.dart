@@ -6,6 +6,7 @@ import '../domain/answer_fix.dart';
 import '../domain/backup.dart';
 import '../domain/bank_list.dart';
 import '../domain/exam_header.dart';
+import '../domain/exam_list.dart';
 import '../domain/exam_set.dart';
 import '../domain/grading_feedback_settings.dart';
 import '../domain/new_exam_set_defaults.dart';
@@ -95,6 +96,10 @@ final bankQuestionSummariesProvider = StreamProvider<List<BankQuestionSummary>>(
 
 /// Filter, sort and grouping of the bank list, kept between app starts
 /// (US-48-AC3).
+final examListPrefsProvider = StreamProvider<ExamListPrefs>(
+  (ref) => ref.watch(settingsRepositoryProvider).watchExamListPrefs(),
+);
+
 final bankListPrefsProvider = StreamProvider<BankListPrefs>(
   (ref) => ref.watch(settingsRepositoryProvider).watchBankListPrefs(),
 );

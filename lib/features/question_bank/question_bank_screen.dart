@@ -255,53 +255,15 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
                   onChanged: (_) => setState(() {}),
                 ),
                 SizedBox(height: spacing.sm),
-                Wrap(
-                  spacing: spacing.xs,
-                  runSpacing: spacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    ActionChip(
-                      key: const Key('bankFilterChip'),
-                      avatar: const Icon(Icons.tune),
-                      label: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(l10n.bankFilter),
-                          if (prefs.tagIds.isNotEmpty) ...[
-                            SizedBox(width: spacing.xxs),
-                            Badge(
-                              label: Text(
-                                '${prefs.tagIds.length}',
-                                semanticsLabel: l10n.bankFilterActive(
-                                  prefs.tagIds.length,
-                                ),
-                              ),
-                              backgroundColor: tokens.primary,
-                            ),
-                          ],
-                        ],
-                      ),
-                      onPressed: () => _openFilter(prefs, questionGroups, all),
-                    ),
-                    _GroupChip(
-                      groups: questionGroups,
-                      groupById: prefs.groupById,
-                      onSelected: (id) =>
-                          _save(prefs.copyWith(groupById: () => id)),
-                    ),
-                    for (final t in filterTags)
-                      InputChip(
-                        label: Text(t.tag.name),
-                        onDeleted: () => _save(
-                          prefs.copyWith(
-                            tagIds: {...prefs.tagIds}..remove(t.tag.id),
-                          ),
-                        ),
-                        deleteButtonTooltipMessage: l10n.bankRemoveTag(
-                          t.tag.name,
-                        ),
-                      ),
-                  ],
+                TagFilterBar(
+                  groups: questionGroups,
+                  tagIds: prefs.tagIds,
+                  groupById: prefs.groupById,
+                  onOpen: () => _openFilter(prefs, questionGroups, all),
+                  onGroup: (id) => _save(prefs.copyWith(groupById: () => id)),
+                  onRemove: (id) => _save(
+                    prefs.copyWith(tagIds: {...prefs.tagIds}..remove(id)),
+                  ),
                 ),
                 SizedBox(height: spacing.xs),
                 Row(
@@ -566,56 +528,6 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
     } catch (_) {
       if (mounted) showInfoSnackBar(context, l10n.bankActionFailed);
     }
-  }
-}
-
-/// "Nhóm: Chương ▾": picks the tag group splitting the list, or none.
-class _GroupChip extends StatelessWidget {
-  const _GroupChip({
-    required this.groups,
-    required this.groupById,
-    required this.onSelected,
-  });
-
-  final List<TagGroupWithTags> groups;
-  final String? groupById;
-  final ValueChanged<String?> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final current = groups.where((g) => g.group.id == groupById).firstOrNull;
-    return MenuAnchor(
-      menuChildren: [
-        MenuItemButton(
-          leadingIcon: _check(current == null),
-          onPressed: () => onSelected(null),
-          child: Text(l10n.bankGroupNone),
-        ),
-        for (final g in groups)
-          MenuItemButton(
-            leadingIcon: _check(g.group.id == groupById),
-            onPressed: () => onSelected(g.group.id),
-            child: Text(g.group.name),
-          ),
-      ],
-      builder: (context, controller, _) => ActionChip(
-        key: const Key('bankGroupChip'),
-        label: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              current == null
-                  ? l10n.bankGroupChipNone
-                  : l10n.bankGroupChip(current.group.name),
-            ),
-            const Icon(Icons.arrow_drop_down),
-          ],
-        ),
-        onPressed: () =>
-            controller.isOpen ? controller.close() : controller.open(),
-      ),
-    );
   }
 }
 

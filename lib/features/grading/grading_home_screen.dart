@@ -5,21 +5,30 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../data/providers.dart';
+import '../../domain/exam_list.dart';
 import '../../domain/exam_set.dart';
+import '../../domain/tag_list.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
 import '../../ui/app_card.dart';
 import '../../ui/app_top_bar.dart';
 import '../../ui/empty_state.dart';
+import '../exam_set/exam_filter_bar.dart';
 import 'gallery_grading_screen.dart';
 
 /// Tab "Chấm bài" (C01, US-23): các bộ đề đã trộn, bộ đề chấm gần nhất ở
 /// đầu trong thẻ "Tiếp tục chấm". Chạm một bộ đề để mở camera.
-class GradingHomeScreen extends ConsumerWidget {
+class GradingHomeScreen extends ConsumerStatefulWidget {
   const GradingHomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GradingHomeScreen> createState() => _GradingHomeState();
+}
+
+class _GradingHomeState extends ConsumerState<GradingHomeScreen> {
+  var _prefs = const ExamListPrefs();
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final spacing = BodeSpacing.of(context);
     final sets = ref.watch(gradableExamSetsProvider);
@@ -40,6 +49,14 @@ class GradingHomeScreen extends ConsumerWidget {
       await gradeFromGallery(context, ref, set.examSet.id);
     }
 
+    final tags = ref.watch(tagGroupsProvider);
+    final groups =
+        tags.value?.where((g) => g.group.forExamSets).toList() ?? const [];
+    final prefs = _prefs.pruned(groups);
+    final matches = tagMatcher(groups, prefs.tagIds);
+    final list =
+        sets.value?.where((s) => matches(s.tagIds)).toList() ??
+        const <ExamSetSummary>[];
     final Widget body = switch (sets) {
       AsyncData(value: final list) when list.isEmpty => EmptyState(
         icon: Icons.photo_camera_outlined,
@@ -50,40 +67,68 @@ class GradingHomeScreen extends ConsumerWidget {
           onPressed: () => context.go(AppRoutes.examSets),
         ),
       ),
-      AsyncData(value: final list) => ListView(
+      AsyncData() when tags.hasError => EmptyState(
+        icon: Icons.error_outline,
+        title: l10n.gradingLoadError,
+        message: l10n.gradingEmptyMessage,
+        action: AppButton(
+          label: l10n.tagGroupsRetry,
+          onPressed: () => ref.invalidate(tagGroupsProvider),
+        ),
+      ),
+      AsyncData() when !tags.hasValue => const Center(
+        child: CircularProgressIndicator(),
+      ),
+      AsyncData(value: final all) => ListView(
         padding: EdgeInsets.all(spacing.screenPaddingX),
         children: [
-          _ContinueCard(summary: list.first, onOpen: openCamera),
-          if (list.length > 1) ...[
-            SizedBox(height: spacing.lg),
-            Text(
-              l10n.gradingShuffledSets,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            SizedBox(height: spacing.sm),
-            AppCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  for (final (i, s) in list.skip(1).indexed) ...[
-                    if (i > 0) const Divider(height: 1),
-                    _SetRow(summary: s, onOpen: openCamera),
-                  ],
-                ],
-              ),
-            ),
-          ],
-          SizedBox(height: spacing.lg),
-          AppButton(
-            key: const Key('gradingFromGallery'),
-            label: l10n.gradingFromGallery,
-            icon: Icons.photo_library_outlined,
-            variant: AppButtonVariant.secondary,
-            expand: true,
-            onPressed: () => fromGallery(list),
+          ExamFilterBar(
+            groups: groups,
+            prefs: prefs,
+            sets: all,
+            filterOnly: true,
+            onChanged: (p) => setState(() => _prefs = p),
           ),
-          SizedBox(height: spacing.md),
-          const _DraftsHint(),
+          SizedBox(height: spacing.sm),
+          if (list.isEmpty)
+            EmptyState(
+              icon: Icons.search_off,
+              title: l10n.examSetsNoMatchTitle,
+              message: l10n.examSetsNoMatchMessage,
+            )
+          else ...[
+            _ContinueCard(summary: list.first, onOpen: openCamera),
+            if (list.length > 1) ...[
+              SizedBox(height: spacing.lg),
+              Text(
+                l10n.gradingShuffledSets,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              SizedBox(height: spacing.sm),
+              AppCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    for (final (i, s) in list.skip(1).indexed) ...[
+                      if (i > 0) const Divider(height: 1),
+                      _SetRow(summary: s, onOpen: openCamera),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+            SizedBox(height: spacing.lg),
+            AppButton(
+              key: const Key('gradingFromGallery'),
+              label: l10n.gradingFromGallery,
+              icon: Icons.photo_library_outlined,
+              variant: AppButtonVariant.secondary,
+              expand: true,
+              onPressed: () => fromGallery(list),
+            ),
+            SizedBox(height: spacing.md),
+            const _DraftsHint(),
+          ],
         ],
       ),
       AsyncError() => EmptyState(

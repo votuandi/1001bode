@@ -11,6 +11,7 @@ import '../database.dart';
 import '../ids.dart';
 import '../question_images.dart';
 import 'submission_repository.dart';
+import 'tag_repository.dart';
 
 /// Exam sets, their questions and answer options.
 ///
@@ -52,6 +53,7 @@ class ExamSetRepository {
 
   Selectable<QueryRow> _summaryQuery({String? id}) => _db.customSelect(
     'SELECT e.*, '
+    '(SELECT group_concat(t.tag_id) FROM exam_set_tag t WHERE t.exam_set_id = e.id) AS tag_ids, '
     '(SELECT COUNT(*) FROM question q WHERE q.exam_set_id = e.id) '
     'AS question_total, '
     '(SELECT COUNT(*) FROM variant v WHERE v.exam_set_id = e.id) '
@@ -63,7 +65,13 @@ class ExamSetRepository {
     '${id == null ? '' : 'WHERE e.id = ? '}'
     'ORDER BY e.updated_at DESC, e.title ASC, e.id ASC',
     variables: [if (id != null) Variable.withString(id)],
-    readsFrom: {_db.examSets, _db.questions, _db.variants, _db.submissions},
+    readsFrom: {
+      _db.examSets,
+      _db.questions,
+      _db.variants,
+      _db.submissions,
+      _db.examSetTags,
+    },
   );
 
   /// Shuffled exam sets for the "Chấm bài" tab (C01, US-23): the one graded
@@ -73,6 +81,7 @@ class ExamSetRepository {
       .customSelect(
         'SELECT * FROM ('
         'SELECT e.*, '
+        '(SELECT group_concat(t.tag_id) FROM exam_set_tag t WHERE t.exam_set_id = e.id) AS tag_ids, '
         '(SELECT COUNT(*) FROM question q WHERE q.exam_set_id = e.id) '
         'AS question_total, '
         '(SELECT COUNT(*) FROM variant v WHERE v.exam_set_id = e.id) '
@@ -87,7 +96,13 @@ class ExamSetRepository {
         'WHERE variant_total > 0 '
         'ORDER BY COALESCE(last_scanned_at, updated_at) DESC, '
         'title ASC, id ASC',
-        readsFrom: {_db.examSets, _db.questions, _db.variants, _db.submissions},
+        readsFrom: {
+          _db.examSets,
+          _db.questions,
+          _db.variants,
+          _db.submissions,
+          _db.examSetTags,
+        },
       )
       .watch()
       .map((rows) => [for (final row in rows) _summary(row)]);
@@ -97,6 +112,7 @@ class ExamSetRepository {
     questionTotal: row.read<int>('question_total'),
     variantTotal: row.read<int>('variant_total'),
     submissionTotal: row.read<int>('submission_total'),
+    tagIds: {...?row.readNullable<String>('tag_ids')?.split(',')},
   );
 
   /// Exam sets the teacher made, without the onboarding sample (US-33-AC2):
@@ -141,6 +157,7 @@ class ExamSetRepository {
     int? questionCount,
     String? examPeriod,
     bool isSample = false,
+    Set<String> tagIds = const {},
     int? variantCount,
     double? pdfFontSize,
   }) => _db.transaction(() async {
@@ -165,6 +182,9 @@ class ExamSetRepository {
       pdfFontSize: pdfFontSize,
     );
     await _db.into(_db.examSets).insert(_examSetCompanion(row));
+    if (tagIds.isNotEmpty) {
+      await TagRepository(_db).setExamSetTags(row.id, tagIds);
+    }
     return row;
   });
 
@@ -207,6 +227,7 @@ class ExamSetRepository {
   /// its correct count with the set's max score and rounding step.
   Future<void> saveExamSetInfo(
     ExamSet examSet, {
+    Set<String>? tagIds,
     bool trimQuestions = false,
     bool rescore = false,
   }) async {
@@ -242,6 +263,9 @@ class ExamSetRepository {
             .go();
       }
       await updateExamSet(examSet);
+      if (tagIds != null) {
+        await TagRepository(_db).setExamSetTags(examSet.id, tagIds);
+      }
       if (rescore) await _rescore(examSet);
     });
     await _images?.deleteUnused(removedImages);

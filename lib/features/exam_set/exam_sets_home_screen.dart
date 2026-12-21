@@ -8,16 +8,22 @@ import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/exam_set_repository.dart';
+import '../../data/repositories/tag_repository.dart';
+import '../../domain/exam_list.dart';
 import '../../domain/exam_set.dart';
 import '../../domain/sample_exam_set.dart';
+import '../../domain/tag_list.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
 import '../../ui/app_top_bar.dart';
 import '../../ui/confirm_dialog.dart';
 import '../../ui/empty_state.dart';
+import '../../ui/tag_picker.dart';
 import '../../ui/undo_snack_bar.dart';
 import '../dev/dev_menu_button.dart';
+import '../question_bank/bank_question_card.dart';
 import '../question_bank/save_to_bank_sheet.dart';
+import 'exam_filter_bar.dart';
 import 'exam_set_actions_sheet.dart';
 import 'exam_set_card.dart';
 import 'exam_set_list_filter.dart';
@@ -34,6 +40,7 @@ class ExamSetsHomeScreen extends ConsumerStatefulWidget {
 class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
   final _search = TextEditingController();
   var _filter = ExamSetFilter.all;
+  final _collapsed = <String>{};
   var _creatingSample = false;
 
   @override
@@ -98,8 +105,57 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
   Widget _list(List<ExamSetSummary> all) {
     final l10n = AppLocalizations.of(context)!;
     final spacing = BodeSpacing.of(context);
-    final counts = countByFilter(all);
-    final visible = filterExamSets(all, query: _search.text, filter: _filter);
+    final tags = ref.watch(tagGroupsProvider);
+    final saved = ref.watch(examListPrefsProvider);
+    if (tags.hasError || saved.hasError) {
+      return EmptyState(
+        icon: Icons.error_outline,
+        title: l10n.examSetsLoadError,
+        message: l10n.examSetsLoadErrorMessage,
+        action: AppButton(
+          label: l10n.tagGroupsRetry,
+          onPressed: () {
+            ref.invalidate(tagGroupsProvider);
+            ref.invalidate(examListPrefsProvider);
+          },
+        ),
+      );
+    }
+    if (!tags.hasValue || !saved.hasValue) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final groups = tags.requireValue.where((g) => g.group.forExamSets).toList();
+    final prefs = saved.requireValue.pruned(groups);
+    final matches = tagMatcher(groups, prefs.tagIds);
+    final counts = countByFilter(all.where((s) => matches(s.tagIds)).toList());
+    final candidates = filterExamSets(
+      all,
+      query: _search.text,
+      filter: _filter,
+    );
+    final visible = sortExamSets(
+      candidates.where((s) => matches(s.tagIds)).toList(),
+      prefs.sort,
+    );
+    final group = groups
+        .where((g) => g.group.id == prefs.groupById)
+        .firstOrNull;
+    final sections = tagSections(visible, group, (s) => s.tagIds);
+    final rows = <(TagSection<ExamSetSummary>, ExamSetSummary?)>[
+      for (final section in sections) ...[
+        if (group != null) (section, null),
+        if (group == null || !_collapsed.contains(section.tag?.id ?? ''))
+          for (final item in section.items) (section, item),
+      ],
+    ];
+    final shown = <String, ShownTag>{};
+    for (final g in groups) {
+      if (g.group.id == prefs.groupById) continue;
+      for (final tag in g.tags) {
+        shown[tag.id] = (tag: tag, color: g.group.color, order: shown.length);
+      }
+    }
+
     final now = ref.watch(clockProvider)();
     final px = spacing.screenPaddingX;
     final sample = all.where((s) => s.examSet.isSample).firstOrNull;
@@ -141,6 +197,12 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
                   onChanged: (_) => setState(() {}),
                 ),
                 SizedBox(height: spacing.sm),
+                ExamFilterBar(
+                  groups: groups,
+                  prefs: prefs,
+                  sets: candidates,
+                  onChanged: _savePrefs,
+                ),
                 Wrap(
                   spacing: spacing.xs,
                   runSpacing: spacing.xs,
@@ -186,12 +248,34 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
             ),
             // Builds only the cards on screen, so 200 sets scroll smoothly.
             sliver: SliverList.separated(
-              itemCount: visible.length,
+              itemCount: rows.length,
               separatorBuilder: (_, _) => SizedBox(height: spacing.sm),
               itemBuilder: (context, index) {
-                final summary = visible[index];
+                final (section, summary) = rows[index];
+                final id = section.tag?.id ?? '';
+                if (summary == null) {
+                  return BankSectionHeader(
+                    exam: true,
+                    title:
+                        section.tag?.name ??
+                        l10n.examUntagged(group!.group.name.toLowerCase()),
+                    count: section.items.length,
+                    color: section.tag == null ? null : group?.group.color,
+                    expanded: !_collapsed.contains(id),
+                    onTap: () => setState(() {
+                      if (!_collapsed.remove(id)) _collapsed.add(id);
+                    }),
+                  );
+                }
+                final cardTags = [
+                  for (final tagId in summary.tagIds) ?shown[tagId],
+                ]..sort((a, b) => a.order.compareTo(b.order));
+
                 return ExamSetCard(
-                  key: ValueKey(summary.examSet.id),
+                  key: group == null
+                      ? ValueKey(summary.examSet.id)
+                      : ValueKey((id, summary.examSet.id)),
+                  tags: cardTags,
                   summary: summary,
                   now: now,
                   onTap: () => context.push(
@@ -204,6 +288,44 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
           ),
       ],
     );
+  }
+
+  Future<void> _savePrefs(ExamListPrefs prefs) async {
+    try {
+      await ref.read(settingsRepositoryProvider).saveExamListPrefs(prefs);
+    } catch (_) {
+      if (mounted) {
+        showInfoSnackBar(
+          context,
+          AppLocalizations.of(context)!.examSetActionFailed,
+        );
+      }
+    }
+  }
+
+  Future<void> _tag(ExamSetSummary summary) async {
+    final result = await showTagPicker(
+      context,
+      target: TagTarget.examSet,
+      itemTagIds: [summary.tagIds],
+    );
+    if (!mounted ||
+        result == null ||
+        result.add.isEmpty && result.remove.isEmpty) {
+      return;
+    }
+    try {
+      await ref
+          .read(tagRepositoryProvider)
+          .setExamSetTags(summary.examSet.id, result.applyTo(summary.tagIds));
+    } catch (_) {
+      if (mounted) {
+        showInfoSnackBar(
+          context,
+          AppLocalizations.of(context)!.examSetActionFailed,
+        );
+      }
+    }
   }
 
   void _create() => context.push(AppRoutes.examSetNew);
@@ -231,6 +353,8 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
     );
     if (!mounted) return;
     switch (action) {
+      case ExamSetAction.tag:
+        await _tag(summary);
       case ExamSetAction.edit:
         await context.push(AppRoutes.examSetEdit(summary.examSet.id));
       case ExamSetAction.saveBank:

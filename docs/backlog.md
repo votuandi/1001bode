@@ -133,6 +133,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 - [ ] [US-51](stories/US-51.md) Lưu câu hỏi từ bộ đề vào kho (3 giờ, Must)
   - Ghi chú (agent/us-51): nhấn giữ ở danh sách câu hoặc chọn “Lưu cả bộ đề vào kho” trong menu ⋮, kể cả đề đã khoá. K06 lấy sẵn tag áp dụng được cho câu hỏi. So trùng với kho theo nguồn còn tồn tại hoặc nội dung và đáp án chuẩn hoá. Lưu bản sao trong một transaction, chỉ cập nhật source_bank_id trên câu gốc. “Xem” lọc theo ID vừa tạo, không đổi bộ lọc đã lưu. Chưa kiểm trên máy thật.
 - [ ] [US-52](stories/US-52.md) Gắn tag bộ đề; lọc, sắp xếp, nhóm danh sách bộ đề (5 giờ, Must)
+  - Ghi chú (agent/us-52): S03 gợi ý tag trùng tên môn trong nhóm Môn học, lưu tag cùng giao dịch với bộ đề. Menu ⋮ cho phép gắn tag cả khi đã khoá. K09 dùng chung thanh lọc và bảng chọn với Kho câu hỏi, lưu riêng trong app_setting (Drift v14). Nhóm theo thứ tự tag, mục chưa gắn ở cuối, thẻ ẩn nhóm đang dùng và hiện tối đa 3 tag. C01 lọc riêng trong phiên, giữ thứ tự chấm gần nhất và áp dụng cả khi chọn đề chấm từ thư viện. Chưa kiểm trên máy thật.
 - [ ] [US-38](stories/US-38.md) Nhập câu hỏi từ file Word (16 giờ, Must)
 - [ ] [US-39](stories/US-39.md) Công thức Toán (LaTeX) (16 giờ, Must)
 - [ ] [US-40](stories/US-40.md) Nhóm câu hỏi dùng chung đoạn dẫn (6 giờ, Should)

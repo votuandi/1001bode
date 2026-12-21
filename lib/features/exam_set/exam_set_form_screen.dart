@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,16 +7,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../data/providers.dart';
+import '../../data/repositories/tag_repository.dart';
 import '../../domain/exam_set.dart';
 import '../../domain/new_exam_set_defaults.dart';
 import '../../domain/scoring.dart';
+import '../../domain/tag.dart';
+import '../../domain/tag_selection.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
 import '../../ui/app_top_bar.dart';
 import '../../ui/confirm_dialog.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/labeled_text_field.dart';
+import '../../ui/tag_picker.dart';
 import '../../ui/undo_snack_bar.dart';
+import '../question_bank/bank_tags.dart';
 import 'exam_set_form_logic.dart';
 
 /// Form "Bộ đề mới" / "Sửa thông tin bộ đề" (S03, US-10).
@@ -50,6 +56,7 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
   final _questionCount = TextEditingController();
   final _maxScore = TextEditingController(text: '10');
   String? _subject;
+  Set<String> _tags = const {};
   int? _grade;
   var _rounding = ScoreRounding.quarter;
 
@@ -131,6 +138,7 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
       _rounding = ScoreRounding.fromStep(set.roundingStep);
       setState(() {
         _original = summary;
+        _tags = summary.tagIds;
         _initial = _values;
         _loading = false;
       });
@@ -164,7 +172,10 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
     rounding: _rounding,
   );
 
-  bool get _dirty => !_loading && !_loadFailed && _values != _initial;
+  bool get _dirty =>
+      !_loading && !_loadFailed && (_values != _initial || _tagsChanged);
+  bool get _tagsChanged =>
+      !setEquals(_tags, _original?.tagIds ?? const <String>{});
 
   // Errors ------------------------------------------------------------------
 
@@ -355,6 +366,61 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
                 setState(() => _rounding = selection.single),
           ),
         ),
+        SizedBox(height: spacing.lg),
+        _tagField(l10n),
+      ],
+    );
+  }
+
+  Future<void> _pickTags() async {
+    final result = await showTagPicker(
+      context,
+      target: TagTarget.examSet,
+      itemTagIds: [_tags],
+    );
+    if (mounted && result != null) {
+      setState(() => _tags = result.applyTo(_tags));
+    }
+  }
+
+  Widget _tagField(AppLocalizations l10n) {
+    final spacing = BodeSpacing.of(context);
+    final groups = ref.watch(tagGroupsProvider).value;
+    final subjects = groups
+        ?.where(
+          (g) =>
+              g.group.forExamSets &&
+              tagNameKey(g.group.name) == tagNameKey(l10n.examSubjectGroup),
+        )
+        .firstOrNull;
+    final suggestion = subjects?.tags
+        .where(
+          (t) =>
+              tagNameKey(t.name) == tagNameKey(_subject ?? '') &&
+              !_tags.contains(t.id),
+        )
+        .firstOrNull;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FieldLabel(label: l10n.bankEditorTags),
+        SizedBox(height: spacing.xs),
+        BankTags(
+          tagIds: _tags,
+          onAdd: _pickTags,
+          onRemove: (id) => setState(() => _tags = {..._tags}..remove(id)),
+        ),
+        if (suggestion != null)
+          TextButton(
+            onPressed: () => setState(() {
+              final change = TagSelection.fromItems([_tags])
+                  .toggle(subjects!, suggestion.id)
+                  .result;
+              _tags = change.applyTo(_tags);
+            }),
+            child: Text(l10n.examSuggestTag(suggestion.name)),
+          ),
+        Text(l10n.examTagHint, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }
@@ -611,6 +677,7 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
     try {
       if (original == null) {
         final created = await repo.createExamSet(
+          tagIds: _tags,
           title: title,
           subject: _subject,
           grade: _grade,
@@ -644,6 +711,7 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
             updatedAt: before.updatedAt,
             examPeriod: examPeriod.isEmpty ? null : examPeriod,
           ),
+          tagIds: _tagsChanged ? _tags : null,
           trimQuestions: trim,
           rescore: rescore,
         );

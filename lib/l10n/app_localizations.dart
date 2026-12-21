@@ -5811,6 +5811,66 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Vừa lưu vào kho'**
   String get saveBankRecent;
+
+  /// Bộ đề và tag (US-52)
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng để lọc, sắp xếp và nhóm danh sách bộ đề'**
+  String get examTagHint;
+
+  /// Bộ đề và tag (US-52)
+  ///
+  /// In vi, this message translates to:
+  /// **'Gắn tag {name}?'**
+  String examSuggestTag(String name);
+
+  /// Bộ đề và tag (US-52)
+  ///
+  /// In vi, this message translates to:
+  /// **'Mới tạo'**
+  String get examSortNewest;
+
+  /// Bộ đề và tag (US-52)
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhiều bài chấm nhất'**
+  String get examSortGraded;
+
+  /// Bộ đề và tag (US-52)
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gắn {name}'**
+  String examUntagged(String name);
+
+  /// Bộ đề và tag (US-52)
+  ///
+  /// In vi, this message translates to:
+  /// **'+{count}'**
+  String examMoreTags(int count);
+
+  /// Bộ đề và tag (US-52)
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem {count} bộ đề'**
+  String examFilterApply(int count);
+
+  /// Bộ đề và tag (US-52)
+  ///
+  /// In vi, this message translates to:
+  /// **'Trong một nhóm, bộ đề cần có một trong các tag đã chọn. Giữa các nhóm, bộ đề phải khớp tất cả nhóm.'**
+  String get examFilterRule;
+
+  /// Bộ đề và tag (US-52)
+  ///
+  /// In vi, this message translates to:
+  /// **'Môn học'**
+  String get examSubjectGroup;
+
+  /// Bộ đề và tag (US-52)
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}, {count} bộ đề'**
+  String examSectionCount(String name, int count);
 }
 
 class _AppLocalizationsDelegate

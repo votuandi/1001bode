@@ -11,6 +11,7 @@ import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/domain/question.dart';
 import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/domain/variant.dart';
+import 'package:bode1001/features/tags/tag_widgets.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -195,6 +196,13 @@ void main() {
     await _enter(tester, 'examSetExamPeriodField', ' Kiểm tra 15 phút ');
     await _enter(tester, 'examSetDurationField', '15');
     await _enter(tester, 'examSetQuestionCountField', '20');
+    final suggest = find.text('Gắn tag Toán?');
+    await tester.ensureVisible(suggest);
+    await tester.pump();
+    await tester.tap(suggest);
+    await settle(tester);
+    expect(suggest, findsNothing);
+    expect(find.widgetWithText(InputChip, 'Toán'), findsOneWidget);
     await _save(tester);
 
     // The question editor of the new set replaced the form (US-11).
@@ -202,6 +210,9 @@ void main() {
     final [saved] = await h.sets();
     expect(saved.title, 'Kiểm tra 15 phút – Chương 1');
     expect(saved.subject, 'Toán');
+    GoRouter.of(tester.element(find.text('Câu 1/20'))).go(AppRoutes.examSets);
+    await settle(tester);
+    expect(find.widgetWithText(TagChip, 'Toán'), findsOneWidget);
     expect(saved.durationMin, 15);
     expect(saved.examPeriod, 'Kiểm tra 15 phút');
     expect(saved.questionCount, 20);

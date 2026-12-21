@@ -113,6 +113,7 @@ class ExamSetSummary {
     required this.questionTotal,
     required this.variantTotal,
     required this.submissionTotal,
+    this.tagIds = const {},
   });
 
   final ExamSet examSet;
@@ -125,4 +126,5 @@ class ExamSetSummary {
 
   /// Graded answer sheets over all variants.
   final int submissionTotal;
+  final Set<String> tagIds;
 }

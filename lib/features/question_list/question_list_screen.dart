@@ -19,11 +19,11 @@ import '../../ui/empty_state.dart';
 import '../../ui/undo_snack_bar.dart';
 import '../answer_fix/answer_change_log.dart';
 import '../exam_set/exam_set_actions_sheet.dart';
+import '../question_bank/save_to_bank_sheet.dart';
 import '../results/results_tab.dart';
 import '../variant/shuffle_flow.dart';
 import '../variant/shuffle_sheet.dart';
 import '../variant/variant_list_tab.dart';
-import '../question_bank/save_to_bank_sheet.dart';
 import 'question_list_tile.dart';
 
 /// Questions of one exam set (S05, US-13): reorder by dragging, delete by
@@ -654,6 +654,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
         await showSaveToBank(_snack, ref, set);
       case ExamSetAction.duplicate:
         await _duplicateToEdit(set);
+      case ExamSetAction.tag:
       case ExamSetAction.delete:
       case null:
         break;

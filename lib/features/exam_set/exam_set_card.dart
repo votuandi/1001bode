@@ -4,6 +4,8 @@ import '../../app/theme.dart';
 import '../../domain/exam_set.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_card.dart';
+import '../question_bank/bank_question_card.dart';
+import '../tags/tag_widgets.dart';
 import 'edited_ago.dart';
 import 'exam_set_list_filter.dart';
 
@@ -13,12 +15,14 @@ class ExamSetCard extends StatelessWidget {
   const ExamSetCard({
     super.key,
     required this.summary,
+    this.tags = const [],
     required this.now,
     required this.onTap,
     required this.onMore,
   });
 
   final ExamSetSummary summary;
+  final List<ShownTag> tags;
   final DateTime now;
   final VoidCallback onTap;
   final VoidCallback onMore;
@@ -101,6 +105,23 @@ class ExamSetCard extends StatelessWidget {
               ),
             ],
           ),
+          if (tags.isNotEmpty) ...[
+            SizedBox(height: spacing.xs),
+            Wrap(
+              spacing: spacing.xs,
+              runSpacing: spacing.xxs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (final t in tags.take(3))
+                  TagChip(name: t.tag.name, color: t.color),
+                if (tags.length > 3)
+                  Text(
+                    l10n.examMoreTags(tags.length - 3),
+                    style: theme.textTheme.labelSmall,
+                  ),
+              ],
+            ),
+          ],
           if (planned != null && planned > 0) ...[
             SizedBox(height: spacing.sm),
             LinearProgressIndicator(

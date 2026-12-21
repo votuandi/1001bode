@@ -74,6 +74,42 @@ void main() {
     expect(after.map(row).toSet(), before.map(row).toSet());
   });
 
+  testWidgets('US-52 tag a locked exam and filter C01', (tester) async {
+    await pumpBodeApp(tester);
+    Future<void> tap(Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pump();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.byTooltip('Menu dev'));
+    await tap(find.text('Tạo dữ liệu mẫu'));
+    const title = 'Giữa kỳ I – Vật lý 11';
+    await _pickAction(tester, title, 'Gắn tag');
+    await tap(find.widgetWithText(FilterChip, 'Lớp 6'));
+    await tap(find.byKey(const Key('tagPickerDone')));
+    expect(
+      find.descendant(of: _card(title), matching: find.text('Lớp 6')),
+      findsOneWidget,
+    );
+    await tap(find.byKey(const Key('bankFilterChip')));
+    await tap(find.widgetWithText(ChoiceChip, 'Khối lớp'));
+    await tap(find.byKey(const Key('bankFilterApply')));
+    expect(
+      find.descendant(of: _card(title), matching: find.text('Lớp 6')),
+      findsNothing,
+    );
+    expect(find.text('Lớp 6'), findsOneWidget);
+    await tap(find.text('Chấm bài'));
+    await tap(find.byKey(const Key('bankFilterChip')));
+    await tap(find.widgetWithText(FilterChip, 'Lớp 7'));
+    await tap(find.byKey(const Key('bankFilterApply')));
+    expect(find.text(title), findsNothing);
+    await tap(find.byTooltip('Bỏ tag Lớp 7'));
+    expect(find.text(title), findsOneWidget);
+  });
+
   testWidgets('US-09-AC3 scrolling 200 exam sets', (tester) async {
     await pumpBodeApp(tester);
     final repo = _repo(tester);

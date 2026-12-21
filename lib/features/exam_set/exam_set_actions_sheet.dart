@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 enum ExamSetAction {
   grade,
   edit,
+  tag,
   paste,
   reshuffle,
   fixAnswer,
@@ -20,13 +21,14 @@ enum ExamSetAction {
 /// only from the question list). "Trộn lại toàn bộ" (US-17) is greyed out
 /// with the reason once [gradedCount] sheets are graded. "Chấm bài" opens the
 /// camera of a shuffled set (US-23). "Sửa đáp án đúng" opens the answer fix
-/// of a locked set (US-28). Later stories add "Gắn tag" and
+/// of a locked set (US-28). Later stories add
 /// "Xuất PDF".
 Future<ExamSetAction?> showExamSetActionsSheet(
   BuildContext context, {
   required String title,
   List<ExamSetAction> actions = const [
     ExamSetAction.edit,
+    ExamSetAction.tag,
     ExamSetAction.saveBank,
     ExamSetAction.duplicate,
     ExamSetAction.delete,
@@ -37,6 +39,7 @@ Future<ExamSetAction?> showExamSetActionsSheet(
   // Above the bottom navigation and any snackbar, like the dialogs.
   useRootNavigator: true,
   showDragHandle: true,
+  isScrollControlled: true,
   useSafeArea: true,
   builder: (context) {
     final l10n = AppLocalizations.of(context)!;
@@ -70,6 +73,12 @@ Future<ExamSetAction?> showExamSetActionsSheet(
                 leading: const Icon(Icons.edit_outlined),
                 title: Text(l10n.examSetActionEdit),
                 onTap: () => Navigator.of(context).pop(ExamSetAction.edit),
+              ),
+            if (actions.contains(ExamSetAction.tag))
+              ListTile(
+                leading: const Icon(Icons.label_outline),
+                title: Text(l10n.bankTagSelected),
+                onTap: () => Navigator.pop(context, ExamSetAction.tag),
               ),
             if (actions.contains(ExamSetAction.paste))
               ListTile(

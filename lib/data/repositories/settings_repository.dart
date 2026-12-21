@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../../domain/bank_list.dart';
 import '../../domain/exam_header.dart';
+import '../../domain/exam_list.dart';
 import '../../domain/grading_feedback_settings.dart';
 import '../../domain/new_exam_set_defaults.dart';
 import '../../domain/scoring.dart';
@@ -69,6 +70,27 @@ class SettingsRepository {
         row.copyWith(id: const Value(_appSettingId)),
         onConflict: DoUpdate((_) => row),
       );
+
+  Stream<ExamListPrefs> watchExamListPrefs() =>
+      _appQuery.watchSingleOrNull().map(
+        (row) => row == null
+            ? const ExamListPrefs()
+            : ExamListPrefs(
+                tagIds: (jsonDecode(row.examFilterTagIds) as List<dynamic>)
+                    .cast<String>()
+                    .toSet(),
+                sort: row.examSort,
+                groupById: row.examGroupBy,
+              ),
+      );
+
+  Future<void> saveExamListPrefs(ExamListPrefs prefs) => _saveAppSettings(
+    AppSettingsCompanion(
+      examFilterTagIds: Value(jsonEncode(prefs.tagIds.toList()..sort())),
+      examSort: Value(prefs.sort),
+      examGroupBy: Value(prefs.groupById),
+    ),
+  );
 
   /// Filter, sort and grouping of the question bank (US-48-AC3); every
   /// question, last edited first, not grouped until changed.

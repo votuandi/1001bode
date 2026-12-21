@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../domain/answer_fix.dart';
 import '../domain/bank_list.dart';
+import '../domain/exam_list.dart';
 import '../domain/exam_set.dart';
 import '../domain/grading.dart';
 import '../domain/question.dart';
@@ -379,6 +380,13 @@ class AppSettings extends Table {
   )();
   TextColumn get bankGroupBy => text().nullable()();
 
+  /// v14 (US-52): independent of the question bank.
+  TextColumn get examFilterTagIds => text().withDefault(const Constant('[]'))();
+  TextColumn get examSort => textEnum<ExamSort>().withDefault(
+    Constant(ExamSort.recentlyEdited.name),
+  )();
+  TextColumn get examGroupBy => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -477,7 +485,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -629,6 +637,11 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(appSettings, appSettings.bankSort);
           await m.addColumn(appSettings, appSettings.bankGroupBy);
         }
+      }
+      if (from >= 7 && from < 14) {
+        await m.addColumn(appSettings, appSettings.examFilterTagIds);
+        await m.addColumn(appSettings, appSettings.examSort);
+        await m.addColumn(appSettings, appSettings.examGroupBy);
       }
     },
     beforeOpen: (details) async {

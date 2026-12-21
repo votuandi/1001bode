@@ -3549,4 +3549,45 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get saveBankRecent => 'Vừa lưu vào kho';
+
+  @override
+  String get examTagHint => 'Dùng để lọc, sắp xếp và nhóm danh sách bộ đề';
+
+  @override
+  String examSuggestTag(String name) {
+    return 'Gắn tag $name?';
+  }
+
+  @override
+  String get examSortNewest => 'Mới tạo';
+
+  @override
+  String get examSortGraded => 'Nhiều bài chấm nhất';
+
+  @override
+  String examUntagged(String name) {
+    return 'Chưa gắn $name';
+  }
+
+  @override
+  String examMoreTags(int count) {
+    return '+$count';
+  }
+
+  @override
+  String examFilterApply(int count) {
+    return 'Xem $count bộ đề';
+  }
+
+  @override
+  String get examFilterRule =>
+      'Trong một nhóm, bộ đề cần có một trong các tag đã chọn. Giữa các nhóm, bộ đề phải khớp tất cả nhóm.';
+
+  @override
+  String get examSubjectGroup => 'Môn học';
+
+  @override
+  String examSectionCount(String name, int count) {
+    return '$name, $count bộ đề';
+  }
 }

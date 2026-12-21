@@ -1,6 +1,7 @@
 import 'export_file_name.dart' show foldVietnamese;
 import 'question_bank.dart';
 import 'tag.dart';
+import 'tag_list.dart';
 
 /// Order of the question-bank list (K01, US-48).
 enum BankSort {
@@ -19,20 +20,14 @@ enum BankSort {
 
 /// The filter, sort and grouping of the question bank; kept between app
 /// starts (US-48-AC3). The search text is not part of it.
-class BankListPrefs {
+class BankListPrefs extends TagListPrefs<BankSort, BankListPrefs> {
   const BankListPrefs({
-    this.tagIds = const {},
-    this.sort = BankSort.recentlyEdited,
-    this.groupById,
+    super.tagIds,
+    super.sort = BankSort.recentlyEdited,
+    super.groupById,
   });
 
-  /// Tags to filter by; empty shows every question.
-  final Set<String> tagIds;
-  final BankSort sort;
-
-  /// Tag group whose tags split the list into sections; null for one list.
-  final String? groupById;
-
+  @override
   BankListPrefs copyWith({
     Set<String>? tagIds,
     BankSort? sort,
@@ -43,23 +38,8 @@ class BankListPrefs {
     groupById: groupById == null ? this.groupById : groupById(),
   );
 
-  /// Drops tags and the grouping that no longer exist or are no longer used
-  /// for questions, so a deleted tag never hides questions unseen.
-  BankListPrefs pruned(List<TagGroupWithTags> groups) {
-    final known = {
-      for (final g in groups)
-        if (g.group.forQuestions)
-          for (final t in g.tags) t.id,
-    };
-    final groupOk = groups.any(
-      (g) => g.group.id == groupById && g.group.forQuestions,
-    );
-    return BankListPrefs(
-      tagIds: tagIds.intersection(known),
-      sort: sort,
-      groupById: groupOk ? groupById : null,
-    );
-  }
+  BankListPrefs pruned(List<TagGroupWithTags> groups) =>
+      pruneGroups(groups.where((g) => g.group.forQuestions));
 
   @override
   bool operator ==(Object other) =>
@@ -113,12 +93,7 @@ final _spaces = RegExp(r'\s+');
 
 /// One section of the grouped list. [tag] is null for "Chưa gắn tag", and
 /// for the single section of an ungrouped list.
-class BankSection {
-  const BankSection(this.tag, this.items);
-
-  final Tag? tag;
-  final List<BankQuestionSummary> items;
-}
+typedef BankSection = TagSection<BankQuestionSummary>;
 
 /// What the question bank screen shows.
 class BankListView {
@@ -155,55 +130,23 @@ BankListView buildBankList(
   required List<TagGroupWithTags> groups,
   String query = '',
 }) {
-  final groupOf = {
-    for (final g in groups)
-      for (final t in g.tags) t.id: g.group.id,
-  };
-  final wanted = <String, Set<String>>{};
-  for (final id in prefs.tagIds) {
-    wanted.putIfAbsent(groupOf[id] ?? 'unknown:$id', () => {}).add(id);
-  }
+  final matches = tagMatcher(groups, prefs.tagIds);
   final needle = bankSearchKey(query);
 
   final matched = [
     for (final q in all)
-      if (wanted.values.every((ids) => ids.any(q.tagIds.contains)) &&
-          (needle.isEmpty || q.searchKey.contains(needle)))
+      if (matches(q.tagIds) && (needle.isEmpty || q.searchKey.contains(needle)))
         q,
   ]..sort(_comparator(prefs.sort));
 
   final groupBy = groups
       .where((g) => g.group.id == prefs.groupById)
       .firstOrNull;
-  if (groupBy == null) {
-    return BankListView(
-      total: all.length,
-      matched: matched.length,
-      groupBy: null,
-      sections: [if (matched.isNotEmpty) BankSection(null, matched)],
-    );
-  }
-  final byTag = {for (final t in groupBy.tags) t.id: <BankQuestionSummary>[]};
-  final untagged = <BankQuestionSummary>[];
-  for (final q in matched) {
-    var placed = false;
-    for (final id in q.tagIds) {
-      if (byTag[id] case final list?) {
-        list.add(q);
-        placed = true;
-      }
-    }
-    if (!placed) untagged.add(q);
-  }
   return BankListView(
     total: all.length,
     matched: matched.length,
     groupBy: groupBy,
-    sections: [
-      for (final t in groupBy.tags)
-        if (byTag[t.id]!.isNotEmpty) BankSection(t, byTag[t.id]!),
-      if (untagged.isNotEmpty) BankSection(null, untagged),
-    ],
+    sections: tagSections(matched, groupBy, (q) => q.tagIds),
   );
 }
 
