@@ -107,70 +107,104 @@ void main() {
         );
         expect(q.draft.options, [for (var i = 0; i < 4; i++) 'Lựa chọn $i']);
         expect(q.draft.correctIndex, isNull);
-        expect(q.problems.map((p) => p.kind), contains(PasteProblemKind.missingCorrect));
+        expect(
+          q.problems.map((p) => p.kind),
+          contains(PasteProblemKind.missingCorrect),
+        );
         expect(q.isValid, isFalse);
       });
     }
 
-    test('unlabelled trailing data is preserved without guessing an answer', () {
-      final q = parseDocx(
-        docxFixture(wordQuestion() + _table([
-          ['1', 'A'],
-          ['2', 'B'],
-        ])),
-      ).questions.single;
-      expect(q.draft.options[3], 'Lựa chọn 3\n1\nA\n2\nB');
-      expect(q.draft.correctIndex, isNull);
-      expect(q.isValid, isFalse);
-    });
+    test(
+      'unlabelled trailing data is preserved without guessing an answer',
+      () {
+        final q = parseDocx(
+          docxFixture(
+            wordQuestion() +
+                _table([
+                  ['1', 'A'],
+                  ['2', 'B'],
+                ]),
+          ),
+        ).questions.single;
+        expect(q.draft.options[3], 'Lựa chọn 3\n1\nA\n2\nB');
+        expect(q.draft.correctIndex, isNull);
+        expect(q.isValid, isFalse);
+      },
+    );
 
     test('a headed data table between questions is not an answer key', () {
-      final questions = parseDocx(docxFixture(
-        wordQuestion() + _table([
-          ['Câu', 'Đáp án'],
-          ['1', 'A'],
-          ['2', 'B'],
-        ]) + wordQuestion(number: 2),
-      )).questions;
+      final questions = parseDocx(
+        docxFixture(
+          wordQuestion() +
+              _table([
+                ['Câu', 'Đáp án'],
+                ['1', 'A'],
+                ['2', 'B'],
+              ]) +
+              wordQuestion(number: 2),
+        ),
+      ).questions;
       expect(questions.length, 2);
-      expect(questions.first.draft.options[3], 'Lựa chọn 3\nCâu\nĐáp án\n1\nA\n2\nB');
+      expect(
+        questions.first.draft.options[3],
+        'Lựa chọn 3\nCâu\nĐáp án\n1\nA\n2\nB',
+      );
       expect(questions.map((q) => q.draft.correctIndex), [null, null]);
       expect(questions.every((q) => !q.isValid), isTrue);
     });
 
     test('explicit answer section accepts a headerless key at the end', () {
-      final questions = parseDocx(docxFixture(
-        wordQuestion() + wordQuestion(number: 2) +
-        wordParagraph('BẢNG ĐÁP ÁN') + _table([
-          ['1', 'A'],
-          ['2', 'B'],
-        ]),
-      )).questions;
+      final questions = parseDocx(
+        docxFixture(
+          wordQuestion() +
+              wordQuestion(number: 2) +
+              wordParagraph('BẢNG ĐÁP ÁN') +
+              _table([
+                ['1', 'A'],
+                ['2', 'B'],
+              ]),
+        ),
+      ).questions;
       expect(questions.map((q) => q.draft.correctIndex), [0, 1]);
       expect(questions.every((q) => q.isValid), isTrue);
     });
   });
 
   test('content controls preserve question order, embedded images and options', () {
-    const drawing = '<w:r><w:drawing><a:blip r:embed="rId1"/></w:drawing></w:r>';
-    final wrappedQuestion = wordQuestion(number: 2, correct: 1, properties: '<w:b/>')
-        .replaceFirst('Nội dung 2</w:t></w:r>', 'Nội dung 2</w:t></w:r>$drawing')
-        .replaceFirst('Lựa chọn 2</w:t></w:r>', 'Lựa chọn 2</w:t></w:r>$drawing');
-    final document = parseDocx(docxFixture(
-      wordQuestion(correct: 0, properties: '<w:b/>') +
-      '<w:sdt><w:sdtPr><w:alias w:val="Câu 99"/></w:sdtPr><w:sdtContent>'
-      '<w:sdt><w:sdtContent>$wrappedQuestion</w:sdtContent></w:sdt>'
-      '</w:sdtContent></w:sdt>' +
-      wordQuestion(number: 3, correct: 2, properties: '<w:b/>'),
-      parts: {
-        'word/_rels/document.xml.rels': utf8.encode(
-          '<Relationships><Relationship Id="rId1" Target="media/one.png"/></Relationships>',
-        ),
-        'word/media/one.png': [1, 2, 3],
-      },
-    ));
+    const drawing =
+        '<w:r><w:drawing><a:blip r:embed="rId1"/></w:drawing></w:r>';
+    final wrappedQuestion =
+        wordQuestion(number: 2, correct: 1, properties: '<w:b/>')
+            .replaceFirst(
+              'Nội dung 2</w:t></w:r>',
+              'Nội dung 2</w:t></w:r>$drawing',
+            )
+            .replaceFirst(
+              'Lựa chọn 2</w:t></w:r>',
+              'Lựa chọn 2</w:t></w:r>$drawing',
+            );
+    final document = parseDocx(
+      docxFixture(
+        wordQuestion(correct: 0, properties: '<w:b/>') +
+            '<w:sdt><w:sdtPr><w:alias w:val="Câu 99"/></w:sdtPr><w:sdtContent>'
+                '<w:sdt><w:sdtContent>$wrappedQuestion</w:sdtContent></w:sdt>'
+                '</w:sdtContent></w:sdt>' +
+            wordQuestion(number: 3, correct: 2, properties: '<w:b/>'),
+        parts: {
+          'word/_rels/document.xml.rels': utf8.encode(
+            '<Relationships><Relationship Id="rId1" Target="media/one.png"/></Relationships>',
+          ),
+          'word/media/one.png': [1, 2, 3],
+        },
+      ),
+    );
     expect(document.questions.map((q) => q.number), [1, 2, 3]);
-    expect(document.questions.map((q) => q.draft.content), ['Nội dung 1', 'Nội dung 2', 'Nội dung 3']);
+    expect(document.questions.map((q) => q.draft.content), [
+      'Nội dung 1',
+      'Nội dung 2',
+      'Nội dung 3',
+    ]);
     expect(document.questions.map((q) => q.draft.correctIndex), [0, 1, 2]);
     expect(document.questions.every((q) => q.isValid), isTrue);
     final draft = document.questions[1].draft;
@@ -184,26 +218,34 @@ void main() {
   for (final inParagraph in [false, true]) {
     test('content control Equation stays blocked (paragraph: $inParagraph)', () {
       const equation = '<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>';
-      final q = parseDocx(docxFixture(
-        wordQuestion(correct: 0, properties: '<w:b/>') +
-        '<w:sdt><w:sdtContent>${inParagraph ? '<w:p>$equation</w:p>' : equation}</w:sdtContent></w:sdt>',
-      )).questions.single;
+      final q = parseDocx(
+        docxFixture(
+          wordQuestion(correct: 0, properties: '<w:b/>') +
+              '<w:sdt><w:sdtContent>${inParagraph ? '<w:p>$equation</w:p>' : equation}</w:sdtContent></w:sdt>',
+        ),
+      ).questions.single;
       expect(q.draft.correctIndex, 0);
-      expect(q.readProblems.map((p) => p.kind), contains(PasteProblemKind.unsupportedEquation));
+      expect(
+        q.readProblems.map((p) => p.kind),
+        contains(PasteProblemKind.unsupportedEquation),
+      );
       expect(q.isValid, isFalse);
       expect(q.edited(q.draft.withCorrect(1)).isValid, isFalse);
     });
   }
 
   test('a trailing answer table inside a content control is read once', () {
-    final questions = parseDocx(docxFixture(
-      wordQuestion() + wordQuestion(number: 2) +
-      '<w:sdt><w:sdtContent>${_table([
-        ['Câu', 'Đáp án'],
-        ['1', 'C'],
-        ['2', 'D'],
-      ])}</w:sdtContent></w:sdt>',
-    )).questions;
+    final questions = parseDocx(
+      docxFixture(
+        wordQuestion() +
+            wordQuestion(number: 2) +
+            '<w:sdt><w:sdtContent>${_table([
+              ['Câu', 'Đáp án'],
+              ['1', 'C'],
+              ['2', 'D'],
+            ])}</w:sdtContent></w:sdt>',
+      ),
+    ).questions;
     expect(questions.map((q) => q.number), [1, 2]);
     expect(questions.map((q) => q.draft.correctIndex), [2, 3]);
     expect(questions.every((q) => q.isValid), isTrue);

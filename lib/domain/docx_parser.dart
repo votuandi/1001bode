@@ -149,7 +149,7 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
 
       void visit(XmlElement node, _RunStyle style) {
         final name = node.name.local;
-        if (['pPr', 'rPr', 'del', 'instrText'].contains(name)) return;
+        if (['pPr', 'rPr', 'sdtPr', 'del', 'instrText'].contains(name)) return;
         if (name == 'AlternateContent') {
           final selected = _child(node, 'Choice') ?? _child(node, 'Fallback');
           if (selected != null) visit(selected, style);
@@ -231,14 +231,40 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
       return out.toString();
     }
 
+    // Render each block once: rendering also records embedded pictures. Unwrap
+    // content controls in document order without reading their metadata.
+    final blocks = [
+      for (final block in _bodyBlocks(body))
+        (
+          line: block.name.local == 'tbl'
+              ? null
+              : block.name.local == 'p'
+              ? paragraph(block)
+              : _equation,
+          rows: [
+            if (block.name.local == 'tbl')
+              for (final row in block.childElements.where(
+                (e) => e.name.local == 'tr',
+              ))
+                [
+                  for (final cell in row.childElements.where(
+                    (e) => e.name.local == 'tc',
+                  ))
+                    _elements(cell, 'p').map(paragraph).join('\n').trim(),
+                ],
+          ],
+        ),
+    ];
+    final lastTextBlock = blocks.lastIndexWhere(
+      (block) => block.line?.trim().isNotEmpty ?? false,
+    );
     final text = StringBuffer();
     final answers = <int, Set<int>>{};
     void answer(int n, int index) =>
         answers.putIfAbsent(n, () => {}).add(index);
     var answerSection = false;
-    for (final block in body.childElements) {
-      if (block.name.local == 'p') {
-        final line = paragraph(block);
+    for (final (index, block) in blocks.indexed) {
+      if (block.line case final String line) {
         if (RegExp(
           r'^\s*(?:bảng\s+)?đáp\s*án\s*[:.]?\s*$',
           caseSensitive: false,
@@ -256,19 +282,21 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
         } else {
           text.writeln(line);
         }
-      } else if (block.name.local == 'tbl') {
-        final rows = [
-          for (final row in block.childElements.where(
-            (e) => e.name.local == 'tr',
-          ))
-            [
-              for (final cell in row.childElements.where(
-                (e) => e.name.local == 'tc',
-              ))
-                _elements(cell, 'p').map(paragraph).join('\n').trim(),
-            ],
-        ];
-        if (!_readAnswerTable(rows, answer)) {
+      } else {
+        final rows = block.rows;
+        // Numeric/letter cells alone are also ordinary question data. A key
+        // needs explicit answer context and must follow all four options.
+        // Without a section heading, only a labelled table at the end qualifies.
+        final keyContext =
+            answerSection ||
+            (index > lastTextBlock && _hasAnswerTableHeading(rows));
+        final previous = keyContext
+            ? parsePastedQuestions(text.toString()).lastOrNull
+            : null;
+        if (previous == null ||
+            previous.draft.missingContent ||
+            previous.draft.missingOptions.isNotEmpty ||
+            !_readAnswerTable(rows, answer)) {
           for (final row in rows) {
             for (final cell in row) {
               text.writeln(cell);
@@ -361,15 +389,43 @@ String? _attr(XmlElement? node, String name) =>
     node?.attributes.where((a) => a.name.local == name).firstOrNull?.value;
 int _letter(String value) => value.toUpperCase().codeUnitAt(0) - 65;
 
+/// Block-level content controls are containers, not paragraphs themselves.
+/// Yield whole paragraphs/tables to avoid flattening their descendants twice.
+Iterable<XmlElement> _bodyBlocks(XmlElement parent) sync* {
+  for (final child in parent.childElements) {
+    switch (child.name.local) {
+      case 'p':
+      case 'tbl':
+      case 'oMath':
+      case 'oMathPara':
+      case 'object':
+        yield child;
+      case 'sdt':
+        final content = _child(child, 'sdtContent');
+        if (content == null) throw const DocxException(DocxFailure.damaged);
+        yield* _bodyBlocks(content);
+      case 'customXml':
+        yield* _bodyBlocks(child);
+    }
+  }
+}
+
+final _questionColumn = RegExp(r'^(câu|câu hỏi|stt)$', caseSensitive: false);
+final _answerColumn = RegExp(r'^đáp\s*án$', caseSensitive: false);
+
+bool _hasAnswerTableHeading(List<List<String>> rows) =>
+    rows.isNotEmpty &&
+    rows.first.length > 1 &&
+    _questionColumn.hasMatch(rows.first.first) &&
+    (_answerColumn.hasMatch(rows.first[1]) ||
+        (rows.length > 1 &&
+            rows[1].isNotEmpty &&
+            _answerColumn.hasMatch(rows[1].first)));
+
 bool _readAnswerTable(List<List<String>> rows, void Function(int, int) answer) {
   if (rows.isEmpty) return false;
   final first = rows.first;
-  final hasHeader =
-      first.isNotEmpty &&
-      RegExp(
-        r'^(câu|câu hỏi|stt)$',
-        caseSensitive: false,
-      ).hasMatch(first.first);
+  final hasHeader = first.isNotEmpty && _questionColumn.hasMatch(first.first);
   final letter = RegExp(r'^[A-D]$', caseSensitive: false);
   if (rows.length == 2 &&
       first.isNotEmpty &&
