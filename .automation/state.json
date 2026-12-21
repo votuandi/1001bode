@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 777,
+  "generation": 778,
   "active": {
     "run_id": "b37927ec-fe34-4906-9b96-16143160bc11",
     "task": {
@@ -25,8 +25,11 @@
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": null,
-    "updated_at": 1797840894.3187864,
+    "lease": {
+      "owner": "46400c9c-9fc3-4daf-831e-16f434d62201",
+      "expires_at": 1797843292.7472446
+    },
+    "updated_at": 1797841492.7472446,
     "unresolved_failures": [],
     "summary": "Đã triển khai AC2–AC4; analyze, format, unit (Flutter và hai package), widget, invariants, agent-tests, Android build/integration đều passed ở commit cuối. AC1 chưa đo do thiếu bộ đề Word thật. PR #57 vẫn nháp; CI verify passed, app-checks đang chạy.",
     "next_action": "Cung cấp bộ Word thực tế cục bộ và đáp án đối chiếu cho AC1, đo tỷ lệ, rồi review độc lập và kiểm CI commit cuối của PR #57. Không chuyển task khác khi US-38 còn chặn.",
