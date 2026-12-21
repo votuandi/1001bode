@@ -184,13 +184,13 @@ void main() {
               'Lựa chọn 2</w:t></w:r>',
               'Lựa chọn 2</w:t></w:r>$drawing',
             );
+    final first = wordQuestion(correct: 0, properties: '<w:b/>');
+    final last = wordQuestion(number: 3, correct: 2, properties: '<w:b/>');
     final document = parseDocx(
       docxFixture(
-        wordQuestion(correct: 0, properties: '<w:b/>') +
-            '<w:sdt><w:sdtPr><w:alias w:val="Câu 99"/></w:sdtPr><w:sdtContent>'
-                '<w:sdt><w:sdtContent>$wrappedQuestion</w:sdtContent></w:sdt>'
-                '</w:sdtContent></w:sdt>' +
-            wordQuestion(number: 3, correct: 2, properties: '<w:b/>'),
+        '$first<w:sdt><w:sdtPr><w:alias w:val="Câu 99"/></w:sdtPr><w:sdtContent>'
+        '<w:sdt><w:sdtContent>$wrappedQuestion</w:sdtContent></w:sdt>'
+        '</w:sdtContent></w:sdt>$last',
         parts: {
           'word/_rels/document.xml.rels': utf8.encode(
             '<Relationships><Relationship Id="rId1" Target="media/one.png"/></Relationships>',
@@ -218,10 +218,10 @@ void main() {
   for (final inParagraph in [false, true]) {
     test('content control Equation stays blocked (paragraph: $inParagraph)', () {
       const equation = '<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>';
+      final first = wordQuestion(correct: 0, properties: '<w:b/>');
       final q = parseDocx(
         docxFixture(
-          wordQuestion(correct: 0, properties: '<w:b/>') +
-              '<w:sdt><w:sdtContent>${inParagraph ? '<w:p>$equation</w:p>' : equation}</w:sdtContent></w:sdt>',
+          '$first<w:sdt><w:sdtContent>${inParagraph ? '<w:p>$equation</w:p>' : equation}</w:sdtContent></w:sdt>',
         ),
       ).questions.single;
       expect(q.draft.correctIndex, 0);
@@ -237,13 +237,12 @@ void main() {
   test('a trailing answer table inside a content control is read once', () {
     final questions = parseDocx(
       docxFixture(
-        wordQuestion() +
-            wordQuestion(number: 2) +
-            '<w:sdt><w:sdtContent>${_table([
-              ['Câu', 'Đáp án'],
-              ['1', 'C'],
-              ['2', 'D'],
-            ])}</w:sdtContent></w:sdt>',
+        '${wordQuestion()}${wordQuestion(number: 2)}'
+        '<w:sdt><w:sdtContent>${_table([
+          ['Câu', 'Đáp án'],
+          ['1', 'C'],
+          ['2', 'D'],
+        ])}</w:sdtContent></w:sdt>',
       ),
     ).questions;
     expect(questions.map((q) => q.number), [1, 2]);
