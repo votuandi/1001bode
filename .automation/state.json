@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 751,
-  "active": null,
+  "generation": 752,
+  "active": {
+    "run_id": "6e55eb0c-1bd7-4614-a041-0551c63dbfd9",
+    "task": {
+      "id": "us-52-e6f18f971e",
+      "title": "[US-52](stories/US-52.md) Gắn tag bộ đề; lọc, sắp xếp, nhóm danh sách bộ đề (5 giờ, Must)",
+      "section": "Phase 2 · sau MVP (93 giờ)",
+      "release": "Phase 2 · sau MVP",
+      "line": 135,
+      "done": false
+    },
+    "base_sha": "95639539d09655d676dc27f8fd871131ad2a5df6",
+    "branch": "agent/us-52-e6f18f971e",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "46400c9c-9fc3-4daf-831e-16f434d62201",
+      "expires_at": 1797825480.0650864
+    },
+    "updated_at": 1797823680.0650864
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
