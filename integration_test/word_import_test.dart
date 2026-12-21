@@ -7,7 +7,7 @@ import 'package:bode1001/data/providers.dart';
 import 'package:bode1001/data/database.dart';
 import 'package:bode1001/features/word_import/word_import_service.dart';
 import 'package:file_selector/file_selector.dart';
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

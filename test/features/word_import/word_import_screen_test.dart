@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:bode1001/app/app.dart';
 import 'package:bode1001/app/router.dart';
@@ -136,7 +137,7 @@ void main() {
     final db = openTestDatabase();
     addTearDown(db.close);
     final importer = _TrackedImporter(QuestionImageStore(db));
-    var file = XFile.fromData([1, 2], name: 'de.doc');
+    var file = XFile.fromData(Uint8List.fromList([1, 2]), name: 'de.doc');
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

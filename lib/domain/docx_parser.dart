@@ -150,6 +150,11 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
       void visit(XmlElement node, _RunStyle style) {
         final name = node.name.local;
         if (['pPr', 'rPr', 'del', 'instrText'].contains(name)) return;
+        if (name == 'AlternateContent') {
+          final selected = _child(node, 'Choice') ?? _child(node, 'Fallback');
+          if (selected != null) visit(selected, style);
+          return;
+        }
         if (name == 'oMath' || name == 'oMathPara' || name == 'object') {
           add(_equation);
           return;
@@ -366,6 +371,16 @@ bool _readAnswerTable(List<List<String>> rows, void Function(int, int) answer) {
         caseSensitive: false,
       ).hasMatch(first.first);
   final letter = RegExp(r'^[A-D]$', caseSensitive: false);
+  if (rows.length == 2 &&
+      first.isNotEmpty &&
+      rows[1].length == first.length &&
+      first.every((s) => int.tryParse(s) != null) &&
+      rows[1].every(letter.hasMatch)) {
+    for (var i = 0; i < first.length; i++) {
+      answer(int.parse(first[i]), _letter(rows[1][i]));
+    }
+    return true;
+  }
   if (hasHeader &&
       rows.length == 2 &&
       first.length > 1 &&
