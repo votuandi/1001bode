@@ -5655,6 +5655,84 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã dùng trong {count} bộ đề – sửa ở đây không làm đổi các đề đó'**
   String bankEditorUsedIn(int count);
+
+  /// K05 · Thêm câu từ kho: Soạn từng câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Soạn từng câu'**
+  String get pickWrite;
+
+  /// K05 · Thêm câu từ kho: Chọn từ kho câu hỏi
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn từ kho câu hỏi'**
+  String get pickTitle;
+
+  /// K05 · Thêm câu từ kho: Dán nhiều câu cùng lúc
+  ///
+  /// In vi, this message translates to:
+  /// **'Dán nhiều câu cùng lúc'**
+  String get pickPaste;
+
+  /// K05 · Thêm câu từ kho: Đã có trong đề này
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có trong đề này'**
+  String get pickAlreadyAdded;
+
+  /// K05 · Thêm câu từ kho: {count} câu phù hợp
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} câu phù hợp'**
+  String pickMatched(int count);
+
+  /// K05 · Thêm câu từ kho: Chọn ngẫu nhiên
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ngẫu nhiên'**
+  String get pickRandom;
+
+  /// K05 · Thêm câu từ kho: Đã chọn {count}
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn {count}'**
+  String pickSelected(int count);
+
+  /// K05 · Thêm câu từ kho: Còn {count} chỗ trống
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {count} chỗ trống'**
+  String pickRemaining(int count);
+
+  /// K05 · Thêm câu từ kho: Thêm {count} câu vào đề
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm {count} câu vào đề'**
+  String pickAdd(int count);
+
+  /// K05 · Thêm câu từ kho: Bộ đề chỉ còn {count} chỗ. Tăng số câu?
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề chỉ còn {count} chỗ. Tăng số câu?'**
+  String pickFull(int count);
+
+  /// K05 · Thêm câu từ kho: Đã thêm {count} câu từ kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thêm {count} câu từ kho'**
+  String pickAdded(int count);
+
+  /// K05 · Thêm câu từ kho: Thử lại
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get pickRetry;
+
+  /// K05 · Thêm câu từ kho: còn {count} chỗ
+  ///
+  /// In vi, this message translates to:
+  /// **'còn {count} chỗ'**
+  String pickCapacity(int count);
 }
 
 class _AppLocalizationsDelegate

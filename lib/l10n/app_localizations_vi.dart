@@ -3442,4 +3442,57 @@ class AppLocalizationsVi extends AppLocalizations {
   String bankEditorUsedIn(int count) {
     return 'Đã dùng trong $count bộ đề – sửa ở đây không làm đổi các đề đó';
   }
+
+  @override
+  String get pickWrite => 'Soạn từng câu';
+
+  @override
+  String get pickTitle => 'Chọn từ kho câu hỏi';
+
+  @override
+  String get pickPaste => 'Dán nhiều câu cùng lúc';
+
+  @override
+  String get pickAlreadyAdded => 'Đã có trong đề này';
+
+  @override
+  String pickMatched(int count) {
+    return '$count câu phù hợp';
+  }
+
+  @override
+  String get pickRandom => 'Chọn ngẫu nhiên';
+
+  @override
+  String pickSelected(int count) {
+    return 'Đã chọn $count';
+  }
+
+  @override
+  String pickRemaining(int count) {
+    return 'Còn $count chỗ trống';
+  }
+
+  @override
+  String pickAdd(int count) {
+    return 'Thêm $count câu vào đề';
+  }
+
+  @override
+  String pickFull(int count) {
+    return 'Bộ đề chỉ còn $count chỗ. Tăng số câu?';
+  }
+
+  @override
+  String pickAdded(int count) {
+    return 'Đã thêm $count câu từ kho';
+  }
+
+  @override
+  String get pickRetry => 'Thử lại';
+
+  @override
+  String pickCapacity(int count) {
+    return 'còn $count chỗ';
+  }
 }

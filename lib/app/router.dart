@@ -22,6 +22,7 @@ import '../features/pdf/exam_pdf_screen.dart';
 import '../features/pdf/sample_sheet_screen.dart';
 import '../features/results/sheet_review_screen.dart';
 import '../features/scan/opencv_check_screen.dart';
+import '../features/question_bank/bank_picker_screen.dart';
 import '../features/paste_questions/paste_questions_screen.dart';
 import '../features/pdf/export/export_options.dart';
 import '../features/pdf/export/export_screen.dart';
@@ -95,6 +96,8 @@ abstract final class AppRoutes {
 
   /// Edit form of one exam set (US-10).
   static String examSetEdit(String id) => '$examSets/$id/edit';
+
+  static String pickQuestions(String id) => '$examSets/$id/pick';
 
   /// "Dán nhiều câu" of an exam set (S06, US-15).
   static String pasteQuestions(String id) => '$examSets/$id/paste';
@@ -207,6 +210,12 @@ GoRouter createAppRouter({bool onboarding = false, bool devTools = false}) {
                                 state.uri.queryParameters['q'] ?? '',
                               ) ??
                               0,
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'pick',
+                        builder: (context, state) => BankPickerScreen(
+                          examSetId: state.pathParameters['examSetId']!,
                         ),
                       ),
                       GoRoute(

@@ -181,7 +181,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
             locked: locked,
             status: status,
             duplicating: _duplicating,
-            onAdd: () => _openQuestion(status.written),
+            onAdd: () => _chooseSource(set, status),
             onDuplicate: () => unawaited(_duplicateToEdit(set)),
             onShuffle: () =>
                 unawaited(_shuffle(set, status, ShuffleSheetMode.first, codes)),
@@ -272,7 +272,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
             : AppButton(
                 label: l10n.questionListAdd,
                 icon: Icons.add,
-                onPressed: () => _openQuestion(0),
+                onPressed: () => _chooseSource(set, status),
               ),
       );
     } else {
@@ -369,6 +369,60 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
         child: child,
       ),
     );
+  }
+
+  Future<void> _chooseSource(ExamSet set, QuestionListStatus status) async {
+    final l10n = AppLocalizations.of(context)!;
+    final source = await showModalBottomSheet<_Source>(
+      context: context,
+      useRootNavigator: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.bankAddTooltip,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              for (final (source, icon, title) in [
+                (_Source.write, Icons.edit_outlined, l10n.pickWrite),
+                (_Source.bank, Icons.inventory_2_outlined, l10n.pickTitle),
+                (_Source.paste, Icons.content_paste, l10n.pickPaste),
+              ])
+                ListTile(
+                  leading: Icon(icon),
+                  title: Text(title),
+                  onTap: () => Navigator.pop(context, source),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    switch (source) {
+      case _Source.write:
+        _openQuestion(status.written);
+      case _Source.bank:
+        final added = await context.push<int>(AppRoutes.pickQuestions(set.id));
+        if (added != null && mounted)
+          showInfoSnackBar(_snack, l10n.pickAdded(added));
+      case _Source.paste:
+        await _paste(set);
+      case null:
+        return;
+    }
+  }
+
+  Future<void> _paste(ExamSet set) async {
+    final added = await context.push<int>(AppRoutes.pasteQuestions(set.id));
+    if (added != null && mounted) {
+      showInfoSnackBar(_snack, AppLocalizations.of(context)!.pasteAdded(added));
+    }
   }
 
   void _openQuestion(int index) => unawaited(
@@ -514,13 +568,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
       case ExamSetAction.fixAnswer:
         await context.push(AppRoutes.answerFix(set.id));
       case ExamSetAction.paste:
-        final added = await context.push<int>(AppRoutes.pasteQuestions(set.id));
-        if (added != null && mounted) {
-          showInfoSnackBar(
-            _snack,
-            AppLocalizations.of(context)!.pasteAdded(added),
-          );
-        }
+        await _paste(set);
       case ExamSetAction.reshuffle:
         await _shuffle(set, status, ShuffleSheetMode.reshuffle, codes);
       case ExamSetAction.duplicate:
@@ -858,3 +906,5 @@ class _Explained extends StatelessWidget {
     );
   }
 }
+
+enum _Source { write, bank, paste }

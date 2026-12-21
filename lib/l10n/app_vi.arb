@@ -5355,5 +5355,92 @@
         "type": "int"
       }
     }
+  },
+  "pickWrite": "Soạn từng câu",
+  "@pickWrite": {
+    "description": "K05 · Thêm câu từ kho: Soạn từng câu"
+  },
+  "pickTitle": "Chọn từ kho câu hỏi",
+  "@pickTitle": {
+    "description": "K05 · Thêm câu từ kho: Chọn từ kho câu hỏi"
+  },
+  "pickPaste": "Dán nhiều câu cùng lúc",
+  "@pickPaste": {
+    "description": "K05 · Thêm câu từ kho: Dán nhiều câu cùng lúc"
+  },
+  "pickAlreadyAdded": "Đã có trong đề này",
+  "@pickAlreadyAdded": {
+    "description": "K05 · Thêm câu từ kho: Đã có trong đề này"
+  },
+  "pickMatched": "{count} câu phù hợp",
+  "@pickMatched": {
+    "description": "K05 · Thêm câu từ kho: {count} câu phù hợp",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickRandom": "Chọn ngẫu nhiên",
+  "@pickRandom": {
+    "description": "K05 · Thêm câu từ kho: Chọn ngẫu nhiên"
+  },
+  "pickSelected": "Đã chọn {count}",
+  "@pickSelected": {
+    "description": "K05 · Thêm câu từ kho: Đã chọn {count}",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickRemaining": "Còn {count} chỗ trống",
+  "@pickRemaining": {
+    "description": "K05 · Thêm câu từ kho: Còn {count} chỗ trống",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickAdd": "Thêm {count} câu vào đề",
+  "@pickAdd": {
+    "description": "K05 · Thêm câu từ kho: Thêm {count} câu vào đề",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickFull": "Bộ đề chỉ còn {count} chỗ. Tăng số câu?",
+  "@pickFull": {
+    "description": "K05 · Thêm câu từ kho: Bộ đề chỉ còn {count} chỗ. Tăng số câu?",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickAdded": "Đã thêm {count} câu từ kho",
+  "@pickAdded": {
+    "description": "K05 · Thêm câu từ kho: Đã thêm {count} câu từ kho",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickRetry": "Thử lại",
+  "@pickRetry": {
+    "description": "K05 · Thêm câu từ kho: Thử lại"
+  },
+  "pickCapacity": "còn {count} chỗ",
+  "@pickCapacity": {
+    "description": "K05 · Thêm câu từ kho: còn {count} chỗ",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

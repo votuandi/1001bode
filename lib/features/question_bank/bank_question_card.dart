@@ -18,7 +18,9 @@ class BankQuestionCard extends StatelessWidget {
     required this.tags,
     required this.selected,
     required this.onTap,
-    required this.onLongPress,
+    this.onLongPress,
+    this.alreadyAdded = false,
+    this.picking = false,
   });
 
   final BankQuestionSummary summary;
@@ -26,8 +28,10 @@ class BankQuestionCard extends StatelessWidget {
   /// Tags of the question in group and tag order.
   final List<ShownTag> tags;
   final bool selected;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final bool alreadyAdded;
+  final bool picking;
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +87,9 @@ class BankQuestionCard extends StatelessWidget {
                       ],
                       SizedBox(height: spacing.xs),
                       Text(
-                        '$answer · $used',
+                        alreadyAdded
+                            ? l10n.pickAlreadyAdded
+                            : '$answer · $used',
                         style: theme.textTheme.bodySmall!.copyWith(
                           color: tokens.textMuted,
                         ),
@@ -91,6 +97,8 @@ class BankQuestionCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (picking && !selected && !alreadyAdded)
+                  Icon(Icons.radio_button_unchecked, color: tokens.textMuted),
                 if (selected) ...[
                   SizedBox(width: spacing.xs),
                   Icon(
@@ -126,7 +134,7 @@ class BankSectionHeader extends StatelessWidget {
   /// Null for "Chưa gắn tag".
   final TagColor? color;
   final bool expanded;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/bank_list.dart';
-import '../../domain/exam_set.dart';
 import '../../domain/question.dart';
 import '../../domain/question_bank.dart';
 import '../database.dart';
@@ -239,41 +238,55 @@ class QuestionBankRepository {
         ],
       );
 
+  /// Save the entire selection in tap order. Recheck duplicates here in
+  /// case a question changed while the picker was open. addQuestion checks
+  /// the current lock and capacity, rolling back the batch on failure.
+  Future<void> appendFromBank(String examSetId, List<String> ids) =>
+      _db.transaction(() async {
+        final rows = await ExamSetRepository(_db).getQuestions(examSetId);
+        final index = ExamBankIndex(rows);
+        for (final id in ids) {
+          await _copy(id, examSetId, index);
+        }
+      });
+
   /// Copies a bank question to the end of a draft exam set.
   ///
   /// Throws [StateError] when the exam set is locked (it was shuffled) or
   /// either row is missing.
   Future<Question> copyToExamSet(String bankQuestionId, String examSetId) =>
-      _db.transaction(() async {
-        final examSet = await (_db.select(
-          _db.examSets,
-        )..where((t) => t.id.equals(examSetId))).getSingleOrNull();
-        if (examSet == null) throw StateError('Exam set $examSetId not found');
-        if (examSet.status == ExamSetStatus.locked) {
-          throw StateError('Exam set $examSetId is locked');
-        }
-        final source = await getBankQuestion(bankQuestionId);
-        if (source == null) {
-          throw StateError('Bank question $bankQuestionId not found');
-        }
-        final q = source.question;
-        return ExamSetRepository(_db).addQuestion(
-          examSetId,
-          content: q.content,
-          imagePath: q.imagePath,
-          lockOptionOrder: q.lockOptionOrder,
-          type: q.type,
-          sourceBankId: q.id,
-          options: [
-            for (final o in source.options)
-              OptionDraft(
-                content: o.content,
-                imagePath: o.imagePath,
-                isCorrect: o.isCorrect,
-              ),
-          ],
-        );
-      });
+      _db.transaction(() => _copy(bankQuestionId, examSetId, null));
+
+  Future<Question> _copy(
+    String bankQuestionId,
+    String examSetId,
+    ExamBankIndex? index,
+  ) async {
+    final source = await getBankQuestion(bankQuestionId);
+    if (source == null) {
+      throw StateError('Bank question $bankQuestionId not found');
+    }
+    final q = source.question;
+    if (index != null && !index.include(q)) {
+      throw StateError('Question already in exam set');
+    }
+    return ExamSetRepository(_db).addQuestion(
+      examSetId,
+      content: q.content,
+      imagePath: q.imagePath,
+      lockOptionOrder: q.lockOptionOrder,
+      type: q.type,
+      sourceBankId: q.id,
+      options: [
+        for (final o in source.options)
+          OptionDraft(
+            content: o.content,
+            imagePath: o.imagePath,
+            isCorrect: o.isCorrect,
+          ),
+      ],
+    );
+  }
 
   Future<Selectable<BankQuestion>> _filterQuery(Set<String> tagIds) async {
     // Group the chosen tags; an unknown id forms its own group and so
