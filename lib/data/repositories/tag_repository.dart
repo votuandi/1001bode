@@ -372,13 +372,15 @@ class TagRepository {
 
   /// Exam tags that may also be attached to bank questions (K06).
   Future<Set<String>> bankTagsFromExam(String examSetId) async {
-    final rows = await _db.customSelect(
-      'SELECT e.tag_id FROM exam_set_tag e '
-      'JOIN tag t ON t.id = e.tag_id '
-      'JOIN tag_group g ON g.id = t.group_id '
-      'WHERE e.exam_set_id = ? AND g.for_questions = 1',
-      variables: [Variable.withString(examSetId)],
-    ).get();
+    final rows = await _db
+        .customSelect(
+          'SELECT e.tag_id FROM exam_set_tag e '
+          'JOIN tag t ON t.id = e.tag_id '
+          'JOIN tag_group g ON g.id = t.group_id '
+          'WHERE e.exam_set_id = ? AND g.for_questions = 1',
+          variables: [Variable.withString(examSetId)],
+        )
+        .get();
     return {for (final row in rows) row.read<String>('tag_id')};
   }
 
