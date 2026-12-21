@@ -1,0 +1,27 @@
+# Bộ đề Word thật cho US-38-AC1
+
+Chưa có file Word thật do giáo viên cung cấp trong workspace. Các file DOCX
+do `test/support/docx_fixture.dart` tạo chỉ kiểm hồi quy; không dùng chúng để
+kết luận đạt AC1 hoặc đo tỉ lệ nhận đúng.
+
+Trước khi đánh dấu AC1 đạt, kiểm ít nhất 10 file `.docx` từ 10 giáo viên khác
+nhau, trên máy thật. Giữ file và nội dung đề trên máy; không đẩy đề có dữ liệu
+riêng tư lên GitHub, log hoặc dịch vụ phân tích.
+
+Với mỗi file, ghi mã mẫu ẩn danh, nguồn giáo viên ẩn danh, số câu trong file,
+số câu nhận đúng hoàn toàn **trước khi sửa**, số câu sai/tách thiếu và lý do.
+Một câu chỉ tính nhận đúng khi nội dung, thứ tự và nội dung A–D, đáp án đúng,
+ảnh của câu và ảnh của từng đáp án khớp bản gốc. “Hợp lệ” trên màn xem trước
+không chứng minh câu đã được đọc đúng. Câu chứa Equation chưa hỗ trợ vẫn nằm
+trong tổng số câu, không tự loại khỏi mẫu đo.
+
+Tỉ lệ = tổng số câu nhận đúng không cần sửa / tổng số câu gốc. Yêu cầu ít nhất
+90%, đồng thời phải đủ 10 nguồn giáo viên. Ghi kết quả thật vào ghi chú US-38
+trong backlog và bằng chứng của task; hiện chưa có số đo.
+
+Luồng nhập chạy hoàn toàn trên máy: chọn file → đọc OOXML trong isolate → xem
+trước → sửa các đáp án chưa rõ → thêm câu. Ảnh raster nhúng đi qua kho ảnh
+US-12; nhiều ảnh trong cùng một trường được ghép theo thứ tự thành một ảnh.
+Ảnh thiếu/định dạng không đọc được và Equation/OLE được đánh dấu chưa hỗ trợ,
+không được nhập như câu hợp lệ. File tối đa 32 MB, tổng dữ liệu giải nén tối đa
+128 MB; không tải ảnh được liên kết tới địa chỉ ngoài.

@@ -23,14 +23,27 @@ import '../../support/test_database.dart';
 class _TrackedImporter extends WordImportService {
   _TrackedImporter(super.images);
   Completer<void> done = Completer<void>();
+  Object? error;
   @override
   Future<List<PastedQuestion>> read(XFile file) async {
     try {
       return await super.read(file);
+    } catch (e) {
+      error = e;
+      rethrow;
     } finally {
       done.complete();
     }
   }
+}
+
+Future<void> _waitImport(WidgetTester tester, _TrackedImporter importer) async {
+  await runDb(tester, () async {
+    await importer.done.future;
+    // Let the caller of read() update the preview on the real event loop.
+    await Future<void>.delayed(Duration.zero);
+  });
+  await settle(tester);
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
@@ -47,7 +60,10 @@ void main() {
     (tester) async {
       setPhone(tester);
       final db = openTestDatabase();
-      addTearDown(db.close);
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await runDb(tester, db.close);
+      });
       final dir = Directory.systemTemp.createTempSync('word-widget-');
       addTearDown(() => dir.deleteSync(recursive: true));
       final store = QuestionImageStore(db, baseDirectory: () async => dir);
@@ -103,8 +119,8 @@ void main() {
       await settle(tester);
       await _tap(tester, find.byTooltip('Thêm thao tác'));
       await _tap(tester, find.text('Nhập từ file Word'));
-      await runDb(tester, () => importer.done.future);
-      await settle(tester);
+      await _waitImport(tester, importer);
+      expect(importer.error, isNull);
       expect(find.text('Tìm thấy 2 câu'), findsOneWidget);
       expect(find.text('Chưa có đáp án đúng'), findsOneWidget);
       await _tap(tester, find.byKey(const Key('pasteCorrect1_3')));
@@ -135,7 +151,10 @@ void main() {
       brightness: Brightness.dark,
     );
     final db = openTestDatabase();
-    addTearDown(db.close);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await runDb(tester, db.close);
+    });
     final importer = _TrackedImporter(QuestionImageStore(db));
     var file = XFile.fromData(Uint8List.fromList([1, 2]), name: 'de.doc');
     await tester.pumpWidget(
@@ -153,8 +172,7 @@ void main() {
         .read(appRouterProvider)
         .push(AppRoutes.wordQuestions('missing'));
     await settle(tester);
-    await runDb(tester, () => importer.done.future);
-    await settle(tester);
+    await _waitImport(tester, importer);
     expect(
       find.textContaining('File không phải tài liệu Word .docx'),
       findsOneWidget,
@@ -166,8 +184,7 @@ void main() {
     );
     importer.done = Completer<void>();
     await _tap(tester, find.byKey(const Key('wordChoose')));
-    await runDb(tester, () => importer.done.future);
-    await settle(tester);
+    await _waitImport(tester, importer);
     expect(find.textContaining('Không tìm thấy câu hỏi'), findsOneWidget);
     expect(tester.takeException(), isNull);
     expectNoClippedText(tester);
@@ -178,7 +195,10 @@ void main() {
   ) async {
     setPhone(tester);
     final db = openTestDatabase();
-    addTearDown(db.close);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await runDb(tester, db.close);
+    });
     final importer = _TrackedImporter(QuestionImageStore(db));
     final body = wordQuestion().replaceFirst(
       '</w:p>',
@@ -201,8 +221,8 @@ void main() {
         .read(appRouterProvider)
         .push(AppRoutes.wordQuestions('missing'));
     await settle(tester);
-    await runDb(tester, () => importer.done.future);
-    await settle(tester);
+    await _waitImport(tester, importer);
+    expect(importer.error, isNull);
     await _tap(tester, find.byKey(const Key('pasteCorrect0_0')));
     expect(find.textContaining('Chứa công thức Equation'), findsOneWidget);
     expect(find.text('Thêm 0 câu hợp lệ'), findsOneWidget);

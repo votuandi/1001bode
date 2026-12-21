@@ -135,6 +135,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 - [ ] [US-52](stories/US-52.md) Gắn tag bộ đề; lọc, sắp xếp, nhóm danh sách bộ đề (5 giờ, Must)
   - Ghi chú (agent/us-52): S03 gợi ý tag trùng tên môn trong nhóm Môn học, lưu tag cùng giao dịch với bộ đề. Menu ⋮ cho phép gắn tag cả khi đã khoá. K09 dùng chung thanh lọc và bảng chọn với Kho câu hỏi, lưu riêng trong app_setting (Drift v14). Nhóm theo thứ tự tag, mục chưa gắn ở cuối, thẻ ẩn nhóm đang dùng và hiện tối đa 3 tag. C01 lọc riêng trong phiên, giữ thứ tự chấm gần nhất và áp dụng cả khi chọn đề chấm từ thư viện. Chưa kiểm trên máy thật.
 - [ ] [US-38](stories/US-38.md) Nhập câu hỏi từ file Word (16 giờ, Must)
+  - Ghi chú (agent/us-38-4c66650e3a): thêm “Nhập từ file Word” ở menu danh sách câu hỏi; đọc OOXML trong isolate, dùng lại parser và màn xem trước US-15, nhận gạch chân/chữ đỏ/in đậm/dấu */dòng Đáp án và bảng đáp án cuối file. Ảnh raster gắn vào câu hoặc đáp án qua kho ảnh US-12; nhiều ảnh cùng trường ghép theo thứ tự. Equation/OLE và ảnh không đọc được giữ cảnh báo, không tự coi là hợp lệ. Có test parser, widget và integration Android; kết quả kiểm chứng theo PR. AC1 chưa đo: thiếu ít nhất 10 file Word thật từ các giáo viên khác nhau; quy trình đo ở `test/fixtures/word/README.md`. Chưa kiểm máy thật và iOS; chưa tick story.
 - [ ] [US-39](stories/US-39.md) Công thức Toán (LaTeX) (16 giờ, Must)
 - [ ] [US-40](stories/US-40.md) Nhóm câu hỏi dùng chung đoạn dẫn (6 giờ, Should)
 - [ ] [US-41](stories/US-41.md) Lớp học và danh sách học sinh (8 giờ, Should)
