@@ -93,6 +93,74 @@ Future<void> _tapKey(WidgetTester tester, String key) async {
 }
 
 void main() {
+  testWidgets(
+    'US-51 selects, skips matching content, views only saved copies',
+    (tester) async {
+      setPhone(tester);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.seed(tester, written: 2);
+      await tester.runAsync(() async {
+        await QuestionBankRepository(h.db)
+            .addBankQuestion(content: 'NỘI DUNG CÂU 1', options: _options());
+        final tags = TagRepository(h.db);
+        final grade = (await tags.watchTagGroups().first)
+            .expand((g) => g.tags)
+            .firstWhere((t) => t.name == 'Lớp 10');
+        await tags.setExamSetTags(set.id, {grade.id});
+      });
+      await h.open(tester, set.id);
+      await tester.longPress(_row(1));
+      await settle(tester);
+      expect(find.text('Đã chọn 1 câu'), findsOneWidget);
+      for (final label in ['Chọn tất cả', 'Lưu vào kho']) {
+        await tester.tap(find.text(label));
+        await settle(tester);
+      }
+      expect(find.text('Lớp 10'), findsOneWidget);
+      expect(find.textContaining('1 câu đã có trong kho'), findsOneWidget);
+      await tester.tap(find.text('Lưu 1 câu'));
+      await settle(tester);
+      await tester.tap(find.text('Xem'));
+      await settle(tester);
+      expect(_row(2), findsOneWidget);
+      expect(find.text('NỘI DUNG CÂU 1'), findsNothing);
+    },
+  );
+
+  testWidgets('US-51-AC2/3 locked set menu can explicitly save duplicates', (
+    tester,
+  ) async {
+    setPhone(tester);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    final set = await h.seed(tester, written: 1, locked: true);
+    final bank = QuestionBankRepository(h.db);
+    final old = await runDb(
+      tester,
+      () =>
+          bank.addBankQuestion(content: 'Nội dung câu 1', options: _options()),
+    );
+    await h.open(tester, set.id);
+    await tester.tap(find.byTooltip('Thêm thao tác'));
+    await settle(tester);
+    await tester.tap(find.text('Lưu cả bộ đề vào kho'));
+    await settle(tester);
+    expect(find.text('Lưu 0 câu'), findsOneWidget);
+    await tester.tap(find.text('Vẫn lưu thành câu mới'));
+    await settle(tester);
+    await tester.tap(find.text('Lưu 1 câu'));
+    await settle(tester);
+    expect(find.text('Đã lưu 1 câu vào kho'), findsOneWidget);
+    final copies = await runDb(tester, () => bank.filterByTags({}));
+    final row = (await runDb(tester, () => h.repo.getQuestions(set.id))).single;
+    expect(copies, hasLength(2));
+    expect(
+      row.question.sourceBankId,
+      copies.singleWhere((q) => q.id != old.id).id,
+    );
+  });
+
   testWidgets('journey 1: header, rows with the correct answer and a warning '
       'on the incomplete question', (tester) async {
     setPhone(tester);

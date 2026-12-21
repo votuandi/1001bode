@@ -3495,4 +3495,58 @@ class AppLocalizationsVi extends AppLocalizations {
   String pickCapacity(int count) {
     return 'còn $count chỗ';
   }
+
+  @override
+  String get saveAllToBank => 'Lưu cả bộ đề vào kho';
+
+  @override
+  String saveBankTitle(int count) {
+    return 'Lưu $count câu vào kho';
+  }
+
+  @override
+  String saveBankFrom(String title) {
+    return 'Từ bộ đề “$title”';
+  }
+
+  @override
+  String saveBankTags(int count) {
+    return 'Gắn tag cho cả $count câu';
+  }
+
+  @override
+  String get saveBankHint =>
+      'Lấy sẵn từ tag của bộ đề. Có thể sửa tag từng câu sau trong kho.';
+
+  @override
+  String saveBankDuplicates(int count) {
+    return '$count câu đã có trong kho';
+  }
+
+  @override
+  String get saveBankSkip => 'Bỏ qua câu trùng';
+
+  @override
+  String saveBankOnly(int count) {
+    return 'Chỉ lưu $count câu mới';
+  }
+
+  @override
+  String get saveBankAgain => 'Vẫn lưu thành câu mới';
+
+  @override
+  String saveBankButton(int count) {
+    return 'Lưu $count câu';
+  }
+
+  @override
+  String saveBankDone(int count) {
+    return 'Đã lưu $count câu vào kho';
+  }
+
+  @override
+  String get saveBankView => 'Xem';
+
+  @override
+  String get saveBankRecent => 'Vừa lưu vào kho';
 }

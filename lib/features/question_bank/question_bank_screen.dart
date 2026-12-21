@@ -22,7 +22,8 @@ import 'bank_question_card.dart';
 /// grouping (kept between app starts), folding sections, and a selection
 /// mode to tag or delete several questions.
 class QuestionBankScreen extends ConsumerStatefulWidget {
-  const QuestionBankScreen({super.key});
+  const QuestionBankScreen({super.key, this.savedIds});
+  final Set<String>? savedIds;
 
   @override
   ConsumerState<QuestionBankScreen> createState() => _QuestionBankScreenState();
@@ -49,6 +50,7 @@ class _ItemRow extends _Row {
 }
 
 class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
+  var _localPrefs = const BankListPrefs();
   final _search = TextEditingController();
 
   /// Folded sections, by tag id ('' for "Chưa gắn tag"); not kept.
@@ -93,17 +95,21 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
           for (final g in allGroups)
             if (g.group.forQuestions) g,
         ];
-        current = saved.pruned(allGroups);
+        final ids = widget.savedIds;
+        current = (ids == null ? saved : _localPrefs).pruned(allGroups);
+        final items = ids == null
+            ? all
+            : all.where((r) => ids.contains(r.question.id)).toList();
         if (all.isEmpty) {
           body = _emptyBank(l10n);
         } else {
           view = buildBankList(
-            all,
+            items,
             prefs: current,
             groups: questionGroups,
             query: _search.text,
           );
-          body = _list(view, current, questionGroups, allGroups, all);
+          body = _list(view, current, questionGroups, allGroups, items);
         }
       default:
         body = const Center(child: CircularProgressIndicator());
@@ -126,6 +132,8 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
       child: Scaffold(
         appBar: _selecting
             ? _selectionBar(l10n, visibleIds)
+            : widget.savedIds != null
+            ? buildAppBar(context, title: l10n.saveBankRecent)
             : buildRootAppBar(
                 context,
                 title: l10n.tabQuestionBank,
@@ -142,7 +150,8 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
                   ),
                 ],
               ),
-        floatingActionButton: view != null && !_selecting
+        floatingActionButton:
+            widget.savedIds == null && view != null && !_selecting
             ? FloatingActionButton.extended(
                 key: const ValueKey('bankAddFab'),
                 onPressed: _create,
@@ -171,7 +180,7 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
     secondaryAction: AppButton(
       label: l10n.bankSaveFromExamSets,
       variant: AppButtonVariant.text,
-      onPressed: _comingSoon,
+      onPressed: () => context.go(AppRoutes.examSets),
     ),
   );
 
@@ -480,10 +489,11 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
 
   void _create() => context.push(AppRoutes.bankQuestionNew);
 
-  void _comingSoon() =>
-      showInfoSnackBar(context, AppLocalizations.of(context)!.bankComingSoon);
-
   Future<void> _save(BankListPrefs prefs) async {
+    if (widget.savedIds != null) {
+      setState(() => _localPrefs = prefs);
+      return;
+    }
     try {
       await ref.read(settingsRepositoryProvider).saveBankListPrefs(prefs);
     } catch (_) {

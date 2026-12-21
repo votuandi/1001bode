@@ -51,6 +51,65 @@ void main() {
   });
   tearDown(() => db.close());
 
+  test(
+    'US-51-AC1/2/3 locked copies retain pictures, tags and provenance',
+    () async {
+      final set = await examSets.createExamSet(title: 'Đề');
+      final q = await examSets.addQuestion(
+        set.id,
+        content: 'Gốc',
+        options: [
+          const OptionDraft(content: 'A', imagePath: 'a.png', isCorrect: true),
+          ..._options.skip(1),
+        ],
+        imagePath: 'q.png',
+        lockOptionOrder: true,
+      );
+      await examSets.updateExamSet(
+        (await examSets.getExamSet(set.id))!
+            .copyWith(status: ExamSetStatus.locked),
+      );
+      final tag = tagId('Khối lớp', 'Lớp 10');
+      Future<List<String>> save({bool includeDuplicates = false}) =>
+          bank.saveFromExamSet(
+            set.id,
+            {q.id},
+            tagIds: {tag},
+            includeDuplicates: includeDuplicates,
+          );
+      final first = (await save()).single;
+      final copy = (await bank.getBankQuestion(first))!;
+      expect(copy.tagIds, {tag});
+      expect(copy.question.imagePath, 'q.png');
+      expect(copy.question.lockOptionOrder, isTrue);
+      expect(copy.options.first.imagePath, 'a.png');
+      expect(copy.options.first.isCorrect, isTrue);
+      expect(
+        (await examSets.getQuestions(set.id)).single.question.sourceBankId,
+        first,
+      );
+      await bank.updateBankQuestion(
+        BankQuestion(
+          id: first,
+          type: copy.question.type,
+          content: 'Đã sửa',
+          lockOptionOrder: false,
+          contentHash: '',
+          createdAt: copy.question.createdAt,
+          updatedAt: copy.question.updatedAt,
+        ),
+        _options,
+      );
+      expect(await save(), isEmpty);
+      final second = (await save(includeDuplicates: true)).single;
+      expect(second, isNot(first));
+      expect((await bank.getBankQuestion(second))!.question.content, 'Gốc');
+      final original = (await examSets.getQuestions(set.id)).single.question;
+      expect(original.sourceBankId, second);
+      expect(original.content, 'Gốc');
+      expect((await examSets.getExamSet(set.id))!.status, ExamSetStatus.locked);
+    },
+  );
   group('suggested tag groups on a fresh install', () {
     test('Khối lớp, Môn học, Mức độ with their tags and rules', () {
       expect(groups.keys, ['Khối lớp', 'Môn học', 'Mức độ']);

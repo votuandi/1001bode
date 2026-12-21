@@ -23,6 +23,7 @@ import '../results/results_tab.dart';
 import '../variant/shuffle_flow.dart';
 import '../variant/shuffle_sheet.dart';
 import '../variant/variant_list_tab.dart';
+import '../question_bank/save_to_bank_sheet.dart';
 import 'question_list_tile.dart';
 
 /// Questions of one exam set (S05, US-13): reorder by dragging, delete by
@@ -63,6 +64,20 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
 
   /// Questions swiped away whose removal the database has not emitted yet.
   final _hidden = <String>{};
+
+  final _selected = <String>{};
+  void _toggle(String id) => setState(() {
+    if (!_selected.remove(id)) _selected.add(id);
+  });
+  Future<void> _saveSelected(ExamSet set) async {
+    final saved = await showSaveToBank(
+      _snack,
+      ref,
+      set,
+      selection: {..._selected},
+    );
+    if (saved && mounted) setState(_selected.clear);
+  }
 
   var _duplicating = false;
 
@@ -138,85 +153,144 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
     final codes = [for (final v in variants) v.code];
 
     final shown = _shown(questions);
+    final ids = {for (final row in shown) row.question.id};
+    _selected.retainAll(ids);
+    final selecting = _selected.isNotEmpty;
+    final spacing = BodeSpacing.of(context);
     final status = QuestionListStatus.of(shown, planned: set.questionCount);
     final planned = set.questionCount;
     final locked = set.status == ExamSetStatus.locked;
     // Its own messenger: snackbars of this screen sit above its action bar,
     // not above the tab bar of the app shell (which would cover the buttons).
-    return ScaffoldMessenger(
-      child: Scaffold(
-        key: _scaffoldKey,
-        appBar: AppBar(
-          titleSpacing: 0,
-          title: _Title(set: set),
-          actions: [
-            IconButton(
-              tooltip: l10n.examSetMoreActions,
-              icon: const Icon(Icons.more_vert),
-              onPressed: () => unawaited(
-                _showActions(set, codes: codes, graded: graded, status: status),
-              ),
-            ),
-          ],
-          bottom: TabBar(
-            controller: _tabs,
-            tabs: [
-              Tab(
-                text: planned == null
-                    ? l10n.questionListTabQuestionsCount(status.written)
-                    : l10n.questionListTabQuestions(status.written, planned),
-              ),
-              Tab(text: l10n.questionListTabVariants),
-              Tab(
-                text: graded == 0
-                    ? l10n.questionListTabResults
-                    : l10n.questionListTabResultsCount(graded),
-              ),
-            ],
-          ),
-        ),
-        // A Scaffold slot, so snackbars appear above the buttons.
-        bottomNavigationBar: switch (_tab) {
-          0 => _BottomBar(
-            locked: locked,
-            status: status,
-            duplicating: _duplicating,
-            onAdd: () => _chooseSource(set, status),
-            onDuplicate: () => unawaited(_duplicateToEdit(set)),
-            onShuffle: () =>
-                unawaited(_shuffle(set, status, ShuffleSheetMode.first, codes)),
-            onExplain: _explain,
-          ),
-          2 when graded > 0 => ResultsBottomBar(
-            set: set,
-            onGrade: () =>
-                unawaited(context.push(AppRoutes.gradingCamera(set.id))),
-          ),
-          _ => null,
-        },
-        body: TabBarView(
-          controller: _tabs,
-          children: [
-            _questionsTab(l10n, set, shown, status),
-            VariantListTab(
-              examSetId: widget.examSetId,
-              onAddVariants: () => unawaited(
-                _shuffle(set, status, ShuffleSheetMode.addMore, codes),
-              ),
-              onDuplicate: _duplicating
-                  ? null
-                  : () => unawaited(_duplicateToEdit(set)),
-            ),
-            ResultsTab(
-              examSetId: widget.examSetId,
-              maxScore: set.maxScore,
-              onStartGrading: codes.isEmpty
-                  ? null
-                  : () => unawaited(
+    return PopScope(
+      canPop: !selecting,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(_selected.clear);
+      },
+      child: ScaffoldMessenger(
+        child: Scaffold(
+          key: _scaffoldKey,
+          appBar: selecting
+              ? AppBar(
+                  leading: CloseButton(
+                    onPressed: () => setState(_selected.clear),
+                  ),
+                  titleSpacing: 0,
+                  title: Text(l10n.bankSelectedCount(_selected.length)),
+                  actions: [
+                    TextButton(
+                      onPressed: () => setState(() => _selected.addAll(ids)),
+                      child: Text(l10n.bankSelectAll),
+                    ),
+                  ],
+                )
+              : AppBar(
+                  titleSpacing: 0,
+                  title: _Title(set: set),
+                  actions: [
+                    IconButton(
+                      tooltip: l10n.examSetMoreActions,
+                      icon: const Icon(Icons.more_vert),
+                      onPressed: () => unawaited(
+                        _showActions(
+                          set,
+                          codes: codes,
+                          graded: graded,
+                          status: status,
+                        ),
+                      ),
+                    ),
+                  ],
+                  bottom: TabBar(
+                    controller: _tabs,
+                    tabs: [
+                      Tab(
+                        text: planned == null
+                            ? l10n.questionListTabQuestionsCount(status.written)
+                            : l10n.questionListTabQuestions(
+                                status.written,
+                                planned,
+                              ),
+                      ),
+                      Tab(text: l10n.questionListTabVariants),
+                      Tab(
+                        text: graded == 0
+                            ? l10n.questionListTabResults
+                            : l10n.questionListTabResultsCount(graded),
+                      ),
+                    ],
+                  ),
+                ),
+          // A Scaffold slot, so snackbars appear above the buttons.
+          bottomNavigationBar: selecting
+              ? SafeArea(
+                  child: Padding(
+                    padding: EdgeInsets.all(spacing.sm),
+                    child: AppButton(
+                      label: l10n.bankEditorSaveToBank,
+                      onPressed: () => _saveSelected(set),
+                    ),
+                  ),
+                )
+              : switch (_tab) {
+                  0 => _BottomBar(
+                    locked: locked,
+                    status: status,
+                    duplicating: _duplicating,
+                    onAdd: () => _chooseSource(set, status),
+                    onDuplicate: () => unawaited(_duplicateToEdit(set)),
+                    onShuffle: () => unawaited(
+                      _shuffle(set, status, ShuffleSheetMode.first, codes),
+                    ),
+                    onExplain: _explain,
+                  ),
+                  2 when graded > 0 => ResultsBottomBar(
+                    set: set,
+                    onGrade: () => unawaited(
                       context.push(AppRoutes.gradingCamera(set.id)),
                     ),
-            ),
-          ],
+                  ),
+                  _ => null,
+                },
+          body: selecting
+              ? ListView.separated(
+                  padding: EdgeInsets.all(spacing.screenPaddingX),
+                  itemCount: shown.length,
+                  separatorBuilder: (_, _) => SizedBox(height: spacing.xs),
+                  itemBuilder: (_, i) {
+                    final row = shown[i];
+                    return QuestionListTile(
+                      question: row,
+                      number: i + 1,
+                      selected: _selected.contains(row.question.id),
+                      onTap: () => _toggle(row.question.id),
+                    );
+                  },
+                )
+              : TabBarView(
+                  controller: _tabs,
+                  children: [
+                    _questionsTab(l10n, set, shown, status),
+                    VariantListTab(
+                      examSetId: widget.examSetId,
+                      onAddVariants: () => unawaited(
+                        _shuffle(set, status, ShuffleSheetMode.addMore, codes),
+                      ),
+                      onDuplicate: _duplicating
+                          ? null
+                          : () => unawaited(_duplicateToEdit(set)),
+                    ),
+                    ResultsTab(
+                      examSetId: widget.examSetId,
+                      maxScore: set.maxScore,
+                      onStartGrading: codes.isEmpty
+                          ? null
+                          : () => unawaited(
+                              context.push(AppRoutes.gradingCamera(set.id)),
+                            ),
+                    ),
+                  ],
+                ),
         ),
       ),
     );
@@ -287,6 +361,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
                   ? header
                   : QuestionListTile(
                       question: questions[i - 1],
+                      onLongPress: () => _toggle(questions[i - 1].question.id),
                       number: i,
                       onTap: () => _openQuestion(i - 1),
                     ),
@@ -294,6 +369,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
           : ReorderableListView.builder(
               padding: padding,
               header: header,
+              buildDefaultDragHandles: false,
               itemCount: questions.length,
               onReorderItem: (from, to) =>
                   unawaited(_move(questions, from, to)),
@@ -310,6 +386,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
                       question: question,
                       number: i + 1,
                       dragIndex: i,
+                      onLongPress: () => _toggle(question.question.id),
                       onTap: () => _openQuestion(i),
                     ),
                   ),
@@ -556,6 +633,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
         if (codes.isNotEmpty) ExamSetAction.reshuffle,
         if (set.status == ExamSetStatus.locked && codes.isNotEmpty)
           ExamSetAction.fixAnswer,
+        if (status.written > 0) ExamSetAction.saveBank,
         ExamSetAction.duplicate,
       ],
       gradedCount: graded,
@@ -572,6 +650,8 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
         await _paste(set);
       case ExamSetAction.reshuffle:
         await _shuffle(set, status, ShuffleSheetMode.reshuffle, codes);
+      case ExamSetAction.saveBank:
+        await showSaveToBank(_snack, ref, set);
       case ExamSetAction.duplicate:
         await _duplicateToEdit(set);
       case ExamSetAction.delete:

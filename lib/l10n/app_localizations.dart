@@ -5733,6 +5733,84 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'còn {count} chỗ'**
   String pickCapacity(int count);
+
+  /// K06 · Lưu cả bộ đề vào kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu cả bộ đề vào kho'**
+  String get saveAllToBank;
+
+  /// K06 · Lưu {count} câu vào kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu {count} câu vào kho'**
+  String saveBankTitle(int count);
+
+  /// K06 · Từ bộ đề “{title}”
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ bộ đề “{title}”'**
+  String saveBankFrom(String title);
+
+  /// K06 · Gắn tag cho cả {count} câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Gắn tag cho cả {count} câu'**
+  String saveBankTags(int count);
+
+  /// K06 · Lấy sẵn từ tag của bộ đề. Có thể sửa tag từng câu sau trong kho.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lấy sẵn từ tag của bộ đề. Có thể sửa tag từng câu sau trong kho.'**
+  String get saveBankHint;
+
+  /// K06 · {count} câu đã có trong kho
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} câu đã có trong kho'**
+  String saveBankDuplicates(int count);
+
+  /// K06 · Bỏ qua câu trùng
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua câu trùng'**
+  String get saveBankSkip;
+
+  /// K06 · Chỉ lưu {count} câu mới
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ lưu {count} câu mới'**
+  String saveBankOnly(int count);
+
+  /// K06 · Vẫn lưu thành câu mới
+  ///
+  /// In vi, this message translates to:
+  /// **'Vẫn lưu thành câu mới'**
+  String get saveBankAgain;
+
+  /// K06 · Lưu {count} câu
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu {count} câu'**
+  String saveBankButton(int count);
+
+  /// K06 · Đã lưu {count} câu vào kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu {count} câu vào kho'**
+  String saveBankDone(int count);
+
+  /// K06 · Xem
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem'**
+  String get saveBankView;
+
+  /// K06 · Vừa lưu vào kho
+  ///
+  /// In vi, this message translates to:
+  /// **'Vừa lưu vào kho'**
+  String get saveBankRecent;
 }
 
 class _AppLocalizationsDelegate

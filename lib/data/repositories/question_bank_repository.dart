@@ -238,6 +238,81 @@ class QuestionBankRepository {
         ],
       );
 
+  /// Re-read both sides inside the write transaction. Only provenance
+  /// changes on the exam side, even for an already shuffled exam.
+  Future<List<String>> saveFromExamSet(
+    String examSetId,
+    Set<String> ids, {
+    required Set<String> tagIds,
+    required bool includeDuplicates,
+  }) => _db.transaction(() async {
+    final selection = await _selection(examSetId, ids);
+    final saved = <String>[];
+    for (final (row, duplicate) in selection) {
+      if (duplicate && !includeDuplicates) continue;
+      final q = row.question;
+      final copy = await addBankQuestion(
+        content: q.content,
+        type: q.type,
+        imagePath: q.imagePath,
+        lockOptionOrder: q.lockOptionOrder,
+        options: _drafts(row),
+        tagIds: tagIds,
+      );
+      await (_db.update(_db.questions)..where((t) => t.id.equals(q.id))).write(
+        QuestionsCompanion(sourceBankId: Value(copy.id)),
+      );
+      saved.add(copy.id);
+    }
+    return saved;
+  });
+
+  Future<int> countInBank(String examSetId, Set<String> ids) async =>
+      (await _selection(examSetId, ids)).where((e) => e.$2).length;
+
+  List<OptionDraft> _drafts(QuestionWithOptions row) => [
+    for (final o in row.options)
+      OptionDraft(
+        content: o.content,
+        imagePath: o.imagePath,
+        isCorrect: o.isCorrect,
+      ),
+  ];
+
+  Future<List<(QuestionWithOptions, bool)>> _selection(
+    String examSetId,
+    Set<String> ids,
+  ) async {
+    final rows = (await ExamSetRepository(_db).getQuestions(examSetId))
+        .where((r) => ids.contains(r.question.id))
+        .toList();
+    if (rows.length != ids.length) {
+      throw StateError('Question selection changed');
+    }
+    final hashes = {
+      for (final r in rows)
+        r.question.id: questionContentHash(r.question.content, _drafts(r)),
+    };
+    final sources = rows
+        .map((r) => r.question.sourceBankId)
+        .whereType<String>();
+    final matches =
+        await (_db.select(_db.bankQuestions)..where(
+              (t) => t.id.isIn(sources) | t.contentHash.isIn(hashes.values),
+            ))
+            .get();
+    final existingIds = {for (final m in matches) m.id};
+    final existingHashes = {for (final m in matches) m.contentHash};
+    return [
+      for (final row in rows)
+        (
+          row,
+          existingIds.contains(row.question.sourceBankId) ||
+              existingHashes.contains(hashes[row.question.id]),
+        ),
+    ];
+  }
+
   /// Save the entire selection in tap order. Recheck duplicates here in
   /// case a question changed while the picker was open. addQuestion checks
   /// the current lock and capacity, rolling back the batch on failure.

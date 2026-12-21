@@ -12,7 +12,7 @@ import '../../data/repositories/question_bank_repository.dart';
 import '../../data/repositories/tag_repository.dart';
 import '../../domain/question_bank.dart';
 import '../../domain/question_draft.dart';
-import '../../domain/tag.dart';
+
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
 import '../../ui/confirm_dialog.dart';
@@ -21,6 +21,7 @@ import '../../ui/labeled_text_field.dart';
 import '../../ui/tag_picker.dart';
 import '../../ui/undo_snack_bar.dart';
 import '../question_editor/question_form.dart';
+import 'bank_tags.dart';
 import '../question_editor/question_image_editing.dart';
 
 /// "Câu hỏi mới" / "Sửa câu hỏi" in the question bank (K03, US-49).
@@ -453,7 +454,7 @@ class _BankQuestionEditorScreenState
           ],
           FieldLabel(label: l10n.bankEditorTags),
           SizedBox(height: spacing.xs),
-          _TagSection(tagIds: _tags, onAdd: _pickTags, onRemove: _removeTag),
+          BankTags(tagIds: _tags, onAdd: _pickTags, onRemove: _removeTag),
           SizedBox(height: spacing.lg),
           QuestionForm(
             draft: _draft,
@@ -518,63 +519,6 @@ class _BankQuestionEditorScreenState
           ),
         ),
       ),
-    );
-  }
-}
-
-/// "Tag" of K03: the question's tags in their group colours, each with a
-/// remove button, then "Thêm tag".
-class _TagSection extends ConsumerWidget {
-  const _TagSection({
-    required this.tagIds,
-    required this.onAdd,
-    required this.onRemove,
-  });
-
-  final Set<String> tagIds;
-  final VoidCallback onAdd;
-  final ValueChanged<String> onRemove;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final spacing = BodeSpacing.of(context);
-    final tokens = BodeColorTokens.of(context);
-    final colors = BodeTagColors.of(context);
-    final label = Theme.of(context).textTheme.labelLarge!;
-    final groups =
-        ref.watch(tagGroupsProvider).value ?? const <TagGroupWithTags>[];
-    // Group order, then tag order, as everywhere else.
-    final shown = [
-      for (final g in groups)
-        for (final t in g.tags)
-          if (tagIds.contains(t.id)) (t, colors[g.group.color]),
-    ];
-    return Wrap(
-      spacing: spacing.xs,
-      runSpacing: spacing.xs,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        for (final (tag, pair) in shown)
-          InputChip(
-            key: ValueKey('bankEditorTag-${tag.id}'),
-            label: Text(tag.name),
-            labelStyle: label.copyWith(color: pair.fg),
-            backgroundColor: pair.bg,
-            side: BorderSide.none,
-            deleteIcon: Icon(Icons.close, size: spacing.md, color: pair.fg),
-            deleteButtonTooltipMessage: l10n.bankRemoveTag(tag.name),
-            onDeleted: () => onRemove(tag.id),
-          ),
-        ActionChip(
-          key: const Key('bankEditorAddTag'),
-          avatar: Icon(Icons.add, color: tokens.primary),
-          label: Text(l10n.bankEditorAddTag),
-          labelStyle: label.copyWith(color: tokens.primary),
-          side: BorderSide(color: tokens.primarySoft),
-          onPressed: onAdd,
-        ),
-      ],
     );
   }
 }

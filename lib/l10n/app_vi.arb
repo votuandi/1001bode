@@ -5442,5 +5442,92 @@
         "type": "int"
       }
     }
+  },
+  "saveAllToBank": "Lưu cả bộ đề vào kho",
+  "@saveAllToBank": {
+    "description": "K06 · Lưu cả bộ đề vào kho"
+  },
+  "saveBankTitle": "Lưu {count} câu vào kho",
+  "@saveBankTitle": {
+    "description": "K06 · Lưu {count} câu vào kho",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveBankFrom": "Từ bộ đề “{title}”",
+  "@saveBankFrom": {
+    "description": "K06 · Từ bộ đề “{title}”",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "saveBankTags": "Gắn tag cho cả {count} câu",
+  "@saveBankTags": {
+    "description": "K06 · Gắn tag cho cả {count} câu",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveBankHint": "Lấy sẵn từ tag của bộ đề. Có thể sửa tag từng câu sau trong kho.",
+  "@saveBankHint": {
+    "description": "K06 · Lấy sẵn từ tag của bộ đề. Có thể sửa tag từng câu sau trong kho."
+  },
+  "saveBankDuplicates": "{count} câu đã có trong kho",
+  "@saveBankDuplicates": {
+    "description": "K06 · {count} câu đã có trong kho",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveBankSkip": "Bỏ qua câu trùng",
+  "@saveBankSkip": {
+    "description": "K06 · Bỏ qua câu trùng"
+  },
+  "saveBankOnly": "Chỉ lưu {count} câu mới",
+  "@saveBankOnly": {
+    "description": "K06 · Chỉ lưu {count} câu mới",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveBankAgain": "Vẫn lưu thành câu mới",
+  "@saveBankAgain": {
+    "description": "K06 · Vẫn lưu thành câu mới"
+  },
+  "saveBankButton": "Lưu {count} câu",
+  "@saveBankButton": {
+    "description": "K06 · Lưu {count} câu",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveBankDone": "Đã lưu {count} câu vào kho",
+  "@saveBankDone": {
+    "description": "K06 · Đã lưu {count} câu vào kho",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveBankView": "Xem",
+  "@saveBankView": {
+    "description": "K06 · Xem"
+  },
+  "saveBankRecent": "Vừa lưu vào kho",
+  "@saveBankRecent": {
+    "description": "K06 · Vừa lưu vào kho"
   }
 }

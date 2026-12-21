@@ -17,6 +17,7 @@ import '../../ui/confirm_dialog.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/undo_snack_bar.dart';
 import '../dev/dev_menu_button.dart';
+import '../question_bank/save_to_bank_sheet.dart';
 import 'exam_set_actions_sheet.dart';
 import 'exam_set_card.dart';
 import 'exam_set_list_filter.dart';
@@ -232,6 +233,8 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
     switch (action) {
       case ExamSetAction.edit:
         await context.push(AppRoutes.examSetEdit(summary.examSet.id));
+      case ExamSetAction.saveBank:
+        await showSaveToBank(context, ref, summary.examSet);
       case ExamSetAction.duplicate:
         await _duplicate(summary.examSet);
       case ExamSetAction.delete:
