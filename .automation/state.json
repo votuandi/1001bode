@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 729,
+  "generation": 730,
   "active": {
     "run_id": "593cdb0a-1bff-4cfd-973e-7f2a16665ca1",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "e591d5eee21b706837d848d31983181671381f1e",
     "branch": "agent/us-50-01016a51d0",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 54,
     "head_sha": "af9f191df7c5c375749db76605f16d9b106b3080",
     "evidence_version": 2,
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "5c99bfdf-921c-41b3-93c5-725bed0ec0b3",
-      "expires_at": 1797822145.7940683
+      "expires_at": 1797822150.9822762
     },
-    "updated_at": 1797820345.7940674,
+    "updated_at": 1797820350.9822755,
     "unresolved_failures": [],
     "next_action": "Review độc lập US-50 và kiểm CI của PR #54.",
     "plan": {
@@ -372,6 +372,12 @@
           ]
         }
       ]
+    },
+    "review": {
+      "head_sha": "af9f191df7c5c375749db76605f16d9b106b3080",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
     }
   },
   "history": [
