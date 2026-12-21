@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 738,
+  "generation": 739,
   "active": {
     "run_id": "e8fe405e-45d4-4eec-9580-c4f8eb64d41b",
     "task": {
@@ -25,8 +25,11 @@
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": null,
-    "updated_at": 1797821467.6525512,
+    "lease": {
+      "owner": "46400c9c-9fc3-4daf-831e-16f434d62201",
+      "expires_at": 1797823298.0190465
+    },
+    "updated_at": 1797821498.0190465,
     "unresolved_failures": [],
     "next_action": "Chủ dự án xử lý hộp thoại trong bd-worker-us-51. Khi tiếp tục, nhận lại lease US-51 và kiểm tra worker hiện có trước khi giao lại."
   },
