@@ -1,0 +1,390 @@
+{
+  "syntheticOnly": true,
+  "questionSets": {
+    "basic": [
+      {
+        "number": 1,
+        "content": "Thủ đô của Việt Nam là gì?",
+        "options": [
+          "Hà Nội",
+          "Huế",
+          "Đà Nẵng",
+          "Cần Thơ"
+        ],
+        "correct": 0
+      },
+      {
+        "number": 2,
+        "content": "Giá trị của 2 + 3 bằng bao nhiêu?",
+        "options": [
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "correct": 2
+      },
+      {
+        "number": 3,
+        "content": "Chọn từ tiếng Anh chỉ màu đỏ.",
+        "options": [
+          "Blue",
+          "Red",
+          "Green",
+          "White"
+        ],
+        "correct": 1
+      },
+      {
+        "number": 4,
+        "content": "Kí hiệu hoá học của nước là gì?",
+        "options": [
+          "CO2",
+          "O2",
+          "NaCl",
+          "H2O"
+        ],
+        "correct": 3
+      }
+    ]
+  },
+  "files": [
+    {
+      "file": "01-underline.docx",
+      "category": "valid",
+      "questionSet": "basic"
+    },
+    {
+      "file": "02-red.docx",
+      "category": "valid",
+      "questionSet": "basic"
+    },
+    {
+      "file": "03-bold.docx",
+      "category": "valid",
+      "questionSet": "basic"
+    },
+    {
+      "file": "04-star.docx",
+      "category": "valid",
+      "questionSet": "basic"
+    },
+    {
+      "file": "05-answer-line.docx",
+      "category": "valid",
+      "questionSet": "basic"
+    },
+    {
+      "file": "06-split-label.docx",
+      "category": "valid",
+      "questionSet": "basic"
+    },
+    {
+      "file": "07-content-mark.docx",
+      "category": "valid",
+      "questionSet": "basic"
+    },
+    {
+      "file": "08-inherited-style.docx",
+      "category": "valid",
+      "questionSet": "basic"
+    },
+    {
+      "file": "09-inline.docx",
+      "category": "valid",
+      "questionSet": "basic"
+    },
+    {
+      "file": "10-key-vertical.docx",
+      "category": "valid",
+      "questionSet": "basic"
+    },
+    {
+      "file": "11-key-horizontal.docx",
+      "category": "valid",
+      "questionSet": "basic"
+    },
+    {
+      "file": "12-key-text.docx",
+      "category": "valid",
+      "questionSet": "basic"
+    },
+    {
+      "file": "13-images.docx",
+      "category": "valid",
+      "questions": [
+        {
+          "number": 7,
+          "content": "Chọn hình màu đỏ.",
+          "options": [
+            "Hình một",
+            "Hình hai",
+            "Không có hình",
+            "Không chọn"
+          ],
+          "correct": 0,
+          "images": [
+            [
+              "red.png",
+              "blue.png"
+            ],
+            [
+              "red.png"
+            ],
+            [
+              "blue.png"
+            ],
+            [],
+            []
+          ]
+        },
+        {
+          "number": 9,
+          "content": "Chọn ảnh.",
+          "options": [
+            "",
+            "Chữ",
+            "",
+            "Khác"
+          ],
+          "correct": 2,
+          "images": [
+            [
+              "blue.png"
+            ],
+            [
+              "blue.png",
+              "red.png"
+            ],
+            [],
+            [
+              "red.png"
+            ],
+            []
+          ]
+        }
+      ]
+    },
+    {
+      "file": "14-multiline.docx",
+      "category": "valid",
+      "questions": [
+        {
+          "number": 12,
+          "content": "Xét x < 5 & y > 2.\nChọn mệnh đề đúng.",
+          "options": [
+            "Dòng một\nDòng hai",
+            "Sai",
+            "Đúng",
+            "Khác"
+          ],
+          "correct": 2
+        }
+      ]
+    },
+    {
+      "file": "15-table-options.docx",
+      "category": "valid",
+      "questions": [
+        {
+          "number": 21,
+          "content": "Chọn số chẵn.",
+          "options": [
+            "1",
+            "3",
+            "5",
+            "8"
+          ],
+          "correct": 3
+        }
+      ]
+    },
+    {
+      "file": "16-safety.docx",
+      "category": "safety",
+      "questions": [
+        {
+          "number": 1,
+          "content": "Nội dung 1",
+          "options": [
+            "Lựa chọn 0",
+            "Lựa chọn 1",
+            "Lựa chọn 2",
+            "Lựa chọn 3"
+          ],
+          "correct": null,
+          "problems": [
+            "multipleCorrect"
+          ]
+        },
+        {
+          "number": 2,
+          "content": "Nội dung 2",
+          "options": [
+            "Lựa chọn 0",
+            "Lựa chọn 1",
+            "Lựa chọn 2",
+            "Lựa chọn 3"
+          ],
+          "correct": null,
+          "problems": [
+            "conflictingAnswer"
+          ]
+        },
+        {
+          "number": 3,
+          "content": "Nội dung 3",
+          "options": [
+            "Lựa chọn 0",
+            "Lựa chọn 1",
+            "Lựa chọn 2",
+            "Lựa chọn 3"
+          ],
+          "correct": null,
+          "problems": [
+            "missingCorrect"
+          ]
+        },
+        {
+          "number": 4,
+          "content": "Thiếu D",
+          "options": [
+            "Một",
+            "Hai",
+            "Ba",
+            ""
+          ],
+          "correct": 0,
+          "problems": [
+            "missingOption:3"
+          ]
+        },
+        {
+          "number": 5,
+          "content": "Nội dung 5",
+          "options": [
+            "Lựa chọn 0",
+            "Lựa chọn 1",
+            "Lựa chọn 2",
+            "Lựa chọn 3"
+          ],
+          "correct": 1,
+          "problems": [
+            "unsupportedImage"
+          ]
+        },
+        {
+          "number": 6,
+          "content": "Nội dung 6",
+          "options": [
+            "Lựa chọn 0",
+            "Lựa chọn 1",
+            "Lựa chọn 2",
+            "Lựa chọn 3"
+          ],
+          "correct": 1,
+          "problems": [
+            "unsupportedImage"
+          ]
+        },
+        {
+          "number": 7,
+          "content": "Nội dung 7",
+          "options": [
+            "Lựa chọn 0",
+            "Lựa chọn 1",
+            "Lựa chọn 2",
+            "Lựa chọn 3"
+          ],
+          "correct": 1,
+          "problems": [
+            "unsupportedEquation"
+          ]
+        },
+        {
+          "number": 8,
+          "content": "Nội dung 8",
+          "options": [
+            "Lựa chọn 0",
+            "Lựa chọn 1",
+            "Lựa chọn 2",
+            "Lựa chọn 3"
+          ],
+          "correct": 1,
+          "problems": [
+            "unsupportedEquation"
+          ]
+        },
+        {
+          "number": 9,
+          "content": "Nội dung 9",
+          "options": [
+            "Lựa chọn 0",
+            "Lựa chọn 1",
+            "Lựa chọn 2",
+            "Lựa chọn 3"
+          ],
+          "correct": 1,
+          "problems": [
+            "duplicateOption:1"
+          ]
+        },
+        {
+          "number": 10,
+          "content": "Nội dung 10",
+          "options": [
+            "Lựa chọn 0",
+            "Lựa chọn 1",
+            "Lựa chọn 2",
+            "Lựa chọn 3"
+          ],
+          "correct": 1,
+          "problems": [
+            "extraOption:4"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "17-unreadable-raster.docx",
+      "category": "safety",
+      "stage": "service",
+      "questions": [
+        {
+          "number": 1,
+          "content": "Nội dung 1",
+          "options": [
+            "Lựa chọn 0",
+            "Lựa chọn 1",
+            "Lựa chọn 2",
+            "Lựa chọn 3"
+          ],
+          "correct": 0,
+          "problems": [
+            "unsupportedImage"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "18-bad-xml.docx",
+      "category": "file-error",
+      "failure": "damaged"
+    },
+    {
+      "file": "19-missing-body.docx",
+      "category": "file-error",
+      "failure": "damaged"
+    },
+    {
+      "file": "20-corrupt-zip.docx",
+      "category": "file-error",
+      "failure": "damaged"
+    },
+    {
+      "file": "21-wrong-type.doc",
+      "category": "file-error",
+      "failure": "wrongType"
+    }
+  ]
+}
