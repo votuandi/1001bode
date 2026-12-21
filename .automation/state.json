@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 786,
+  "generation": 787,
   "active": {
     "run_id": "b37927ec-fe34-4906-9b96-16143160bc11",
     "task": {
@@ -19,20 +19,17 @@
     "head_sha": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
     "evidence_version": 2,
     "pending": [
-      "US-38-AC1: thiếu ít nhất 10 file Word thật từ các giáo viên khác nhau; kết quả mô phỏng 52/52 không thay bằng chứng đề thật."
+      "US-38-AC1: thiếu tối thiểu 10 đề Word thật từ giáo viên khác nhau để đo tỷ lệ nhận đúng ≥90% trước sửa. Mock là bằng chứng mô phỏng."
     ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "46400c9c-9fc3-4daf-831e-16f434d62201",
-      "expires_at": 1797864285.3567448
-    },
-    "updated_at": 1797862485.3567448,
+    "lease": null,
+    "updated_at": 1797862492.097633,
     "unresolved_failures": [],
-    "summary": "Hoàn tất mock được giao: 21 file tái lập, expected độc lập; parser thật đạt 52/52 câu trên 15 mẫu hợp lệ, 722 đối chiếu; 10 câu cảnh báo/4 file lỗi và 1 câu raster hỏng kiểm riêng. Analyze, format, invariants, agent-tests, unit (924 Flutter/20 shuffler/256 OMR), widget, Android build (cache) và integration đều passed tại head cuối. AC1 vẫn blocked, 0 nguồn giáo viên thật; PR #57 vẫn nháp. CI verify passed, app-checks đang chạy. Hot reload qua Dart MCP thành công, không có runtime errors; bằng chứng bổ sung ở hot-reload.json. PR đã cập nhật bảng mô phỏng và nợ thực.",
-    "next_action": "Điều phối review độc lập phần mock của PR #57 và theo dõi CI ở head 5b2725c; cần ít nhất 10 đề Word thật từ các giáo viên khác nhau để đo AC1 ≥90% trước khi gỡ blocker. Không coi mock là dữ liệu giáo viên.",
+    "summary": "Đã hoàn tất yêu cầu mock test tại head 5b2725c6b3223d7418cf09cb02dfc2339a21ed38: 21 fixtures tái lập, parser thật đạt 52/52 câu trên 15 file hợp lệ (8 nội dung khác nhau), 722 đối chiếu và 49 assertions service. Các ca cảnh báo/file lỗi kiểm riêng. Review độc lập riêng diff mock passed, CI verify/app-checks success. Review này không bao gồm phần triển khai trước 0ba85e5 và không gỡ AC1.",
+    "next_action": "Khi có bộ Word thật, đo AC1, review toàn bộ story và kiểm CI commit cuối. PR #57 vẫn draft. Kết quả mock ở test/fixtures/word/mock/RESULTS.md.",
     "plan": {
       "policy_version": 2,
       "changed_files": [
