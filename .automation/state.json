@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 746,
+  "generation": 747,
   "active": {
     "run_id": "e8fe405e-45d4-4eec-9580-c4f8eb64d41b",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "801fb0cebc6cb81e9aa6403233c43d20df1d99c3",
     "branch": "agent/us-51-e8c90432f3",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 55,
     "head_sha": "657c6c585fb234a47d25703b406a24370634803d",
     "evidence_version": 2,
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "46400c9c-9fc3-4daf-831e-16f434d62201",
-      "expires_at": 1797824517.2434468
+      "expires_at": 1797824521.7995372
     },
-    "updated_at": 1797822717.2434464,
+    "updated_at": 1797822721.7995367,
     "unresolved_failures": [],
     "next_action": "Review độc lập US-51 và kiểm CI trên PR #55",
     "plan": {
@@ -368,6 +368,12 @@
           ]
         }
       ]
+    },
+    "review": {
+      "head_sha": "657c6c585fb234a47d25703b406a24370634803d",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
     }
   },
   "history": [
