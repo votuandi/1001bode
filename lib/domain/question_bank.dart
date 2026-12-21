@@ -82,3 +82,32 @@ String questionContentHash(String content, List<OptionDraft> options) {
 
 String _normalize(String text) =>
     text.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+
+/// Both provenance and normalized content identify questions already in a set.
+/// Editing a copy changes the hash but preserves its source id.
+class ExamBankIndex {
+  ExamBankIndex(List<QuestionWithOptions> rows) {
+    for (final row in rows) {
+      if (row.question.sourceBankId case final id?) _ids.add(id);
+      _hashes.add(
+        questionContentHash(row.question.content, [
+          for (final o in row.options)
+            OptionDraft(content: o.content, isCorrect: o.isCorrect),
+        ]),
+      );
+    }
+  }
+
+  final _ids = <String>{};
+  final _hashes = <String>{};
+
+  bool contains(BankQuestion q) =>
+      _ids.contains(q.id) || _hashes.contains(q.contentHash);
+
+  bool include(BankQuestion q) {
+    if (contains(q)) return false;
+    _ids.add(q.id);
+    _hashes.add(q.contentHash);
+    return true;
+  }
+}

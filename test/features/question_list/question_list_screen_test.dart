@@ -3,6 +3,8 @@ import 'package:bode1001/app/router.dart';
 import 'package:bode1001/data/database.dart';
 import 'package:bode1001/data/providers.dart';
 import 'package:bode1001/data/repositories/exam_set_repository.dart';
+import 'package:bode1001/data/repositories/question_bank_repository.dart';
+import 'package:bode1001/data/repositories/tag_repository.dart';
 import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/domain/question.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -180,6 +182,107 @@ void main() {
     ]);
   });
 
+  testWidgets('US-50 empty bank, narrow screen and larger text', (
+    tester,
+  ) async {
+    await loadAppFonts();
+    setPhone(tester, logicalSize: const Size(320, 640), textScale: 2);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    final set = await h.seed(tester);
+    await h.open(tester, set.id);
+    h.router.push(AppRoutes.pickQuestions(set.id));
+    await settle(tester);
+    expect(find.text('Kho câu hỏi đang trống'), findsOneWidget);
+    await runDb(
+      tester,
+      () =>
+          QuestionBankRepository(h.db)
+              .addBankQuestion(content: 'Câu mới', options: _options()),
+    );
+    await settle(tester);
+    expect(find.text('Còn 1 chỗ trống'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final error in [true, false]) {
+    testWidgets('US-50 bank loading or error (error = $error)', (tester) async {
+      setPhone(tester);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.seed(tester);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(h.db),
+            bankQuestionSummariesProvider.overrideWith(
+              (ref) => error
+                  ? Stream.error(StateError('load'))
+                  : const Stream.empty(),
+            ),
+          ],
+          child: const BodeApp(),
+        ),
+      );
+      await settle(tester);
+      ProviderScope.containerOf(tester.element(find.byType(BodeApp)))
+          .read(appRouterProvider)
+          .push(AppRoutes.pickQuestions(set.id));
+      await settle(tester);
+      expect(
+        error ? find.text('Thử lại') : find.byType(CircularProgressIndicator),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('US-50 tags, search, skip duplicates and fill remaining seats', (
+    tester,
+  ) async {
+    setPhone(tester);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    final set = await h.seed(tester, written: 1, planned: 3);
+    await runDb(tester, () async {
+      final tags = TagRepository(h.db);
+      final id = (await tags.watchTagGroups().first).first.tags.first.id;
+      await tags.setExamSetTags(set.id, {id});
+      final bank = QuestionBankRepository(h.db);
+      for (final content in ['Nội dung câu 1', 'Toán một', 'Toán hai', 'Lý']) {
+        await bank.addBankQuestion(
+          content: content,
+          options: _options(),
+          tagIds: {id},
+        );
+      }
+      await bank.addBankQuestion(content: 'Không tag', options: _options());
+    });
+    await h.open(tester, set.id);
+    await _tapKey(tester, 'questionListAdd');
+    await tester.tap(find.text('Chọn từ kho câu hỏi'));
+    await settle(tester);
+    expect(find.text('4 câu phù hợp'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('bankPickSearch')), 'noi dung');
+    await settle(tester);
+    expect(find.text('Đã có trong đề này'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('bankPickSearch')), 'toan');
+    await settle(tester);
+    await tester.ensureVisible(find.text('Toán một'));
+    await tester.tap(find.text('Toán một'));
+    await settle(tester);
+    expect(find.text('Còn 1 chỗ trống'), findsOneWidget);
+    await tester.tap(find.text('Chọn ngẫu nhiên'));
+    await settle(tester);
+    await tester.tap(find.text('Thêm 2 câu vào đề'));
+    await settle(tester);
+    expect(await h.contents(tester, set.id), [
+      'Nội dung câu 1',
+      'Toán một',
+      'Toán hai',
+    ]);
+    expect(find.text('Đã thêm 2 câu từ kho'), findsOneWidget);
+  });
+
   testWidgets('journey 4: "Thêm câu" opens the editor on the next question', (
     tester,
   ) async {
@@ -190,6 +293,8 @@ void main() {
     await h.open(tester, set.id);
 
     await _tapKey(tester, 'questionListAdd');
+    await tester.tap(find.text('Soạn từng câu'));
+    await settle(tester);
     expect(find.text('Câu 5/5'), findsOneWidget);
   });
 
@@ -306,6 +411,8 @@ void main() {
 
     expect(find.text('Chưa có câu hỏi'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Thêm câu'));
+    await settle(tester);
+    await tester.tap(find.text('Soạn từng câu'));
     await settle(tester);
     expect(find.text('Câu 1/5'), findsOneWidget);
   });

@@ -418,6 +418,69 @@ void main() {
   });
 
   group('adding a bank question to an exam set copies it', () {
+    test('US-50 copies images, order, answers and usage atomically', () async {
+      final set = await examSets.createExamSet(title: 'Đề', questionCount: 3);
+      await examSets.addQuestion(set.id, content: 'Đã có', options: _options);
+      final a = await bank.addBankQuestion(
+        content: 'Mới',
+        imagePath: 'q.png',
+        lockOptionOrder: true,
+        options: [
+          ..._options.take(3),
+          const OptionDraft(content: 'D', imagePath: 'd.png'),
+        ],
+      );
+      final b = await bank.addBankQuestion(content: 'Sau', options: _options);
+      final duplicate = await bank.addBankQuestion(
+        content: '  đã  có ',
+        options: _options.reversed.toList(),
+      );
+      await expectLater(
+        bank.appendFromBank(set.id, [a.id, duplicate.id]),
+        throwsStateError,
+      );
+      expect(await bank.countExamSetsUsing(a.id), 0);
+      await bank.appendFromBank(set.id, [a.id, b.id]);
+      final rows = await examSets.getQuestions(set.id);
+      expect(rows.map((r) => r.question.content), ['Đã có', 'Mới', 'Sau']);
+      expect(rows[1].question.sourceBankId, a.id);
+      expect(rows[1].question.imagePath, 'q.png');
+      expect(rows[1].question.lockOptionOrder, isTrue);
+      expect(rows[1].options.map((o) => o.content), ['A', 'B', 'C', 'D']);
+      expect(rows[1].options.singleWhere((o) => o.isCorrect).originalIndex, 0);
+      expect(rows[1].options.last.imagePath, 'd.png');
+      expect(await bank.countExamSetsUsing(a.id), 1);
+      expect(await bank.countExamSetsUsing(b.id), 1);
+    });
+
+    test(
+      'US-50 rejects stale capacity, source id after edits and locked sets',
+      () async {
+        final set = await examSets.createExamSet(title: 'Đề', questionCount: 2);
+        final a = await bank.addBankQuestion(content: 'Gốc', options: _options);
+        final b = await bank.addBankQuestion(content: 'B', options: _options);
+        final c = await bank.addBankQuestion(content: 'C', options: _options);
+        final copy = await bank.copyToExamSet(a.id, set.id);
+        await examSets.updateQuestion(copy.copyWith(content: 'Khác'), _options);
+        await expectLater(
+          bank.appendFromBank(set.id, [a.id]),
+          throwsStateError,
+        );
+        await expectLater(
+          bank.appendFromBank(set.id, [b.id, c.id]),
+          throwsStateError,
+        );
+        await examSets.updateExamSet(
+          set.copyWith(status: ExamSetStatus.locked),
+        );
+        await expectLater(
+          bank.appendFromBank(set.id, [b.id]),
+          throwsStateError,
+        );
+        expect(await examSets.getQuestions(set.id), hasLength(1));
+      },
+    );
+
     test('later edits or deletion in the bank leave the copy alone', () async {
       final source = await bank.addBankQuestion(
         content: 'Gốc',
