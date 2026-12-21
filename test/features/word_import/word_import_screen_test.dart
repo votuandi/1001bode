@@ -22,10 +22,10 @@ import '../../support/test_database.dart';
 
 class _TrackedImporter extends WordImportService {
   _TrackedImporter(super.images);
-  Completer<void> done = Completer<void>();
+  Completer<void> done = Zone.root.run(() => Completer<void>());
   Object? error;
   @override
-  Future<List<PastedQuestion>> read(XFile file) async {
+  Future<List<PastedQuestion>> read(XFile file) => Zone.root.run(() async {
     try {
       return await super.read(file);
     } catch (e) {
@@ -34,7 +34,7 @@ class _TrackedImporter extends WordImportService {
     } finally {
       done.complete();
     }
-  }
+  });
 }
 
 Future<void> _waitImport(WidgetTester tester, _TrackedImporter importer) async {
@@ -182,7 +182,7 @@ void main() {
       docxFixture(wordParagraph('Đề chưa có câu hỏi')),
       path: 'de.docx',
     );
-    importer.done = Completer<void>();
+    importer.done = Zone.root.run(() => Completer<void>());
     await _tap(tester, find.byKey(const Key('wordChoose')));
     await _waitImport(tester, importer);
     expect(find.textContaining('Không tìm thấy câu hỏi'), findsOneWidget);
