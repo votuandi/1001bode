@@ -39,3 +39,7 @@ tiêu đề mục “Bảng đáp án”/“Đáp án”, hoặc là bảng cu�
 “Câu” và “Đáp án”. Bảng thiếu ngữ cảnh được giữ làm nội dung; đáp án chưa rõ
 vẫn cần giáo viên chọn lại. Nội dung trong content control (`w:sdtContent`)
 được đọc theo thứ tự tài liệu, kể cả ảnh và cảnh báo Equation.
+
+Vị trí cuối đề được xác định trên cùng luồng nội dung dùng để tách câu,
+bao gồm cả câu trong ô bảng/bảng lồng nhau và content control ở hàng/ô.
+Bảng dữ liệu đứng trước những câu này không được coi là bảng đáp án cuối đề.
