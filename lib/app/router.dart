@@ -45,6 +45,8 @@ abstract final class AppRoutes {
   /// "Kho câu hỏi" (K01, US-48).
   static const questionBank = '/question-bank';
 
+  static const bankSaved = '$questionBank/saved';
+
   /// New bank question (K03, US-49).
   static const bankQuestionNew = '$questionBank/new';
 
@@ -294,6 +296,12 @@ GoRouter createAppRouter({bool onboarding = false, bool devTools = false}) {
                     path: 'new',
                     builder: (context, state) =>
                         const BankQuestionEditorScreen(),
+                  ),
+                  GoRoute(
+                    path: 'saved',
+                    builder: (_, state) => QuestionBankScreen(
+                      savedIds: state.extra as Set<String>?,
+                    ),
                   ),
                   GoRoute(
                     path: ':bankQuestionId',

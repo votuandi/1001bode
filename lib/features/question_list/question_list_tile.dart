@@ -16,6 +16,8 @@ class QuestionListTile extends StatelessWidget {
     required this.number,
     required this.onTap,
     this.dragIndex,
+    this.onLongPress,
+    this.selected,
   });
 
   final QuestionWithOptions question;
@@ -23,6 +25,8 @@ class QuestionListTile extends StatelessWidget {
   /// 1-based number shown in the badge.
   final int number;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+  final bool? selected;
 
   /// Place in a [ReorderableListView]; null hides the drag handle (locked).
   final int? dragIndex;
@@ -47,6 +51,7 @@ class QuestionListTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Semantics(
           button: true,
           label: l10n.questionListOpen(number),
@@ -60,6 +65,8 @@ class QuestionListTile extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (selected != null)
+                  Checkbox(value: selected, onChanged: (_) => onTap()),
                 if (drag != null)
                   ReorderableDragStartListener(
                     key: Key('questionDragHandle$number'),

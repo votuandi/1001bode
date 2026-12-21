@@ -38,6 +38,47 @@ Future<List<String>> _contents(WidgetTester tester, String id) async => [
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets('US-51 saves from locked set and explicitly saves again', (
+    tester,
+  ) async {
+    await pumpBodeApp(tester);
+    final repo = _repo(tester);
+    final set = await repo.createExamSet(title: 'Đề', questionCount: 1);
+    await repo.addQuestion(set.id, content: 'Câu khoá', options: _options);
+    await repo.updateExamSet(
+      (await repo.getExamSet(set.id))!.copyWith(status: ExamSetStatus.locked),
+    );
+    await _openList(tester, set.id);
+    await tester.longPress(find.text('Câu khoá'));
+    await tester.pumpAndSettle();
+    Future<void> tap(String label) async {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    await tap('Lưu vào kho');
+    await tap('Lưu 1 câu');
+    final first = (await repo.getQuestions(set.id))
+        .single
+        .question
+        .sourceBankId;
+    expect(first, isNotNull);
+    await tester.tap(find.byTooltip('Thêm thao tác'));
+    await tester.pumpAndSettle();
+    await tap('Lưu cả bộ đề vào kho');
+    await tap('Vẫn lưu thành câu mới');
+    await tap('Lưu 1 câu');
+    expect(
+      (await repo.getQuestions(set.id)).single.question.sourceBankId,
+      isNot(first),
+    );
+    expect(
+      await _container(tester)
+          .read(questionBankRepositoryProvider)
+          .filterByTags({}),
+      hasLength(2),
+    );
+  });
   testWidgets('US-50 copies only new questions into an unlocked set', (
     tester,
   ) async {

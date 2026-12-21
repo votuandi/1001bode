@@ -10,6 +10,7 @@ enum ExamSetAction {
   paste,
   reshuffle,
   fixAnswer,
+  saveBank,
   duplicate,
   delete,
 }
@@ -26,6 +27,7 @@ Future<ExamSetAction?> showExamSetActionsSheet(
   required String title,
   List<ExamSetAction> actions = const [
     ExamSetAction.edit,
+    ExamSetAction.saveBank,
     ExamSetAction.duplicate,
     ExamSetAction.delete,
   ],
@@ -92,6 +94,12 @@ Future<ExamSetAction?> showExamSetActionsSheet(
                 leading: const Icon(Icons.published_with_changes),
                 title: Text(l10n.examSetActionFixAnswer),
                 onTap: () => Navigator.of(context).pop(ExamSetAction.fixAnswer),
+              ),
+            if (actions.contains(ExamSetAction.saveBank))
+              ListTile(
+                leading: const Icon(Icons.inventory_2_outlined),
+                title: Text(l10n.saveAllToBank),
+                onTap: () => Navigator.pop(context, ExamSetAction.saveBank),
               ),
             if (actions.contains(ExamSetAction.duplicate))
               ListTile(

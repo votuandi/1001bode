@@ -93,6 +93,40 @@ Future<void> _tapKey(WidgetTester tester, String key) async {
 }
 
 void main() {
+  testWidgets(
+    'US-51 selects, skips matching content, views only saved copies',
+    (tester) async {
+      setPhone(tester);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.seed(tester, written: 2);
+      await tester.runAsync(() async {
+        await QuestionBankRepository(h.db)
+            .addBankQuestion(content: 'NỘI DUNG CÂU 1', options: _options());
+        final tags = TagRepository(h.db);
+        final grade = (await tags.watchTagGroups().first)
+            .expand((g) => g.tags)
+            .firstWhere((t) => t.name == 'Lớp 10');
+        await tags.setExamSetTags(set.id, {grade.id});
+      });
+      await h.open(tester, set.id);
+      await tester.longPress(_row(1));
+      await settle(tester);
+      expect(find.text('Đã chọn 1 câu'), findsOneWidget);
+      for (final label in ['Chọn tất cả', 'Lưu vào kho']) {
+        await tester.tap(find.text(label));
+        await settle(tester);
+      }
+      expect(find.text('Lớp 10'), findsOneWidget);
+      expect(find.textContaining('1 câu đã có trong kho'), findsOneWidget);
+      await tester.tap(find.text('Lưu 1 câu'));
+      await settle(tester);
+      await tester.tap(find.text('Xem'));
+      await settle(tester);
+      expect(_row(2), findsOneWidget);
+      expect(find.text('NỘI DUNG CÂU 1'), findsNothing);
+    },
+  );
   testWidgets('journey 1: header, rows with the correct answer and a warning '
       'on the incomplete question', (tester) async {
     setPhone(tester);
