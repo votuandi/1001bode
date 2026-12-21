@@ -171,6 +171,134 @@ void main() {
     });
   });
 
+  final layouts = <String, String Function(String)>{
+    'paragraphs': (content) => content,
+    'table cell': _cellTable,
+    'nested tables': (content) => _cellTable(_cellTable(content)),
+    'nested content controls and tables': (content) =>
+        _contentControl(_cellTable(_contentControl(_cellTable(content)))),
+    'row and cell content controls': (content) =>
+        '<w:tbl>${_contentControl('<w:tr>${_contentControl('<w:tc>$content</w:tc>')}</w:tr>')}</w:tbl>',
+  };
+  for (final layout in layouts.entries) {
+    for (final withFinalKey in [false, true]) {
+      test(
+        'intermediate data stays before ${layout.key} (final key: $withFinalKey)',
+        () {
+          final data = _table([
+            ['Câu', 'Đáp án'],
+            ['1', 'A'],
+            ['2', 'B'],
+          ]);
+          final key = withFinalKey
+              ? _table([
+                  ['Câu', 'Đáp án'],
+                  ['1', 'C'],
+                  ['2', 'D'],
+                ])
+              : '';
+          final questions = parseDocx(
+            docxFixture(
+              '${wordQuestion()}$data${layout.value(wordQuestion(number: 2))}$key',
+            ),
+          ).questions;
+          expect(questions.map((q) => q.number), [1, 2]);
+          expect(questions.map((q) => q.draft.content), [
+            'Nội dung 1',
+            'Nội dung 2',
+          ]);
+          expect(questions.first.draft.options, [
+            'Lựa chọn 0',
+            'Lựa chọn 1',
+            'Lựa chọn 2',
+            'Lựa chọn 3\nCâu\nĐáp án\n1\nA\n2\nB',
+          ]);
+          expect(questions.last.draft.options, [
+            for (var i = 0; i < 4; i++) 'Lựa chọn $i',
+          ]);
+          expect(
+            questions.map((q) => q.draft.correctIndex),
+            withFinalKey ? [2, 3] : [null, null],
+          );
+          for (final q in questions) {
+            expect(q.isValid, withFinalKey);
+            expect(
+              q.problems.map((p) => p.kind),
+              withFinalKey
+                  ? isEmpty
+                  : contains(PasteProblemKind.missingCorrect),
+            );
+          }
+        },
+      );
+    }
+  }
+
+  test(
+    'a final key inside a layout table applies only after its questions',
+    () {
+      final body = _cellTable(
+        '${wordQuestion()}'
+        '${_contentControl(_cellTable(wordQuestion(number: 2)))}'
+        '${_table([
+          ['Câu', 'Đáp án'],
+          ['1', 'C'],
+          ['2', 'D'],
+        ])}',
+      );
+      final questions = parseDocx(docxFixture(body)).questions;
+      expect(questions.map((q) => q.number), [1, 2]);
+      expect(questions.map((q) => q.draft.correctIndex), [2, 3]);
+      for (final q in questions) {
+        expect(q.draft.options, [for (var i = 0; i < 4; i++) 'Lựa chọn $i']);
+        expect(q.isValid, isTrue);
+      }
+    },
+  );
+
+  test('nested cell flow keeps pictures and standalone Equation warnings', () {
+    const drawing =
+        '<w:r><w:drawing><a:blip r:embed="rId1"/></w:drawing></w:r>';
+    const equation = '<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>';
+    final second = wordQuestion(number: 2, correct: 2, properties: '<w:b/>')
+        .replaceFirst(
+          'Nội dung 2</w:t></w:r>',
+          'Nội dung 2</w:t></w:r>$drawing',
+        )
+        .replaceFirst(
+          'Lựa chọn 1</w:t></w:r>',
+          'Lựa chọn 1</w:t></w:r>$drawing',
+        );
+    final document = parseDocx(
+      docxFixture(
+        '${wordQuestion(correct: 0, properties: '<w:b/>')}'
+        '${_cellTable(_contentControl(_cellTable('$second$equation')))}',
+        parts: {
+          'word/_rels/document.xml.rels': utf8.encode(
+            '<Relationships><Relationship Id="rId1" Target="media/one.png"/></Relationships>',
+          ),
+          'word/media/one.png': [1, 2, 3],
+        },
+      ),
+    );
+    expect(document.questions.map((q) => q.number), [1, 2]);
+    expect(document.questions.first.isValid, isTrue);
+    final q = document.questions.last;
+    expect(q.draft.content, 'Nội dung 2');
+    expect(q.draft.options, [for (var i = 0; i < 4; i++) 'Lựa chọn $i']);
+    expect(q.draft.correctIndex, 2);
+    expect(q.draft.imagePath, isNotNull);
+    expect(q.draft.optionImages[1], isNotNull);
+    expect(document.images[q.draft.imagePath]!.single, [1, 2, 3]);
+    expect(document.images[q.draft.optionImages[1]]!.single, [1, 2, 3]);
+    expect(
+      q.problems.map((p) => p.kind),
+      contains(PasteProblemKind.unsupportedEquation),
+    );
+    expect(q.isValid, isFalse);
+    expect(q.edited(q.draft.withCorrect(0)).isValid, isFalse);
+  });
+
   test('content controls preserve question order, embedded images and options', () {
     const drawing =
         '<w:r><w:drawing><a:blip r:embed="rId1"/></w:drawing></w:r>';
@@ -312,3 +440,9 @@ void main() {
 
 String _table(List<List<String>> rows) =>
     '<w:tbl>${rows.map((row) => '<w:tr>${row.map((cell) => '<w:tc>${wordParagraph(cell)}</w:tc>').join()}</w:tr>').join()}</w:tbl>';
+
+String _cellTable(String content) =>
+    '<w:tbl><w:tr><w:tc>$content</w:tc></w:tr></w:tbl>';
+
+String _contentControl(String content) =>
+    '<w:sdt><w:sdtContent>$content</w:sdtContent></w:sdt>';
