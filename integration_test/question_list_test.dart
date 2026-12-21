@@ -38,6 +38,41 @@ Future<List<String>> _contents(WidgetTester tester, String id) async => [
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets('US-50 copies only new questions into an unlocked set', (
+    tester,
+  ) async {
+    await pumpBodeApp(tester);
+    final bank = _container(tester).read(questionBankRepositoryProvider);
+    final repo = _repo(tester);
+    final set = await repo.createExamSet(title: 'Đề', questionCount: 3);
+    await repo.addQuestion(set.id, content: 'Câu cũ', options: _options);
+    await bank.addBankQuestion(content: 'Câu cũ', options: _options);
+    final q = await bank.addBankQuestion(
+      content: 'Câu mới',
+      options: _options,
+      lockOptionOrder: true,
+    );
+    await _openList(tester, set.id);
+    for (final target in [
+      find.byKey(const Key('questionListAdd')),
+      find.text('Chọn từ kho câu hỏi'),
+      find.text('Chọn ngẫu nhiên'),
+      find.text('Thêm 1 câu vào đề'),
+    ]) {
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+    final rows = await repo.getQuestions(set.id);
+    expect(rows, hasLength(2));
+    expect(rows.last.question.sourceBankId, q.id);
+    expect(rows.last.question.lockOptionOrder, isTrue);
+    expect(rows.last.options[1].isCorrect, isTrue);
+    expect(await bank.countExamSetsUsing(q.id), 1);
+    await repo.updateExamSet(set.copyWith(status: ExamSetStatus.locked));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('questionListAdd')), findsNothing);
+  });
+
   testWidgets('US-13: drag to reorder is stored, swipe deletes with undo, '
       'no more than "Số câu", a locked set is read-only', (tester) async {
     final dir = await Directory.systemTemp.createTemp('bode_it');
