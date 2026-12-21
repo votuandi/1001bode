@@ -485,7 +485,10 @@ void main() {
       find.byKey(const Key('gradingFromGallery')),
       100,
     );
-    await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+    await Scrollable.ensureVisible(
+      tester.element(find.byKey(const Key('gradingFromGallery'))),
+      alignment: 0.5,
+    );
     await settle(tester);
     await tester.tap(find.byKey(const Key('gradingFromGallery')));
     await settle(tester);
