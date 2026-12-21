@@ -87,7 +87,7 @@ void main() {
     await tap(find.text('Tạo dữ liệu mẫu'));
     const title = 'Giữa kỳ I – Vật lý 11';
     await _pickAction(tester, title, 'Gắn tag');
-    await tap(find.text('Lớp 6').last);
+    await tap(find.widgetWithText(FilterChip, 'Lớp 6'));
     await tap(find.byKey(const Key('tagPickerDone')));
     expect(
       find.descendant(of: _card(title), matching: find.text('Lớp 6')),

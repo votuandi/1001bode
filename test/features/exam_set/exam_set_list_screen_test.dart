@@ -7,12 +7,14 @@ import 'package:bode1001/data/providers.dart';
 import 'package:bode1001/data/question_images.dart';
 import 'package:bode1001/data/repositories/exam_set_repository.dart';
 import 'package:bode1001/data/repositories/submission_repository.dart';
+import 'package:bode1001/data/repositories/tag_repository.dart';
 import 'package:bode1001/data/repositories/variant_repository.dart';
 import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/domain/question.dart';
 import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/domain/variant.dart';
 import 'package:bode1001/features/exam_set/exam_set_card.dart';
+import 'package:bode1001/features/tags/tag_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -189,7 +191,7 @@ void main() {
       }
 
       await _pickAction(tester, 'A', 'Gắn tag');
-      await tap(find.text('Lớp 6').last);
+      await tap(find.widgetWithText(FilterChip, 'Lớp 6'));
       await tap(find.byKey(const Key('tagPickerDone')));
       expect(_inCard('A', find.text('Lớp 6')), findsOneWidget);
       await tap(find.byKey(const Key('bankFilterChip')));
@@ -207,6 +209,30 @@ void main() {
       expect(find.text('B'), findsNothing);
     },
   );
+
+  testWidgets('US-52 card limits visible tags to three before overflow', (
+    tester,
+  ) async {
+    setPhone(tester, logicalSize: const Size(320, 844), textScale: 2);
+    final h = _Harness();
+    await runDb(tester, () async {
+      final set = await h.draft('A');
+      final tags = TagRepository(h.db);
+      final subjects = (await tags.watchTagGroups().first).firstWhere(
+        (g) => g.group.name == 'Môn học',
+      );
+      await tags.setExamSetTags(
+        set.id,
+        subjects.tags.take(5).map((t) => t.id).toSet(),
+      );
+    });
+    await h.pump(tester);
+    await tester.ensureVisible(_card('A'));
+    await settle(tester);
+    expect(_inCard('A', find.byType(TagChip)), findsNWidgets(3));
+    expect(_inCard('A', find.text('+2')), findsOneWidget);
+    expectNoClippedText(tester, within: _card('A'));
+  });
 
   testWidgets('S01: no sets shows the empty state; its button opens the new '
       'set form', (tester) async {

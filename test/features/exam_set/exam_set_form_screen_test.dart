@@ -11,6 +11,7 @@ import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/domain/question.dart';
 import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/domain/variant.dart';
+import 'package:bode1001/features/tags/tag_widgets.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -209,14 +210,9 @@ void main() {
     final [saved] = await h.sets();
     expect(saved.title, 'Kiểm tra 15 phút – Chương 1');
     expect(saved.subject, 'Toán');
-    expect(
-      ProviderScope.containerOf(tester.element(find.byType(BodeApp)))
-          .read(examSetSummariesProvider)
-          .requireValue
-          .single
-          .tagIds,
-      hasLength(1),
-    );
+    GoRouter.of(tester.element(find.text('Câu 1/20'))).go(AppRoutes.examSets);
+    await settle(tester);
+    expect(find.widgetWithText(TagChip, 'Toán'), findsOneWidget);
     expect(saved.durationMin, 15);
     expect(saved.examPeriod, 'Kiểm tra 15 phút');
     expect(saved.questionCount, 20);
