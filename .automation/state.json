@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 793,
+  "generation": 794,
   "active": {
     "run_id": "b37927ec-fe34-4906-9b96-16143160bc11",
     "task": {
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "46400c9c-9fc3-4daf-831e-16f434d62201",
-      "expires_at": 1797867854.5246046
+      "expires_at": 1797868114.2172647
     },
-    "updated_at": 1797866054.5246036,
+    "updated_at": 1797866314.2172637,
     "unresolved_failures": [],
     "summary": "Đã ghi quyết định chủ dự án ngày 2026-12-21 hoãn đo AC1 thật đến before_release; giữ ngưỡng ≥10 nguồn/≥90%, chưa tick story hoặc AC1. Commit 1ff10c4 chỉ đổi ghi chú bàn giao. Toàn bộ checks local và Android Word/smoke integration passed tại head cuối; evidence-patch locally_ready=true. CI Agent setup success, App checks đang build APK. Review cũ chỉ phần mock; chưa có review toàn bộ US-38.",
     "next_action": "Review độc lập toàn bộ US-38 (AC1–AC4), base 637dc75f2e2e999482c571dc70e77f5f02342c1e, head 1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2; theo dõi CI cuối. AC1 thật do chủ dự án tự test theo test/fixtures/word/README.md trước phát hành; không chặn merge phát triển sau checks/CI/review đầy đủ.",
