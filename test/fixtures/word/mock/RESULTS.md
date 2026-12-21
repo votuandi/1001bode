@@ -1,8 +1,10 @@
 # Kết quả mô phỏng US-38
 
 Đây là dữ liệu **tổng hợp**, không phải file nhận từ giáo viên. Có **0 nguồn
-giáo viên thật**; AC1 vẫn bị chặn. Không dùng kết quả dưới đây để suy ra độ
-chính xác trên đề thật hoặc đánh dấu story hoàn tất.
+giáo viên thật**; AC1 chưa được kiểm chứng và vẫn chặn phát hành. Chủ dự án
+hoãn đo đề thật đến trước phát hành ngày 2026-12-21, theo `../README.md`.
+Không dùng kết quả dưới đây để suy ra độ chính xác trên đề thật hoặc đánh
+dấu story hoàn tất.
 
 ## Corpus và cách đối chiếu
 

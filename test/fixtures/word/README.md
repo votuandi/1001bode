@@ -5,6 +5,12 @@ do `test/support/docx_fixture.dart` tạo chỉ kiểm hồi quy; không dùng c
 kết luận đạt AC1 hoặc suy ra tỉ lệ nhận đúng trên đề thật. Kết quả mô phỏng
 được đo riêng ở [mock/RESULTS.md](mock/RESULTS.md).
 
+Ngày 2026-12-21, chủ dự án quyết định tự test AC1 sau và tiếp tục PR #57.
+Phép đo đề thật được hoãn đến **trước phát hành** (`before_release`), theo
+quyết định ghi tại [backlog](../../../docs/backlog.md). Đây là nợ kiểm chứng
+phát hành trong check thiết bị thật; AC1 chưa đạt, story chưa hoàn tất DoD.
+Merge phát triển vẫn cần các check phát triển, CI và review toàn bộ US-38.
+
 Trước khi đánh dấu AC1 đạt, kiểm ít nhất 10 file `.docx` từ 10 giáo viên khác
 nhau, trên máy thật. Giữ file và nội dung đề trên máy; không đẩy đề có dữ liệu
 riêng tư lên GitHub, log hoặc dịch vụ phân tích.
