@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 717,
+  "generation": 718,
   "active": {
     "run_id": "593cdb0a-1bff-4cfd-973e-7f2a16665ca1",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "e591d5eee21b706837d848d31983181671381f1e",
     "branch": "agent/us-50-01016a51d0",
-    "phase": "scope",
+    "phase": "paused",
     "pr_number": null,
     "head_sha": null,
     "evidence_version": 2,
@@ -23,12 +23,10 @@
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "2b370ff4-e1f1-4c4f-96c1-7de42fbf2de7",
-      "expires_at": 1797819955.59468
-    },
-    "updated_at": 1797818155.5946796,
-    "unresolved_failures": []
+    "lease": null,
+    "updated_at": 1797819161.406694,
+    "unresolved_failures": [],
+    "next_action": "Chủ dự án hủy phiên đã ngắt và yêu cầu tiếp tục US-50 trong phiên mới."
   },
   "history": [
     {
