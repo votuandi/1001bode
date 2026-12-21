@@ -13,7 +13,6 @@ import 'package:bode1001/domain/question.dart';
 import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/domain/variant.dart';
 import 'package:bode1001/features/exam_set/exam_set_card.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -172,6 +171,41 @@ List<String> _cardTitles(WidgetTester tester) => [
 
 void main() {
   setUpAll(loadAppFonts);
+  testWidgets(
+    'US-52-AC1/2/4 locked set can move to a section and filter grading',
+    (tester) async {
+      setPhone(tester);
+      final h = _Harness();
+      await runDb(tester, () async {
+        await h.shuffled('A');
+        await h.shuffled('B');
+      });
+      await h.pump(tester);
+      Future<void> tap(Finder f) async {
+        await tester.ensureVisible(f);
+        await tester.tap(f);
+        await settle(tester);
+      }
+
+      await _pickAction(tester, 'A', 'Gắn tag');
+      await tap(find.text('Lớp 6').last);
+      await tap(find.byKey(const Key('tagPickerDone')));
+      expect(_inCard('A', find.text('Lớp 6')), findsOneWidget);
+      await tap(find.byKey(const Key('bankFilterChip')));
+      await tap(find.widgetWithText(ChoiceChip, 'Khối lớp'));
+      await tap(find.byKey(const Key('bankFilterApply')));
+      expect(find.text('Lớp 6'), findsOneWidget);
+      expect(_inCard('A', find.text('Lớp 6')), findsNothing);
+      expect(find.text('Chưa gắn khối lớp'), findsOneWidget);
+      await tap(find.text('Chấm bài'));
+      expect(find.text('B'), findsOneWidget);
+      await tap(find.byKey(const Key('bankFilterChip')));
+      await tap(find.widgetWithText(FilterChip, 'Lớp 6'));
+      await tap(find.byKey(const Key('bankFilterApply')));
+      expect(find.text('A'), findsOneWidget);
+      expect(find.text('B'), findsNothing);
+    },
+  );
 
   testWidgets('S01: no sets shows the empty state; its button opens the new '
       'set form', (tester) async {

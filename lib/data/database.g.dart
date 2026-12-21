@@ -4579,6 +4579,39 @@ class $AppSettingsTable extends AppSettings
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _examFilterTagIdsMeta = const VerificationMeta(
+    'examFilterTagIds',
+  );
+  @override
+  late final GeneratedColumn<String> examFilterTagIds = GeneratedColumn<String>(
+    'exam_filter_tag_ids',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<ExamSort, String> examSort =
+      GeneratedColumn<String>(
+        'exam_sort',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(ExamSort.recentlyEdited.name),
+      ).withConverter<ExamSort>($AppSettingsTable.$converterexamSort);
+  static const VerificationMeta _examGroupByMeta = const VerificationMeta(
+    'examGroupBy',
+  );
+  @override
+  late final GeneratedColumn<String> examGroupBy = GeneratedColumn<String>(
+    'exam_group_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4594,6 +4627,9 @@ class $AppSettingsTable extends AppSettings
     bankFilterTagIds,
     bankSort,
     bankGroupBy,
+    examFilterTagIds,
+    examSort,
+    examGroupBy,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4709,6 +4745,24 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('exam_filter_tag_ids')) {
+      context.handle(
+        _examFilterTagIdsMeta,
+        examFilterTagIds.isAcceptableOrUnknown(
+          data['exam_filter_tag_ids']!,
+          _examFilterTagIdsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('exam_group_by')) {
+      context.handle(
+        _examGroupByMeta,
+        examGroupBy.isAcceptableOrUnknown(
+          data['exam_group_by']!,
+          _examGroupByMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4772,6 +4826,20 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}bank_group_by'],
       ),
+      examFilterTagIds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exam_filter_tag_ids'],
+      )!,
+      examSort: $AppSettingsTable.$converterexamSort.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}exam_sort'],
+        )!,
+      ),
+      examGroupBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exam_group_by'],
+      ),
     );
   }
 
@@ -4782,6 +4850,8 @@ class $AppSettingsTable extends AppSettings
 
   static JsonTypeConverter2<BankSort, String, String> $converterbankSort =
       const EnumNameConverter<BankSort>(BankSort.values);
+  static JsonTypeConverter2<ExamSort, String, String> $converterexamSort =
+      const EnumNameConverter<ExamSort>(ExamSort.values);
 }
 
 class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
@@ -4810,6 +4880,11 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
   final String bankFilterTagIds;
   final BankSort bankSort;
   final String? bankGroupBy;
+
+  /// v14 (US-52): independent of the question bank.
+  final String examFilterTagIds;
+  final ExamSort examSort;
+  final String? examGroupBy;
   const AppSettingRow({
     required this.id,
     required this.gradingSound,
@@ -4824,6 +4899,9 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     required this.bankFilterTagIds,
     required this.bankSort,
     this.bankGroupBy,
+    required this.examFilterTagIds,
+    required this.examSort,
+    this.examGroupBy,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4847,6 +4925,15 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     if (!nullToAbsent || bankGroupBy != null) {
       map['bank_group_by'] = Variable<String>(bankGroupBy);
     }
+    map['exam_filter_tag_ids'] = Variable<String>(examFilterTagIds);
+    {
+      map['exam_sort'] = Variable<String>(
+        $AppSettingsTable.$converterexamSort.toSql(examSort),
+      );
+    }
+    if (!nullToAbsent || examGroupBy != null) {
+      map['exam_group_by'] = Variable<String>(examGroupBy);
+    }
     return map;
   }
 
@@ -4867,6 +4954,11 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       bankGroupBy: bankGroupBy == null && nullToAbsent
           ? const Value.absent()
           : Value(bankGroupBy),
+      examFilterTagIds: Value(examFilterTagIds),
+      examSort: Value(examSort),
+      examGroupBy: examGroupBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(examGroupBy),
     );
   }
 
@@ -4897,6 +4989,11 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
         serializer.fromJson<String>(json['bankSort']),
       ),
       bankGroupBy: serializer.fromJson<String?>(json['bankGroupBy']),
+      examFilterTagIds: serializer.fromJson<String>(json['examFilterTagIds']),
+      examSort: $AppSettingsTable.$converterexamSort.fromJson(
+        serializer.fromJson<String>(json['examSort']),
+      ),
+      examGroupBy: serializer.fromJson<String?>(json['examGroupBy']),
     );
   }
   @override
@@ -4918,6 +5015,11 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
         $AppSettingsTable.$converterbankSort.toJson(bankSort),
       ),
       'bankGroupBy': serializer.toJson<String?>(bankGroupBy),
+      'examFilterTagIds': serializer.toJson<String>(examFilterTagIds),
+      'examSort': serializer.toJson<String>(
+        $AppSettingsTable.$converterexamSort.toJson(examSort),
+      ),
+      'examGroupBy': serializer.toJson<String?>(examGroupBy),
     };
   }
 
@@ -4935,6 +5037,9 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     String? bankFilterTagIds,
     BankSort? bankSort,
     Value<String?> bankGroupBy = const Value.absent(),
+    String? examFilterTagIds,
+    ExamSort? examSort,
+    Value<String?> examGroupBy = const Value.absent(),
   }) => AppSettingRow(
     id: id ?? this.id,
     gradingSound: gradingSound ?? this.gradingSound,
@@ -4949,6 +5054,9 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     bankFilterTagIds: bankFilterTagIds ?? this.bankFilterTagIds,
     bankSort: bankSort ?? this.bankSort,
     bankGroupBy: bankGroupBy.present ? bankGroupBy.value : this.bankGroupBy,
+    examFilterTagIds: examFilterTagIds ?? this.examFilterTagIds,
+    examSort: examSort ?? this.examSort,
+    examGroupBy: examGroupBy.present ? examGroupBy.value : this.examGroupBy,
   );
   AppSettingRow copyWithCompanion(AppSettingsCompanion data) {
     return AppSettingRow(
@@ -4987,6 +5095,13 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
       bankGroupBy: data.bankGroupBy.present
           ? data.bankGroupBy.value
           : this.bankGroupBy,
+      examFilterTagIds: data.examFilterTagIds.present
+          ? data.examFilterTagIds.value
+          : this.examFilterTagIds,
+      examSort: data.examSort.present ? data.examSort.value : this.examSort,
+      examGroupBy: data.examGroupBy.present
+          ? data.examGroupBy.value
+          : this.examGroupBy,
     );
   }
 
@@ -5005,7 +5120,10 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
           ..write('crashReports: $crashReports, ')
           ..write('bankFilterTagIds: $bankFilterTagIds, ')
           ..write('bankSort: $bankSort, ')
-          ..write('bankGroupBy: $bankGroupBy')
+          ..write('bankGroupBy: $bankGroupBy, ')
+          ..write('examFilterTagIds: $examFilterTagIds, ')
+          ..write('examSort: $examSort, ')
+          ..write('examGroupBy: $examGroupBy')
           ..write(')'))
         .toString();
   }
@@ -5025,6 +5143,9 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
     bankFilterTagIds,
     bankSort,
     bankGroupBy,
+    examFilterTagIds,
+    examSort,
+    examGroupBy,
   );
   @override
   bool operator ==(Object other) =>
@@ -5042,7 +5163,10 @@ class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
           other.crashReports == this.crashReports &&
           other.bankFilterTagIds == this.bankFilterTagIds &&
           other.bankSort == this.bankSort &&
-          other.bankGroupBy == this.bankGroupBy);
+          other.bankGroupBy == this.bankGroupBy &&
+          other.examFilterTagIds == this.examFilterTagIds &&
+          other.examSort == this.examSort &&
+          other.examGroupBy == this.examGroupBy);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
@@ -5059,6 +5183,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
   final Value<String> bankFilterTagIds;
   final Value<BankSort> bankSort;
   final Value<String?> bankGroupBy;
+  final Value<String> examFilterTagIds;
+  final Value<ExamSort> examSort;
+  final Value<String?> examGroupBy;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.gradingSound = const Value.absent(),
@@ -5073,6 +5200,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     this.bankFilterTagIds = const Value.absent(),
     this.bankSort = const Value.absent(),
     this.bankGroupBy = const Value.absent(),
+    this.examFilterTagIds = const Value.absent(),
+    this.examSort = const Value.absent(),
+    this.examGroupBy = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -5088,6 +5218,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     this.bankFilterTagIds = const Value.absent(),
     this.bankSort = const Value.absent(),
     this.bankGroupBy = const Value.absent(),
+    this.examFilterTagIds = const Value.absent(),
+    this.examSort = const Value.absent(),
+    this.examGroupBy = const Value.absent(),
   });
   static Insertable<AppSettingRow> custom({
     Expression<int>? id,
@@ -5103,6 +5236,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     Expression<String>? bankFilterTagIds,
     Expression<String>? bankSort,
     Expression<String>? bankGroupBy,
+    Expression<String>? examFilterTagIds,
+    Expression<String>? examSort,
+    Expression<String>? examGroupBy,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5122,6 +5258,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
       if (bankFilterTagIds != null) 'bank_filter_tag_ids': bankFilterTagIds,
       if (bankSort != null) 'bank_sort': bankSort,
       if (bankGroupBy != null) 'bank_group_by': bankGroupBy,
+      if (examFilterTagIds != null) 'exam_filter_tag_ids': examFilterTagIds,
+      if (examSort != null) 'exam_sort': examSort,
+      if (examGroupBy != null) 'exam_group_by': examGroupBy,
     });
   }
 
@@ -5139,6 +5278,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     Value<String>? bankFilterTagIds,
     Value<BankSort>? bankSort,
     Value<String?>? bankGroupBy,
+    Value<String>? examFilterTagIds,
+    Value<ExamSort>? examSort,
+    Value<String?>? examGroupBy,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -5154,6 +5296,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
       bankFilterTagIds: bankFilterTagIds ?? this.bankFilterTagIds,
       bankSort: bankSort ?? this.bankSort,
       bankGroupBy: bankGroupBy ?? this.bankGroupBy,
+      examFilterTagIds: examFilterTagIds ?? this.examFilterTagIds,
+      examSort: examSort ?? this.examSort,
+      examGroupBy: examGroupBy ?? this.examGroupBy,
     );
   }
 
@@ -5203,6 +5348,17 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
     if (bankGroupBy.present) {
       map['bank_group_by'] = Variable<String>(bankGroupBy.value);
     }
+    if (examFilterTagIds.present) {
+      map['exam_filter_tag_ids'] = Variable<String>(examFilterTagIds.value);
+    }
+    if (examSort.present) {
+      map['exam_sort'] = Variable<String>(
+        $AppSettingsTable.$converterexamSort.toSql(examSort.value),
+      );
+    }
+    if (examGroupBy.present) {
+      map['exam_group_by'] = Variable<String>(examGroupBy.value);
+    }
     return map;
   }
 
@@ -5221,7 +5377,10 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
           ..write('crashReports: $crashReports, ')
           ..write('bankFilterTagIds: $bankFilterTagIds, ')
           ..write('bankSort: $bankSort, ')
-          ..write('bankGroupBy: $bankGroupBy')
+          ..write('bankGroupBy: $bankGroupBy, ')
+          ..write('examFilterTagIds: $examFilterTagIds, ')
+          ..write('examSort: $examSort, ')
+          ..write('examGroupBy: $examGroupBy')
           ..write(')'))
         .toString();
   }
@@ -11136,6 +11295,9 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<String> bankFilterTagIds,
       Value<BankSort> bankSort,
       Value<String?> bankGroupBy,
+      Value<String> examFilterTagIds,
+      Value<ExamSort> examSort,
+      Value<String?> examGroupBy,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -11152,6 +11314,9 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<String> bankFilterTagIds,
       Value<BankSort> bankSort,
       Value<String?> bankGroupBy,
+      Value<String> examFilterTagIds,
+      Value<ExamSort> examSort,
+      Value<String?> examGroupBy,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -11226,6 +11391,22 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<String> get bankGroupBy => $composableBuilder(
     column: $table.bankGroupBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get examFilterTagIds => $composableBuilder(
+    column: $table.examFilterTagIds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ExamSort, ExamSort, String> get examSort =>
+      $composableBuilder(
+        column: $table.examSort,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get examGroupBy => $composableBuilder(
+    column: $table.examGroupBy,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -11303,6 +11484,21 @@ class $$AppSettingsTableOrderingComposer
     column: $table.bankGroupBy,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get examFilterTagIds => $composableBuilder(
+    column: $table.examFilterTagIds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get examSort => $composableBuilder(
+    column: $table.examSort,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get examGroupBy => $composableBuilder(
+    column: $table.examGroupBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -11374,6 +11570,19 @@ class $$AppSettingsTableAnnotationComposer
     column: $table.bankGroupBy,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get examFilterTagIds => $composableBuilder(
+    column: $table.examFilterTagIds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<ExamSort, String> get examSort =>
+      $composableBuilder(column: $table.examSort, builder: (column) => column);
+
+  GeneratedColumn<String> get examGroupBy => $composableBuilder(
+    column: $table.examGroupBy,
+    builder: (column) => column,
+  );
 }
 
 class $$AppSettingsTableTableManager
@@ -11420,6 +11629,9 @@ class $$AppSettingsTableTableManager
                 Value<String> bankFilterTagIds = const Value.absent(),
                 Value<BankSort> bankSort = const Value.absent(),
                 Value<String?> bankGroupBy = const Value.absent(),
+                Value<String> examFilterTagIds = const Value.absent(),
+                Value<ExamSort> examSort = const Value.absent(),
+                Value<String?> examGroupBy = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 gradingSound: gradingSound,
@@ -11434,6 +11646,9 @@ class $$AppSettingsTableTableManager
                 bankFilterTagIds: bankFilterTagIds,
                 bankSort: bankSort,
                 bankGroupBy: bankGroupBy,
+                examFilterTagIds: examFilterTagIds,
+                examSort: examSort,
+                examGroupBy: examGroupBy,
               ),
           createCompanionCallback:
               ({
@@ -11450,6 +11665,9 @@ class $$AppSettingsTableTableManager
                 Value<String> bankFilterTagIds = const Value.absent(),
                 Value<BankSort> bankSort = const Value.absent(),
                 Value<String?> bankGroupBy = const Value.absent(),
+                Value<String> examFilterTagIds = const Value.absent(),
+                Value<ExamSort> examSort = const Value.absent(),
+                Value<String?> examGroupBy = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 gradingSound: gradingSound,
@@ -11464,6 +11682,9 @@ class $$AppSettingsTableTableManager
                 bankFilterTagIds: bankFilterTagIds,
                 bankSort: bankSort,
                 bankGroupBy: bankGroupBy,
+                examFilterTagIds: examFilterTagIds,
+                examSort: examSort,
+                examGroupBy: examGroupBy,
               ),
           withReferenceMapper: (p0) => p0
               .map(

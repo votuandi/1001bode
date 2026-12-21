@@ -6,6 +6,7 @@ import '../domain/answer_fix.dart';
 import '../domain/backup.dart';
 import '../domain/bank_list.dart';
 import '../domain/exam_header.dart';
+import '../domain/exam_list.dart';
 import '../domain/exam_set.dart';
 import '../domain/grading_feedback_settings.dart';
 import '../domain/new_exam_set_defaults.dart';
@@ -13,18 +14,6 @@ import '../domain/question.dart';
 import '../domain/results.dart';
 import '../domain/tag.dart';
 import '../domain/variant.dart';
-import 'backup.dart';
-import 'database.dart';
-import 'question_images.dart';
-import 'repositories/answer_fix_repository.dart';
-import 'repositories/dev_data_repository.dart';
-import 'repositories/exam_set_repository.dart';
-import 'repositories/question_bank_repository.dart';
-import 'repositories/sample_exam_set_repository.dart';
-import 'repositories/settings_repository.dart';
-import 'repositories/submission_repository.dart';
-import 'repositories/tag_repository.dart';
-import 'repositories/variant_repository.dart';
 
 /// The one database connection of the app. Tests override it with an
 /// in-memory database. Only lib/data/ may read it; screens use repositories.
@@ -95,6 +84,10 @@ final bankQuestionSummariesProvider = StreamProvider<List<BankQuestionSummary>>(
 
 /// Filter, sort and grouping of the bank list, kept between app starts
 /// (US-48-AC3).
+final examListPrefsProvider = StreamProvider<ExamListPrefs>(
+  (ref) => ref.watch(settingsRepositoryProvider).watchExamListPrefs(),
+);
+
 final bankListPrefsProvider = StreamProvider<BankListPrefs>(
   (ref) => ref.watch(settingsRepositoryProvider).watchBankListPrefs(),
 );

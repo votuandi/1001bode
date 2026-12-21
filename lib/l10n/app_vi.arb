@@ -5529,5 +5529,73 @@
   "saveBankRecent": "Vừa lưu vào kho",
   "@saveBankRecent": {
     "description": "K06 · Vừa lưu vào kho"
+  },
+  "examTagHint": "Dùng để lọc, sắp xếp và nhóm danh sách bộ đề",
+  "@examTagHint": {
+    "description": "Bộ đề và tag (US-52)"
+  },
+  "examSuggestTag": "Gắn tag {name}?",
+  "@examSuggestTag": {
+    "description": "Bộ đề và tag (US-52)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "examSortNewest": "Mới tạo",
+  "@examSortNewest": {
+    "description": "Bộ đề và tag (US-52)"
+  },
+  "examSortGraded": "Nhiều bài chấm nhất",
+  "@examSortGraded": {
+    "description": "Bộ đề và tag (US-52)"
+  },
+  "examUntagged": "Chưa gắn {name}",
+  "@examUntagged": {
+    "description": "Bộ đề và tag (US-52)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "examMoreTags": "+{count}",
+  "@examMoreTags": {
+    "description": "Bộ đề và tag (US-52)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examFilterApply": "Xem {count} bộ đề",
+  "@examFilterApply": {
+    "description": "Bộ đề và tag (US-52)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examFilterRule": "Trong một nhóm, bộ đề cần có một trong các tag đã chọn. Giữa các nhóm, bộ đề phải khớp tất cả nhóm.",
+  "@examFilterRule": {
+    "description": "Bộ đề và tag (US-52)"
+  },
+  "examSubjectGroup": "Môn học",
+  "@examSubjectGroup": {
+    "description": "Bộ đề và tag (US-52)"
+  },
+  "examSectionCount": "{name}, {count} bộ đề",
+  "@examSectionCount": {
+    "description": "Bộ đề và tag (US-52)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

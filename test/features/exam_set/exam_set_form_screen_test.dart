@@ -195,6 +195,12 @@ void main() {
     await _enter(tester, 'examSetExamPeriodField', ' Kiểm tra 15 phút ');
     await _enter(tester, 'examSetDurationField', '15');
     await _enter(tester, 'examSetQuestionCountField', '20');
+    final suggest = find.text('Gắn tag Toán?');
+    await tester.ensureVisible(suggest);
+    await tester.tap(suggest);
+    await settle(tester);
+    expect(suggest, findsNothing);
+    expect(find.widgetWithText(InputChip, 'Toán'), findsOneWidget);
     await _save(tester);
 
     // The question editor of the new set replaced the form (US-11).
@@ -202,6 +208,13 @@ void main() {
     final [saved] = await h.sets();
     expect(saved.title, 'Kiểm tra 15 phút – Chương 1');
     expect(saved.subject, 'Toán');
+    expect(
+      (await runDb(
+        tester,
+        () => h.examSets.getExamSetSummary(saved.id),
+      ))!.tagIds,
+      hasLength(1),
+    );
     expect(saved.durationMin, 15);
     expect(saved.examPeriod, 'Kiểm tra 15 phút');
     expect(saved.questionCount, 20);

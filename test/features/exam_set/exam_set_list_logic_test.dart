@@ -1,3 +1,4 @@
+import 'package:bode1001/domain/exam_list.dart';
 import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/features/exam_set/edited_ago.dart';
 import 'package:bode1001/features/exam_set/exam_set_list_filter.dart';
@@ -10,6 +11,8 @@ ExamSetSummary _set(
   String? subject,
   int? grade,
   int variants = 0,
+  int graded = 0,
+  int year = 2026,
 }) => ExamSetSummary(
   examSet: ExamSet(
     id: title,
@@ -20,15 +23,24 @@ ExamSetSummary _set(
     maxScore: 10,
     roundingStep: 0.25,
     status: variants > 0 ? ExamSetStatus.locked : ExamSetStatus.draft,
-    createdAt: DateTime(2026),
+    createdAt: DateTime(year),
     updatedAt: DateTime(2026),
   ),
   questionTotal: 0,
   variantTotal: variants,
-  submissionTotal: 0,
+  submissionTotal: graded,
 );
 
 void main() {
+  test('US-52 sort by creation, folded title or submission count', () {
+    final rows = [_set('Z', graded: 3), _set('Á', year: 2027), _set('B')];
+    String first(ExamSort sort) => sortExamSets(rows, sort).first.examSet.title;
+    expect(first(ExamSort.recentlyEdited), 'Z');
+    expect(first(ExamSort.newest), 'Á');
+    expect(first(ExamSort.alphabetical), 'Á');
+    expect(first(ExamSort.mostGraded), 'Z');
+  });
+
   group('filterExamSets', () {
     final sets = [
       _set('Kiểm tra 15 phút – Chương 1', subject: 'Toán', grade: 10),

@@ -125,6 +125,7 @@ class BankSectionHeader extends StatelessWidget {
     required this.count,
     required this.color,
     required this.expanded,
+    this.exam = false,
     required this.onTap,
   });
 
@@ -134,6 +135,7 @@ class BankSectionHeader extends StatelessWidget {
   /// Null for "Chưa gắn tag".
   final TagColor? color;
   final bool expanded;
+  final bool exam;
   final VoidCallback? onTap;
 
   @override
@@ -146,7 +148,10 @@ class BankSectionHeader extends StatelessWidget {
     return Semantics(
       button: true,
       expanded: expanded,
-      label: l10n.bankSectionCount(title, count),
+      label: (exam ? l10n.examSectionCount : l10n.bankSectionCount)(
+        title,
+        count,
+      ),
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
