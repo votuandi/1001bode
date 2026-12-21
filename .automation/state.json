@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 767,
-  "active": null,
+  "generation": 768,
+  "active": {
+    "run_id": "b37927ec-fe34-4906-9b96-16143160bc11",
+    "task": {
+      "id": "us-38-4c66650e3a",
+      "title": "[US-38](stories/US-38.md) Nhập câu hỏi từ file Word (16 giờ, Must)",
+      "section": "Phase 2 · sau MVP (93 giờ)",
+      "release": "Phase 2 · sau MVP",
+      "line": 137,
+      "done": false
+    },
+    "base_sha": "637dc75f2e2e999482c571dc70e77f5f02342c1e",
+    "branch": "agent/us-38-4c66650e3a",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "46400c9c-9fc3-4daf-831e-16f434d62201",
+      "expires_at": 1797840196.973057
+    },
+    "updated_at": 1797838396.973057
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
