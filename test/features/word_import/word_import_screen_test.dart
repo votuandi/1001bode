@@ -105,7 +105,7 @@ void main() {
             questionImageStoreProvider.overrideWithValue(store),
             wordImportServiceProvider.overrideWithValue(importer),
             wordFilePickerProvider.overrideWithValue(
-              () async => XFile.fromData(bytes, name: 'de.docx'),
+              () async => XFile.fromData(bytes, path: 'de.docx'),
             ),
           ],
           child: const BodeApp(),
@@ -156,7 +156,7 @@ void main() {
       await runDb(tester, db.close);
     });
     final importer = _TrackedImporter(QuestionImageStore(db));
-    var file = XFile.fromData(Uint8List.fromList([1, 2]), name: 'de.doc');
+    var file = XFile.fromData(Uint8List.fromList([1, 2]), path: 'de.doc');
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -180,7 +180,7 @@ void main() {
     expectNoClippedText(tester);
     file = XFile.fromData(
       docxFixture(wordParagraph('Đề chưa có câu hỏi')),
-      name: 'de.docx',
+      path: 'de.docx',
     );
     importer.done = Completer<void>();
     await _tap(tester, find.byKey(const Key('wordChoose')));
@@ -210,7 +210,7 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           wordImportServiceProvider.overrideWithValue(importer),
           wordFilePickerProvider.overrideWithValue(
-            () async => XFile.fromData(docxFixture(body), name: 'de.docx'),
+            () async => XFile.fromData(docxFixture(body), path: 'de.docx'),
           ),
         ],
         child: const BodeApp(),

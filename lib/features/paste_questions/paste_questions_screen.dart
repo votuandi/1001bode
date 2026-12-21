@@ -122,7 +122,11 @@ class _PasteQuestionsScreenState extends ConsumerState<PasteQuestionsScreen> {
     final l10n = AppLocalizations.of(context)!;
     final spacing = BodeSpacing.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.wordImportTitle)),
+      appBar: AppBar(
+        toolbarHeight:
+            spacing.appBar * MediaQuery.textScalerOf(context).scale(1),
+        title: Text(l10n.wordImportTitle, maxLines: 3),
+      ),
       body: Center(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(spacing.screenPaddingX),
