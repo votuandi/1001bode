@@ -171,9 +171,9 @@ void main() {
         wordParagraph('D. Khác'),
     parts: {
       'word/_rels/document.xml.rels': utf8.encode(
-        '<Relationships>'
-        '<Relationship Id="red" Target="media/red.png"/>'
-        '<Relationship Id="blue" Target="media/blue.png"/></Relationships>',
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="red" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/red.png"/>'
+        '<Relationship Id="blue" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/blue.png"/></Relationships>',
       ),
       'word/media/red.png': red,
       'word/media/blue.png': blue,
@@ -232,7 +232,7 @@ void main() {
     parts: {
       'word/_rels/document.xml.rels': utf8.encode(
         '<Relationships><Relationship Id="external" '
-        'Target="https://example.invalid/never-fetch.png" TargetMode="External"/></Relationships>',
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="https://example.invalid/never-fetch.png" TargetMode="External"/></Relationships>',
       ),
     },
   );
@@ -244,7 +244,7 @@ void main() {
     ).replaceFirst('</w:p>', '${drawing('bad')}</w:p>'),
     parts: {
       'word/_rels/document.xml.rels': utf8.encode(
-        '<Relationships><Relationship Id="bad" Target="media/bad.png"/></Relationships>',
+        '<Relationships><Relationship Id="bad" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/bad.png"/></Relationships>',
       ),
       'word/media/bad.png': [0, 1, 2, 3],
     },

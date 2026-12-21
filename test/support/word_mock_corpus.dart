@@ -39,6 +39,9 @@ Map<String, dynamic> evaluateWordMockCorpus({
     if (sample['stage'] == 'service') continue;
     final name = sample['file'] as String;
     final mismatches = <String>[];
+    final assertionsBefore = assertions;
+    var originalInFile = 0;
+    var matchedInFile = 0;
     void check(String field, Object? actual, Object? expected) {
       assertions++;
       if (jsonEncode(actual) != jsonEncode(expected)) mismatches.add(field);
@@ -60,6 +63,7 @@ Map<String, dynamic> evaluateWordMockCorpus({
       errorFiles++;
     } else {
       final expected = expectedQuestions(corpus, sample);
+      originalInFile = expected.length;
       check('questionCount', document?.questions.length, expected.length);
       final valid = sample['category'] == 'valid';
       if (valid) {
@@ -119,18 +123,28 @@ Map<String, dynamic> evaluateWordMockCorpus({
       }
       // Missing/extra questions invalidate this file's numerator: no silent
       // omissions/duplicates can hide behind an otherwise correct question.
-      if (valid && document?.questions.length == expected.length)
+      if (valid && document?.questions.length == expected.length) {
         correct += matched;
+        matchedInFile = matched;
+      }
     }
     results.add({
       'file': name,
       'category': sample['category'],
+      'originalQuestions': originalInFile,
+      if (sample['category'] == 'valid') 'correctWithoutEdits': matchedInFile,
+      'fieldAssertions': assertions - assertionsBefore,
       'mismatches': mismatches,
     });
   }
   return {
     'syntheticOnly': true,
     'teacherSources': 0,
+    'totalFixtureFiles': (corpus['files'] as List<dynamic>).length,
+    'serviceFilesExcluded': (corpus['files'] as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .where((s) => s['stage'] == 'service')
+        .length,
     'validFiles': validFiles,
     'originalValidQuestions': original,
     'correctWithoutEdits': correct,

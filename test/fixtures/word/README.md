@@ -2,7 +2,8 @@
 
 Chưa có file Word thật do giáo viên cung cấp trong workspace. Các file DOCX
 do `test/support/docx_fixture.dart` tạo chỉ kiểm hồi quy; không dùng chúng để
-kết luận đạt AC1 hoặc đo tỉ lệ nhận đúng.
+kết luận đạt AC1 hoặc suy ra tỉ lệ nhận đúng trên đề thật. Kết quả mô phỏng
+được đo riêng ở [mock/RESULTS.md](mock/RESULTS.md).
 
 Trước khi đánh dấu AC1 đạt, kiểm ít nhất 10 file `.docx` từ 10 giáo viên khác
 nhau, trên máy thật. Giữ file và nội dung đề trên máy; không đẩy đề có dữ liệu

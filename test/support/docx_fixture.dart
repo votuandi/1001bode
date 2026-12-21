@@ -15,7 +15,7 @@ Uint8List docxFixture(String body, {Map<String, List<int>> parts = const {}}) {
       '<Override PartName="/word/document.xml" '
       'ContentType="application/vnd.openxmlformats-officedocument.'
       'wordprocessingml.document.main+xml"/>'
-      '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
+      '${parts.containsKey('word/styles.xml') ? '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' : ''}'
       '</Types>',
     ),
     '_rels/.rels': utf8.encode(
@@ -23,6 +23,12 @@ Uint8List docxFixture(String body, {Map<String, List<int>> parts = const {}}) {
       '<Relationship Id="document" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
       '</Relationships>',
     ),
+    if (parts.containsKey('word/styles.xml'))
+      'word/_rels/document.xml.rels': utf8.encode(
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="styles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+        '</Relationships>',
+      ),
     'word/document.xml': utf8.encode(
       '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
       'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
