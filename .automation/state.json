@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 791,
+  "generation": 792,
   "active": {
     "run_id": "b37927ec-fe34-4906-9b96-16143160bc11",
     "task": {
@@ -14,25 +14,23 @@
     },
     "base_sha": "637dc75f2e2e999482c571dc70e77f5f02342c1e",
     "branch": "agent/us-38-4c66650e3a",
-    "phase": "blocked",
+    "phase": "review",
     "pr_number": 57,
-    "head_sha": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+    "head_sha": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
     "evidence_version": 2,
-    "pending": [
-      "US-38-AC1: thiếu tối thiểu 10 đề Word thật từ giáo viên khác nhau để đo tỷ lệ nhận đúng ≥90% trước sửa. Mock là bằng chứng mô phỏng."
-    ],
+    "pending": [],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
     "lease": {
       "owner": "46400c9c-9fc3-4daf-831e-16f434d62201",
-      "expires_at": 1797867615.3528595
+      "expires_at": 1797867806.9724636
     },
-    "updated_at": 1797865815.3528583,
+    "updated_at": 1797866006.9724627,
     "unresolved_failures": [],
-    "summary": "Đã hoàn tất yêu cầu mock test tại head 5b2725c6b3223d7418cf09cb02dfc2339a21ed38: 21 fixtures tái lập, parser thật đạt 52/52 câu trên 15 file hợp lệ (8 nội dung khác nhau), 722 đối chiếu và 49 assertions service. Các ca cảnh báo/file lỗi kiểm riêng. Review độc lập riêng diff mock passed, CI verify/app-checks success. Review này không bao gồm phần triển khai trước 0ba85e5 và không gỡ AC1.",
-    "next_action": "Khi có bộ Word thật, đo AC1, review toàn bộ story và kiểm CI commit cuối. PR #57 vẫn draft. Kết quả mock ở test/fixtures/word/mock/RESULTS.md.",
+    "summary": "Đã ghi quyết định chủ dự án ngày 2026-12-21 hoãn đo AC1 thật đến before_release; giữ ngưỡng ≥10 nguồn/≥90%, chưa tick story hoặc AC1. Commit 1ff10c4 chỉ đổi ghi chú bàn giao. Toàn bộ checks local và Android Word/smoke integration passed tại head cuối; evidence-patch locally_ready=true. CI Agent setup success, App checks đang build APK. Review cũ chỉ phần mock; chưa có review toàn bộ US-38.",
+    "next_action": "Review độc lập toàn bộ US-38 (AC1–AC4), base 637dc75f2e2e999482c571dc70e77f5f02342c1e, head 1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2; theo dõi CI cuối. AC1 thật do chủ dự án tự test theo test/fixtures/word/README.md trước phát hành; không chặn merge phát triển sau checks/CI/review đầy đủ.",
     "plan": {
       "policy_version": 2,
       "changed_files": [
@@ -155,7 +153,6 @@
           "gate": "release",
           "platform": "android",
           "ac_ids": [
-            "US-38-AC1",
             "US-38-AC2",
             "US-38-AC3",
             "US-38-AC4"
@@ -257,33 +254,34 @@
       ]
     },
     "verification": {
-      "head_sha": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+      "head_sha": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
       "checks": [
         {
           "id": "android-device",
           "status": "deferred",
-          "tested_head_sha": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+          "tested_head_sha": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
           "platform": "android",
           "command": "not run (deferred)",
-          "summary": "Deferred to release: android-device on a physical device.",
-          "timestamp": 1797842121.0226388,
+          "summary": "AC1 chưa đo trên đề Word thật; chủ dự án tự test trước phát hành. Chưa kiểm journey AC2–AC4 trên máy thật.",
+          "timestamp": 1797865183.7847233,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
           "artifacts": [],
-          "reason": "Release-gate check; development runs on the emulator.",
-          "method": "Run the mapped AC on a physical device with a development build of the recorded head.",
-          "completion_condition": "android-device passed with artifacts for every mapped AC.",
-          "deadline": "before_release"
+          "reason": "Release-gate physical-device validation. Chủ dự án ngày 2026-12-21 cho phép tiếp tục PR #57 và tự kiểm AC1 sau; chưa có ≥10 nguồn giáo viên thật.",
+          "method": "Chủ dự án kiểm trên thiết bị thật theo test/fixtures/word/README.md, dùng ≥10 đề từ giáo viên khác nhau và đối chiếu trước sửa; kiểm thêm journey AC2–AC4.",
+          "completion_condition": "≥10 nguồn giáo viên, ≥90% tổng câu gốc nhận đúng hoàn toàn không cần sửa (kể cả ảnh; Equation vẫn trong mẫu số); ghi số đo và artifacts trên head phát hành, cùng kết quả journey AC2–AC4 trên máy thật.",
+          "deadline": "before_release",
+          "decision_ref": "docs/backlog.md"
         },
         {
           "id": "ios-build",
           "status": "deferred",
-          "tested_head_sha": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+          "tested_head_sha": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-build on ios native runtime.",
-          "timestamp": 1797842121.0226586,
+          "timestamp": 1797865183.7847416,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -297,29 +295,30 @@
         {
           "id": "ios-device",
           "status": "deferred",
-          "tested_head_sha": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+          "tested_head_sha": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
           "platform": "ios",
           "command": "not run (deferred)",
-          "summary": "Deferred to release: ios-device on a physical device.",
-          "timestamp": 1797842121.0226622,
+          "summary": "AC1 chưa đo trên đề Word thật; chủ dự án tự test trước phát hành. Chưa kiểm journey AC2–AC4 trên máy thật.",
+          "timestamp": 1797865183.7847455,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
           "artifacts": [],
-          "reason": "Platform not selected for this development run.",
-          "method": "Run the mapped AC on a physical device with a development build of the recorded head.",
-          "completion_condition": "ios-device passed with artifacts for every mapped AC.",
+          "reason": "Release-gate physical-device validation. Chủ dự án ngày 2026-12-21 cho phép tiếp tục PR #57 và tự kiểm AC1 sau; chưa có ≥10 nguồn giáo viên thật.",
+          "method": "Chủ dự án kiểm trên thiết bị thật theo test/fixtures/word/README.md, dùng ≥10 đề từ giáo viên khác nhau và đối chiếu trước sửa; kiểm thêm journey AC2–AC4.",
+          "completion_condition": "≥10 nguồn giáo viên, ≥90% tổng câu gốc nhận đúng hoàn toàn không cần sửa (kể cả ảnh; Equation vẫn trong mẫu số); ghi số đo và artifacts trên head phát hành, cùng kết quả journey AC2–AC4 trên máy thật.",
           "deadline": "before_release",
-          "defer_reason": "platform_not_selected"
+          "defer_reason": "platform_not_selected",
+          "decision_ref": "docs/backlog.md"
         },
         {
           "id": "ios-native-runtime",
           "status": "deferred",
-          "tested_head_sha": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+          "tested_head_sha": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-native-runtime on ios native runtime.",
-          "timestamp": 1797842121.0226653,
+          "timestamp": 1797865183.7847495,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -333,11 +332,11 @@
         {
           "id": "ios-runtime",
           "status": "deferred",
-          "tested_head_sha": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+          "tested_head_sha": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-runtime on ios native runtime.",
-          "timestamp": 1797842121.0226681,
+          "timestamp": 1797865183.7847526,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -351,106 +350,106 @@
         {
           "id": "format",
           "status": "passed",
-          "tested_head_sha": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+          "tested_head_sha": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
           "platform": "host",
           "command": "fvm dart format --output=none --set-exit-if-changed lib test packages integration_test tool",
-          "summary": "exit 0 in 3s; 1 log lines",
-          "timestamp": 1797842124.2011554,
+          "summary": "exit 0 in 4s; 1 log lines",
+          "timestamp": 1797865260.2524567,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@5b2725c6b322",
+          "build": "source@1ff10c4f1c13",
           "artifacts": [
-            ".agents/evidence/logs/format-5b2725c6-1797842121.log"
+            ".agents/evidence/logs/format-1ff10c4f-1797865256.log"
           ]
         },
         {
           "id": "invariants",
           "status": "passed",
-          "tested_head_sha": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+          "tested_head_sha": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
           "platform": "host",
           "command": "fvm dart run tool/generate_word_mock_corpus.dart && git diff --exit-code -- test/fixtures/word/mock && fvm dart run tool/word_mock_eval.dart .agents/workflow-cache/us-38-4c66650e3a/mock-report.json && (cd packages/shuffler && fvm dart test --tags property --reporter=failures-only)",
-          "summary": "exit 0 in 11s; 3 log lines",
-          "timestamp": 1797842135.7827065,
+          "summary": "exit 0 in 14s; 3 log lines",
+          "timestamp": 1797865274.0480232,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@5b2725c6b322",
+          "build": "source@1ff10c4f1c13",
           "artifacts": [
-            ".agents/evidence/logs/invariants-5b2725c6-1797842124.log"
+            ".agents/evidence/logs/invariants-1ff10c4f-1797865260.log"
           ]
         },
         {
           "id": "analyze",
           "status": "passed",
-          "tested_head_sha": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+          "tested_head_sha": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
           "platform": "host",
-          "command": "fvm flutter analyze --no-pub",
-          "summary": "exit 0 in 7s; 2 log lines",
-          "timestamp": 1797842143.0474842,
+          "command": "fvm flutter analyze --no-pub && fvm dart analyze packages/shuffler packages/omr",
+          "summary": "exit 0 in 14s; 4 log lines",
+          "timestamp": 1797865288.3754082,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@5b2725c6b322",
+          "build": "source@1ff10c4f1c13",
           "artifacts": [
-            ".agents/evidence/logs/analyze-5b2725c6-1797842135.log"
+            ".agents/evidence/logs/analyze-1ff10c4f-1797865274.log"
           ]
         },
         {
           "id": "agent-tests",
           "status": "passed",
-          "tested_head_sha": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+          "tested_head_sha": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
           "platform": "host",
           "command": "python3 scripts/agents/verify.py && python3 scripts/agents/test_setup.py && python3 scripts/agents/test_workflow.py && python3 scripts/agents/test_evidence_tools.py && python3 scripts/agents/test_android.py",
-          "summary": "exit 0 in 25s; 79 log lines",
-          "timestamp": 1797842168.1066015,
+          "summary": "exit 0 in 36s; 79 log lines",
+          "timestamp": 1797865324.638306,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@5b2725c6b322",
+          "build": "source@1ff10c4f1c13",
           "artifacts": [
-            ".agents/evidence/logs/agent-tests-5b2725c6-1797842143.log"
+            ".agents/evidence/logs/agent-tests-1ff10c4f-1797865288.log"
           ]
         },
         {
           "id": "unit",
           "status": "passed",
-          "tested_head_sha": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+          "tested_head_sha": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
           "platform": "host",
           "command": "fvm flutter test --concurrency=2 --reporter=failures-only && (cd packages/shuffler && fvm dart test --reporter=failures-only) && (cd packages/omr && fvm dart test --reporter=failures-only)",
-          "summary": "exit 0 in 265s; 208 log lines",
-          "timestamp": 1797842461.0364852,
+          "summary": "exit 0 in 302s; 207 log lines",
+          "timestamp": 1797865626.5847833,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@5b2725c6b322",
+          "build": "source@1ff10c4f1c13",
           "artifacts": [
-            ".agents/evidence/logs/unit-5b2725c6-1797842195.log"
+            ".agents/evidence/logs/unit-1ff10c4f-1797865324.log"
           ]
         },
         {
           "id": "widget",
           "status": "passed",
-          "tested_head_sha": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+          "tested_head_sha": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
           "platform": "host",
           "command": "fvm flutter test test/features --concurrency=2 --reporter=failures-only",
-          "summary": "exit 0 in 152s; 105 log lines",
-          "timestamp": 1797842612.953051,
+          "summary": "exit 0 in 171s; 104 log lines",
+          "timestamp": 1797865798.027466,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@5b2725c6b322",
+          "build": "source@1ff10c4f1c13",
           "artifacts": [
-            ".agents/evidence/logs/widget-5b2725c6-1797842461.log"
+            ".agents/evidence/logs/widget-1ff10c4f-1797865626.log"
           ]
         },
         {
           "id": "android-build",
           "status": "passed",
-          "tested_head_sha": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+          "tested_head_sha": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
           "platform": "android",
           "command": "python3 scripts/agents/android.py build",
           "summary": "exit 0 in 0s; 1 log lines",
-          "timestamp": 1797842613.2443352,
+          "timestamp": 1797865821.4331648,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "emulator-5554",
-          "build": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+          "build": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
           "artifacts": [
-            ".agents/evidence/logs/android-build-5b2725c6-1797842613.log",
+            ".agents/evidence/logs/android-build-1ff10c4f-1797865821.log",
             ".agents/evidence/android-build.json"
           ],
           "build_kind": "development"
@@ -458,16 +457,16 @@
         {
           "id": "android-integration",
           "status": "passed",
-          "tested_head_sha": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+          "tested_head_sha": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
           "platform": "android",
           "command": "python3 scripts/agents/android.py integration word_import_test.dart smoke_test.dart",
-          "summary": "exit 0 in 81s; 1 log lines",
-          "timestamp": 1797842718.9022882,
+          "summary": "exit 0 in 122s; 1 log lines",
+          "timestamp": 1797865943.475884,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "emulator-5554",
-          "build": "5b2725c6b3223d7418cf09cb02dfc2339a21ed38",
+          "build": "1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2",
           "artifacts": [
-            ".agents/evidence/logs/android-integration-5b2725c6-1797842638.log",
+            ".agents/evidence/logs/android-integration-1ff10c4f-1797865821.log",
             ".agents/evidence/integration/report.json"
           ],
           "build_kind": "development",
