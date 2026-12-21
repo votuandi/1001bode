@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 776,
+  "generation": 777,
   "active": {
     "run_id": "b37927ec-fe34-4906-9b96-16143160bc11",
     "task": {
@@ -14,25 +14,22 @@
     },
     "base_sha": "637dc75f2e2e999482c571dc70e77f5f02342c1e",
     "branch": "agent/us-38-4c66650e3a",
-    "phase": "review",
+    "phase": "blocked",
     "pr_number": 57,
     "head_sha": "0ba85e52ec825176d853fc015fe1d4797f3c9fa3",
     "evidence_version": 2,
     "pending": [
-      "US-38-AC1: thiếu ít nhất 10 file Word thật từ các giáo viên khác nhau; chưa đo tỉ lệ nhận đúng ≥90%."
+      "US-38-AC1: thiếu ít nhất 10 file Word thật từ các giáo viên khác nhau; chưa đo tỉ lệ nhận đúng ≥90% không cần sửa."
     ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "46400c9c-9fc3-4daf-831e-16f434d62201",
-      "expires_at": 1797842680.6338217
-    },
-    "updated_at": 1797840880.6338198,
+    "lease": null,
+    "updated_at": 1797840894.3187864,
     "unresolved_failures": [],
     "summary": "Đã triển khai AC2–AC4; analyze, format, unit (Flutter và hai package), widget, invariants, agent-tests, Android build/integration đều passed ở commit cuối. AC1 chưa đo do thiếu bộ đề Word thật. PR #57 vẫn nháp; CI verify passed, app-checks đang chạy.",
-    "next_action": "Cần ít nhất 10 đề Word thật từ các giáo viên khác nhau để đo AC1 ≥90%; điều phối review độc lập PR #57 và theo dõi CI.",
+    "next_action": "Cung cấp bộ Word thực tế cục bộ và đáp án đối chiếu cho AC1, đo tỷ lệ, rồi review độc lập và kiểm CI commit cuối của PR #57. Không chuyển task khác khi US-38 còn chặn.",
     "plan": {
       "policy_version": 2,
       "changed_files": [
