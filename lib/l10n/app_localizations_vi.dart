@@ -10,6 +10,30 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
+  String get passageTooLong =>
+      'Đoạn dẫn và câu đầu không vừa một trang. Hãy nhân bản bộ đề và rút ngắn nội dung.';
+
+  @override
+  String get addQuestionGroup => 'Thêm nhóm câu';
+
+  @override
+  String get questionPassage => 'Đoạn dẫn';
+
+  @override
+  String get groupCount => 'Số câu trong nhóm';
+
+  @override
+  String get shuffleWithinGroup => 'Trộn câu trong nhóm';
+
+  @override
+  String get createQuestionGroup => 'Tạo nhóm';
+
+  @override
+  String groupInstruction(int first, int last) {
+    return 'Đọc đoạn văn sau và trả lời từ câu $first đến câu $last';
+  }
+
+  @override
   String get questionFormulaError => 'Sai công thức trong câu hỏi';
 
   @override

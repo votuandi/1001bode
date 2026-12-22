@@ -303,6 +303,14 @@ class _QuestionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (question.passage case final passage?) ...[
+              Text(
+                l10n.groupInstruction(passage.first, passage.last),
+                style: theme.textTheme.titleSmall,
+              ),
+              Text(passage.text, style: theme.textTheme.bodyLarge),
+              SizedBox(height: spacing.sm),
+            ],
             // The original number moves below on a narrow card.
             Wrap(
               alignment: WrapAlignment.spaceBetween,

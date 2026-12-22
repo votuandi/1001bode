@@ -48,6 +48,8 @@ const samplePrintHeader = PrintHeader(
 /// correct. [content] and [option] override the text.
 QuestionWithOptions sampleQuestion(
   int position, {
+  String? groupId,
+  String? passage,
   String? content,
   String Function(int k)? option,
   String? imagePath,
@@ -58,6 +60,8 @@ QuestionWithOptions sampleQuestion(
       id: id,
       examSetId: 'set-1',
       position: position,
+      groupId: groupId,
+      passage: passage,
       type: QuestionType.mcq4,
       content: content ?? 'Nội dung câu gốc số $position',
       imagePath: imagePath,

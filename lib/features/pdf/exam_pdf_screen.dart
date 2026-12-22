@@ -52,6 +52,8 @@ class _ExamPdfScreenState extends ConsumerState<ExamPdfScreen> {
           title: mismatch ? l10n.variantPreviewMismatch : l10n.examPdfFailed,
           message: mismatch
               ? l10n.variantPreviewMismatchMessage(widget.code)
+              : pdf.error is PassageTooLong
+              ? l10n.passageTooLong
               : l10n.examPdfFailedMessage,
         ),
       );

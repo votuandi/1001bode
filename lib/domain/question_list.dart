@@ -115,3 +115,18 @@ int? correctIndexOf(QuestionWithOptions question) {
   }
   return null;
 }
+
+/// Each row in the reorderable list is either a whole group or one question.
+List<List<QuestionWithOptions>> questionBlocks(List<QuestionWithOptions> rows) {
+  final blocks = <List<QuestionWithOptions>>[];
+  for (final row in rows) {
+    final id = row.question.groupId;
+    if (id == null ||
+        blocks.isEmpty ||
+        blocks.last.first.question.groupId != id) {
+      blocks.add([]);
+    }
+    blocks.last.add(row);
+  }
+  return blocks;
+}

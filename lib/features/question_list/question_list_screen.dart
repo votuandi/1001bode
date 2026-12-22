@@ -24,6 +24,8 @@ import '../results/results_tab.dart';
 import '../variant/shuffle_flow.dart';
 import '../variant/shuffle_sheet.dart';
 import '../variant/variant_list_tab.dart';
+import '../exam_set/exam_set_form_logic.dart' show maxQuestionCount;
+import 'question_group_dialog.dart';
 import 'question_list_tile.dart';
 
 /// Questions of one exam set (S05, US-13): reorder by dragging, delete by
@@ -351,47 +353,70 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
       );
     } else {
       final padding = EdgeInsets.all(spacing.screenPaddingX);
+      final blocks = questionBlocks(questions);
+      final starts = {for (final (i, q) in questions.indexed) q.question.id: i};
+      Widget blockAt(int index) {
+        final block = blocks[index];
+        final first = block.first.question;
+        final start = starts[first.id]!;
+        Widget rowAt(int offset) {
+          final q = block[offset];
+          final i = start + offset;
+          final tile = QuestionListTile(
+            question: q,
+            number: i + 1,
+            dragIndex: locked || offset != 0 ? null : index,
+            onLongPress: () => _toggle(q.question.id),
+            onTap: () => _openQuestion(i),
+          );
+          return locked ? tile : _dismissible(l10n, q, i, tile);
+        }
+
+        if (first.groupId == null) return rowAt(0);
+        final theme = Theme.of(context);
+        return Card.outlined(
+          margin: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ListTile(
+                title: Text(
+                  first.passage ?? '',
+                  style: theme.textTheme.bodyLarge,
+                ),
+                trailing: locked
+                    ? null
+                    : IconButton(
+                        tooltip: l10n.questionPassage,
+                        icon: const Icon(Icons.edit_outlined),
+                        onPressed: () => _group(set, status, first),
+                      ),
+              ),
+              for (var j = 0; j < block.length; j++) rowAt(j),
+            ],
+          ),
+        );
+      }
+
       list = locked
           ? ListView.separated(
               padding: padding,
-              itemCount: questions.length + 1,
+              itemCount: blocks.length + 1,
               separatorBuilder: (_, i) =>
                   SizedBox(height: i == 0 ? 0 : spacing.xs),
-              itemBuilder: (context, i) => i == 0
-                  ? header
-                  : QuestionListTile(
-                      question: questions[i - 1],
-                      onLongPress: () => _toggle(questions[i - 1].question.id),
-                      number: i,
-                      onTap: () => _openQuestion(i - 1),
-                    ),
+              itemBuilder: (_, i) => i == 0 ? header : blockAt(i - 1),
             )
           : ReorderableListView.builder(
               padding: padding,
               header: header,
               buildDefaultDragHandles: false,
-              itemCount: questions.length,
-              onReorderItem: (from, to) =>
-                  unawaited(_move(questions, from, to)),
-              itemBuilder: (context, i) {
-                final question = questions[i];
-                return Padding(
-                  key: ValueKey(question.question.id),
-                  padding: EdgeInsets.only(bottom: spacing.xs),
-                  child: _dismissible(
-                    l10n,
-                    question,
-                    i,
-                    QuestionListTile(
-                      question: question,
-                      number: i + 1,
-                      dragIndex: i,
-                      onLongPress: () => _toggle(question.question.id),
-                      onTap: () => _openQuestion(i),
-                    ),
-                  ),
-                );
-              },
+              itemCount: blocks.length,
+              onReorderItem: (from, to) => unawaited(_move(blocks, from, to)),
+              itemBuilder: (_, i) => Padding(
+                key: ValueKey(blocks[i].first.question.id),
+                padding: EdgeInsets.only(bottom: spacing.xs),
+                child: blockAt(i),
+              ),
             );
     }
 
@@ -448,6 +473,45 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
     );
   }
 
+  Future<void> _group(
+    ExamSet set,
+    QuestionListStatus status, [
+    Question? group,
+  ]) async {
+    final result = await showDialog<GroupInput>(
+      context: context,
+      builder: (_) => QuestionGroupDialog(
+        limit: (status.planned ?? maxQuestionCount) - status.written,
+        group: group,
+      ),
+    );
+    if (result == null || !mounted) return;
+    final repo = ref.read(examSetRepositoryProvider);
+    try {
+      if (group == null) {
+        await repo.addQuestionGroup(
+          set.id,
+          passage: result.passage,
+          count: result.count,
+          shuffleWithinGroup: result.shuffle,
+        );
+      } else {
+        await repo.updateQuestionGroup(
+          set.id,
+          group.groupId!,
+          passage: result.passage,
+          shuffleWithinGroup: result.shuffle,
+        );
+      }
+    } catch (_) {
+      if (mounted)
+        showInfoSnackBar(
+          _snack,
+          AppLocalizations.of(context)!.examSetActionFailed,
+        );
+    }
+  }
+
   Future<void> _chooseSource(ExamSet set, QuestionListStatus status) async {
     final l10n = AppLocalizations.of(context)!;
     final source = await showModalBottomSheet<_Source>(
@@ -467,6 +531,12 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
               ),
               for (final (source, icon, title) in [
                 (_Source.write, Icons.edit_outlined, l10n.pickWrite),
+                if ((status.planned ?? maxQuestionCount) - status.written >= 2)
+                  (
+                    _Source.group,
+                    Icons.library_books_outlined,
+                    l10n.addQuestionGroup,
+                  ),
                 (_Source.bank, Icons.inventory_2_outlined, l10n.pickTitle),
                 (_Source.paste, Icons.content_paste, l10n.pickPaste),
               ])
@@ -482,6 +552,8 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
     );
     if (!mounted) return;
     switch (source) {
+      case _Source.group:
+        await _group(set, status);
       case _Source.write:
         _openQuestion(status.written);
       case _Source.bank:
@@ -508,13 +580,17 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
   );
 
   Future<void> _move(
-    List<QuestionWithOptions> questions,
+    List<List<QuestionWithOptions>> blocks,
     int from,
     int to,
   ) async {
     if (from == to) return;
-    final ids = [for (final q in questions) q.question.id];
-    ids.insert(to, ids.removeAt(from));
+    final moved = blocks.toList();
+    moved.insert(to, moved.removeAt(from));
+    final ids = [
+      for (final block in moved)
+        for (final row in block) row.question.id,
+    ];
     setState(() => _order = ids);
     try {
       await ref
@@ -998,4 +1074,4 @@ class _Explained extends StatelessWidget {
   }
 }
 
-enum _Source { write, bank, paste }
+enum _Source { group, write, bank, paste }

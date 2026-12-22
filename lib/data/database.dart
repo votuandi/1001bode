@@ -87,6 +87,10 @@ class Questions extends Table {
   BoolColumn get lockOptionOrder =>
       boolean().withDefault(const Constant(false))();
   TextColumn get groupId => text().nullable()();
+  // Immutable passage snapshot on each member, including after delete/undo.
+  TextColumn get passage => text().nullable()();
+  BoolColumn get shuffleWithinGroup =>
+      boolean().withDefault(const Constant(false))();
 
   /// v2: bank question this was copied from; no foreign key (a copy).
   TextColumn get sourceBankId => text().nullable()();
@@ -485,7 +489,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -637,6 +641,10 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(appSettings, appSettings.bankSort);
           await m.addColumn(appSettings, appSettings.bankGroupBy);
         }
+      }
+      if (from < 15) {
+        await m.addColumn(questions, questions.passage);
+        await m.addColumn(questions, questions.shuffleWithinGroup);
       }
       if (from >= 7 && from < 14) {
         await m.addColumn(appSettings, appSettings.examFilterTagIds);

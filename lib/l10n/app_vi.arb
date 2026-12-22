@@ -1,4 +1,14 @@
 {
+"passageTooLong":"Đoạn dẫn và câu đầu không vừa một trang. Hãy nhân bản bộ đề và rút ngắn nội dung.",
+
+"addQuestionGroup":"Thêm nhóm câu",
+"questionPassage":"Đoạn dẫn",
+"groupCount":"Số câu trong nhóm",
+"shuffleWithinGroup":"Trộn câu trong nhóm",
+"createQuestionGroup":"Tạo nhóm",
+"groupInstruction":"Đọc đoạn văn sau và trả lời từ câu {first} đến câu {last}",
+"@groupInstruction":{"placeholders":{"first":{"type":"int"},"last":{"type":"int"}}},
+
   "questionFormulaError": "Sai công thức trong câu hỏi",
   "optionFormulaError": "Sai công thức ở đáp án {letter}",
   "@optionFormulaError": {

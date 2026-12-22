@@ -775,6 +775,31 @@ class $QuestionsTable extends Questions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _passageMeta = const VerificationMeta(
+    'passage',
+  );
+  @override
+  late final GeneratedColumn<String> passage = GeneratedColumn<String>(
+    'passage',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _shuffleWithinGroupMeta =
+      const VerificationMeta('shuffleWithinGroup');
+  @override
+  late final GeneratedColumn<bool> shuffleWithinGroup = GeneratedColumn<bool>(
+    'shuffle_within_group',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("shuffle_within_group" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _sourceBankIdMeta = const VerificationMeta(
     'sourceBankId',
   );
@@ -840,6 +865,8 @@ class $QuestionsTable extends Questions
     imagePath,
     lockOptionOrder,
     groupId,
+    passage,
+    shuffleWithinGroup,
     sourceBankId,
     keepPosition,
     optionLockHintDone,
@@ -905,6 +932,21 @@ class $QuestionsTable extends Questions
       context.handle(
         _groupIdMeta,
         groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    }
+    if (data.containsKey('passage')) {
+      context.handle(
+        _passageMeta,
+        passage.isAcceptableOrUnknown(data['passage']!, _passageMeta),
+      );
+    }
+    if (data.containsKey('shuffle_within_group')) {
+      context.handle(
+        _shuffleWithinGroupMeta,
+        shuffleWithinGroup.isAcceptableOrUnknown(
+          data['shuffle_within_group']!,
+          _shuffleWithinGroupMeta,
+        ),
       );
     }
     if (data.containsKey('source_bank_id')) {
@@ -983,6 +1025,14 @@ class $QuestionsTable extends Questions
         DriftSqlType.string,
         data['${effectivePrefix}group_id'],
       ),
+      passage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}passage'],
+      ),
+      shuffleWithinGroup: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}shuffle_within_group'],
+      )!,
       sourceBankId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}source_bank_id'],
@@ -1020,6 +1070,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
   final Value<String?> imagePath;
   final Value<bool> lockOptionOrder;
   final Value<String?> groupId;
+  final Value<String?> passage;
+  final Value<bool> shuffleWithinGroup;
   final Value<String?> sourceBankId;
   final Value<bool> keepPosition;
   final Value<bool> optionLockHintDone;
@@ -1034,6 +1086,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.imagePath = const Value.absent(),
     this.lockOptionOrder = const Value.absent(),
     this.groupId = const Value.absent(),
+    this.passage = const Value.absent(),
+    this.shuffleWithinGroup = const Value.absent(),
     this.sourceBankId = const Value.absent(),
     this.keepPosition = const Value.absent(),
     this.optionLockHintDone = const Value.absent(),
@@ -1049,6 +1103,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.imagePath = const Value.absent(),
     this.lockOptionOrder = const Value.absent(),
     this.groupId = const Value.absent(),
+    this.passage = const Value.absent(),
+    this.shuffleWithinGroup = const Value.absent(),
     this.sourceBankId = const Value.absent(),
     this.keepPosition = const Value.absent(),
     this.optionLockHintDone = const Value.absent(),
@@ -1068,6 +1124,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Expression<String>? imagePath,
     Expression<bool>? lockOptionOrder,
     Expression<String>? groupId,
+    Expression<String>? passage,
+    Expression<bool>? shuffleWithinGroup,
     Expression<String>? sourceBankId,
     Expression<bool>? keepPosition,
     Expression<bool>? optionLockHintDone,
@@ -1083,6 +1141,9 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       if (imagePath != null) 'image_path': imagePath,
       if (lockOptionOrder != null) 'lock_option_order': lockOptionOrder,
       if (groupId != null) 'group_id': groupId,
+      if (passage != null) 'passage': passage,
+      if (shuffleWithinGroup != null)
+        'shuffle_within_group': shuffleWithinGroup,
       if (sourceBankId != null) 'source_bank_id': sourceBankId,
       if (keepPosition != null) 'keep_position': keepPosition,
       if (optionLockHintDone != null)
@@ -1101,6 +1162,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Value<String?>? imagePath,
     Value<bool>? lockOptionOrder,
     Value<String?>? groupId,
+    Value<String?>? passage,
+    Value<bool>? shuffleWithinGroup,
     Value<String?>? sourceBankId,
     Value<bool>? keepPosition,
     Value<bool>? optionLockHintDone,
@@ -1116,6 +1179,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       imagePath: imagePath ?? this.imagePath,
       lockOptionOrder: lockOptionOrder ?? this.lockOptionOrder,
       groupId: groupId ?? this.groupId,
+      passage: passage ?? this.passage,
+      shuffleWithinGroup: shuffleWithinGroup ?? this.shuffleWithinGroup,
       sourceBankId: sourceBankId ?? this.sourceBankId,
       keepPosition: keepPosition ?? this.keepPosition,
       optionLockHintDone: optionLockHintDone ?? this.optionLockHintDone,
@@ -1153,6 +1218,12 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     if (groupId.present) {
       map['group_id'] = Variable<String>(groupId.value);
     }
+    if (passage.present) {
+      map['passage'] = Variable<String>(passage.value);
+    }
+    if (shuffleWithinGroup.present) {
+      map['shuffle_within_group'] = Variable<bool>(shuffleWithinGroup.value);
+    }
     if (sourceBankId.present) {
       map['source_bank_id'] = Variable<String>(sourceBankId.value);
     }
@@ -1182,6 +1253,8 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
           ..write('imagePath: $imagePath, ')
           ..write('lockOptionOrder: $lockOptionOrder, ')
           ..write('groupId: $groupId, ')
+          ..write('passage: $passage, ')
+          ..write('shuffleWithinGroup: $shuffleWithinGroup, ')
           ..write('sourceBankId: $sourceBankId, ')
           ..write('keepPosition: $keepPosition, ')
           ..write('optionLockHintDone: $optionLockHintDone, ')
@@ -6813,6 +6886,8 @@ typedef $$QuestionsTableCreateCompanionBuilder = QuestionsCompanion Function({
   Value<String?> imagePath,
   Value<bool> lockOptionOrder,
   Value<String?> groupId,
+  Value<String?> passage,
+  Value<bool> shuffleWithinGroup,
   Value<String?> sourceBankId,
   Value<bool> keepPosition,
   Value<bool> optionLockHintDone,
@@ -6828,6 +6903,8 @@ typedef $$QuestionsTableUpdateCompanionBuilder = QuestionsCompanion Function({
   Value<String?> imagePath,
   Value<bool> lockOptionOrder,
   Value<String?> groupId,
+  Value<String?> passage,
+  Value<bool> shuffleWithinGroup,
   Value<String?> sourceBankId,
   Value<bool> keepPosition,
   Value<bool> optionLockHintDone,
@@ -6935,6 +7012,16 @@ class $$QuestionsTableFilterComposer
 
   ColumnFilters<String> get groupId => $composableBuilder(
     column: $table.groupId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get passage => $composableBuilder(
+    column: $table.passage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get shuffleWithinGroup => $composableBuilder(
+    column: $table.shuffleWithinGroup,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7076,6 +7163,16 @@ class $$QuestionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get passage => $composableBuilder(
+    column: $table.passage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get shuffleWithinGroup => $composableBuilder(
+    column: $table.shuffleWithinGroup,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get sourceBankId => $composableBuilder(
     column: $table.sourceBankId,
     builder: (column) => ColumnOrderings(column),
@@ -7151,6 +7248,14 @@ class $$QuestionsTableAnnotationComposer
 
   GeneratedColumn<String> get groupId =>
       $composableBuilder(column: $table.groupId, builder: (column) => column);
+
+  GeneratedColumn<String> get passage =>
+      $composableBuilder(column: $table.passage, builder: (column) => column);
+
+  GeneratedColumn<bool> get shuffleWithinGroup => $composableBuilder(
+    column: $table.shuffleWithinGroup,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get sourceBankId => $composableBuilder(
     column: $table.sourceBankId,
@@ -7284,6 +7389,8 @@ class $$QuestionsTableTableManager
                 Value<String?> imagePath = const Value.absent(),
                 Value<bool> lockOptionOrder = const Value.absent(),
                 Value<String?> groupId = const Value.absent(),
+                Value<String?> passage = const Value.absent(),
+                Value<bool> shuffleWithinGroup = const Value.absent(),
                 Value<String?> sourceBankId = const Value.absent(),
                 Value<bool> keepPosition = const Value.absent(),
                 Value<bool> optionLockHintDone = const Value.absent(),
@@ -7298,6 +7405,8 @@ class $$QuestionsTableTableManager
                 imagePath: imagePath,
                 lockOptionOrder: lockOptionOrder,
                 groupId: groupId,
+                passage: passage,
+                shuffleWithinGroup: shuffleWithinGroup,
                 sourceBankId: sourceBankId,
                 keepPosition: keepPosition,
                 optionLockHintDone: optionLockHintDone,
@@ -7314,6 +7423,8 @@ class $$QuestionsTableTableManager
                 Value<String?> imagePath = const Value.absent(),
                 Value<bool> lockOptionOrder = const Value.absent(),
                 Value<String?> groupId = const Value.absent(),
+                Value<String?> passage = const Value.absent(),
+                Value<bool> shuffleWithinGroup = const Value.absent(),
                 Value<String?> sourceBankId = const Value.absent(),
                 Value<bool> keepPosition = const Value.absent(),
                 Value<bool> optionLockHintDone = const Value.absent(),
@@ -7328,6 +7439,8 @@ class $$QuestionsTableTableManager
                 imagePath: imagePath,
                 lockOptionOrder: lockOptionOrder,
                 groupId: groupId,
+                passage: passage,
+                shuffleWithinGroup: shuffleWithinGroup,
                 sourceBankId: sourceBankId,
                 keepPosition: keepPosition,
                 optionLockHintDone: optionLockHintDone,

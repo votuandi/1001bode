@@ -39,6 +39,7 @@ class PreviewOption {
 class PreviewQuestion {
   const PreviewQuestion({
     required this.originalPosition,
+    this.passage,
     required this.content,
     required this.imagePath,
     required this.options,
@@ -47,6 +48,9 @@ class PreviewQuestion {
 
   /// 0-based position in the original exam set ("Câu 14 gốc" is 13).
   final int originalPosition;
+
+  /// Present only on the first printed member. Numbers are one-based.
+  final ({String text, int first, int last})? passage;
   final String content;
   final String? imagePath;
 
@@ -73,11 +77,21 @@ List<PreviewQuestion> previewVariant(
     );
   }
   final byPosition = {for (final q in questions) q.question.position: q};
+  final ranges = <String, ({int first, int last})>{};
+  for (final (i, position) in variant.questionOrder.indexed) {
+    final id = byPosition[position]?.question.groupId;
+    if (id == null) continue;
+    final previous = ranges[id];
+    if (previous != null && previous.last != i)
+      throw const VariantMismatch('Split question group');
+    ranges[id] = (first: previous?.first ?? i + 1, last: i + 1);
+  }
   return [
     for (var i = 0; i < n; i++)
       _previewQuestion(
         variant,
         i,
+        ranges[byPosition[variant.questionOrder[i]]?.question.groupId],
         byPosition[variant.questionOrder[i]] ??
             (throw VariantMismatch(
               'Variant ${variant.code} prints question '
@@ -90,6 +104,7 @@ List<PreviewQuestion> previewVariant(
 PreviewQuestion _previewQuestion(
   Variant variant,
   int printed,
+  ({int first, int last})? range,
   QuestionWithOptions source,
 ) {
   final order = variant.optionOrders[printed];
@@ -105,6 +120,15 @@ PreviewQuestion _previewQuestion(
   }
   return PreviewQuestion(
     originalPosition: source.question.position,
+    passage: range != null && range.first == printed + 1
+        ? (
+            text:
+                source.question.passage ??
+                (throw const VariantMismatch('Missing passage')),
+            first: range.first,
+            last: range.last,
+          )
+        : null,
     content: source.question.content,
     imagePath: source.question.imagePath,
     correctIndex: correct,

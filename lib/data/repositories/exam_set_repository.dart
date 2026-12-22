@@ -4,6 +4,7 @@ import '../../domain/answer_fix.dart';
 import '../../domain/exam_set.dart';
 import '../../domain/question.dart';
 import '../../domain/question_draft.dart';
+import '../../domain/question_list.dart';
 import '../../domain/scoring.dart';
 import '../../domain/submission.dart';
 import '../../domain/variant.dart';
@@ -440,6 +441,8 @@ class ExamSetRepository {
             imagePath: q.imagePath,
             lockOptionOrder: q.lockOptionOrder,
             groupId: q.groupId,
+            passage: q.passage,
+            shuffleWithinGroup: q.shuffleWithinGroup,
             sourceBankId: q.sourceBankId,
             keepPosition: q.keepPosition,
             optionLockHintDone: q.optionLockHintDone,
@@ -515,6 +518,8 @@ class ExamSetRepository {
     bool keepPosition = false,
     bool optionLockHintDone = false,
     String? groupId,
+    String? passage,
+    bool shuffleWithinGroup = false,
     QuestionType type = QuestionType.mcq4,
     String? sourceBankId,
   }) => _db.transaction(() async {
@@ -535,6 +540,8 @@ class ExamSetRepository {
       imagePath: imagePath,
       lockOptionOrder: lockOptionOrder,
       groupId: groupId,
+      passage: passage,
+      shuffleWithinGroup: shuffleWithinGroup,
       sourceBankId: sourceBankId,
       keepPosition: keepPosition,
       optionLockHintDone: optionLockHintDone,
@@ -543,6 +550,55 @@ class ExamSetRepository {
     await _insertOptions(question.id, options);
     await _touch(examSetId);
     return question;
+  });
+
+  /// Reserve editable questions together so closing the editor mid-group
+  /// never loses the passage or leaves a partially created group.
+  Future<void> addQuestionGroup(
+    String examSetId, {
+    required String passage,
+    required int count,
+    required bool shuffleWithinGroup,
+  }) => _db.transaction(() async {
+    if (passage.trim().isEmpty || count < 2)
+      throw ArgumentError('Invalid passage group');
+    final set = await _editableSet(examSetId);
+    final written = await _written(examSetId);
+    if (set.questionCount != null && written + count > set.questionCount!)
+      throw StateError('Group exceeds planned count');
+    final id = newId();
+    for (var i = 0; i < count; i++) {
+      await addQuestion(
+        examSetId,
+        content: '',
+        options: const QuestionDraft().toOptionDrafts(),
+        groupId: id,
+        passage: passage.trim(),
+        shuffleWithinGroup: shuffleWithinGroup,
+      );
+    }
+  });
+
+  Future<void> updateQuestionGroup(
+    String examSetId,
+    String groupId, {
+    required String passage,
+    required bool shuffleWithinGroup,
+  }) => _db.transaction(() async {
+    await _editableSet(examSetId);
+    if (passage.trim().isEmpty) throw ArgumentError('Empty passage');
+    final changed =
+        await (_db.update(_db.questions)..where(
+              (t) => t.examSetId.equals(examSetId) & t.groupId.equals(groupId),
+            ))
+            .write(
+              QuestionsCompanion(
+                passage: Value(passage.trim()),
+                shuffleWithinGroup: Value(shuffleWithinGroup),
+              ),
+            );
+    if (changed == 0) throw StateError('Missing question group');
+    await _touch(examSetId);
   });
 
   /// Appends [questions] after the last one, in their order, all or none
@@ -619,7 +675,7 @@ class ExamSetRepository {
               content: Value(question.content),
               imagePath: Value(question.imagePath),
               lockOptionOrder: Value(question.lockOptionOrder),
-              groupId: Value(question.groupId),
+
               keepPosition: Value(question.keepPosition),
               optionLockHintDone: Value(question.optionLockHintDone),
             ),
@@ -668,36 +724,62 @@ class ExamSetRepository {
   /// at the end when the list got shorter), with the same ids.
   ///
   /// Throws [StateError] when the set is gone, locked or full again.
-  Future<void> restoreQuestion(DeletedQuestion deleted) =>
-      _db.transaction(() async {
-        final q = deleted.question;
-        final count = await _ensureRoom(await _editableSet(q.examSetId));
-        final position = q.position.clamp(0, count);
-        await _shift(q.examSetId, from: position, by: 1);
-        await _db
-            .into(_db.questions)
-            .insert(
-              _questionCompanion(
-                Question(
-                  id: q.id,
-                  examSetId: q.examSetId,
-                  position: position,
-                  type: q.type,
-                  content: q.content,
-                  imagePath: q.imagePath,
-                  lockOptionOrder: q.lockOptionOrder,
-                  groupId: q.groupId,
-                  sourceBankId: q.sourceBankId,
-                  keepPosition: q.keepPosition,
-                  optionLockHintDone: q.optionLockHintDone,
-                ),
-              ),
-            );
-        for (final o in deleted.options) {
-          await _db.into(_db.answerOptions).insert(_optionCompanion(o));
+  Future<void> restoreQuestion(DeletedQuestion deleted) => _db.transaction(
+    () async {
+      final q = deleted.question;
+      final count = await _ensureRoom(await _editableSet(q.examSetId));
+      var position = q.position.clamp(0, count);
+      final rows = await getQuestions(q.examSetId);
+      Question? sibling;
+      if (q.groupId != null) {
+        final members = rows.where((row) => row.question.groupId == q.groupId);
+        if (members.isNotEmpty) {
+          sibling = members.first.question;
+          position = position.clamp(
+            sibling.position,
+            members.last.question.position + 1,
+          );
         }
-        await _touch(q.examSetId);
-      });
+      }
+      // Undo after a drag must not insert a stranger inside another group.
+      while (position > 0 &&
+          position < count &&
+          rows[position].question.groupId != q.groupId &&
+          rows[position].question.groupId ==
+              rows[position - 1].question.groupId &&
+          rows[position].question.groupId != null) {
+        position++;
+      }
+
+      await _shift(q.examSetId, from: position, by: 1);
+      await _db
+          .into(_db.questions)
+          .insert(
+            _questionCompanion(
+              Question(
+                id: q.id,
+                examSetId: q.examSetId,
+                position: position,
+                type: q.type,
+                content: q.content,
+                imagePath: q.imagePath,
+                lockOptionOrder: q.lockOptionOrder,
+                groupId: q.groupId,
+                passage: sibling?.passage ?? q.passage,
+                shuffleWithinGroup:
+                    sibling?.shuffleWithinGroup ?? q.shuffleWithinGroup,
+                sourceBankId: q.sourceBankId,
+                keepPosition: q.keepPosition,
+                optionLockHintDone: q.optionLockHintDone,
+              ),
+            ),
+          );
+      for (final o in deleted.options) {
+        await _db.into(_db.answerOptions).insert(_optionCompanion(o));
+      }
+      await _touch(q.examSetId);
+    },
+  );
 
   /// Deletes the illustration files of a question removed by
   /// [removeQuestion] once it can no longer be restored (US-12-AC3). Files
@@ -709,7 +791,7 @@ class ExamSetRepository {
     ]);
   }
 
-  /// Moves the question at 0-based place [from] to place [to] (its place
+  /// Moves the question block at 0-based place [from] to place [to] (its place
   /// once moved) and stores every new position in one transaction
   /// (US-13-AC1).
   ///
@@ -721,17 +803,12 @@ class ExamSetRepository {
     required int to,
   }) => _db.transaction(() async {
     await _editableSet(examSetId);
-    final ids =
-        await (_db.selectOnly(_db.questions)
-              ..addColumns([_db.questions.id])
-              ..where(_db.questions.examSetId.equals(examSetId))
-              ..orderBy([OrderingTerm.asc(_db.questions.position)]))
-            .map((row) => row.read(_db.questions.id)!)
-            .get();
-    RangeError.checkValidIndex(from, ids, 'from');
-    RangeError.checkValidIndex(to, ids, 'to');
+    final blocks = questionBlocks(await getQuestions(examSetId));
+    RangeError.checkValidIndex(from, blocks, 'from');
+    RangeError.checkValidIndex(to, blocks, 'to');
     if (from == to) return;
-    ids.insert(to, ids.removeAt(from));
+    blocks.insert(to, blocks.removeAt(from));
+    final ids = blocks.expand((block) => block.map((row) => row.question.id));
     for (final (position, id) in ids.indexed) {
       await (_db.update(_db.questions)..where((t) => t.id.equals(id))).write(
         QuestionsCompanion(position: Value(position)),
@@ -874,6 +951,8 @@ class ExamSetRepository {
         imagePath: Value(q.imagePath),
         lockOptionOrder: Value(q.lockOptionOrder),
         groupId: Value(q.groupId),
+        passage: Value(q.passage),
+        shuffleWithinGroup: Value(q.shuffleWithinGroup),
         sourceBankId: Value(q.sourceBankId),
         keepPosition: Value(q.keepPosition),
         optionLockHintDone: Value(q.optionLockHintDone),

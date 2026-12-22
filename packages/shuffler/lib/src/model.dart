@@ -7,6 +7,8 @@ class ShuffleQuestion {
   const ShuffleQuestion({
     required this.correctIndex,
     this.keepPosition = false,
+    this.groupId,
+    this.shuffleWithinGroup = false,
     this.lockOptionOrder = false,
   });
 
@@ -15,6 +17,10 @@ class ShuffleQuestion {
 
   /// Stays at its index in every variant (US-14).
   final bool keepPosition;
+
+  /// Consecutive members form one passage block.
+  final String? groupId;
+  final bool shuffleWithinGroup;
 
   /// Options are printed in their original A–D order (US-14).
   final bool lockOptionOrder;

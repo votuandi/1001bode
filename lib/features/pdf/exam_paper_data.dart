@@ -77,6 +77,10 @@ ExamPaper examPaperFor({
       for (final q in printed)
         ExamPaperQuestion(
           content: q.content,
+          passage: switch (q.passage) {
+            final p? => '${l10n.groupInstruction(p.first, p.last)}\n${p.text}',
+            null => null,
+          },
           image: image(q.imagePath),
           options: [
             for (final o in q.options)

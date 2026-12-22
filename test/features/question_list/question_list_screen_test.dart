@@ -93,6 +93,30 @@ Future<void> _tapKey(WidgetTester tester, String key) async {
 }
 
 void main() {
+  testWidgets('US-40 creates a passage block with four editable questions', (
+    tester,
+  ) async {
+    setPhone(tester);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    final set = await h.seed(tester, written: 1);
+    await h.open(tester, set.id);
+    await _tapKey(tester, 'questionListAdd');
+    await tester.tap(find.text('Thêm nhóm câu'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).first, 'Đoạn văn chung');
+    await tester.tap(find.text('Trộn câu trong nhóm'));
+    await tester.tap(find.text('Tạo nhóm'));
+    await settle(tester);
+    expect(find.text('Đoạn văn chung'), findsOneWidget);
+    final rows = await runDb(tester, () => h.repo.getQuestions(set.id));
+    expect(rows.length, 5);
+    expect(rows.skip(1).map((q) => q.question.groupId).toSet(), hasLength(1));
+    expect(rows.skip(1).every((q) => q.question.shuffleWithinGroup), isTrue);
+    expect(_handle(2), findsOneWidget);
+    expect(_handle(3), findsNothing);
+  });
+
   testWidgets(
     'US-51 selects, skips matching content, views only saved copies',
     (tester) async {
