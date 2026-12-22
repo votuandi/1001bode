@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 855,
+  "generation": 856,
   "active": {
     "run_id": "ee05627d-5ef1-487b-b8b8-24ae7b89c38f",
     "task": {
@@ -28,9 +28,9 @@
     "session_ref": "",
     "lease": {
       "owner": "8bda4a6e-a7a2-405c-9613-098228d2ed6c",
-      "expires_at": 1797927990.2930334
+      "expires_at": 1797928276.0404356
     },
-    "updated_at": 1797926190.2930324,
+    "updated_at": 1797926476.0404341,
     "unresolved_failures": [],
     "next_action": "Tiếp tục fix-r1 ở worktree /tmp/bode-us39 (3 tệp chưa commit), giữ nguyên main và stash. Xem .agents/workflow-cache/us-39-3b35dc6df7/fix-r1.txt tại repo chính. Đặt PATH CMake Android SDK 3.22.1, hoàn tất sửa cả báo lỗi dán và nhãn, chạy lại kiểm chứng, push, review vòng 2 và CI.",
     "plan": {
