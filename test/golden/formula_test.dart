@@ -95,7 +95,7 @@ void main() {
   test(
     'US-39-AC1/3: 50 formulas in a 40-question PDF under 6 seconds',
     () async {
-      expect(examples, length: 50);
+      expect(examples, hasLength(50));
       final paper = samplePaper([
         for (var i = 0; i < 40; i++)
           sampleQuestion(

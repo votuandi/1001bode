@@ -70,8 +70,9 @@ Future<FormulaImage> rasterFormula(String tex, double size) async {
     owner.buildScope(root);
     owner.finalizeTree();
     pipeline.flushLayout();
-    if (failed || boundary.size.width > 1600 || boundary.size.height > 500)
+    if (failed || boundary.size.width > 1600 || boundary.size.height > 500) {
       throw const FormatException('Invalid or oversized formula');
+    }
     pipeline.flushCompositingBits();
     pipeline.flushPaint();
     final image = await boundary.toImage(pixelRatio: 5);

@@ -164,8 +164,9 @@ Future<FormulaImages> prepareFormulas(Iterable<ExamPaper> papers) async {
       for (final text in [q.content, ...q.options.map((o) => o.content)]) {
         if (!text.contains(r'$')) continue;
         final parts = formulaParts(text);
-        if (parts.length.isEven)
+        if (parts.length.isEven) {
           throw const FormatException('Unclosed formula');
+        }
         for (var i = 1; i < parts.length; i += 2) {
           final key = (paper.fontSize, parts[i]);
           result[key] ??= await rasterFormula(parts[i], paper.fontSize);
