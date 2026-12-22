@@ -60,6 +60,34 @@ void main() {
   Future<void> lock(ExamSet set) =>
       repo.updateExamSet(set.copyWith(status: ExamSetStatus.locked));
 
+  for (final up in [true, false]) {
+    for (final offset in [0, 1, 2]) {
+      test(
+        'US-40 undo member $offset after moving the group ${up ? "up" : "down"} preserves IDs in order',
+        () async {
+          final set = await seed(2, planned: 5);
+          await repo.addQuestionGroup(
+            set.id,
+            passage: 'Đoạn dẫn',
+            count: 3,
+            shuffleWithinGroup: false,
+          );
+          final original = await repo.getQuestions(set.id);
+          final ids = original.map((row) => row.question.id).toList();
+          if (!up) await repo.moveQuestion(set.id, from: 2, to: 0);
+          final deleted = (await repo.removeQuestion(ids[2 + offset]))!;
+          await repo.moveQuestion(set.id, from: up ? 2 : 0, to: up ? 0 : 2);
+          await repo.restoreQuestion(deleted);
+          final restored = await repo.getQuestions(set.id);
+          expect(
+            restored.map((row) => row.question.id),
+            up ? [...ids.skip(2), ...ids.take(2)] : ids,
+          );
+        },
+      );
+    }
+  }
+
   test(
     'US-40 block move, edit, undo and duplicate keep the same passage',
     () async {
@@ -81,6 +109,11 @@ void main() {
         shuffleWithinGroup: true,
       );
       await repo.restoreQuestion(removed);
+      final restored = await repo.getQuestions(set.id);
+      expect(
+        restored.take(3).map((q) => q.question.id),
+        original.skip(2).map((q) => q.question.id),
+      );
       final copy = await repo.duplicateExamSet(set.id, title: 'Bản sao');
       for (final id in [set.id, copy.id]) {
         final rows = await repo.getQuestions(id);
