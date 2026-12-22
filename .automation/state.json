@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 817,
+  "generation": 818,
   "active": {
     "run_id": "b37927ec-fe34-4906-9b96-16143160bc11",
     "task": {
@@ -27,9 +27,9 @@
     "session_ref": "",
     "lease": {
       "owner": "1e578596-34e7-4784-a11d-7fbe78063a36",
-      "expires_at": 1797910067.598851
+      "expires_at": 1797910130.5484807
     },
-    "updated_at": 1797908267.5988503,
+    "updated_at": 1797908330.5484796,
     "unresolved_failures": [],
     "summary": "US-38 PR #57 vòng 3/3 blocking P1 mất câu sau bảng có ô Đáp án và hàng 2 Chưa rõ. CI đạt. US-32 420dpi còn lỗi chạm, retry 360dpi đạt. AC1 thật hoãn trước phát hành.",
     "next_action": "Sau khi cho phép thêm vòng sửa/review, thêm regression cho bảng [Câu, Đáp án]/[1,A]/[2,Chưa rõ] trước câu trong paragraph và bảng. Giữ nội dung D, cả hai câu missingCorrect. Sửa parser rồi kiểm chứng, review độc lập và CI lại. Dừng sau US-38.",
