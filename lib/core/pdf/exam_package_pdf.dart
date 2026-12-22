@@ -8,6 +8,7 @@ import '../sheet_layout/sheet_layout.dart';
 import 'answer_key_pdf.dart';
 import 'answer_sheet_pdf.dart';
 import 'exam_paper_pdf.dart';
+import 'formula_image.dart';
 
 export 'answer_key_pdf.dart' show AnswerKeyDoc;
 
@@ -167,7 +168,12 @@ Future<List<ExportedPdf>> buildExamPackageInIsolate(
     }
   });
   try {
-    return await _buildInIsolate(request, fonts, port.sendPort);
+    return await _buildInIsolate(
+      request,
+      fonts,
+      port.sendPort,
+      await _formulas(request),
+    );
   } finally {
     port.close();
   }
@@ -180,10 +186,12 @@ Future<List<ExportedPdf>> _buildInIsolate(
   ExamPackageRequest request,
   ExamPaperFonts fonts,
   SendPort progress,
+  FormulaImages formulas,
 ) => Isolate.run(
   () => buildExamPackage(
     request,
     fonts,
+    formulas: formulas,
     onProgress: (done, total) => progress.send((done, total)),
   ),
 );
@@ -197,11 +205,13 @@ Future<List<ExportedPdf>> buildExamPackage(
   ExamPackageRequest request,
   ExamPaperFonts fonts, {
   void Function(int done, int total)? onProgress,
+  FormulaImages? formulas,
   @visibleForTesting bool compress = true,
 }) async {
   if (request.variants.isEmpty) {
     throw ArgumentError('No variant to export');
   }
+  final pictures = formulas ?? await _formulas(request);
   final pdfFonts = ExamPaperPdfFonts.of(fonts);
   final sheetFonts = AnswerSheetFonts(
     regular: pdfFonts.regular,
@@ -225,7 +235,7 @@ Future<List<ExportedPdf>> buildExamPackage(
       if (paper == null) {
         throw ArgumentError('Variant ${v.code} has no exam paper');
       }
-      final count = addExamPaper(doc, paper, pdfFonts);
+      final count = addExamPaper(doc, paper, pdfFonts, pictures);
       shown.addAll([
         for (var i = 0; i < count; i++) PackagePage.exam(v.code, i),
       ]);
@@ -365,3 +375,7 @@ class _PageCopy extends PdfPage {
     }
   }
 }
+
+Future<FormulaImages> _formulas(ExamPackageRequest request) => prepareFormulas(
+  request.variants.map((v) => v.paper).whereType<ExamPaper>(),
+);

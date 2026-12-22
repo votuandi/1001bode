@@ -10,6 +10,59 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
+  String get questionFormulaError => 'Sai công thức trong câu hỏi';
+
+  @override
+  String optionFormulaError(String letter) {
+    return 'Sai công thức ở đáp án $letter';
+  }
+
+  @override
+  String get formulaError => 'Công thức chưa đúng cú pháp';
+
+  @override
+  String get formulaFractionSymbol => '½';
+
+  @override
+  String get formulaFraction => 'Phân số';
+
+  @override
+  String get formulaRootSymbol => '√';
+
+  @override
+  String get formulaRoot => 'Căn bậc hai';
+
+  @override
+  String get formulaPowerSymbol => 'x²';
+
+  @override
+  String get formulaPower => 'Số mũ';
+
+  @override
+  String get formulaIndexSymbol => 'x₂';
+
+  @override
+  String get formulaIndex => 'Chỉ số dưới';
+
+  @override
+  String get formulaDegreeSymbol => '°';
+
+  @override
+  String get formulaDegree => 'Độ';
+
+  @override
+  String get formulaPiSymbol => 'π';
+
+  @override
+  String get formulaPi => 'Số pi';
+
+  @override
+  String get formulaVectorSymbol => '→';
+
+  @override
+  String get formulaVector => 'Vectơ';
+
+  @override
   String get appTitle => '1001 bộ đề';
 
   @override

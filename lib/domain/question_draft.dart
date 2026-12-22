@@ -1,3 +1,4 @@
+import 'formulas.dart';
 import 'question.dart';
 import 'question_bank.dart';
 
@@ -12,6 +13,8 @@ String optionLetter(int index) => String.fromCharCode(0x41 + index);
 /// content (US-12: a chart can be the whole answer).
 bool isQuestionComplete(QuestionWithOptions question) =>
     !_isEmpty(question.question.content, question.question.imagePath) &&
+    validFormulas(question.question.content) &&
+    question.options.every((o) => validFormulas(o.content)) &&
     question.options.length == optionCount &&
     question.options.every((o) => !_isEmpty(o.content, o.imagePath)) &&
     question.options.where((o) => o.isCorrect).length == 1;
@@ -165,8 +168,20 @@ class QuestionDraft {
 
   bool get missingCorrect => correctIndex == null;
 
+  bool get invalidContentFormula => !validFormulas(content);
+
+  Iterable<int> get invalidOptionFormulas sync* {
+    for (final (i, text) in options.indexed) {
+      if (!validFormulas(text)) yield i;
+    }
+  }
+
   bool get isComplete =>
-      !missingContent && missingOptions.isEmpty && !missingCorrect;
+      !missingContent &&
+      missingOptions.isEmpty &&
+      !missingCorrect &&
+      !invalidContentFormula &&
+      invalidOptionFormulas.isEmpty;
 
   /// Nothing typed or chosen yet.
   bool get isBlank =>

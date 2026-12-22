@@ -1,4 +1,24 @@
 {
+  "questionFormulaError": "Sai công thức trong câu hỏi",
+  "optionFormulaError": "Sai công thức ở đáp án {letter}",
+  "@optionFormulaError": {
+    "placeholders": {"letter": {"type": "String"}}
+  },
+  "formulaError": "Công thức chưa đúng cú pháp",
+  "formulaFractionSymbol": "½",
+  "formulaFraction": "Phân số",
+  "formulaRootSymbol": "√",
+  "formulaRoot": "Căn bậc hai",
+  "formulaPowerSymbol": "x²",
+  "formulaPower": "Số mũ",
+  "formulaIndexSymbol": "x₂",
+  "formulaIndex": "Chỉ số dưới",
+  "formulaDegreeSymbol": "°",
+  "formulaDegree": "Độ",
+  "formulaPiSymbol": "π",
+  "formulaPi": "Số pi",
+  "formulaVectorSymbol": "→",
+  "formulaVector": "Vectơ",
   "@@locale": "vi",
   "appTitle": "1001 bộ đề",
   "@appTitle": {

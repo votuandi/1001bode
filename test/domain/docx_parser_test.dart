@@ -7,6 +7,22 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/docx_fixture.dart';
 
 void main() {
+  test('US-39: structured Word fraction, root and powers import as inline TeX', () {
+    const equation =
+        '<m:oMath><m:f><m:num><m:sSup><m:e><m:r><m:t>x</m:t></m:r></m:e>'
+        '<m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup></m:num>'
+        '<m:den><m:rad><m:deg/><m:e><m:sSub><m:e><m:r><m:t>a</m:t></m:r></m:e>'
+        '<m:sub><m:r><m:t>1</m:t></m:r></m:sub></m:sSub></m:e></m:rad></m:den></m:f></m:oMath>';
+    final body = wordQuestion(
+      correct: 0,
+      properties: '<w:b/>',
+    ).replaceFirst('</w:p>', '$equation</w:p>');
+    final question = parseDocx(docxFixture(body)).questions.single;
+    expect(question.draft.content, contains(r'$\frac{x^{2}}{\sqrt{a_{1}}}$'));
+    expect(question.isValid, isTrue);
+    final unknown = body.replaceFirst('<m:f>', '<m:f><m:unknown/>');
+    expect(parseDocx(docxFixture(unknown)).questions.single.isValid, isFalse);
+  });
   group('US-38-AC2: correct-answer conventions', () {
     for (final style in [
       '<w:b/>',

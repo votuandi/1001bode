@@ -5,6 +5,8 @@ enum PasteProblemKind {
   /// No question text.
   missingContent,
 
+  invalidFormula,
+
   /// Answer [PasteProblem.option] is absent or blank.
   missingOption,
 
@@ -23,7 +25,7 @@ enum PasteProblemKind {
   /// An answer past D ([PasteProblem.option] is 4 for E); it is dropped.
   extraOption,
 
-  /// Word Equation/OLE cannot be represented until US-39.
+  /// Unsupported Word Equation or OLE object.
   unsupportedEquation,
 
   /// Missing, unsupported or multiple embedded pictures in one field.
@@ -76,6 +78,10 @@ class PastedQuestion {
     return [
       if (draft.missingContent)
         const PasteProblem(PasteProblemKind.missingContent),
+      if (draft.invalidContentFormula)
+        const PasteProblem(PasteProblemKind.invalidFormula),
+      for (final i in draft.invalidOptionFormulas)
+        PasteProblem(PasteProblemKind.invalidFormula, i),
       ...readProblems,
       for (final i in draft.missingOptions.toList()..sort())
         PasteProblem(PasteProblemKind.missingOption, i),

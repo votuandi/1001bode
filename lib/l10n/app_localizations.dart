@@ -91,6 +91,108 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('vi')];
 
+  /// No description provided for @questionFormulaError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai công thức trong câu hỏi'**
+  String get questionFormulaError;
+
+  /// No description provided for @optionFormulaError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai công thức ở đáp án {letter}'**
+  String optionFormulaError(String letter);
+
+  /// No description provided for @formulaError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công thức chưa đúng cú pháp'**
+  String get formulaError;
+
+  /// No description provided for @formulaFractionSymbol.
+  ///
+  /// In vi, this message translates to:
+  /// **'½'**
+  String get formulaFractionSymbol;
+
+  /// No description provided for @formulaFraction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phân số'**
+  String get formulaFraction;
+
+  /// No description provided for @formulaRootSymbol.
+  ///
+  /// In vi, this message translates to:
+  /// **'√'**
+  String get formulaRootSymbol;
+
+  /// No description provided for @formulaRoot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Căn bậc hai'**
+  String get formulaRoot;
+
+  /// No description provided for @formulaPowerSymbol.
+  ///
+  /// In vi, this message translates to:
+  /// **'x²'**
+  String get formulaPowerSymbol;
+
+  /// No description provided for @formulaPower.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số mũ'**
+  String get formulaPower;
+
+  /// No description provided for @formulaIndexSymbol.
+  ///
+  /// In vi, this message translates to:
+  /// **'x₂'**
+  String get formulaIndexSymbol;
+
+  /// No description provided for @formulaIndex.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ số dưới'**
+  String get formulaIndex;
+
+  /// No description provided for @formulaDegreeSymbol.
+  ///
+  /// In vi, this message translates to:
+  /// **'°'**
+  String get formulaDegreeSymbol;
+
+  /// No description provided for @formulaDegree.
+  ///
+  /// In vi, this message translates to:
+  /// **'Độ'**
+  String get formulaDegree;
+
+  /// No description provided for @formulaPiSymbol.
+  ///
+  /// In vi, this message translates to:
+  /// **'π'**
+  String get formulaPiSymbol;
+
+  /// No description provided for @formulaPi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số pi'**
+  String get formulaPi;
+
+  /// No description provided for @formulaVectorSymbol.
+  ///
+  /// In vi, this message translates to:
+  /// **'→'**
+  String get formulaVectorSymbol;
+
+  /// No description provided for @formulaVector.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vectơ'**
+  String get formulaVector;
+
   /// Tên ứng dụng hiển thị trên màn hình chào và thanh tiêu đề
   ///
   /// In vi, this message translates to:
