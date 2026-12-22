@@ -105,9 +105,12 @@ void main() {
     await tester.tap(find.text('Thêm nhóm câu'));
     await settle(tester);
     await tester.enterText(find.byType(TextField).first, 'Đoạn văn chung');
+    await settle(tester);
     await tester.tap(find.text('Trộn câu trong nhóm'));
+    await settle(tester);
     await tester.tap(find.text('Tạo nhóm'));
     await settle(tester);
+    expect(find.byType(AlertDialog), findsNothing);
     expect(find.text('Đoạn văn chung'), findsOneWidget);
     final rows = await runDb(tester, () => h.repo.getQuestions(set.id));
     expect(rows.length, 5);
