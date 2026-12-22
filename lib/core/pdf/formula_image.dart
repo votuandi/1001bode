@@ -27,7 +27,7 @@ class _Boundary extends RenderRepaintBoundary {
 /// The offscreen view only hosts the layer. Measure the entire expression
 /// independently of its viewport before choosing a bitmap resolution.
 class _FormulaHost extends RenderProxyBox {
-  _FormulaHost(RenderBox boundary) : super(boundary);
+  _FormulaHost(super.child);
 
   @override
   void performLayout() {
