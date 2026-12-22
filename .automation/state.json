@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 827,
+  "generation": 828,
   "active": {
     "run_id": "b37927ec-fe34-4906-9b96-16143160bc11",
     "task": {
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "1e578596-34e7-4784-a11d-7fbe78063a36",
-      "expires_at": 1797912731.699703
+      "expires_at": 1797912830.354867
     },
-    "updated_at": 1797910931.699702,
+    "updated_at": 1797911030.3548656,
     "unresolved_failures": [],
     "summary": "P1 đã sửa. 10 ca tái hiện mất câu trước sửa, 43 test parser đạt sau sửa. CI verify và app-checks đạt. Android 360 dpi đạt 22/23 gồm Word, US-23 p90 52 ms vượt ngưỡng <50 ms, kẹt teardown nên đã đóng app test. Chạy lại riêng US-23 ở 420 dpi đạt 43 ms. AC1 thật chưa đo, hoãn trước phát hành theo quyết định 2026-12-21.",
     "next_action": "Review độc lập e4d3858cc2d9abfd5990794fe81f2cf219c30404..1a78331b0c07e8770ffc7328135a547a5993fade trên PR #57. Giữ AC1 chặn phát hành đến khi đạt ≥90% câu đúng trước sửa trên ≥10 đề thật từ các giáo viên khác nhau.",
