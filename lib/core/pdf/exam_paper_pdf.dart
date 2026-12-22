@@ -6,8 +6,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../domain/formulas.dart';
-import 'formula_image.dart';
 import '../../domain/new_exam_set_defaults.dart';
+import 'formula_image.dart';
 
 /// Exam paper of one variant (US-20) as plain data: every string already
 /// worded, every picture already read. It holds no Flutter object, so it can

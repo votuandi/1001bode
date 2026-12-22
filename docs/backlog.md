@@ -142,6 +142,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
   - Sửa tiếp theo review vòng 2: dùng chung luồng nội dung để tách câu và xác định cuối đề, kể cả câu trong ô bảng/bảng lồng nhau và content control ở hàng/ô. Thêm 12 regression test; 10 ca thất bại trước sửa, 39 test parser/corpus/service đạt sau sửa. Giữ bảng dữ liệu giữa các câu, không tự suy đáp án; giữ ảnh và cảnh báo Equation trong ô. Review vòng 3 còn chờ; AC1 thật vẫn hoãn như trên.
   - Vòng 3: giữ ô “Đáp án” trong bảng dữ liệu có giá trị “Chưa rõ”. Thêm 10 ca hồi quy cho câu tiếp theo trong đoạn văn, bảng và content control, có hoặc không có bảng đáp án cuối đề. AC1 thật vẫn chờ trước phát hành.
 - [ ] [US-39](stories/US-39.md) Công thức Toán (LaTeX) (16 giờ, Must)
+  - Đã thêm chèn và xem trước LaTeX, kiểm tra cú pháp, ảnh công thức 360 dpi trong PDF và xếp đáp án theo chiều rộng. Kiểm thử bằng ảnh chuẩn 50 mẫu, bố cục 4/2/1 cột và thời gian dựng đề 40 câu. Nhập được phân số, căn, mũ, chỉ số Word có cấu trúc đơn giản. Giữ cảnh báo với Equation chưa chuyển được. Chờ review, kiểm Android và iPhone thật.
 - [ ] [US-40](stories/US-40.md) Nhóm câu hỏi dùng chung đoạn dẫn (6 giờ, Should)
 - [ ] [US-41](stories/US-41.md) Lớp học và danh sách học sinh (8 giờ, Should)
 - [ ] [US-42](stories/US-42.md) Thống kê bài kiểm tra (6 giờ, Should)

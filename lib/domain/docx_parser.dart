@@ -546,15 +546,17 @@ String? _wordFormula(XmlElement root) {
         .where((e) => e.name.local != 'rPr' && e.name.local != 'ctrlPr')
         .toList();
     String operand(int index, String name) {
-      if (index >= children.length || children[index].name.local != name)
+      if (index >= children.length || children[index].name.local != name) {
         throw const FormatException();
+      }
       return convert(children[index]);
     }
 
     switch (tag) {
       case 't':
-        if (!RegExp(r'^[a-zA-Z0-9 +.,=()*/-]+$').hasMatch(node.innerText))
+        if (!RegExp(r'^[a-zA-Z0-9 +.,=()*/-]+$').hasMatch(node.innerText)) {
           throw const FormatException();
+        }
         return node.innerText;
       case 'oMathPara':
       case 'oMath':
@@ -579,25 +581,24 @@ String? _wordFormula(XmlElement root) {
             (e) =>
                 e.name.local != 'ctrlPr' &&
                 !(tag == 'rad' && e.name.local == 'degHide'),
-          ))
+          )) {
             throw const FormatException();
+          }
         }
         if (children.length != 2) throw const FormatException();
-        if (tag == 'f')
-          return r'\frac{' + operand(0, 'num') + '}{' + operand(1, 'den') + '}';
+        if (tag == 'f') {
+          return '\\frac{${operand(0, 'num')}}{${operand(1, 'den')}}';
+        }
         if (tag == 'rad') {
           final degree = operand(0, 'deg');
-          return r'\sqrt' +
-              (degree.isEmpty ? '' : '[$degree]') +
-              '{' +
-              operand(1, 'e') +
-              '}';
+          final index = degree.isEmpty ? '' : '[$degree]';
+          return '\\sqrt$index{${operand(1, 'e')}}';
         }
         final base = operand(0, 'e');
-        return (base.length == 1 ? base : '{$base}') +
-            (tag == 'sSup' ? '^{' : '_{') +
-            operand(1, tag == 'sSup' ? 'sup' : 'sub') +
-            '}';
+        final grouped = base.length == 1 ? base : '{$base}';
+        final script = tag == 'sSup' ? '^' : '_';
+        final value = operand(1, tag == 'sSup' ? 'sup' : 'sub');
+        return '$grouped$script{$value}';
       default:
         throw const FormatException();
     }

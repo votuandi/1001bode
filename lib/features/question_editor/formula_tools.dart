@@ -55,13 +55,43 @@ class FormulaTools extends StatelessWidget {
                       child: Row(
                         children: [
                           for (final (key, label, hint, template) in [
-                            ('Fraction', '½', l.formulaFraction, r'\frac{|}{}'),
-                            ('Root', '√', l.formulaRoot, r'\sqrt{|}'),
-                            ('Power', 'x²', l.formulaPower, r'^{|}'),
-                            ('Index', 'x₂', l.formulaIndex, r'_{|}'),
-                            ('Degree', '°', l.formulaDegree, r'^\circ|'),
-                            ('Pi', 'π', l.formulaPi, r'\pi|'),
-                            ('Vector', '→', l.formulaVector, r'\vec{|}'),
+                            (
+                              'Fraction',
+                              l.formulaFractionSymbol,
+                              l.formulaFraction,
+                              r'\frac{|}{}',
+                            ),
+                            (
+                              'Root',
+                              l.formulaRootSymbol,
+                              l.formulaRoot,
+                              r'\sqrt{|}',
+                            ),
+                            (
+                              'Power',
+                              l.formulaPowerSymbol,
+                              l.formulaPower,
+                              r'^{|}',
+                            ),
+                            (
+                              'Index',
+                              l.formulaIndexSymbol,
+                              l.formulaIndex,
+                              r'_{|}',
+                            ),
+                            (
+                              'Degree',
+                              l.formulaDegreeSymbol,
+                              l.formulaDegree,
+                              r'^\circ|',
+                            ),
+                            ('Pi', l.formulaPiSymbol, l.formulaPi, r'\pi|'),
+                            (
+                              'Vector',
+                              l.formulaVectorSymbol,
+                              l.formulaVector,
+                              r'\vec{|}',
+                            ),
                           ])
                             Tooltip(
                               message: hint,
