@@ -129,20 +129,45 @@ void main() {
     expect(compactPdfText(pdf), contains(r'Giálà5$'));
     expect(r'Giá5$'.allMatches(compactPdfText(pdf)), hasLength(4));
   });
-  test('unclosed formula still fails export', () async {
-    final paper = samplePaper([
-      sampleQuestion(0, content: r'Tính $x', option: (_) => 'A'),
-    ], sampleVariant(1));
-    await expectLater(buildSample(paper), throwsFormatException);
-  });
-  test('very wide valid formula is scaled into the option cell', () async {
-    final tex = 'W' * 200;
-    final paper = samplePaper([
-      sampleQuestion(0, content: 'Tính', option: (_) => inline(tex)),
-    ], sampleVariant(1));
-    final pdf = await buildSample(paper);
-    expect(readPdfPages(pdf), hasLength(1));
-  });
+  for (final legacy in [
+    r'Giá là $5',
+    r'Giá 5$/kg',
+    r'Tính $x',
+    r'$\unknown$',
+  ]) {
+    test('print legacy text verbatim but reject new draft: $legacy', () async {
+      final question = sampleQuestion(
+        0,
+        content: legacy,
+        option: (_) => legacy,
+      );
+      expect(isQuestionComplete(question), isFalse);
+      expect(QuestionDraft.fromQuestion(question).isComplete, isFalse);
+      final pdf = await buildSample(samplePaper([question], sampleVariant(1)));
+      final compact = legacy.replaceAll(' ', '');
+      expect(compact.allMatches(compactPdfText(pdf)), hasLength(5));
+    });
+  }
+  final rows = List.filled(100, 'x').join(r'\\');
+  for (final (name, tex) in [
+    ('200 letters', 'W' * 200),
+    ('500 letters', 'W' * 500),
+    ('100 rows', r'\begin{matrix}' + rows + r'\end{matrix}'),
+  ]) {
+    test('fit formula into question and answer cells: $name', () async {
+      final question = sampleQuestion(
+        0,
+        content: inline(tex),
+        option: (_) => inline(tex),
+      );
+      expect(isQuestionComplete(question), isTrue);
+      final paper = samplePaper([question], sampleVariant(1), fontSize: 12);
+      final pdf = await buildSample(paper);
+      expect(readPdfPages(pdf), hasLength(1));
+      expect(latin1.decode(pdf), matches(RegExp(r'/Subtype\s*/Image')));
+      expect(compactPdfText(pdf), isNot(contains(r'$')));
+    });
+  }
   test(
     'US-39-AC1/3: 50 formulas in a 40-question PDF under 6 seconds',
     () async {
