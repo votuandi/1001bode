@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 868,
+  "generation": 869,
   "active": {
     "run_id": "ee05627d-5ef1-487b-b8b8-24ae7b89c38f",
     "task": {
@@ -16,7 +16,7 @@
     "branch": "agent/us-39-3b35dc6df7",
     "phase": "review",
     "pr_number": 58,
-    "head_sha": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
+    "head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
     "evidence_version": 2,
     "pending": [],
     "definition_of_done": false,
@@ -25,12 +25,12 @@
     "session_ref": "",
     "lease": {
       "owner": "8bda4a6e-a7a2-405c-9613-098228d2ed6c",
-      "expires_at": 1797930719.6071048
+      "expires_at": 1797930901.020682
     },
-    "updated_at": 1797928919.607104,
+    "updated_at": 1797929101.0206814,
     "unresolved_failures": [],
-    "next_action": "Review độc lập vòng 2 PR #58 và xác nhận CI tại 0bf6944.",
-    "summary": "US-39 đã sửa in giá tiền, công thức rộng và cảnh báo khi nhập/danh sách. Đạt 8 kiểm tra phát triển. PDF 40 câu trên máy phát triển mất 1013 ms (unit), 970 ms (golden).",
+    "next_action": "Review độc lập vòng 3 PR #58 và xác nhận CI tại e0b1003.",
+    "summary": "US-39 đã kiểm tra in nguyên văn dữ liệu cũ sai cú pháp và co ảnh sau khi đo cả hai chiều. Đạt 8 kiểm tra phát triển. PDF 40 câu trên máy phát triển mất 984 ms (unit), 899 ms (golden).",
     "plan": {
       "policy_version": 2,
       "changed_files": [
@@ -226,16 +226,16 @@
       ]
     },
     "verification": {
-      "head_sha": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
+      "head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
       "checks": [
         {
           "id": "android-device",
           "status": "deferred",
-          "tested_head_sha": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
+          "tested_head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
           "platform": "android",
           "command": "not run (deferred)",
           "summary": "Deferred to release: android-device on a physical device.",
-          "timestamp": 1797926744.8433483,
+          "timestamp": 1797928315.3820505,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -248,11 +248,11 @@
         {
           "id": "android-integration",
           "status": "deferred",
-          "tested_head_sha": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
+          "tested_head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
           "platform": "android",
           "command": "not run (deferred)",
           "summary": "Deferred to release: android-integration on android native runtime.",
-          "timestamp": 1797926744.8433626,
+          "timestamp": 1797928315.3820596,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -265,11 +265,11 @@
         {
           "id": "ios-build",
           "status": "deferred",
-          "tested_head_sha": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
+          "tested_head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-build on ios native runtime.",
-          "timestamp": 1797926744.8433702,
+          "timestamp": 1797928315.382065,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -283,11 +283,11 @@
         {
           "id": "ios-device",
           "status": "deferred",
-          "tested_head_sha": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
+          "tested_head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-device on a physical device.",
-          "timestamp": 1797926744.8433738,
+          "timestamp": 1797928315.3820684,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -301,11 +301,11 @@
         {
           "id": "ios-native-runtime",
           "status": "deferred",
-          "tested_head_sha": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
+          "tested_head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-native-runtime on ios native runtime.",
-          "timestamp": 1797926744.8433764,
+          "timestamp": 1797928315.3820708,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -319,11 +319,11 @@
         {
           "id": "ios-runtime",
           "status": "deferred",
-          "tested_head_sha": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
+          "tested_head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-runtime on ios native runtime.",
-          "timestamp": 1797926744.8433788,
+          "timestamp": 1797928315.3820732,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -337,91 +337,91 @@
         {
           "id": "format",
           "status": "passed",
-          "tested_head_sha": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
+          "tested_head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
           "platform": "host",
           "command": "fvm dart format --output=none --set-exit-if-changed lib test integration_test packages",
-          "summary": "exit 0 in 3s; 1 log lines",
-          "timestamp": 1797926764.228286,
+          "summary": "exit 0 in 4s; 1 log lines",
+          "timestamp": 1797928319.661019,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@0bf6944aef3e",
+          "build": "source@e0b10036871d",
           "artifacts": [
-            ".agents/evidence/logs/format-0bf6944a-1797926761.log"
+            ".agents/evidence/logs/format-e0b10036-1797928315.log"
           ]
         },
         {
           "id": "analyze",
           "status": "passed",
-          "tested_head_sha": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
+          "tested_head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
           "platform": "host",
           "command": "fvm flutter analyze --no-pub && fvm dart analyze packages/shuffler packages/omr",
-          "summary": "exit 0 in 14s; 4 log lines",
-          "timestamp": 1797926778.2856374,
+          "summary": "exit 0 in 9s; 4 log lines",
+          "timestamp": 1797928328.3777065,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@0bf6944aef3e",
+          "build": "source@e0b10036871d",
           "artifacts": [
-            ".agents/evidence/logs/analyze-0bf6944a-1797926764.log"
-          ]
-        },
-        {
-          "id": "pdf-golden",
-          "status": "passed",
-          "tested_head_sha": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
-          "platform": "host",
-          "command": "fvm flutter test --concurrency=3 test/golden --reporter=failures-only",
-          "summary": "exit 0 in 11s; 35 log lines",
-          "timestamp": 1797926782.0156257,
-          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
-          "device": "host",
-          "build": "source@0bf6944aef3e",
-          "artifacts": [
-            ".agents/evidence/logs/pdf-golden-0bf6944a-1797926771.log"
+            ".agents/evidence/logs/analyze-e0b10036-1797928319.log"
           ]
         },
         {
           "id": "invariants",
           "status": "passed",
-          "tested_head_sha": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
+          "tested_head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
           "platform": "host",
           "command": "cd packages/shuffler && fvm dart test --tags property",
           "summary": "exit 0 in 4s; 1 log lines",
-          "timestamp": 1797926783.022632,
+          "timestamp": 1797928332.6714084,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@0bf6944aef3e",
+          "build": "source@e0b10036871d",
           "artifacts": [
-            ".agents/evidence/logs/invariants-0bf6944a-1797926778.log"
+            ".agents/evidence/logs/invariants-e0b10036-1797928328.log"
+          ]
+        },
+        {
+          "id": "pdf-golden",
+          "status": "passed",
+          "tested_head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
+          "platform": "host",
+          "command": "fvm flutter test --concurrency=3 test/golden --reporter=failures-only",
+          "summary": "exit 0 in 10s; 35 log lines",
+          "timestamp": 1797928335.0379107,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "host",
+          "build": "source@e0b10036871d",
+          "artifacts": [
+            ".agents/evidence/logs/pdf-golden-e0b10036-1797928324.log"
           ]
         },
         {
           "id": "agent-tests",
           "status": "passed",
-          "tested_head_sha": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
+          "tested_head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
           "platform": "host",
           "command": "python3 scripts/agents/verify.py && python3 scripts/agents/test_setup.py && python3 scripts/agents/test_workflow.py && python3 scripts/agents/test_evidence_tools.py && python3 scripts/agents/test_android.py",
           "summary": "exit 0 in 10s; 79 log lines",
-          "timestamp": 1797926792.9365926,
+          "timestamp": 1797928342.7878203,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@0bf6944aef3e",
+          "build": "source@e0b10036871d",
           "artifacts": [
-            ".agents/evidence/logs/agent-tests-0bf6944a-1797926783.log"
+            ".agents/evidence/logs/agent-tests-e0b10036-1797928332.log"
           ]
         },
         {
           "id": "android-build",
           "status": "passed",
-          "tested_head_sha": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
+          "tested_head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
           "platform": "android",
           "command": "python3 scripts/agents/android.py build --force",
-          "summary": "exit 0 in 51s; 1 log lines",
-          "timestamp": 1797926849.7923973,
+          "summary": "exit 0 in 38s; 1 log lines",
+          "timestamp": 1797928388.0217102,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "emulator-5554",
-          "build": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
+          "build": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
           "artifacts": [
-            ".agents/evidence/logs/android-build-0bf6944a-1797926798.log",
+            ".agents/evidence/logs/android-build-e0b10036-1797928349.log",
             ".agents/evidence/android-build.json"
           ],
           "build_kind": "development"
@@ -429,31 +429,31 @@
         {
           "id": "widget",
           "status": "passed",
-          "tested_head_sha": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
+          "tested_head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
           "platform": "host",
           "command": "fvm flutter test --concurrency=3 test/features --reporter=failures-only",
-          "summary": "exit 0 in 193s; 137 log lines",
-          "timestamp": 1797926974.8863087,
+          "summary": "exit 0 in 172s; 136 log lines",
+          "timestamp": 1797928507.453932,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@0bf6944aef3e",
+          "build": "source@e0b10036871d",
           "artifacts": [
-            ".agents/evidence/logs/widget-0bf6944a-1797926782.log"
+            ".agents/evidence/logs/widget-e0b10036-1797928335.log"
           ]
         },
         {
           "id": "unit",
           "status": "passed",
-          "tested_head_sha": "0bf6944aef3e2c889a2e734f0c4f59e5f98ede1a",
+          "tested_head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
           "platform": "host",
           "command": "fvm flutter test --concurrency=3 --reporter=failures-only && (cd packages/shuffler && fvm dart test --reporter=failures-only) && (cd packages/omr && fvm dart test --reporter=failures-only)",
-          "summary": "exit 0 in 585s; 243 log lines",
-          "timestamp": 1797927560.1690874,
+          "summary": "exit 0 in 571s; 243 log lines",
+          "timestamp": 1797929085.3581808,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@0bf6944aef3e",
+          "build": "source@e0b10036871d",
           "artifacts": [
-            ".agents/evidence/logs/unit-0bf6944a-1797926975.log"
+            ".agents/evidence/logs/unit-e0b10036-1797928514.log"
           ]
         }
       ]
