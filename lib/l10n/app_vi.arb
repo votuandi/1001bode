@@ -3,6 +3,8 @@
 
 "addQuestionGroup":"Thêm nhóm câu",
 "questionPassage":"Đoạn dẫn",
+"groupCountHint":"Từ 2 đến {limit} câu",
+"@groupCountHint":{"placeholders":{"limit":{"type":"int"}}},
 "groupCount":"Số câu trong nhóm",
 "shuffleWithinGroup":"Trộn câu trong nhóm",
 "createQuestionGroup":"Tạo nhóm",

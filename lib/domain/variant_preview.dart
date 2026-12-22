@@ -82,8 +82,9 @@ List<PreviewQuestion> previewVariant(
     final id = byPosition[position]?.question.groupId;
     if (id == null) continue;
     final previous = ranges[id];
-    if (previous != null && previous.last != i)
+    if (previous != null && previous.last != i) {
       throw const VariantMismatch('Split question group');
+    }
     ranges[id] = (first: previous?.first ?? i + 1, last: i + 1);
   }
   return [

@@ -504,11 +504,12 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
         );
       }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         showInfoSnackBar(
           _snack,
           AppLocalizations.of(context)!.examSetActionFailed,
         );
+      }
     }
   }
 

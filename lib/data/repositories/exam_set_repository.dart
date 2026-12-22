@@ -560,12 +560,14 @@ class ExamSetRepository {
     required int count,
     required bool shuffleWithinGroup,
   }) => _db.transaction(() async {
-    if (passage.trim().isEmpty || count < 2)
+    if (passage.trim().isEmpty || count < 2) {
       throw ArgumentError('Invalid passage group');
+    }
     final set = await _editableSet(examSetId);
     final written = await _written(examSetId);
-    if (set.questionCount != null && written + count > set.questionCount!)
+    if (set.questionCount != null && written + count > set.questionCount!) {
       throw StateError('Group exceeds planned count');
+    }
     final id = newId();
     for (var i = 0; i < count; i++) {
       await addQuestion(

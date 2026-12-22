@@ -32,7 +32,7 @@ void main() {
             i,
             groupId: i < 2 ? 'g' : null,
             passage: i < 2 ? 'ĐOẠN CHUNG' : null,
-            content: i == 1 ? 'CÂU ĐẦU' + ('\nDòng văn bản' * 12) : null,
+            content: i == 1 ? "CÂU ĐẦU${'\nDòng văn bản' * 12}" : null,
           ),
       ];
       final pages = readPdfPages(

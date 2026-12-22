@@ -60,6 +60,55 @@ void main() {
   Future<void> lock(ExamSet set) =>
       repo.updateExamSet(set.copyWith(status: ExamSetStatus.locked));
 
+  test(
+    'US-40 block move, edit, undo and duplicate keep the same passage',
+    () async {
+      final set = await seed(2, planned: 5);
+      await repo.addQuestionGroup(
+        set.id,
+        passage: 'Đoạn một',
+        count: 3,
+        shuffleWithinGroup: false,
+      );
+      final original = await repo.getQuestions(set.id);
+      final group = original.last.question.groupId!;
+      final removed = (await repo.removeQuestion(original[3].question.id))!;
+      await repo.moveQuestion(set.id, from: 2, to: 0);
+      await repo.updateQuestionGroup(
+        set.id,
+        group,
+        passage: 'Đoạn hai',
+        shuffleWithinGroup: true,
+      );
+      await repo.restoreQuestion(removed);
+      final copy = await repo.duplicateExamSet(set.id, title: 'Bản sao');
+      for (final id in [set.id, copy.id]) {
+        final rows = await repo.getQuestions(id);
+        expect(rows.map((q) => q.question.passage), [
+          'Đoạn hai',
+          'Đoạn hai',
+          'Đoạn hai',
+          null,
+          null,
+        ]);
+        expect(
+          rows.take(3).every((q) => q.question.shuffleWithinGroup),
+          isTrue,
+        );
+        expect(rows.skip(3).map((q) => q.question.content), ['Câu 1', 'Câu 2']);
+      }
+      await repo.updateExamSet(set.copyWith(status: ExamSetStatus.locked));
+      await expectLater(
+        repo.updateQuestionGroup(
+          set.id,
+          group,
+          passage: 'Đổi',
+          shuffleWithinGroup: false,
+        ),
+        throwsStateError,
+      );
+    },
+  );
   group('US-13-AC1 the order after a drag is stored right away', () {
     test('moving question 5 down to place 8', () async {
       final set = await seed(10);

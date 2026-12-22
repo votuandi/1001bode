@@ -46,7 +46,7 @@ class _QuestionGroupDialogState extends State<QuestionGroupDialog> {
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 labelText: l10n.groupCount,
-                helperText: '2–${widget.limit}',
+                helperText: l10n.groupCountHint(widget.limit),
               ),
               onChanged: (v) => setState(() => count = int.tryParse(v) ?? 0),
             ),

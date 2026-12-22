@@ -109,6 +109,12 @@ abstract class AppLocalizations {
   /// **'Đoạn dẫn'**
   String get questionPassage;
 
+  /// No description provided for @groupCountHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ 2 đến {limit} câu'**
+  String groupCountHint(int limit);
+
   /// No description provided for @groupCount.
   ///
   /// In vi, this message translates to:

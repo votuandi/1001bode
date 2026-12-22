@@ -20,6 +20,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get questionPassage => 'Đoạn dẫn';
 
   @override
+  String groupCountHint(int limit) {
+    return 'Từ 2 đến $limit câu';
+  }
+
+  @override
   String get groupCount => 'Số câu trong nhóm';
 
   @override
