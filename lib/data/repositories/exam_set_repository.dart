@@ -716,10 +716,29 @@ class ExamSetRepository {
         final options = await (_db.select(
           _db.answerOptions,
         )..where((t) => t.questionId.equals(id))).get();
+        final preceding = <String>{};
+        if (question.groupId case final groupId?) {
+          final table = _db.questions;
+          final ids =
+              await (_db.selectOnly(table)
+                    ..addColumns([table.id])
+                    ..where(
+                      table.examSetId.equals(question.examSetId) &
+                          table.groupId.equals(groupId) &
+                          table.position.isSmallerThanValue(question.position),
+                    ))
+                  .map((row) => row.read(table.id)!)
+                  .get();
+          preceding.addAll(ids);
+        }
         await (_db.delete(_db.questions)..where((t) => t.id.equals(id))).go();
         await _shift(question.examSetId, from: question.position, by: -1);
         await _touch(question.examSetId);
-        return DeletedQuestion._(question: question, options: options);
+        return DeletedQuestion._(
+          question: question,
+          options: options,
+          preceding: preceding,
+        );
       });
 
   /// Puts back a question removed by [removeQuestion] at its old place (or
@@ -737,10 +756,13 @@ class ExamSetRepository {
         final members = rows.where((row) => row.question.groupId == q.groupId);
         if (members.isNotEmpty) {
           sibling = members.first.question;
-          position = position.clamp(
-            sibling.position,
-            members.last.question.position + 1,
-          );
+          // A drag changes absolute positions. Count only surviving members
+          // that preceded the deleted question in its own group.
+          position =
+              sibling.position +
+              members
+                  .where((row) => deleted._preceding.contains(row.question.id))
+                  .length;
         }
       }
       // Undo after a drag must not insert a stranger inside another group.
@@ -1025,7 +1047,12 @@ class DeletedExamSet {
 /// A question removed by [ExamSetRepository.removeQuestion], kept in memory
 /// so the delete can be undone (US-13).
 class DeletedQuestion {
-  const DeletedQuestion._({required this.question, required this.options});
+  const DeletedQuestion._({
+    required this.question,
+    required this.options,
+    required Set<String> preceding,
+  }) : _preceding = preceding;
+  final Set<String> _preceding;
 
   final Question question;
   final List<AnswerOption> options;
