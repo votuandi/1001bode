@@ -3590,4 +3590,44 @@ class AppLocalizationsVi extends AppLocalizations {
   String examSectionCount(String name, int count) {
     return '$name, $count bộ đề';
   }
+
+  @override
+  String get wordImportTitle => 'Nhập từ file Word';
+
+  @override
+  String get wordChoose => 'Chọn file Word';
+
+  @override
+  String get wordChooseHint =>
+      'Chọn file .docx có câu hỏi và 4 đáp án A–D. App nhận dấu *, gạch chân, chữ đỏ, in đậm, dòng Đáp án hoặc bảng đáp án cuối file.';
+
+  @override
+  String get wordReading => 'Đang đọc file Word…';
+
+  @override
+  String get wordWrongType =>
+      'File không phải tài liệu Word .docx. Hãy lưu lại dưới dạng .docx rồi chọn lại.';
+
+  @override
+  String get wordDamaged =>
+      'File Word bị lỗi hoặc không đọc được. Hãy mở và lưu lại bằng Word rồi thử lại.';
+
+  @override
+  String get wordTooLarge =>
+      'File Word quá lớn. Hãy chia thành file nhỏ hơn (tối đa 32 MB).';
+
+  @override
+  String get wordReadFailed =>
+      'Chưa đọc được file Word. Hãy kiểm tra file rồi chọn lại.';
+
+  @override
+  String get wordNothingFound =>
+      'Không tìm thấy câu hỏi. Hãy kiểm tra cách viết Câu 1, A., B., C., D. trong file.';
+
+  @override
+  String get wordUnsupportedEquation => 'Chứa công thức Equation — chưa hỗ trợ';
+
+  @override
+  String get wordUnsupportedImage =>
+      'Ảnh nhúng chưa đọc được đầy đủ — cần kiểm tra file gốc';
 }

@@ -147,5 +147,12 @@
     "lib/features/question_bank/",
     "lib/features/question_editor/",
     "lib/ui/"
+  ],
+  "word_import_test.dart": [
+    "lib/domain/docx_parser.dart",
+    "lib/features/word_import/",
+    "lib/features/paste_questions/",
+    "lib/features/question_list/",
+    "lib/features/exam_set/exam_set_actions_sheet.dart"
   ]
 }
