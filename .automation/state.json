@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 852,
+  "generation": 853,
   "active": {
     "run_id": "ee05627d-5ef1-487b-b8b8-24ae7b89c38f",
     "task": {
@@ -14,22 +14,22 @@
     },
     "base_sha": "ba1189796badeed48837bcb2e50e8d12f602603f",
     "branch": "agent/us-39-3b35dc6df7",
-    "phase": "review",
+    "phase": "blocked",
     "pr_number": 58,
     "head_sha": "7123aa9d90a48f1e015cdc7601298625653a6ec9",
     "evidence_version": 2,
-    "pending": [],
+    "pending": [
+      "Review vòng 1 chặn PR #58 tại 7123aa9: in lại đề khóa có giá 5$ và công thức quá rộng gây lỗi xuất PDF sau khóa. Xem review-r1.md.",
+      "Worker lặp no_result sau nhắc, chưa hoàn tất fix và test hồi quy. CI app-checks đang chạy ở lần kiểm cuối."
+    ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "8bda4a6e-a7a2-405c-9613-098228d2ed6c",
-      "expires_at": 1797927836.122026
-    },
-    "updated_at": 1797926036.1220243,
+    "lease": null,
+    "updated_at": 1797926055.527563,
     "unresolved_failures": [],
-    "next_action": "Review độc lập PR nháp #58 và kiểm tra CI trên 7123aa9.",
+    "next_action": "Tiếp tục fix-r1 ở worktree /tmp/bode-us39 (3 tệp chưa commit), giữ nguyên main và stash. Xem .agents/workflow-cache/us-39-3b35dc6df7/fix-r1.txt tại repo chính. Đặt PATH CMake Android SDK 3.22.1, hoàn tất sửa cả báo lỗi dán và nhãn, chạy lại kiểm chứng, push, review vòng 2 và CI.",
     "plan": {
       "policy_version": 2,
       "changed_files": [
