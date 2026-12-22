@@ -281,12 +281,34 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
     }
 
     final blocks = readBlocks(body).toList();
+    final answerPair = RegExp(
+      r'(\d+)\s*[.\-:)]?\s*([A-D])\b',
+      caseSensitive: false,
+    );
+    // A layout cell may hold the whole exam or just its key. A column
+    // label must not consume later questions: only accept a cell heading
+    // immediately before a suffix of key tables or numbered answer pairs.
+    final lastNonEmpty = blocks.lastIndexWhere(
+      (b) => b.content.trim().isNotEmpty,
+    );
+    final beforeKey = blocks.lastIndexWhere((b) {
+      if (b.rows != null || b.content.trim().isEmpty) return false;
+      final rest = b.content.replaceAll(answerPair, '');
+      return rest == b.content || RegExp(r'[^\s,;.|]').hasMatch(rest);
+    });
     final lastContentBlock = blocks.lastIndexWhere((block) {
       final rows = block.rows;
       return block.content.trim().isNotEmpty &&
           (rows == null || !_hasAnswerTableHeading(rows));
     });
     final text = StringBuffer();
+    bool followsCompleteQuestion() {
+      final draft = parsePastedQuestions(text.toString()).lastOrNull?.draft;
+      return draft != null &&
+          !draft.missingContent &&
+          draft.missingOptions.isEmpty;
+    }
+
     final answers = <int, Set<int>>{};
     void answer(int n, int index) =>
         answers.putIfAbsent(n, () => {}).add(index);
@@ -295,20 +317,19 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
       final rows = block.rows;
       if (rows == null) {
         final line = block.content;
-        // A column label in a data table cannot start a document section.
-        if (!block.inCell &&
-            RegExp(
+        if (RegExp(
               r'^\s*(?:bảng\s+)?đáp\s*án\s*[:.]?\s*$',
               caseSensitive: false,
-            ).hasMatch(line)) {
+            ).hasMatch(line) &&
+            (!block.inCell ||
+                (index == beforeKey &&
+                    index < lastNonEmpty &&
+                    followsCompleteQuestion()))) {
           answerSection = true;
           continue;
         }
         if (answerSection) {
-          for (final match in RegExp(
-            r'(\d+)\s*[.\-:)]?\s*([A-D])\b',
-            caseSensitive: false,
-          ).allMatches(line)) {
+          for (final match in answerPair.allMatches(line)) {
             answer(int.parse(match[1]!), _letter(match[2]!));
           }
         } else {
@@ -321,12 +342,8 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
         final keyContext =
             answerSection ||
             (index > lastContentBlock && _hasAnswerTableHeading(rows));
-        final previous = keyContext
-            ? parsePastedQuestions(text.toString()).lastOrNull
-            : null;
-        if (previous == null ||
-            previous.draft.missingContent ||
-            previous.draft.missingOptions.isNotEmpty ||
+        if (!keyContext ||
+            !followsCompleteQuestion() ||
             !_readAnswerTable(rows, answer)) {
           text.writeln(block.content);
         }
