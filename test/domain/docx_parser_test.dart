@@ -181,56 +181,58 @@ void main() {
         '<w:tbl>${_contentControl('<w:tr>${_contentControl('<w:tc>$content</w:tc>')}</w:tr>')}</w:tbl>',
   };
   for (final layout in layouts.entries) {
-    for (final withFinalKey in [false, true]) {
-      test(
-        'intermediate data stays before ${layout.key} (final key: $withFinalKey)',
-        () {
-          final data = _table([
-            ['Câu', 'Đáp án'],
-            ['1', 'A'],
-            ['2', 'B'],
-          ]);
-          final key = withFinalKey
-              ? _table([
-                  ['Câu', 'Đáp án'],
-                  ['1', 'C'],
-                  ['2', 'D'],
-                ])
-              : '';
-          final questions = parseDocx(
-            docxFixture(
-              '${wordQuestion()}$data${layout.value(wordQuestion(number: 2))}$key',
-            ),
-          ).questions;
-          expect(questions.map((q) => q.number), [1, 2]);
-          expect(questions.map((q) => q.draft.content), [
-            'Nội dung 1',
-            'Nội dung 2',
-          ]);
-          expect(questions.first.draft.options, [
-            'Lựa chọn 0',
-            'Lựa chọn 1',
-            'Lựa chọn 2',
-            'Lựa chọn 3\nCâu\nĐáp án\n1\nA\n2\nB',
-          ]);
-          expect(questions.last.draft.options, [
-            for (var i = 0; i < 4; i++) 'Lựa chọn $i',
-          ]);
-          expect(
-            questions.map((q) => q.draft.correctIndex),
-            withFinalKey ? [2, 3] : [null, null],
-          );
-          for (final q in questions) {
-            expect(q.isValid, withFinalKey);
+    for (final value in ['B', 'Chưa rõ']) {
+      for (final withFinalKey in [false, true]) {
+        test(
+          'intermediate data ($value) stays before ${layout.key} (final key: $withFinalKey)',
+          () {
+            final data = _table([
+              ['Câu', 'Đáp án'],
+              ['1', 'A'],
+              ['2', value],
+            ]);
+            final key = withFinalKey
+                ? _table([
+                    ['Câu', 'Đáp án'],
+                    ['1', 'C'],
+                    ['2', 'D'],
+                  ])
+                : '';
+            final questions = parseDocx(
+              docxFixture(
+                '${wordQuestion()}$data${layout.value(wordQuestion(number: 2))}$key',
+              ),
+            ).questions;
+            expect(questions.map((q) => q.number), [1, 2]);
+            expect(questions.map((q) => q.draft.content), [
+              'Nội dung 1',
+              'Nội dung 2',
+            ]);
+            expect(questions.first.draft.options, [
+              'Lựa chọn 0',
+              'Lựa chọn 1',
+              'Lựa chọn 2',
+              'Lựa chọn 3\nCâu\nĐáp án\n1\nA\n2\n$value',
+            ]);
+            expect(questions.last.draft.options, [
+              for (var i = 0; i < 4; i++) 'Lựa chọn $i',
+            ]);
             expect(
-              q.problems.map((p) => p.kind),
-              withFinalKey
-                  ? isEmpty
-                  : contains(PasteProblemKind.missingCorrect),
+              questions.map((q) => q.draft.correctIndex),
+              withFinalKey ? [2, 3] : [null, null],
             );
-          }
-        },
-      );
+            for (final q in questions) {
+              expect(q.isValid, withFinalKey);
+              expect(
+                q.problems.map((p) => p.kind),
+                withFinalKey
+                    ? isEmpty
+                    : contains(PasteProblemKind.missingCorrect),
+              );
+            }
+          },
+        );
+      }
     }
   }
 
