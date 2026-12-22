@@ -181,6 +181,29 @@ void main() {
         '<w:tbl>${_contentControl('<w:tr>${_contentControl('<w:tc>$content</w:tc>')}</w:tr>')}</w:tbl>',
   };
   for (final layout in layouts.entries) {
+    for (final key in {
+      'table': _table([
+        ['1', 'C'],
+      ]),
+      'text': wordParagraph('1. C'),
+    }.entries) {
+      test('conflicting final ${key.key} key in ${layout.key}', () {
+        final body = layout.value(
+          wordQuestion().replaceFirst('A. Lựa', '*A. Lựa') +
+              wordParagraph('BẢNG ĐÁP ÁN') +
+              key.value,
+        );
+        final q = parseDocx(docxFixture(body)).questions.single;
+        expect(q.draft.options.last, 'Lựa chọn 3');
+        expect(q.draft.correctIndex, isNull);
+        expect(q.isValid, isFalse);
+        expect(
+          q.problems.map((p) => p.kind),
+          contains(PasteProblemKind.conflictingAnswer),
+        );
+      });
+    }
+
     for (final value in ['B', 'Chưa rõ']) {
       for (final withFinalKey in [false, true]) {
         test(
@@ -235,6 +258,36 @@ void main() {
       }
     }
   }
+
+  test('a layout cell can contain only the final answer section', () {
+    final section = _cellTable(
+      _contentControl(wordParagraph('Đáp án:')) +
+          wordParagraph('') +
+          _table([
+            ['1', 'C'],
+          ]) +
+          wordParagraph(''),
+    );
+    final q = parseDocx(docxFixture(wordQuestion() + section)).questions.single;
+    expect(q.draft.options.last, 'Lựa chọn 3');
+    expect(q.draft.correctIndex, 2);
+    expect(q.isValid, isTrue);
+  });
+
+  test('a key-like example in a layout cell stays before later questions', () {
+    final body = _cellTable(
+      wordQuestion() +
+          wordParagraph('Đáp án') +
+          _table([
+            ['1', 'C'],
+          ]) +
+          wordQuestion(number: 2),
+    );
+    final questions = parseDocx(docxFixture(body)).questions;
+    expect(questions.map((q) => q.number), [1, 2]);
+    expect(questions.first.draft.options.last, 'Lựa chọn 3\nĐáp án\n1\nC');
+    expect(questions.map((q) => q.draft.correctIndex), [null, null]);
+  });
 
   test(
     'a final key inside a layout table applies only after its questions',
