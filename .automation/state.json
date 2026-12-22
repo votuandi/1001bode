@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 812,
+  "generation": 813,
   "active": {
     "run_id": "b37927ec-fe34-4906-9b96-16143160bc11",
     "task": {
@@ -14,23 +14,22 @@
     },
     "base_sha": "637dc75f2e2e999482c571dc70e77f5f02342c1e",
     "branch": "agent/us-38-4c66650e3a",
-    "phase": "review",
+    "phase": "blocked",
     "pr_number": 57,
     "head_sha": "e4d3858cc2d9abfd5990794fe81f2cf219c30404",
     "evidence_version": 2,
-    "pending": [],
+    "pending": [
+      "- [P1] lib/domain/docx_parser.dart:272 | khi đổi [2,B] thành [2,Chưa rõ] trong bảng [Câu,Đáp án]/[1,A]/[2,B] của review-r2-repro/repro.dart | bảng không khớp _readAnswerTable, yield* cell đưa ô “Đáp án” thành tiêu đề mục ở dòng 294 và bật answerSection đến hết file. Chỉ còn Câu 1, lựa chọn D bị cắt sau “Câu” | cần giữ nguyên bảng trong D và cả hai câu với missingCorrect như base 03049736 | mất dữ liệu và bỏ qua các câu tiếp theo không cảnh báo, dù Câu 2 ở paragraph hay ô bảng. Đã so sánh trực tiếp base với head, log head .agents/evidence/logs/unit-e4d3858c-1797907530.log."
+    ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "46400c9c-9fc3-4daf-831e-16f434d62201",
-      "expires_at": 1797909373.9950504
-    },
-    "updated_at": 1797907573.9950497,
+    "lease": null,
+    "updated_at": 1797907592.7774417,
     "unresolved_failures": [],
-    "summary": "Đã sửa P1 vòng 2 về bảng dữ liệu trước câu nằm trong ô bảng. CI verify và app-checks đạt. Android 16 ở 420 dpi đạt 22/23 tệp, gồm Word và smoke. US-32 chạm hụt settingsBackup ở 420 dpi, đạt khi chạy riêng ở 360 dpi. AC1 thật vẫn hoãn trước phát hành theo quyết định ngày 2026-12-21.",
-    "next_action": "Review độc lập vòng 3 phần sửa 0304973681967590864169203ee04c642f4cad61..e4d3858cc2d9abfd5990794fe81f2cf219c30404. Giữ nợ AC1 thật trước phát hành và theo dõi US-32 ở 420 dpi.",
+    "summary": "US-38 PR #57 vòng 3/3 blocking P1 mất câu sau bảng có ô Đáp án và hàng 2 Chưa rõ. CI đạt. US-32 420dpi còn lỗi chạm, retry 360dpi đạt. AC1 thật hoãn trước phát hành.",
+    "next_action": "Sau khi cho phép thêm vòng sửa/review, thêm regression cho bảng [Câu, Đáp án]/[1,A]/[2,Chưa rõ] trước câu trong paragraph và bảng. Giữ nội dung D, cả hai câu missingCorrect. Sửa parser rồi kiểm chứng, review độc lập và CI lại. Dừng sau US-38.",
     "artifacts": [
       ".agents/workflow-cache/us-38-4c66650e3a/recover-full.json",
       ".agents/workflow-cache/us-38-4c66650e3a/recover-full-verification.json",
