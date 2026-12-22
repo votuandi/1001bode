@@ -1047,11 +1047,11 @@ class DeletedExamSet {
 /// A question removed by [ExamSetRepository.removeQuestion], kept in memory
 /// so the delete can be undone (US-13).
 class DeletedQuestion {
-  const DeletedQuestion._({
+  DeletedQuestion._({
     required this.question,
     required this.options,
     required Set<String> preceding,
-  }) : _preceding = preceding;
+  }) : _preceding = Set.unmodifiable(preceding);
   final Set<String> _preceding;
 
   final Question question;
