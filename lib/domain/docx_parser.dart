@@ -156,7 +156,7 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
           return;
         }
         if (name == 'oMath' || name == 'oMathPara' || name == 'object') {
-          add(_equation);
+          add(_wordFormula(node) ?? _equation);
           return;
         }
         if (name == 'r') {
@@ -240,7 +240,9 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
       for (final block in _bodyBlocks(parent)) {
         if (block.name.local != 'tbl') {
           yield (
-            content: block.name.local == 'p' ? paragraph(block) : _equation,
+            content: block.name.local == 'p'
+                ? paragraph(block)
+                : (_wordFormula(block) ?? _equation),
             rows: null,
             inCell: parent != body,
           );
@@ -532,4 +534,79 @@ class _RunStyle {
     underline: underline ?? this.underline,
     red: red ?? this.red,
   );
+}
+
+/// Only translate structured OMML with unambiguous operands. Plain runs
+/// can contain linear Word notation, which is not necessarily TeX.
+String? _wordFormula(XmlElement root) {
+  var structured = false;
+  String convert(XmlElement node) {
+    final tag = node.name.local;
+    final children = node.childElements
+        .where((e) => e.name.local != 'rPr' && e.name.local != 'ctrlPr')
+        .toList();
+    String operand(int index, String name) {
+      if (index >= children.length || children[index].name.local != name)
+        throw const FormatException();
+      return convert(children[index]);
+    }
+
+    switch (tag) {
+      case 't':
+        if (!RegExp(r'^[a-zA-Z0-9 +.,=()*/-]+$').hasMatch(node.innerText))
+          throw const FormatException();
+        return node.innerText;
+      case 'oMathPara':
+      case 'oMath':
+      case 'num':
+      case 'den':
+      case 'e':
+      case 'sup':
+      case 'sub':
+      case 'deg':
+      case 'r':
+        final value = children.map(convert).join().trim();
+        if (value.isEmpty && tag != 'deg') throw const FormatException();
+        return value;
+      case 'sSup':
+      case 'sSub':
+      case 'f':
+      case 'rad':
+        structured = true;
+        if (children.firstOrNull?.name.local == '${tag}Pr') {
+          final props = children.removeAt(0);
+          if (props.childElements.any(
+            (e) =>
+                e.name.local != 'ctrlPr' &&
+                !(tag == 'rad' && e.name.local == 'degHide'),
+          ))
+            throw const FormatException();
+        }
+        if (children.length != 2) throw const FormatException();
+        if (tag == 'f')
+          return r'\frac{' + operand(0, 'num') + '}{' + operand(1, 'den') + '}';
+        if (tag == 'rad') {
+          final degree = operand(0, 'deg');
+          return r'\sqrt' +
+              (degree.isEmpty ? '' : '[$degree]') +
+              '{' +
+              operand(1, 'e') +
+              '}';
+        }
+        final base = operand(0, 'e');
+        return (base.length == 1 ? base : '{$base}') +
+            (tag == 'sSup' ? '^{' : '_{') +
+            operand(1, tag == 'sSup' ? 'sup' : 'sub') +
+            '}';
+      default:
+        throw const FormatException();
+    }
+  }
+
+  try {
+    final tex = convert(root);
+    return structured ? r'$' + tex + r'$' : null;
+  } on FormatException {
+    return null;
+  }
 }

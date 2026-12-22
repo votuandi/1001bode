@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:ui' as ui;
 
 import 'package:bode1001/core/pdf/exam_paper_pdf.dart';
+import 'package:bode1001/core/pdf/formula_image.dart';
 import 'package:bode1001/domain/question_draft.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,6 +82,33 @@ void main() {
       }
       await loader.load();
     }
+  });
+  test('US-39-AC1: printed glyphs for all 50 samples', () async {
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder)
+      ..drawColor(const ui.Color(0xffffffff), ui.BlendMode.src);
+    for (final (i, tex) in examples.indexed) {
+      final formula = await rasterFormula(tex, 12);
+      final codec = await ui.instantiateImageCodec(formula.png);
+      final image = (await codec.getNextFrame()).image;
+      expect(image.width, lessThanOrEqualTo(600), reason: tex);
+      expect(image.height, lessThanOrEqualTo(240), reason: tex);
+      canvas.drawImage(
+        image,
+        ui.Offset(
+          (i % 5) * 600 + (600 - image.width) / 2,
+          (i ~/ 5) * 240 + (240 - image.height) / 2,
+        ),
+        ui.Paint(),
+      );
+      image.dispose();
+      codec.dispose();
+    }
+    final picture = recorder.endRecording();
+    final sheet = await picture.toImage(3000, 2400);
+    addTearDown(sheet.dispose);
+    picture.dispose();
+    await expectLater(sheet, matchesGoldenFile('formula_samples.png'));
   });
   test('US-39-AC1: malformed formulas in either field prevent shuffle', () {
     for (final bad in [r'$\frac{1}{$', r'$\unknown{x}$', r'$x', r'$$']) {

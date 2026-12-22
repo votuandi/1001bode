@@ -23,7 +23,7 @@ enum PasteProblemKind {
   /// An answer past D ([PasteProblem.option] is 4 for E); it is dropped.
   extraOption,
 
-  /// Word Equation/OLE cannot be represented until US-39.
+  /// Unsupported Word Equation or OLE object.
   unsupportedEquation,
 
   /// Missing, unsupported or multiple embedded pictures in one field.
