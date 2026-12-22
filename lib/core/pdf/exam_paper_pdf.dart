@@ -1,4 +1,5 @@
 import 'dart:isolate';
+import 'dart:math' show min;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -49,20 +50,11 @@ class ExamPaper {
 const examPaperFontSizes = <double>[11, 12, 13];
 const examPaperDefaultFontSize = defaultExamPaperFontSize;
 
-// Locked papers may predate TeX. Keep a currency suffix like "5$" literal
-// during printing only. New drafts still require balanced delimiters.
-List<String> _printParts(String text) {
-  final parts = formulaParts(text);
-  if (parts.length.isEven &&
-      RegExp(r'\d\s*$').hasMatch(parts[parts.length - 2]) &&
-      RegExp(r'^(?:\s|[.,!?)]|$)').hasMatch(parts.last)) {
-    return [
-      ...parts.take(parts.length - 2),
-      parts[parts.length - 2] + r'$' + parts.last,
-    ];
-  }
-  return parts;
-}
+// Locked papers can predate TeX. A field that cannot be parsed is
+// original prose, regardless of where the dollar signs occur. Authoring
+// still rejects that field before shuffle.
+List<String> _printParts(String text) =>
+    validFormulas(text) ? formulaParts(text) : [text];
 
 enum ExamPaperLineStyle { normal, bold, caption }
 
@@ -179,9 +171,6 @@ Future<FormulaImages> prepareFormulas(Iterable<ExamPaper> papers) async {
       for (final text in [q.content, ...q.options.map((o) => o.content)]) {
         if (!text.contains(r'$')) continue;
         final parts = _printParts(text);
-        if (parts.length.isEven) {
-          throw const FormatException('Unclosed formula');
-        }
         for (var i = 1; i < parts.length; i += 2) {
           final key = (paper.fontSize, parts[i]);
           result[key] ??= await rasterFormula(parts[i], paper.fontSize);
@@ -548,7 +537,11 @@ class _ExamPaperBody {
   ];
 
   pw.WidgetSpan _formula(FormulaImage image, double available) {
-    final scale = image.width > available ? available / image.width : 1.0;
+    final maxHeight = _textHeight * ExamPaperGeometry.imageHeightShare;
+    final scale = min(
+      1.0,
+      min(available / image.width, maxHeight / image.height),
+    );
     return pw.WidgetSpan(
       baseline: -image.descent * scale,
       child: pw.Image(

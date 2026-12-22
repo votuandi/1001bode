@@ -24,18 +24,29 @@ class _Boundary extends RenderRepaintBoundary {
   }
 }
 
-/// Lay out with the bundled KaTeX fonts, independently of display scale.
-/// Five pixels per point gives 360 dpi, including for small subscripts.
+/// The offscreen view only hosts the layer. Measure the entire expression
+/// independently of its viewport before choosing a bitmap resolution.
+class _FormulaHost extends RenderProxyBox {
+  _FormulaHost(RenderBox boundary) : super(boundary);
+
+  @override
+  void performLayout() {
+    size = constraints.biggest;
+    child!.layout(const BoxConstraints());
+  }
+}
+
+/// Lay out with the bundled KaTeX fonts at up to 360 dpi.
 Future<FormulaImage> rasterFormula(String tex, double size) async {
   final boundary = _Boundary();
   final pipeline = PipelineOwner();
   final view = RenderView(
     view: WidgetsBinding.instance.platformDispatcher.views.first,
     configuration: const ViewConfiguration(
-      logicalConstraints: BoxConstraints.tightFor(width: 4096, height: 1024),
-      physicalConstraints: BoxConstraints.tightFor(width: 4096, height: 1024),
+      logicalConstraints: BoxConstraints.tightFor(width: 1, height: 1),
+      physicalConstraints: BoxConstraints.tightFor(width: 1, height: 1),
     ),
-    child: RenderPositionedBox(child: boundary),
+    child: _FormulaHost(boundary),
   );
   pipeline.rootNode = view;
   view.prepareInitialFrame();
@@ -70,14 +81,14 @@ Future<FormulaImage> rasterFormula(String tex, double size) async {
     owner.buildScope(root);
     owner.finalizeTree();
     pipeline.flushLayout();
-    if (failed || boundary.size.width >= 4096 || boundary.size.height > 500) {
-      throw const FormatException('Invalid or oversized formula');
+    if (failed || !boundary.size.isFinite || boundary.size.isEmpty) {
+      throw const FormatException('Invalid formula');
     }
     pipeline.flushCompositingBits();
     pipeline.flushPaint();
-    // Keep the bitmap within 8000 pixels. The PDF scales wide formulas
-    // to the printable cell width using their original point dimensions.
-    final ratio = (8000 / boundary.size.width).clamp(0.0, 5.0);
+    // Limit bitmap allocation, never the expression's logical dimensions.
+    // The page fits both axes using those same dimensions and baseline.
+    final ratio = (4096 / boundary.size.longestSide).clamp(0.0, 5.0);
     final image = await boundary.toImage(pixelRatio: ratio);
     try {
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
