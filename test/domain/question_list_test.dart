@@ -30,10 +30,13 @@ QuestionWithOptions _q(
 
 void main() {
   test('invalid formulas warn even with a correct answer', () {
-    expect(QuestionIssue.of(_q(0, content: r'$x')), isNotNull);
+    expect(
+      QuestionIssue.of(_q(0, content: r'$x')),
+      isA<InvalidFormula>().having((issue) => issue.option, "option", isNull),
+    );
     expect(
       QuestionIssue.of(_q(1, options: const ['A', r'$y', 'C', 'D'])),
-      isNotNull,
+      isA<InvalidFormula>().having((issue) => issue.option, "option", 1),
     );
   });
   group('QuestionListStatus', () {

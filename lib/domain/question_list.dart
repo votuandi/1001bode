@@ -75,12 +75,21 @@ sealed class QuestionIssue {
     if (missing.isNotEmpty) {
       return MissingOptions(List.unmodifiable(missing.toList()..sort()));
     }
+    if (draft.invalidContentFormula) return const InvalidFormula();
+    for (final i in draft.invalidOptionFormulas) {
+      return InvalidFormula(i);
+    }
     if (draft.missingCorrect) return const MissingCorrect();
     if (question.options.where((o) => o.isCorrect).length != 1) {
       return const MissingCorrect();
     }
     return null;
   }
+}
+
+final class InvalidFormula extends QuestionIssue {
+  const InvalidFormula([this.option]);
+  final int? option;
 }
 
 final class MissingContent extends QuestionIssue {

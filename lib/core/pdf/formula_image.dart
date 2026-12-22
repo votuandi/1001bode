@@ -70,12 +70,15 @@ Future<FormulaImage> rasterFormula(String tex, double size) async {
     owner.buildScope(root);
     owner.finalizeTree();
     pipeline.flushLayout();
-    if (failed || boundary.size.width > 1600 || boundary.size.height > 500) {
+    if (failed || boundary.size.width >= 4096 || boundary.size.height > 500) {
       throw const FormatException('Invalid or oversized formula');
     }
     pipeline.flushCompositingBits();
     pipeline.flushPaint();
-    final image = await boundary.toImage(pixelRatio: 5);
+    // Keep the bitmap within 8000 pixels. The PDF scales wide formulas
+    // to the printable cell width using their original point dimensions.
+    final ratio = (8000 / boundary.size.width).clamp(0.0, 5.0);
+    final image = await boundary.toImage(pixelRatio: ratio);
     try {
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
       return (

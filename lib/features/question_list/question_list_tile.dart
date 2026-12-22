@@ -146,6 +146,10 @@ class QuestionListTile extends StatelessWidget {
 
   static String _issueLabel(AppLocalizations l10n, QuestionIssue issue) =>
       switch (issue) {
+        InvalidFormula(:final option) =>
+          option == null
+              ? l10n.questionFormulaError
+              : l10n.optionFormulaError(optionLetter(option)),
         MissingContent() => l10n.questionListMissingContent,
         MissingOptions(:final indexes) => l10n.questionListMissingOptions(
           indexes.map(optionLetter).join(', '),

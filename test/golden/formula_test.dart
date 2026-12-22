@@ -126,7 +126,8 @@ void main() {
       sampleQuestion(0, content: 'Giá là 5\$', option: (_) => 'Giá 5\$'),
     ], sampleVariant(1));
     final pdf = await buildSample(paper);
-    expect(readPdfPages(pdf).single.join(), contains('Giá là 5\$'));
+    expect(compactPdfText(pdf), contains(r'Giálà5$'));
+    expect(r'Giá5$'.allMatches(compactPdfText(pdf)), hasLength(4));
   });
   test('unclosed formula still fails export', () async {
     final paper = samplePaper([

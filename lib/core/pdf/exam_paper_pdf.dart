@@ -49,6 +49,21 @@ class ExamPaper {
 const examPaperFontSizes = <double>[11, 12, 13];
 const examPaperDefaultFontSize = defaultExamPaperFontSize;
 
+// Locked papers may predate TeX. Keep a currency suffix like "5$" literal
+// during printing only. New drafts still require balanced delimiters.
+List<String> _printParts(String text) {
+  final parts = formulaParts(text);
+  if (parts.length.isEven &&
+      RegExp(r'\d\s*$').hasMatch(parts[parts.length - 2]) &&
+      RegExp(r'^(?:\s|[.,!?)]|$)').hasMatch(parts.last)) {
+    return [
+      ...parts.take(parts.length - 2),
+      parts[parts.length - 2] + r'$' + parts.last,
+    ];
+  }
+  return parts;
+}
+
 enum ExamPaperLineStyle { normal, bold, caption }
 
 /// One header line, already worded.
@@ -163,7 +178,7 @@ Future<FormulaImages> prepareFormulas(Iterable<ExamPaper> papers) async {
     for (final q in paper.questions) {
       for (final text in [q.content, ...q.options.map((o) => o.content)]) {
         if (!text.contains(r'$')) continue;
-        final parts = formulaParts(text);
+        final parts = _printParts(text);
         if (parts.length.isEven) {
           throw const FormatException('Unclosed formula');
         }
@@ -515,7 +530,7 @@ class _ExamPaperBody {
     ];
   }
 
-  double _width(String text) => formulaParts(text).indexed.fold(
+  double _width(String text) => _printParts(text).indexed.fold(
     0.0,
     (width, part) =>
         width +
@@ -525,7 +540,7 @@ class _ExamPaperBody {
   );
 
   List<pw.InlineSpan> _spans(String text, double available) => [
-    for (final (index, part) in formulaParts(text).indexed)
+    for (final (index, part) in _printParts(text).indexed)
       if (index.isEven)
         pw.TextSpan(text: part)
       else

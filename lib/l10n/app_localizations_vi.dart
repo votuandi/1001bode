@@ -10,6 +10,14 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
+  String get questionFormulaError => 'Sai công thức trong câu hỏi';
+
+  @override
+  String optionFormulaError(String letter) {
+    return 'Sai công thức ở đáp án $letter';
+  }
+
+  @override
   String get formulaError => 'Công thức chưa đúng cú pháp';
 
   @override

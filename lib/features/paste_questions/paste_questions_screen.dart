@@ -799,6 +799,10 @@ class _QuestionCard extends StatelessWidget {
 String _problemText(AppLocalizations l10n, PasteProblem problem) {
   final letter = optionLetter(problem.option ?? 0);
   return switch (problem.kind) {
+    PasteProblemKind.invalidFormula =>
+      problem.option == null
+          ? l10n.questionFormulaError
+          : l10n.optionFormulaError(letter),
     PasteProblemKind.missingContent => l10n.pasteProblemMissingContent,
     PasteProblemKind.missingOption => l10n.pasteProblemMissingOption(letter),
     PasteProblemKind.missingCorrect => l10n.pasteProblemMissingCorrect,

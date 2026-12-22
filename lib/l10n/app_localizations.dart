@@ -91,6 +91,18 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('vi')];
 
+  /// No description provided for @questionFormulaError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai công thức trong câu hỏi'**
+  String get questionFormulaError;
+
+  /// No description provided for @optionFormulaError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai công thức ở đáp án {letter}'**
+  String optionFormulaError(String letter);
+
   /// No description provided for @formulaError.
   ///
   /// In vi, this message translates to:

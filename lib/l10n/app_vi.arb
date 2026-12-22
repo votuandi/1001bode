@@ -1,4 +1,9 @@
 {
+  "questionFormulaError": "Sai công thức trong câu hỏi",
+  "optionFormulaError": "Sai công thức ở đáp án {letter}",
+  "@optionFormulaError": {
+    "placeholders": {"letter": {"type": "String"}}
+  },
   "formulaError": "Công thức chưa đúng cú pháp",
   "formulaFractionSymbol": "½",
   "formulaFraction": "Phân số",

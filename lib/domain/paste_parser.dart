@@ -5,6 +5,8 @@ enum PasteProblemKind {
   /// No question text.
   missingContent,
 
+  invalidFormula,
+
   /// Answer [PasteProblem.option] is absent or blank.
   missingOption,
 
@@ -76,6 +78,10 @@ class PastedQuestion {
     return [
       if (draft.missingContent)
         const PasteProblem(PasteProblemKind.missingContent),
+      if (draft.invalidContentFormula)
+        const PasteProblem(PasteProblemKind.invalidFormula),
+      for (final i in draft.invalidOptionFormulas)
+        PasteProblem(PasteProblemKind.invalidFormula, i),
       ...readProblems,
       for (final i in draft.missingOptions.toList()..sort())
         PasteProblem(PasteProblemKind.missingOption, i),

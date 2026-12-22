@@ -168,12 +168,20 @@ class QuestionDraft {
 
   bool get missingCorrect => correctIndex == null;
 
+  bool get invalidContentFormula => !validFormulas(content);
+
+  Iterable<int> get invalidOptionFormulas sync* {
+    for (final (i, text) in options.indexed) {
+      if (!validFormulas(text)) yield i;
+    }
+  }
+
   bool get isComplete =>
       !missingContent &&
       missingOptions.isEmpty &&
       !missingCorrect &&
-      validFormulas(content) &&
-      options.every(validFormulas);
+      !invalidContentFormula &&
+      invalidOptionFormulas.isEmpty;
 
   /// Nothing typed or chosen yet.
   bool get isBlank =>
