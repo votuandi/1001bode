@@ -235,14 +235,14 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
     // A layout table is a container: its paragraphs, nested tables and controls
     // stay in the flow. Only possible key tables retain their row structure.
     // Render each paragraph once, since rendering also records its pictures.
-    Iterable<({String content, List<List<String>>? rows})> readBlocks(
-      XmlElement parent,
-    ) sync* {
+    Iterable<({String content, List<List<String>>? rows, bool inCell})>
+    readBlocks(XmlElement parent) sync* {
       for (final block in _bodyBlocks(parent)) {
         if (block.name.local != 'tbl') {
           yield (
             content: block.name.local == 'p' ? paragraph(block) : _equation,
             rows: null,
+            inCell: parent != body,
           );
           continue;
         }
@@ -265,7 +265,11 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
             ],
         ];
         if (_readAnswerTable(rows, (_, _) {})) {
-          yield (content: rows.expand((row) => row).join('\n'), rows: rows);
+          yield (
+            content: rows.expand((row) => row).join('\n'),
+            rows: rows,
+            inCell: parent != body,
+          );
         } else {
           for (final row in cells) {
             for (final cell in row) {
@@ -291,10 +295,12 @@ DocxDocument parseDocx(List<int> bytes, {String fileName = 'document.docx'}) {
       final rows = block.rows;
       if (rows == null) {
         final line = block.content;
-        if (RegExp(
-          r'^\s*(?:bảng\s+)?đáp\s*án\s*[:.]?\s*$',
-          caseSensitive: false,
-        ).hasMatch(line)) {
+        // A column label in a data table cannot start a document section.
+        if (!block.inCell &&
+            RegExp(
+              r'^\s*(?:bảng\s+)?đáp\s*án\s*[:.]?\s*$',
+              caseSensitive: false,
+            ).hasMatch(line)) {
           answerSection = true;
           continue;
         }
