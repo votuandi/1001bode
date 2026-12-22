@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 837,
+  "generation": 838,
   "active": {
     "run_id": "ee05627d-5ef1-487b-b8b8-24ae7b89c38f",
     "task": {
@@ -14,21 +14,21 @@
     },
     "base_sha": "ba1189796badeed48837bcb2e50e8d12f602603f",
     "branch": "agent/us-39-3b35dc6df7",
-    "phase": "scope",
+    "phase": "paused",
     "pr_number": null,
     "head_sha": null,
     "evidence_version": 2,
-    "pending": [],
+    "pending": [
+      "Chủ dự án yêu cầu dừng sau US-38. US-39 mới tạo nhánh, đã cất thay đổi pubspec vào git stash cục bộ."
+    ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "1e578596-34e7-4784-a11d-7fbe78063a36",
-      "expires_at": 1797913684.9875305
-    },
-    "updated_at": 1797911884.98753,
-    "unresolved_failures": []
+    "lease": null,
+    "updated_at": 1797911994.930205,
+    "unresolved_failures": [],
+    "next_action": "Chỉ tiếp tục khi được yêu cầu. Kiểm tra stash US-39 paused 1e578596 after US-38 và nhánh agent/us-39-3b35dc6df7 trước khi tiếp tục."
   },
   "history": [
     {
