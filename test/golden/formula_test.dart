@@ -121,6 +121,27 @@ void main() {
       expect(draft.isBlank, isFalse);
     }
   });
+  test('unmatched currency marker remains printable legacy prose', () async {
+    final paper = samplePaper([
+      sampleQuestion(0, content: 'Giá là 5\$', option: (_) => 'Giá 5\$'),
+    ], sampleVariant(1));
+    final pdf = await buildSample(paper);
+    expect(readPdfPages(pdf).single.join(), contains('Giá là 5\$'));
+  });
+  test('unclosed formula still fails export', () async {
+    final paper = samplePaper([
+      sampleQuestion(0, content: r'Tính $x', option: (_) => 'A'),
+    ], sampleVariant(1));
+    await expectLater(buildSample(paper), throwsFormatException);
+  });
+  test('very wide valid formula is scaled into the option cell', () async {
+    final tex = 'W' * 200;
+    final paper = samplePaper([
+      sampleQuestion(0, content: 'Tính', option: (_) => inline(tex)),
+    ], sampleVariant(1));
+    final pdf = await buildSample(paper);
+    expect(readPdfPages(pdf), hasLength(1));
+  });
   test(
     'US-39-AC1/3: 50 formulas in a 40-question PDF under 6 seconds',
     () async {

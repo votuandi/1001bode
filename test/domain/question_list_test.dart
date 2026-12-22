@@ -29,6 +29,13 @@ QuestionWithOptions _q(
 );
 
 void main() {
+  test('invalid formulas warn even with a correct answer', () {
+    expect(QuestionIssue.of(_q(0, content: r'$x')), isNotNull);
+    expect(
+      QuestionIssue.of(_q(1, options: const ['A', r'$y', 'C', 'D'])),
+      isNotNull,
+    );
+  });
   group('QuestionListStatus', () {
     test('journey 5: 2 unwritten and 1 incomplete; question 7 comes first', () {
       final questions = [

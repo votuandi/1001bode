@@ -19,6 +19,12 @@ void _expectValid(
 }
 
 void main() {
+  test('invalid formulas identify the question and option', () {
+    final q = parsePastedQuestions('Câu 1. Tính \$x\n*A. a\nB. \$y\nC. c\nD. d')
+        .single;
+    expect(q.isValid, isFalse);
+    expect(q.problems.map((p) => p.option), [null, 1]);
+  });
   group('US-15-AC1: question and answer markers', () {
     test('reads the documented syntax', () {
       final result = parsePastedQuestions(
