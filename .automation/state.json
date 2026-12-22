@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 871,
+  "generation": 872,
   "active": {
     "run_id": "ee05627d-5ef1-487b-b8b8-24ae7b89c38f",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "ba1189796badeed48837bcb2e50e8d12f602603f",
     "branch": "agent/us-39-3b35dc6df7",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 58,
     "head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
     "evidence_version": 2,
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "8bda4a6e-a7a2-405c-9613-098228d2ed6c",
-      "expires_at": 1797931007.3321807
+      "expires_at": 1797931012.3893225
     },
-    "updated_at": 1797929207.3321793,
+    "updated_at": 1797929212.3893218,
     "unresolved_failures": [],
     "next_action": "Review độc lập vòng 3 PR #58 và xác nhận CI tại e0b1003.",
     "summary": "US-39 đã kiểm tra in nguyên văn dữ liệu cũ sai cú pháp và co ảnh sau khi đo cả hai chiều. Đạt 8 kiểm tra phát triển. PDF 40 câu trên máy phát triển mất 984 ms (unit), 899 ms (golden).",
@@ -457,6 +457,12 @@
           ]
         }
       ]
+    },
+    "review": {
+      "head_sha": "e0b10036871dadf5d873b0a907b6bf2cd5066485",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
     }
   },
   "history": [
