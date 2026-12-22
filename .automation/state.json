@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 876,
-  "active": null,
+  "generation": 877,
+  "active": {
+    "run_id": "3d10c098-ca07-4a50-a793-e3e336fe85cc",
+    "task": {
+      "id": "us-40-dce01d38f8",
+      "title": "[US-40](stories/US-40.md) Nhóm câu hỏi dùng chung đoạn dẫn (6 giờ, Should)",
+      "section": "Phase 2 · sau MVP (93 giờ)",
+      "release": "Phase 2 · sau MVP",
+      "line": 146,
+      "done": false
+    },
+    "base_sha": "766e107ce099c61ef942533ef45c8ddf77f50d45",
+    "branch": "agent/us-40-dce01d38f8",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "8bda4a6e-a7a2-405c-9613-098228d2ed6c",
+      "expires_at": 1797931780.91469
+    },
+    "updated_at": 1797929980.91469
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
