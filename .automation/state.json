@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 835,
-  "active": null,
+  "generation": 836,
+  "active": {
+    "run_id": "ee05627d-5ef1-487b-b8b8-24ae7b89c38f",
+    "task": {
+      "id": "us-39-3b35dc6df7",
+      "title": "[US-39](stories/US-39.md) Công thức Toán (LaTeX) (16 giờ, Must)",
+      "section": "Phase 2 · sau MVP (93 giờ)",
+      "release": "Phase 2 · sau MVP",
+      "line": 144,
+      "done": false
+    },
+    "base_sha": "ba1189796badeed48837bcb2e50e8d12f602603f",
+    "branch": "agent/us-39-3b35dc6df7",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "1e578596-34e7-4784-a11d-7fbe78063a36",
+      "expires_at": 1797913670.7467928
+    },
+    "updated_at": 1797911870.7467928
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
