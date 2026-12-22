@@ -1,0 +1,100 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_math_fork/flutter_math.dart';
+
+/// Only these values cross into the PDF isolate. Dimensions are in points.
+typedef FormulaImage = ({
+  Uint8List png,
+  double width,
+  double height,
+  double descent,
+});
+typedef FormulaImages = Map<(double, String), FormulaImage>;
+
+class _Boundary extends RenderRepaintBoundary {
+  late double descent;
+  @override
+  void performLayout() {
+    super.performLayout();
+    descent =
+        size.height - child!.getDistanceToBaseline(TextBaseline.alphabetic)!;
+  }
+}
+
+/// Lay out with the bundled KaTeX fonts, independently of display scale.
+/// Five pixels per point gives 360 dpi, including for small subscripts.
+Future<FormulaImage> rasterFormula(String tex, double size) async {
+  final boundary = _Boundary();
+  final pipeline = PipelineOwner();
+  final view = RenderView(
+    view: WidgetsBinding.instance.platformDispatcher.views.first,
+    configuration: const ViewConfiguration(
+      logicalConstraints: BoxConstraints.tightFor(width: 4096, height: 1024),
+      physicalConstraints: BoxConstraints.tightFor(width: 4096, height: 1024),
+    ),
+    child: RenderPositionedBox(child: boundary),
+  );
+  pipeline.rootNode = view;
+  view.prepareInitialFrame();
+  final focus = FocusManager();
+  final owner = BuildOwner(focusManager: focus);
+  var failed = false;
+  final root = RenderObjectToWidgetAdapter<RenderBox>(
+    container: boundary,
+    child: MediaQuery(
+      data: const MediaQueryData(),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Padding(
+          padding: EdgeInsets.all(size / 10),
+          child: Math.tex(
+            tex,
+            textStyle: TextStyle(
+              inherit: false,
+              fontSize: size,
+              color: const ui.Color(0xff000000),
+            ),
+            onErrorFallback: (_) {
+              failed = true;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ),
+    ),
+  ).attachToRenderTree(owner);
+  try {
+    owner.buildScope(root);
+    owner.finalizeTree();
+    pipeline.flushLayout();
+    if (failed || boundary.size.width > 1600 || boundary.size.height > 500)
+      throw const FormatException('Invalid or oversized formula');
+    pipeline.flushCompositingBits();
+    pipeline.flushPaint();
+    final image = await boundary.toImage(pixelRatio: 5);
+    try {
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      return (
+        png: bytes!.buffer.asUint8List(),
+        width: boundary.size.width,
+        height: boundary.size.height,
+        descent: boundary.descent,
+      );
+    } finally {
+      image.dispose();
+    }
+  } finally {
+    RenderObjectToWidgetAdapter<RenderBox>(container: boundary)
+        .attachToRenderTree(owner, root);
+    owner.buildScope(root);
+    owner.finalizeTree();
+    pipeline.rootNode = null;
+    view.dispose();
+    boundary.dispose();
+    focus.dispose();
+    pipeline.dispose();
+  }
+}

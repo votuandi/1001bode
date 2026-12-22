@@ -91,6 +91,54 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('vi')];
 
+  /// No description provided for @formulaError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công thức chưa đúng cú pháp'**
+  String get formulaError;
+
+  /// No description provided for @formulaFraction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phân số'**
+  String get formulaFraction;
+
+  /// No description provided for @formulaRoot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Căn bậc hai'**
+  String get formulaRoot;
+
+  /// No description provided for @formulaPower.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số mũ'**
+  String get formulaPower;
+
+  /// No description provided for @formulaIndex.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ số dưới'**
+  String get formulaIndex;
+
+  /// No description provided for @formulaDegree.
+  ///
+  /// In vi, this message translates to:
+  /// **'Độ'**
+  String get formulaDegree;
+
+  /// No description provided for @formulaPi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số pi'**
+  String get formulaPi;
+
+  /// No description provided for @formulaVector.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vectơ'**
+  String get formulaVector;
+
   /// Tên ứng dụng hiển thị trên màn hình chào và thanh tiêu đề
   ///
   /// In vi, this message translates to:

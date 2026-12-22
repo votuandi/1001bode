@@ -6,6 +6,7 @@ import '../../domain/question_draft.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_card.dart';
 import '../../ui/labeled_text_field.dart';
+import 'formula_tools.dart';
 import 'illustration_widgets.dart';
 
 /// Applies the US-14 hint rule to an edited draft: when an answer starts
@@ -121,6 +122,11 @@ class QuestionForm extends StatelessWidget {
                   : null,
             ),
           ),
+        ),
+        FormulaTools(
+          content,
+          contentFocus,
+          readOnly ? null : (v) => _edit(draft.withContent(v)),
         ),
         _questionImage(context, l10n),
         SizedBox(height: spacing.lg),
@@ -385,6 +391,11 @@ class QuestionForm extends StatelessWidget {
               ],
             ),
           ),
+        ),
+        FormulaTools(
+          options[i],
+          optionFocus[i],
+          readOnly ? null : (v) => _edit(draft.withOption(i, v)),
         ),
         if (duplicate != null) ...[
           SizedBox(height: spacing.xxs),

@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../domain/formulas.dart';
+import 'formula_image.dart';
 import '../../domain/new_exam_set_defaults.dart';
 
 /// Exam paper of one variant (US-20) as plain data: every string already
@@ -148,7 +150,31 @@ class ExamPaperFonts {
 Future<Uint8List> renderExamPaperInIsolate(
   ExamPaper paper,
   ExamPaperFonts fonts,
-) => Isolate.run(() => buildExamPaperPdf(paper, fonts));
+) async {
+  final formulas = await prepareFormulas([paper]);
+  return Isolate.run(() => buildExamPaperPdf(paper, fonts, formulas: formulas));
+}
+
+/// Flutter painting needs the main isolate. Reuse each bitmap across all
+/// questions, permutations and copies of this export.
+Future<FormulaImages> prepareFormulas(Iterable<ExamPaper> papers) async {
+  final result = <(double, String), FormulaImage>{};
+  for (final paper in papers) {
+    for (final q in paper.questions) {
+      for (final text in [q.content, ...q.options.map((o) => o.content)]) {
+        if (!text.contains(r'$')) continue;
+        final parts = formulaParts(text);
+        if (parts.length.isEven)
+          throw const FormatException('Unclosed formula');
+        for (var i = 1; i < parts.length; i += 2) {
+          final key = (paper.fontSize, parts[i]);
+          result[key] ??= await rasterFormula(parts[i], paper.fontSize);
+        }
+      }
+    }
+  }
+  return result;
+}
 
 /// Page margins (mm). Margins are never shrunk to fit more on a page.
 abstract final class ExamPaperGeometry {
@@ -175,10 +201,16 @@ abstract final class ExamPaperGeometry {
 Future<Uint8List> buildExamPaperPdf(
   ExamPaper paper,
   ExamPaperFonts fonts, {
+  FormulaImages? formulas,
   @visibleForTesting bool compress = true,
 }) async {
   final doc = pw.Document(compress: compress);
-  addExamPaper(doc, paper, ExamPaperPdfFonts.of(fonts));
+  addExamPaper(
+    doc,
+    paper,
+    ExamPaperPdfFonts.of(fonts),
+    formulas ?? await prepareFormulas([paper]),
+  );
   return doc.save();
 }
 
@@ -196,8 +228,13 @@ class ExamPaperPdfFonts {
 }
 
 /// Lays [paper] out at the end of [doc] and returns how many pages it took.
-int addExamPaper(pw.Document doc, ExamPaper paper, ExamPaperPdfFonts fonts) {
-  final images = _Images(paper);
+int addExamPaper(
+  pw.Document doc,
+  ExamPaper paper,
+  ExamPaperPdfFonts fonts,
+  FormulaImages formulas,
+) {
+  final images = _Images(paper, formulas);
   pw.MultiPage page(int pages, {int firstPage = 0}) => _examPaperPage(
     paper: paper,
     regular: fonts.regular,
@@ -225,7 +262,8 @@ int addExamPaper(pw.Document doc, ExamPaper paper, ExamPaperPdfFonts fonts) {
 
 /// Pictures decoded once and reused by every layout pass.
 class _Images {
-  _Images(ExamPaper paper)
+  final FormulaImages formulas;
+  _Images(ExamPaper paper, this.formulas)
     : questions = [
         for (final q in paper.questions)
           q.image == null ? null : pw.MemoryImage(q.image!),
@@ -454,7 +492,7 @@ class _ExamPaperBody {
               text: '${paper.texts.questionLabel(index + 1)} ',
               style: labelStyle,
             ),
-            pw.TextSpan(text: q.content),
+            ..._spans(q.content, _textWidth),
           ],
         ),
       ),
@@ -476,6 +514,35 @@ class _ExamPaperBody {
     ];
   }
 
+  double _width(String text) => formulaParts(text).indexed.fold(
+    0.0,
+    (width, part) =>
+        width +
+        (part.$1.isEven
+            ? _measure([part.$2], regular).single
+            : images.formulas[(_size, part.$2)]!.width),
+  );
+
+  List<pw.InlineSpan> _spans(String text, double available) => [
+    for (final (index, part) in formulaParts(text).indexed)
+      if (index.isEven)
+        pw.TextSpan(text: part)
+      else
+        _formula(images.formulas[(_size, part)]!, available),
+  ];
+
+  pw.WidgetSpan _formula(FormulaImage image, double available) {
+    final scale = image.width > available ? available / image.width : 1.0;
+    return pw.WidgetSpan(
+      baseline: -image.descent * scale,
+      child: pw.Image(
+        pw.MemoryImage(image.png),
+        width: image.width * scale,
+        height: image.height * scale,
+      ),
+    );
+  }
+
   /// One row per line of options.
   List<pw.Widget> _options(int index, ExamPaperQuestion q) {
     final labels = paper.texts.optionLabels;
@@ -485,7 +552,7 @@ class _ExamPaperBody {
     final measures = [
       for (final o in q.options)
         OptionMeasure(
-          width: labelWidth + _measure([o.content], regular).single,
+          width: labelWidth + _width(o.content),
           multiline: o.content.contains('\n'),
           hasImage: o.image != null,
         ),
@@ -512,7 +579,15 @@ class _ExamPaperBody {
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  if (o.content.isNotEmpty) pw.Text(o.content),
+                  if (o.content.isNotEmpty)
+                    if (o.content.contains(r'$'))
+                      pw.RichText(
+                        text: pw.TextSpan(
+                          children: _spans(o.content, cellWidth - labelWidth),
+                        ),
+                      )
+                    else
+                      pw.Text(o.content),
                   if (image != null)
                     pw.ConstrainedBox(
                       constraints: pw.BoxConstraints(

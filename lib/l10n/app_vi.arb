@@ -1,4 +1,12 @@
 {
+  "formulaError": "Công thức chưa đúng cú pháp",
+  "formulaFraction": "Phân số",
+  "formulaRoot": "Căn bậc hai",
+  "formulaPower": "Số mũ",
+  "formulaIndex": "Chỉ số dưới",
+  "formulaDegree": "Độ",
+  "formulaPi": "Số pi",
+  "formulaVector": "Vectơ",
   "@@locale": "vi",
   "appTitle": "1001 bộ đề",
   "@appTitle": {

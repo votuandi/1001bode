@@ -99,24 +99,26 @@ String _progressLabel(WidgetTester tester, int i) =>
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('US-39: quick insert, live preview and syntax error', (tester) async {
+  testWidgets('US-39: quick insert, live preview and syntax error', (
+    tester,
+  ) async {
     setPhone(tester);
     final h = _Harness();
     addTearDown(h.db.close);
     final set = await h.newSet();
     await h.open(tester, set.id);
     await _type(tester, _content, 'Tính ');
-    await _tapKey(tester,'formulaRoot');
+    await _tapKey(tester, 'formulaRoot');
     final value = tester.widget<TextField>(_content).controller!.value;
-    expect(value.text,r'Tính $\sqrt{}$');
-    expect(value.selection.baseOffset,value.text.indexOf('}'));
-    await _type(tester,_content,r'Tính $\frac{1}{2}+\sqrt{9}$');
-    expect(find.byKey(const Key('formulaPreview')),findsOneWidget);
-    await _type(tester,_option(0),r'$\frac{1}{$');
-    expect(find.text('Công thức chưa đúng cú pháp'),findsOneWidget);
-    await _type(tester,_option(0),r'$x^2$');
-    expect(find.byKey(const Key('formulaPreview')),findsNWidgets(2));
-    expect(find.text('Công thức chưa đúng cú pháp'),findsNothing);
+    expect(value.text, r'Tính $\sqrt{}$');
+    expect(value.selection.baseOffset, value.text.indexOf('}'));
+    await _type(tester, _content, r'Tính $\frac{1}{2}+\sqrt{9}$');
+    expect(find.byKey(const Key('formulaPreview')), findsOneWidget);
+    await _type(tester, _option(0), r'$\frac{1}{$');
+    expect(find.text('Công thức chưa đúng cú pháp'), findsOneWidget);
+    await _type(tester, _option(0), r'$x^2$');
+    expect(find.byKey(const Key('formulaPreview')), findsNWidgets(2));
+    expect(find.text('Công thức chưa đúng cú pháp'), findsNothing);
     await h.close(tester);
   });
 
