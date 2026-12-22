@@ -497,7 +497,11 @@ class _ExamPaperBody {
               text: '${paper.texts.questionLabel(index + 1)} ',
               style: labelStyle,
             ),
-            ..._spans(q.content, _textWidth),
+            ..._spans(
+              q.content,
+              _textWidth,
+              _textHeight * ExamPaperGeometry.imageHeightShare,
+            ),
           ],
         ),
       ),
@@ -528,16 +532,20 @@ class _ExamPaperBody {
             : images.formulas[(_size, part.$2)]!.width),
   );
 
-  List<pw.InlineSpan> _spans(String text, double available) => [
-    for (final (index, part) in _printParts(text).indexed)
-      if (index.isEven)
-        pw.TextSpan(text: part)
-      else
-        _formula(images.formulas[(_size, part)]!, available),
-  ];
+  List<pw.InlineSpan> _spans(String text, double available, double maxHeight) =>
+      [
+        for (final (index, part) in _printParts(text).indexed)
+          if (index.isEven)
+            pw.TextSpan(text: part)
+          else
+            _formula(images.formulas[(_size, part)]!, available, maxHeight),
+      ];
 
-  pw.WidgetSpan _formula(FormulaImage image, double available) {
-    final maxHeight = _textHeight * ExamPaperGeometry.imageHeightShare;
+  pw.WidgetSpan _formula(
+    FormulaImage image,
+    double available,
+    double maxHeight,
+  ) {
     final scale = min(
       1.0,
       min(available / image.width, maxHeight / image.height),
@@ -592,7 +600,12 @@ class _ExamPaperBody {
                     if (o.content.contains(r'$'))
                       pw.RichText(
                         text: pw.TextSpan(
-                          children: _spans(o.content, cellWidth - labelWidth),
+                          children: _spans(
+                            o.content,
+                            cellWidth - labelWidth,
+                            ExamPaperGeometry.optionImageMaxHeight *
+                                PdfPageFormat.mm,
+                          ),
                         ),
                       )
                     else

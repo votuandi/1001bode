@@ -31,8 +31,8 @@ class _FormulaHost extends RenderProxyBox {
 
   @override
   void performLayout() {
-    size = constraints.biggest;
-    child!.layout(const BoxConstraints());
+    child!.layout(const BoxConstraints(), parentUsesSize: true);
+    size = constraints.constrain(child!.size);
   }
 }
 
@@ -43,10 +43,10 @@ Future<FormulaImage> rasterFormula(String tex, double size) async {
   final view = RenderView(
     view: WidgetsBinding.instance.platformDispatcher.views.first,
     configuration: const ViewConfiguration(
-      logicalConstraints: BoxConstraints.tightFor(width: 1, height: 1),
-      physicalConstraints: BoxConstraints.tightFor(width: 1, height: 1),
+      logicalConstraints: BoxConstraints.tightFor(width: 4096, height: 1024),
+      physicalConstraints: BoxConstraints.tightFor(width: 4096, height: 1024),
     ),
-    child: _FormulaHost(boundary),
+    child: RenderPositionedBox(child: _FormulaHost(boundary)),
   );
   pipeline.rootNode = view;
   view.prepareInitialFrame();
