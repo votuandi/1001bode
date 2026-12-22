@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 806,
+  "generation": 807,
   "active": {
     "run_id": "b37927ec-fe34-4906-9b96-16143160bc11",
     "task": {
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "46400c9c-9fc3-4daf-831e-16f434d62201",
-      "expires_at": 1797908129.5474603
+      "expires_at": 1797908229.8889241
     },
-    "updated_at": 1797906329.5474591,
+    "updated_at": 1797906429.888923,
     "unresolved_failures": [],
     "summary": "Sửa hai P1 từ review toàn bộ vòng 1: giữ bảng dữ liệu và chỉ nhận key có ngữ cảnh rõ sau đủ lựa chọn; duyệt content control theo thứ tự, giữ câu/ảnh/cảnh báo Equation. 9 regression test mới: trước sửa 8 ca thất bại đúng lỗi, sau sửa 27 test mục tiêu passed. Commit cuối 0304973: analyze, format, invariants, agent-tests, unit (933 Flutter/20 shuffler/256 OMR), widget, Android build/cài và Word/smoke integration passed; hot reload Dart MCP succeeded, không có runtime errors. CI Agent setup success, App checks running. AC1 thật vẫn hoãn before_release, chưa đạt/DoD chưa xong. Chưa có verdict review vòng 2.",
     "next_action": "Review vòng 2 phần sửa 1ff10c4f1c13b0ea42cbe1f687c98ffbe449dea2..0304973681967590864169203ee04c642f4cad61, xác nhận hai P1 đã được khắc phục và regression test; kiểm CI đúng head cuối trước merge. Giữ nợ AC1 do chủ dự án tự test trước phát hành (≥10 nguồn giáo viên/≥90% câu gốc đúng hoàn toàn trước sửa).",
