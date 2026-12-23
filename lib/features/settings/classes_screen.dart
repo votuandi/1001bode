@@ -219,7 +219,7 @@ class _EditorState extends ConsumerState<_Editor> {
           padding: EdgeInsets.all(spacing.screenPaddingX),
           itemCount: rows.length + 1,
           itemBuilder: (context, i) {
-            if (i == 0)
+            if (i == 0) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -255,6 +255,7 @@ class _EditorState extends ConsumerState<_Editor> {
                     ),
                 ],
               );
+            }
             final row = rows[i - 1];
             final issue = duplicates.contains(row.$1)
                 ? l.classDuplicate

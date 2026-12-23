@@ -88,8 +88,9 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
       );
     }
     final rows = value.value;
-    if (rows == null || roster.value == null)
+    if (rows == null || roster.value == null) {
       return const Center(child: CircularProgressIndicator());
+    }
     final sheets = _hidden.isEmpty
         ? rows
         : [
@@ -918,8 +919,10 @@ class _ResultsBottomBarState extends ConsumerState<ResultsBottomBar> {
     final sheets =
         ref.read(examSetResultsProvider(widget.set.id)).value ?? const [];
     if (sheets.isEmpty &&
-        ref.read(rosterProvider(widget.set.id)).value?.names.isNotEmpty != true)
+        ref.read(rosterProvider(widget.set.id)).value?.names.isNotEmpty !=
+            true) {
       return;
+    }
     final questions = sheets.fold<int>(
       0,
       (most, s) => math.max(most, s.submission.answers.length),

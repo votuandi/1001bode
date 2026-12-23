@@ -24,8 +24,9 @@ class RosterRepository {
                 (id: id, name: row.read<String>('name'), students: <Student>[]),
           );
           final code = row.readNullable<String>('student_code');
-          if (code != null)
+          if (code != null) {
             group.students.add((code, row.read<String>('full_name')));
+          }
         }
         return classes.values.toList();
       });
@@ -56,8 +57,9 @@ class RosterRepository {
       db.transaction(() async {
         if (name.trim().isEmpty ||
             !students.every(validStudent) ||
-            duplicateCodes(students).isNotEmpty)
+            duplicateCodes(students).isNotEmpty) {
           throw const FormatException();
+        }
         final key = id ?? newId();
         await db
             .into(db.schoolClasses)

@@ -276,8 +276,9 @@ class ExamSetRepository {
             .go();
       }
       await updateExamSet(examSet);
-      if (classIds != null)
+      if (classIds != null) {
         await RosterRepository(_db).link(examSet.id, classIds);
+      }
       if (tagIds != null) {
         await TagRepository(_db).setExamSetTags(examSet.id, tagIds);
       }

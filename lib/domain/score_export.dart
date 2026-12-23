@@ -216,8 +216,9 @@ Uint8List encodeScoreCsv(ScoreTable table) {
               final (i, cell) = entry;
               if (i == 2 &&
                   cell is String &&
-                  RegExp(r'^\s*[=+@-]').hasMatch(cell))
+                  RegExp(r'^\s*[=+@-]').hasMatch(cell)) {
                 return field("'$cell");
+              }
               return field(cell);
             })
             .join(','),
