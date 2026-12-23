@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 987,
+  "generation": 988,
   "active": {
     "run_id": "235782e8-047b-4005-aa6f-8bef9d007f06",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "2f9b7db36633b448a0f2ec97d53c65ef508723f1",
     "branch": "agent/us-44-eda78a5802",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 62,
     "head_sha": "f69ee5b33ea29a8fd60c7badccddb1eafebc0148",
     "evidence_version": 2,
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "c08974a9-250f-456e-9ab7-36660fdd6d41",
-      "expires_at": 1798034676.507793
+      "expires_at": 1798034682.6169019
     },
-    "updated_at": 1798032876.5077918,
+    "updated_at": 1798032882.616901,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
@@ -432,6 +432,12 @@
           ]
         }
       ]
+    },
+    "review": {
+      "head_sha": "f69ee5b33ea29a8fd60c7badccddb1eafebc0148",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
     }
   },
   "history": [
