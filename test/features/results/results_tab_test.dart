@@ -224,34 +224,52 @@ Future<void> _tap(WidgetTester tester, String key) async {
 }
 
 void main() {
-testWidgets('US-42-AC1/2 statistics show original options and pending count', (tester) async {
-setPhone(tester);
-final h=_Harness();
-addTearDown(h.db.close);
-final set=await h.seed(tester);
-await h.add(tester,score:10,status:SubmissionStatus.needsReview);
-await runDb(tester,()=>h.submissions.addSubmission(SubmissionDraft(variantId:h.variantIds[102]!,rawMarks:const [],machineAnswers:const [SheetAnswer(choice:1),SheetAnswer(choice:0)],score:5,status:SubmissionStatus.auto,scannedAt:_now)));
-await h.open(tester,set.id);
-await tester.tap(find.text('Thống kê'));
-await settle(tester);
-expect(find.text('Chưa tính 1 bài cần xem lại.'),findsOneWidget);
-expect(find.text('Mã đề 102 · TB 5'),findsOneWidget);
-await _tap(tester,'hardest-0');
-expect(find.text('Câu 0'),findsOneWidget);
-expect(find.text('B · 100%'),findsOneWidget);
-});
-testWidgets('US-42 pending only, narrow screen', (tester) async {
-setPhone(tester, logicalSize: const Size(320,640),textScale:2);
-final h=_Harness();
-addTearDown(h.db.close);
-final set=await h.seed(tester);
-await h.add(tester,score:10,status:SubmissionStatus.needsReview);
-await h.open(tester,set.id);
-await tester.tap(find.text('Thống kê'));
-await settle(tester);
-expect(find.text('Chưa có bài đủ dữ liệu để thống kê.'),findsOneWidget);
-expectNoClippedText(tester,within:find.byType(ResultsTab));
-});
+  testWidgets(
+    'US-42-AC1/2 statistics show original options and pending count',
+    (tester) async {
+      setPhone(tester);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.seed(tester);
+      await h.add(tester, score: 10, status: SubmissionStatus.needsReview);
+      await runDb(
+        tester,
+        () => h.submissions.addSubmission(
+          SubmissionDraft(
+            variantId: h.variantIds[102]!,
+            rawMarks: const [],
+            machineAnswers: const [
+              SheetAnswer(choice: 1),
+              SheetAnswer(choice: 0),
+            ],
+            score: 5,
+            status: SubmissionStatus.auto,
+            scannedAt: _now,
+          ),
+        ),
+      );
+      await h.open(tester, set.id);
+      await tester.tap(find.text('Thống kê'));
+      await settle(tester);
+      expect(find.text('Chưa tính 1 bài cần xem lại.'), findsOneWidget);
+      expect(find.text('Mã đề 102 · TB 5'), findsOneWidget);
+      await _tap(tester, 'hardest-0');
+      expect(find.text('Câu 0'), findsOneWidget);
+      expect(find.text('B · 100%'), findsOneWidget);
+    },
+  );
+  testWidgets('US-42 pending only, narrow screen', (tester) async {
+    setPhone(tester, logicalSize: const Size(320, 640), textScale: 2);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    final set = await h.seed(tester);
+    await h.add(tester, score: 10, status: SubmissionStatus.needsReview);
+    await h.open(tester, set.id);
+    await tester.tap(find.text('Thống kê'));
+    await settle(tester);
+    expect(find.text('Chưa có bài đủ dữ liệu để thống kê.'), findsOneWidget);
+    expectNoClippedText(tester, within: find.byType(ResultsTab));
+  });
 
   testWidgets('journey 1: totals, banner, chips and rows', (tester) async {
     await loadAppFonts();

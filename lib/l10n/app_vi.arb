@@ -5673,5 +5673,91 @@
         "type": "int"
       }
     }
+  },
+  "statsTitle": "Thống kê",
+  "statsList": "Danh sách",
+  "statsDistribution": "Phân bố điểm · {count} bài",
+  "statsReview": "Chưa tính {count} bài cần xem lại.",
+  "statsIncomplete": "Chưa tính {count} bài thiếu dữ liệu.",
+  "statsEmpty": "Chưa có bài đủ dữ liệu để thống kê.",
+  "statsHardest": "Câu khó nhất",
+  "statsOriginal": "Theo thứ tự đề gốc",
+  "statsAverage": "Điểm trung bình theo mã đề",
+  "statsCode": "Mã đề {code} · TB {score}",
+  "statsRate": "Câu {number} (đề gốc) · {percent}% đúng",
+  "statsWrong": "Đáp án sai được chọn nhiều nhất · {letter}. {content}",
+  "statsChoice": "{letter} · {percent}%",
+  "statsBar": "{score} điểm · {count} bài",
+  "statsShareError": "Không chia sẻ được ảnh thống kê. Vui lòng thử lại.",
+  "@statsDistribution": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@statsReview": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@statsIncomplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@statsCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "@statsRate": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@statsWrong": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "@statsChoice": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@statsBar": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
