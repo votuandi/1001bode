@@ -259,6 +259,7 @@ void main() {
     },
   );
   testWidgets('US-42 pending only, narrow screen', (tester) async {
+    await loadAppFonts();
     setPhone(tester, logicalSize: const Size(320, 640), textScale: 2);
     final h = _Harness();
     addTearDown(h.db.close);

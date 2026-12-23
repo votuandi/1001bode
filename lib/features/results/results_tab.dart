@@ -150,7 +150,6 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
           ),
           sliver: SliverList.list(
             children: [
-              _SummaryRow(summary: summary),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton.icon(
@@ -159,6 +158,7 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
                   onPressed: () => setState(() => _statistics = true),
                 ),
               ),
+              _SummaryRow(summary: summary),
               if (missing.isNotEmpty)
                 ExpansionTile(
                   title: Text(l10n.classMissing(missing.length)),
