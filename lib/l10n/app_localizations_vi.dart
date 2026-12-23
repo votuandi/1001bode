@@ -3774,4 +3774,71 @@ class AppLocalizationsVi extends AppLocalizations {
   String classMissing(int count) {
     return 'Chưa có bài: $count em';
   }
+
+  @override
+  String get statsTitle => 'Thống kê';
+
+  @override
+  String get statsList => 'Danh sách';
+
+  @override
+  String statsDistribution(int count) {
+    return 'Phân bố điểm · $count bài';
+  }
+
+  @override
+  String statsReview(int count) {
+    return 'Chưa tính $count bài cần xem lại.';
+  }
+
+  @override
+  String statsIncomplete(int count) {
+    return 'Chưa tính $count bài thiếu dữ liệu.';
+  }
+
+  @override
+  String get statsEmpty => 'Chưa có bài đủ dữ liệu để thống kê.';
+
+  @override
+  String get statsHardest => 'Câu khó nhất';
+
+  @override
+  String get statsOriginal => 'Theo thứ tự đề gốc';
+
+  @override
+  String get statsAverage => 'Điểm trung bình theo mã đề';
+
+  @override
+  String statsCode(int code, String score) {
+    return 'Mã đề $code · TB $score';
+  }
+
+  @override
+  String statsRate(int number, int percent) {
+    return 'Câu $number (đề gốc) · $percent% đúng';
+  }
+
+  @override
+  String statsMissingOption(String letter) {
+    return 'Thiếu nội dung phương án $letter';
+  }
+
+  @override
+  String statsWrong(String letter, String content) {
+    return 'Đáp án sai được chọn nhiều nhất · $letter. $content';
+  }
+
+  @override
+  String statsChoice(String letter, int percent) {
+    return '$letter · $percent%';
+  }
+
+  @override
+  String statsBar(String score, int count) {
+    return '$score điểm · $count bài';
+  }
+
+  @override
+  String get statsShareError =>
+      'Không chia sẻ được ảnh thống kê. Vui lòng thử lại.';
 }

@@ -6195,6 +6195,102 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa có bài: {count} em'**
   String classMissing(int count);
+
+  /// No description provided for @statsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thống kê'**
+  String get statsTitle;
+
+  /// No description provided for @statsList.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách'**
+  String get statsList;
+
+  /// No description provided for @statsDistribution.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phân bố điểm · {count} bài'**
+  String statsDistribution(int count);
+
+  /// No description provided for @statsReview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tính {count} bài cần xem lại.'**
+  String statsReview(int count);
+
+  /// No description provided for @statsIncomplete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tính {count} bài thiếu dữ liệu.'**
+  String statsIncomplete(int count);
+
+  /// No description provided for @statsEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bài đủ dữ liệu để thống kê.'**
+  String get statsEmpty;
+
+  /// No description provided for @statsHardest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu khó nhất'**
+  String get statsHardest;
+
+  /// No description provided for @statsOriginal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo thứ tự đề gốc'**
+  String get statsOriginal;
+
+  /// No description provided for @statsAverage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm trung bình theo mã đề'**
+  String get statsAverage;
+
+  /// No description provided for @statsCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề {code} · TB {score}'**
+  String statsCode(int code, String score);
+
+  /// No description provided for @statsRate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {number} (đề gốc) · {percent}% đúng'**
+  String statsRate(int number, int percent);
+
+  /// No description provided for @statsMissingOption.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu nội dung phương án {letter}'**
+  String statsMissingOption(String letter);
+
+  /// No description provided for @statsWrong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án sai được chọn nhiều nhất · {letter}. {content}'**
+  String statsWrong(String letter, String content);
+
+  /// No description provided for @statsChoice.
+  ///
+  /// In vi, this message translates to:
+  /// **'{letter} · {percent}%'**
+  String statsChoice(String letter, int percent);
+
+  /// No description provided for @statsBar.
+  ///
+  /// In vi, this message translates to:
+  /// **'{score} điểm · {count} bài'**
+  String statsBar(String score, int count);
+
+  /// No description provided for @statsShareError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không chia sẻ được ảnh thống kê. Vui lòng thử lại.'**
+  String get statsShareError;
 }
 
 class _AppLocalizationsDelegate

@@ -2,7 +2,9 @@ import 'package:bode1001/app/app.dart';
 import 'package:bode1001/app/router.dart';
 import 'package:bode1001/data/providers.dart';
 import 'package:bode1001/domain/exam_set.dart';
+import 'package:bode1001/domain/grading.dart';
 import 'package:bode1001/domain/question.dart';
+import 'package:bode1001/domain/sheet_review.dart';
 import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/domain/variant.dart';
 import 'package:bode1001/features/grading/submission_recorder.dart';
@@ -149,4 +151,88 @@ void main() {
     expect(find.text('Đã xoá 1 bài'), findsNothing);
     expect(await file.exists(), isFalse);
   });
+
+  testWidgets(
+    'US-42-AC1/2: statistics update after manual review across variants',
+    (tester) async {
+      await pumpBodeApp(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(BodeApp)),
+      );
+      final sets = container.read(examSetRepositoryProvider);
+      final submissions = container.read(submissionRepositoryProvider);
+      final set = await sets.createExamSet(
+        title: 'Thử thống kê',
+        questionCount: 2,
+      );
+      for (var i = 0; i < 2; i++) {
+        await sets.addQuestion(
+          set.id,
+          content: 'Nội dung $i',
+          options: _options,
+        );
+      }
+      final variants = await container
+          .read(variantRepositoryProvider)
+          .addVariants(set.id, [
+            for (final swapped in [false, true])
+              VariantDraft(
+                code: swapped ? 102 : 101,
+                seed: 0,
+                questionOrder: swapped ? [1, 0] : [0, 1],
+                optionOrders: [
+                  for (var i = 0; i < 2; i++)
+                    swapped ? [1, 0, 2, 3] : [0, 1, 2, 3],
+                ],
+                answerKey: swapped ? [1, 1] : [0, 0],
+                contentHash: 'h',
+              ),
+          ]);
+      await sets.updateExamSet(
+        (await sets.getExamSet(set.id))!.copyWith(status: ExamSetStatus.locked),
+      );
+      const a = SheetAnswer(choice: 0), b = SheetAnswer(choice: 1);
+      await submissions.addSubmission(
+        SubmissionDraft(
+          variantId: variants.first.id,
+          rawMarks: const [],
+          machineAnswers: const [a, b],
+          score: 5,
+          status: SubmissionStatus.auto,
+          scannedAt: DateTime.now(),
+        ),
+      );
+      final pending = await submissions.addSubmission(
+        SubmissionDraft(
+          variantId: variants.last.id,
+          rawMarks: const [],
+          machineAnswers: const [a, a],
+          score: 0,
+          status: SubmissionStatus.needsReview,
+          scannedAt: DateTime.now(),
+        ),
+      );
+      container.read(appRouterProvider).go(AppRoutes.examSetQuestions(set.id));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Kết quả'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Thống kê'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa tính 1 bài cần xem lại.'), findsOneWidget);
+      await submissions.saveReview(
+        pending.id,
+        const SheetReviewSave(
+          studentCode: null,
+          manualAnswers: [b, b],
+          score: 10,
+          correctCount: 2,
+          status: SubmissionStatus.edited,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa tính 1 bài cần xem lại.'), findsNothing);
+      expect(find.text('Câu 2 (đề gốc) · 50% đúng'), findsWidgets);
+      expect(find.text('Câu 1 (đề gốc) · 100% đúng'), findsWidgets);
+    },
+  );
 }

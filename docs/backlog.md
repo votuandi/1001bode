@@ -118,7 +118,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
   - Ghi chú (2026-12-19): đã có kế hoạch beta, câu hỏi Google Form, mức độ lỗi S1–S3 (`docs/release/beta.md`) và khung `docs/beta-feedback.md` (chưa có dữ liệu). Cả 4 AC cần beta thật và tài khoản store, do chủ dự án làm; ghi ở nợ phát hành trong `docs/release/README.md`.
   - Quyết định (2026-12-19, chủ dự án): merge phần tài liệu ở cổng phát triển (PR #47); US-37-AC1..AC4 thành nợ kiểm chứng phát hành (before_release: chủ dự án chạy beta, nộp store). Chưa AC nào đạt; giữ `[ ]` tới khi đủ Definition of Done.
 
-## Phase 2 · sau MVP (93 giờ)
+## Phase 2 · sau MVP (85 giờ)
 
 - [ ] [US-46](stories/US-46.md) Quản lý nhóm tag và tag (5 giờ, Must)
   - Ghi chú (agent/us-46): màn K07 (`/settings/tag-groups`) mở từ Cài đặt › In ấn và phân loại › "Nhóm tag và tag" (hiện "x nhóm"); lối vào từ Kho câu hỏi để US-48 (chưa có màn kho). `TagRepository` kiểm tên nhóm không trùng, tên tag không trùng trong nhóm (bỏ khoảng trắng đầu cuối, không phân biệt hoa thường), tối đa 20 nhóm và 50 tag mỗi nhóm, `reorderGroups`/`reorderTags`; K08 lưu một lần bằng `saveGroup` (một transaction: tên, màu, kiểu gắn, phạm vi, thêm/đổi tên/kéo thứ tự tag). Xoá tag đã lưu hay xoá nhóm áp dụng ngay sau dialog nêu số câu hỏi và bộ đề bị ảnh hưởng (kể cả 0); dòng tag mới chưa lưu bỏ không cần dialog, dòng mới để trống bị bỏ khi lưu. Kéo thẻ nhóm ở K07 bằng nhấn giữ, kéo tag ở K08 bằng tay kéo; `tagGroupsProvider` theo thứ tự đó cho bộ chọn và bộ lọc sau này (US-47, US-48, US-52). Đổi sang "Chỉ 1 tag" khi đã có mục gắn nhiều tag: cảnh báo kèm số câu hỏi và bộ đề, đồng ý thì giữ nguyên các mục đó và luật áp dụng từ lần gắn sau (`keepSeveralTags`); tắt "Câu hỏi"/"Bộ đề" khi nhóm còn đang gắn thì bị từ chối bằng snackbar. Màu tag theo `tagColor` của tokens qua `BodeTagColors` (bảng màu tối là đề xuất của agent, chủ dự án cần duyệt). Không đổi schema. Chưa kiểm trên máy thật.
@@ -148,10 +148,10 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 - [ ] [US-41](stories/US-41.md) Lớp học và danh sách học sinh (8 giờ, Should)
   - Ghi chú (agent/us-41): Cài đặt → Lớp học cho nhập tay hoặc xem trước và sửa danh sách .xlsx (SBD và Họ tên, có hoặc không dấu). SBD ngắn được thêm số 0 bên trái theo phiếu. Chặn trùng SBD trong một lớp hoặc giữa các lớp cùng bộ đề. Tra tên khi chấm, lưu bài ngoài danh sách để xem lại, liệt kê học sinh chưa có bài và xuất cả các em này trong Excel/CSV với điểm trống. Bản sao lưu SQLite v16 gồm lớp, học sinh và liên kết bộ đề. Còn kiểm tra tích hợp Android, máy thật và iOS trước phát hành.
 - [ ] [US-42](stories/US-42.md) Thống kê bài kiểm tra (6 giờ, Should)
-- [ ] [US-43](stories/US-43.md) Gói Pro và giới hạn bản miễn phí (8 giờ, Must)
+  - Ghi chú (agent/us-42): Kết quả → Thống kê dùng đáp án sau sửa và hoán vị đã lưu. Báo riêng bài cần xem lại và bài thiếu dữ liệu. Ảnh PNG chỉ có phân bố điểm, trung bình theo mã và số bài bị loại. Còn kiểm trên Android và iPhone thật trước phát hành.
 - [ ] [US-44](stories/US-44.md) In phiếu trả lời trống hàng loạt (2 giờ, Could)
 
-## Phase 3 · epic chưa chia story
+## Phase 3 (6 epic và gói Pro)
 
 Các epic này sẽ được chia thành ticket chi tiết sau khi có số liệu bán hàng và phản hồi từ phase 2.
 
@@ -163,6 +163,9 @@ Các epic này sẽ được chia thành ticket chi tiết sau khi có số li�
 | Rút đề theo ma trận | Tự rút đề từ kho câu hỏi theo ma trận tag, ví dụ 4 câu Nhận biết Chương 1 + 2 câu Vận dụng Chương 2 | Dựa trên kho câu hỏi và tag (US-45 → US-52); không cần đổi cấu trúc dữ liệu |
 | Đồng bộ đám mây | Đăng nhập, tự sao lưu, dùng trên nhiều máy | Cần backend; gắn với gói năm |
 | Chia sẻ bộ đề | Gửi bộ đề cho đồng nghiệp qua file hoặc link, nhập vào máy họ | File định dạng riêng dựa trên định dạng sao lưu US-32 |
+
+- [ ] [US-43](stories/US-43.md) Gói Pro và giới hạn bản miễn phí (8 giờ, Must)
+  - Ngày 2026-12-23, chủ dự án quyết định triển khai US-43 sau khi hoàn thành cả sáu epic của Phase 3. Mọi tính năng vẫn mở trong thời gian thử nghiệm.
 
 ## Câu hỏi mở
 

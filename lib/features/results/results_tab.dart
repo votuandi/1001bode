@@ -19,6 +19,7 @@ import '../../ui/app_button.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/undo_snack_bar.dart';
 import '../grading/submission_recorder.dart';
+import 'exam_statistics_view.dart';
 import 'score_export_sheet.dart';
 
 /// "Kết quả" tab of an exam set (C04, US-26): totals that follow every new
@@ -46,6 +47,7 @@ class ResultsTab extends ConsumerStatefulWidget {
 }
 
 class _ResultsTabState extends ConsumerState<ResultsTab> {
+  bool _statistics = false;
   var _query = const ResultQuery();
   final _search = TextEditingController();
 
@@ -122,6 +124,13 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
     }
 
     final spacing = BodeSpacing.of(context);
+    if (_statistics) {
+      return ExamStatisticsView(
+        examSetId: widget.examSetId,
+        sheets: sheets,
+        onBack: () => setState(() => _statistics = false),
+      );
+    }
     final summary = ResultSummary.of(sheets);
     final shown = _query.apply(sheets);
     final codes = {...variantCodesOf(sheets), ?_query.variantCode}.toList()
@@ -141,6 +150,14 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
           ),
           sliver: SliverList.list(
             children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.bar_chart_outlined),
+                  label: Text(l10n.statsTitle),
+                  onPressed: () => setState(() => _statistics = true),
+                ),
+              ),
               _SummaryRow(summary: summary),
               if (missing.isNotEmpty)
                 ExpansionTile(
