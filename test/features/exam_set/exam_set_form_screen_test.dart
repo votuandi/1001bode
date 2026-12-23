@@ -204,9 +204,10 @@ void main() {
       );
       await settle(tester);
       for (final name in ['10A1', '10A2']) {
-        await tester.ensureVisible(find.text(name));
+        final chip = find.widgetWithText(FilterChip, name);
+        await Scrollable.ensureVisible(tester.element(chip), alignment: 0.5);
         await settle(tester);
-        await tester.tap(find.text(name));
+        await tester.tap(chip);
         await settle(tester);
       }
       await _save(tester);

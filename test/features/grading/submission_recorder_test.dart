@@ -13,6 +13,7 @@ import 'package:bode1001/data/submission_images.dart';
 import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/domain/grading.dart';
 import 'package:bode1001/domain/question.dart';
+import 'package:bode1001/domain/roster.dart';
 import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/domain/variant.dart';
 import 'package:bode1001/features/grading/live_scan_session.dart';
@@ -191,6 +192,35 @@ void main() {
     },
   );
 
+  test(
+    'US-41-R1 editing a roster cannot reuse consent for a different pupil',
+    () async {
+      final set = await h.set();
+      final repo = RosterRepository(h.db);
+      final id = await repo.save(null, '10A1', [('012345', 'An')]);
+      await repo.link(set.id, {id});
+      await h.recorder.record(
+        set.id,
+        _read(questions: [for (var i = 0; i < 4; i++) _marked(i + 1, i)]),
+      );
+      late ScoreReassignment change;
+      try {
+        await repo.save(id, '10A1', [('012345', 'Bình')]);
+        fail('Score transfer without confirmation');
+      } on ScoreReassignment catch (e) {
+        change = e;
+      }
+      expect(change.changes.single.before?.name, 'An');
+      expect(change.changes.single.after?.name, 'Bình');
+      await expectLater(
+        repo.save(id, '10A1', [('012345', 'Chi')], approved: change),
+        throwsA(isA<ScoreReassignment>()),
+      );
+      expect((await repo.roster(set.id)).names['012345'], 'An');
+      await repo.save(id, '10A1', [('012345', 'Bình')], approved: change);
+      expect((await repo.roster(set.id)).names['012345'], 'Bình');
+    },
+  );
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('bode_submissions');
     h = _Harness(dir);
