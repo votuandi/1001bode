@@ -1,3 +1,4 @@
+import 'package:bode1001/data/repositories/roster_repository.dart';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -162,6 +163,19 @@ class _Harness {
 void main() {
   late Directory dir;
   late _Harness h;
+ test('US-41 identifies pupils and stores unknown numbers for review',()async{
+ final set=await h.set();
+ final repo=RosterRepository(h.db);
+ final id=await repo.save(null,'10A1',[('012345','An')]);
+ await repo.link(set.id,{id});
+ final answers=[for(var i=0;i<4;i++) _marked(i+1,i)];
+ final known=await h.recorder.record(set.id,_read(questions:answers)) as CaptureGraded;
+ expect(known.studentName,'An');
+ final other=await h.recorder.record(set.id,_read(student:'999999',questions:answers)) as CaptureGraded;
+ expect(other.outsideRoster,isTrue);
+ expect((await h.saved(set.id)).singleWhere((s)=>s.studentCode=='999999').status,SubmissionStatus.needsReview);
+ });
+
 
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('bode_submissions');

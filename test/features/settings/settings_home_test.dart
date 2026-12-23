@@ -95,6 +95,28 @@ Future<void> _typeNumber(WidgetTester tester, String field, String text) async {
 }
 
 void main() {
+ testWidgets('US-41 create a class manually and reopen it',(tester)async{
+ final db=openTestDatabase();
+ addTearDown(db.close);
+ await _pumpApp(tester,db);
+ await _openSettings(tester);
+ await _tapTile(tester,'settingsClasses');
+ await tester.tap(find.text('Lớp mới'));
+ await settle(tester);
+ await tester.enterText(find.byKey(const Key('className')),'10A1');
+ await tester.tap(find.text('Thêm học sinh'));
+ await settle(tester);
+ await tester.enterText(find.byKey(const Key('pupilCode')),'012345');
+ await tester.enterText(find.byKey(const Key('pupilName')),'An');
+ await tester.tap(find.text('Xong'));
+ await settle(tester);
+ await tester.tap(find.text('Lưu'));
+ await settle(tester);
+ await tester.tap(find.text('10A1'));
+ await settle(tester);
+ expect(find.text('An'),findsOneWidget);
+ });
+
   setUpAll(loadAppFonts);
 
   for (final (size, scale) in [
