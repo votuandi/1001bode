@@ -299,7 +299,8 @@ Future<List<ExportedPdf>> buildExamPackage(
       );
       final pages = doc.document.pdfPageList.pages;
       for (var i = 1; i < request.copies; i++) {
-        pages.add(_PageCopy(doc.document, pages.first));
+        // PdfPage registers itself with the document.
+        _PageCopy(doc.document, pages.first);
       }
       files.add(
         ExportedPdf(

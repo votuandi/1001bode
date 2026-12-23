@@ -102,6 +102,9 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
             for (final r in rows)
               if (!_hidden.contains(r.id)) r,
           ];
+    final variants = pending.isEmpty
+        ? null
+        : ref.watch(examSetVariantsProvider(widget.examSetId));
     final names = roster.value!.names;
     final missing = names.keys.toSet().difference({
       for (final p in pending) ?p.studentCode,
@@ -179,7 +182,15 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
                     sheet.blankCode ? l10n.blankMissing : l10n.blankInvalid,
                   ),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => unawaited(_chooseVariant(sheet)),
+                  onTap: variants?.value == null
+                      ? null
+                      : () => unawaited(
+                          _chooseVariant(sheet, [
+                            for (final v in variants!.requireValue)
+                              if (v.answerKey.length == sheet.rawMarks.length)
+                                v.code,
+                          ]),
+                        ),
                 ),
               _SummaryRow(summary: summary),
               if (missing.isNotEmpty)
@@ -275,15 +286,9 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
     );
   }
 
-  /// Deletes the row now, so the totals follow; undo puts it back. The
-  /// picture is deleted only once undo is no longer possible (US-26-AC3).
-  Future<void> _chooseVariant(PendingSheet sheet) async {
+  Future<void> _chooseVariant(PendingSheet sheet, List<int> codes) async {
     final l10n = AppLocalizations.of(context)!;
     try {
-      final variants = await ref
-          .read(variantRepositoryProvider)
-          .watchVariants(sheet.examSetId)
-          .first;
       final file = sheet.imagePath == null
           ? null
           : await ref
@@ -300,12 +305,11 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
                 file,
                 errorBuilder: (_, _, _) => Text(l10n.resultsLoadFailed),
               ),
-            for (final v in variants)
-              if (v.answerKey.length == sheet.rawMarks.length)
-                SimpleDialogOption(
-                  onPressed: () => Navigator.pop(context, v.code),
-                  child: Text(l10n.scanResultVariant('${v.code}')),
-                ),
+            for (final variantCode in codes)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(context, variantCode),
+                child: Text(l10n.scanResultVariant('$variantCode')),
+              ),
           ],
         ),
       );
@@ -326,6 +330,8 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
     }
   }
 
+  /// Deletes the row now, so the totals follow; undo puts it back. The
+  /// picture is deleted only once undo is no longer possible (US-26-AC3).
   Future<void> _delete(GradedSubmission sheet) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
