@@ -16,6 +16,11 @@ sealed class GalleryOutcome {
   const GalleryOutcome();
 }
 
+final class GalleryPending extends GalleryOutcome {
+  const GalleryPending(this.blank);
+  final bool blank;
+}
+
 /// Graded and saved.
 final class GalleryGraded extends GalleryOutcome {
   const GalleryGraded(this.capture);
@@ -48,7 +53,7 @@ class GalleryItem {
   final XFile file;
   final GalleryOutcome outcome;
 
-  bool get succeeded => outcome is GalleryGraded;
+  bool get succeeded => outcome is GalleryGraded || outcome is GalleryPending;
 }
 
 /// What the gallery screen shows.
@@ -188,6 +193,7 @@ class GalleryGradingSession extends ChangeNotifier {
         final ScanFailure f => GalleryRejected(f),
         final ScanSuccess s => switch (await _record(s)) {
           final CaptureGraded g => GalleryGraded(g),
+          CapturePending(:final blank) => GalleryPending(blank),
           CaptureRepeated() => const GalleryRepeated(),
           _ => const GalleryFailed(),
         },

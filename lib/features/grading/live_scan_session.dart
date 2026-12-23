@@ -95,6 +95,12 @@ final class CaptureRead extends CaptureOutcome {
   final ScanSuccess result;
 }
 
+/// Shared sheet stored for manual code selection, without a score.
+final class CapturePending extends CaptureOutcome {
+  const CapturePending(this.blank);
+  final bool blank;
+}
+
 /// Phiếu đã chấm điểm và đã lưu vào `submission` (US-25).
 final class CaptureGraded extends CaptureOutcome {
   const CaptureGraded({

@@ -14,17 +14,19 @@ import 'export_options.dart';
 Future<ExportOptions?> showExportSheet(
   BuildContext context, {
   required List<int> codes,
+  bool shared = false,
 }) => showModalBottomSheet<ExportOptions>(
   context: context,
   useRootNavigator: true,
   isScrollControlled: true,
   showDragHandle: true,
   useSafeArea: true,
-  builder: (context) => ExportSheet(codes: codes),
+  builder: (context) => ExportSheet(codes: codes, shared: shared),
 );
 
 class ExportSheet extends StatefulWidget {
-  const ExportSheet({super.key, required this.codes});
+  const ExportSheet({super.key, required this.codes, this.shared = false});
+  final bool shared;
 
   /// Codes of the set, ascending.
   final List<int> codes;
@@ -35,7 +37,9 @@ class ExportSheet extends StatefulWidget {
 
 class _ExportSheetState extends State<ExportSheet> {
   late final _picked = {...widget.codes};
-  var _kind = ExamPackageKind.combined;
+  late var _kind = widget.shared
+      ? ExamPackageKind.shared
+      : ExamPackageKind.combined;
   final _copies = TextEditingController(text: '1');
   var _interleave = true;
   var _answerKey = true;
@@ -63,7 +67,8 @@ class _ExportSheetState extends State<ExportSheet> {
     final spacing = BodeSpacing.of(context);
     final combined = _kind == ExamPackageKind.combined;
     final copies = _copyCount;
-    final ready = _picked.isNotEmpty && (!combined || copies != null);
+    final needsCopies = combined || widget.shared;
+    final ready = _picked.isNotEmpty && (!needsCopies || copies != null);
     final label = theme.textTheme.titleSmall;
 
     return Padding(
@@ -74,85 +79,93 @@ class _ExportSheetState extends State<ExportSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.exportSheetTitle, style: theme.textTheme.titleLarge),
-            SizedBox(height: spacing.sm),
-            Text(l10n.exportSheetCodes, style: label),
-            SizedBox(height: spacing.xs),
-            Wrap(
-              spacing: spacing.xs,
-              runSpacing: spacing.xs,
-              children: [
-                for (final code in widget.codes)
-                  FilterChip(
-                    key: ValueKey('exportCode-$code'),
-                    label: Text('$code'),
-                    selected: _picked.contains(code),
-                    onSelected: (on) => setState(
-                      () => on ? _picked.add(code) : _picked.remove(code),
-                    ),
-                  ),
-              ],
-            ),
-            if (_picked.isEmpty) ...[
-              SizedBox(height: spacing.xxs),
-              Text(
-                l10n.exportNoCode,
-                key: const Key('exportNoCode'),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.error,
-                ),
-              ),
-            ],
-            SizedBox(height: spacing.md),
-            Text(l10n.exportSheetKind, style: label),
-            SizedBox(height: spacing.xs),
-            RadioGroup<ExamPackageKind>(
-              groupValue: _kind,
-              onChanged: (k) {
-                if (k != null) setState(() => _kind = k);
-              },
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+            if (widget.shared) ...[
+              Text(l10n.blankMenu, style: theme.textTheme.titleLarge),
+              SizedBox(height: spacing.sm),
+              Text(l10n.blankShared),
+              _combinedOptions(l10n, copies),
+            ] else ...[
+              Text(l10n.exportSheetTitle, style: theme.textTheme.titleLarge),
+              SizedBox(height: spacing.sm),
+              Text(l10n.exportSheetCodes, style: label),
+              SizedBox(height: spacing.xs),
+              Wrap(
+                spacing: spacing.xs,
+                runSpacing: spacing.xs,
                 children: [
-                  _KindTile(
-                    kind: ExamPackageKind.perVariant,
-                    selected: _kind == ExamPackageKind.perVariant,
-                    title: l10n.exportKindPerVariant,
-                    hint: l10n.exportKindPerVariantHint,
-                    onTap: () =>
-                        setState(() => _kind = ExamPackageKind.perVariant),
-                  ),
-                  SizedBox(height: spacing.xs),
-                  _KindTile(
-                    kind: ExamPackageKind.combined,
-                    selected: combined,
-                    title: l10n.exportKindCombined,
-                    hint: l10n.exportKindCombinedHint,
-                    onTap: () =>
-                        setState(() => _kind = ExamPackageKind.combined),
-                    extra: combined ? _combinedOptions(l10n, copies) : null,
-                  ),
-                  SizedBox(height: spacing.xs),
-                  _KindTile(
-                    kind: ExamPackageKind.sheetsOnly,
-                    selected: _kind == ExamPackageKind.sheetsOnly,
-                    title: l10n.exportKindSheets,
-                    hint: l10n.exportKindSheetsHint,
-                    onTap: () =>
-                        setState(() => _kind = ExamPackageKind.sheetsOnly),
-                  ),
+                  for (final code in widget.codes)
+                    FilterChip(
+                      key: ValueKey('exportCode-$code'),
+                      label: Text('$code'),
+                      selected: _picked.contains(code),
+                      onSelected: (on) => setState(
+                        () => on ? _picked.add(code) : _picked.remove(code),
+                      ),
+                    ),
                 ],
               ),
-            ),
-            SizedBox(height: spacing.xs),
-            CheckboxListTile(
-              key: const Key('exportAnswerKey'),
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              title: Text(l10n.exportAnswerKey),
-              value: _answerKey,
-              onChanged: (v) => setState(() => _answerKey = v ?? false),
-            ),
+              if (_picked.isEmpty) ...[
+                SizedBox(height: spacing.xxs),
+                Text(
+                  l10n.exportNoCode,
+                  key: const Key('exportNoCode'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+              ],
+              SizedBox(height: spacing.md),
+              Text(l10n.exportSheetKind, style: label),
+              SizedBox(height: spacing.xs),
+              RadioGroup<ExamPackageKind>(
+                groupValue: _kind,
+                onChanged: (k) {
+                  if (k != null) setState(() => _kind = k);
+                },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _KindTile(
+                      kind: ExamPackageKind.perVariant,
+                      selected: _kind == ExamPackageKind.perVariant,
+                      title: l10n.exportKindPerVariant,
+                      hint: l10n.exportKindPerVariantHint,
+                      onTap: () =>
+                          setState(() => _kind = ExamPackageKind.perVariant),
+                    ),
+                    SizedBox(height: spacing.xs),
+                    _KindTile(
+                      kind: ExamPackageKind.combined,
+                      selected: combined,
+                      title: l10n.exportKindCombined,
+                      hint: l10n.exportKindCombinedHint,
+                      onTap: () =>
+                          setState(() => _kind = ExamPackageKind.combined),
+                      extra: combined ? _combinedOptions(l10n, copies) : null,
+                    ),
+                    SizedBox(height: spacing.xs),
+                    _KindTile(
+                      kind: ExamPackageKind.sheetsOnly,
+                      selected: _kind == ExamPackageKind.sheetsOnly,
+                      title: l10n.exportKindSheets,
+                      hint: l10n.exportKindSheetsHint,
+                      onTap: () =>
+                          setState(() => _kind = ExamPackageKind.sheetsOnly),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: spacing.xs),
+              CheckboxListTile(
+                key: const Key('exportAnswerKey'),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(l10n.exportAnswerKey),
+                value: _answerKey,
+                onChanged: (v) => setState(() => _answerKey = v ?? false),
+              ),
+              SizedBox(height: spacing.sm),
+            ],
             SizedBox(height: spacing.sm),
             AppButton(
               key: const Key('exportCreate'),
@@ -168,9 +181,9 @@ class _ExportSheetState extends State<ExportSheet> {
                             if (_picked.contains(c)) c,
                         ],
                         kind: _kind,
-                        copies: combined ? copies! : 1,
+                        copies: needsCopies ? copies! : 1,
                         interleave: _interleave,
-                        includeAnswerKey: _answerKey,
+                        includeAnswerKey: !widget.shared && _answerKey,
                       ),
                     )
                   : null,
@@ -196,7 +209,7 @@ class _ExportSheetState extends State<ExportSheet> {
         SizedBox(height: spacing.sm),
         LabeledTextField(
           key: const Key('exportCopies'),
-          label: l10n.exportCopies,
+          label: widget.shared ? l10n.blankCopies : l10n.exportCopies,
           controller: _copies,
           keyboardType: TextInputType.number,
           inputFormatters: [
@@ -224,16 +237,17 @@ class _ExportSheetState extends State<ExportSheet> {
                 : null,
           ),
         ),
-        SwitchListTile(
-          key: const Key('exportInterleave'),
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.exportInterleave),
-          subtitle: sample.isEmpty
-              ? null
-              : Text(l10n.exportInterleaveHint(sample.join(', '))),
-          value: _interleave,
-          onChanged: (v) => setState(() => _interleave = v),
-        ),
+        if (!widget.shared)
+          SwitchListTile(
+            key: const Key('exportInterleave'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.exportInterleave),
+            subtitle: sample.isEmpty
+                ? null
+                : Text(l10n.exportInterleaveHint(sample.join(', '))),
+            value: _interleave,
+            onChanged: (v) => setState(() => _interleave = v),
+          ),
       ],
     );
   }

@@ -1,5 +1,7 @@
 import 'package:drift/drift.dart';
 
+import '../../domain/grading.dart';
+import '../../domain/scoring.dart';
 import '../../domain/results.dart';
 import '../../domain/sheet_review.dart';
 import '../../domain/submission.dart';
@@ -12,6 +14,78 @@ class SubmissionRepository {
   SubmissionRepository(this._db);
 
   final AppDatabase _db;
+
+  Stream<List<PendingSheet>> watchPending(String setId) =>
+      (_db.select(_db.pendingSheets)
+            ..where((s) => s.examSetId.equals(setId))
+            ..orderBy([(s) => OrderingTerm.desc(s.scannedAt)]))
+          .watch();
+
+  Future<void> queueForReview({
+    required String setId,
+    required String? studentCode,
+    required List<List<double>> rawMarks,
+    required List<SheetAnswer> answers,
+    required String? imagePath,
+    required DateTime scannedAt,
+    required bool blankCode,
+  }) async {
+    await _db
+        .into(_db.pendingSheets)
+        .insert(
+          PendingSheet(
+            id: newId(),
+            examSetId: setId,
+            studentCode: studentCode,
+            rawMarks: rawMarks,
+            machineAnswers: answers,
+            imagePath: imagePath,
+            scannedAt: scannedAt,
+            blankCode: blankCode,
+          ),
+        );
+  }
+
+  /// Only the teacher's explicit choice supplies an answer key. Move the
+  /// sheet atomically so a failed assignment never loses the original.
+  Future<Submission> assignVariant(
+    String id,
+    int code,
+  ) => _db.transaction(() async {
+    final sheet = await (_db.select(
+      _db.pendingSheets,
+    )..where((s) => s.id.equals(id))).getSingle();
+    final set = await (_db.select(
+      _db.examSets,
+    )..where((s) => s.id.equals(sheet.examSetId))).getSingle();
+    final variant =
+        await (_db.select(_db.variants)
+              ..where((v) => v.examSetId.equals(set.id) & v.code.equals(code)))
+            .getSingle();
+    if (variant.answerKey.length != sheet.machineAnswers.length)
+      throw StateError('Question count mismatch');
+    final grade = gradeSheet(
+      answers: sheet.machineAnswers,
+      answerKey: variant.answerKey,
+      maxScore: set.maxScore,
+      rounding: ScoreRounding.fromStep(set.roundingStep),
+    );
+    final saved = await addSubmission(
+      SubmissionDraft(
+        variantId: variant.id,
+        studentCode: sheet.studentCode,
+        rawMarks: sheet.rawMarks,
+        score: grade.score,
+        correctCount: grade.correctCount,
+        status: SubmissionStatus.needsReview,
+        imagePath: sheet.imagePath,
+        scannedAt: sheet.scannedAt,
+        machineAnswers: sheet.machineAnswers,
+      ),
+    );
+    await (_db.delete(_db.pendingSheets)..where((s) => s.id.equals(id))).go();
+    return saved;
+  });
 
   /// Submissions of every variant of an exam set, newest scan first.
   Stream<List<Submission>> watchForExamSet(String examSetId) {
@@ -159,6 +233,10 @@ class SubmissionRepository {
                 ..addColumns([_db.submissions.imagePath])
                 ..where(_db.submissions.imagePath.isIn(chunk)))
               .get();
+      final queued = await (_db.select(
+        _db.pendingSheets,
+      )..where((s) => s.imagePath.isIn(chunk))).get();
+      used.addAll(queued.map((s) => s.imagePath!));
       used.addAll(rows.map((r) => r.read(_db.submissions.imagePath)!));
     }
     return used;

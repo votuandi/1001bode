@@ -277,6 +277,8 @@ class _Done extends StatelessWidget {
                       codes,
                       options.copies,
                     ),
+                    ExamPackageKind.shared =>
+                      '${l10n.blankMenu} · ${l10n.blankCopies} ${options.copies}',
                     ExamPackageKind.sheetsOnly => l10n.exportSummarySheets(
                       codes,
                     ),

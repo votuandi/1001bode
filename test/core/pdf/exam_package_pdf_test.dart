@@ -137,7 +137,10 @@ void main() {
             if (!page.isSheet) continue;
             sheets++;
             final qr = SheetQrPayload.decode(page.qr!);
-            expect(qr.variantCode, '${page.code}');
+            expect(
+              qr.variantCode,
+              kind == ExamPackageKind.shared ? '' : '${page.code}',
+            );
             expect(qr.questionCount, 30);
             expect(qr.shortId, 'ABC123');
             // The page draws exactly the US-04 sheet of that QR.
@@ -156,6 +159,7 @@ void main() {
           }
         }
         expect(sheets, switch (kind) {
+          ExamPackageKind.shared => 2,
           ExamPackageKind.combined => 6,
           _ => 3,
         });

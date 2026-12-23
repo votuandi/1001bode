@@ -302,6 +302,19 @@ class _ItemRow extends ConsumerWidget {
     final tokens = BodeColorTokens.of(context);
     final outcome = item.outcome;
     final title = l10n.galleryItemTitle(number);
+    if (outcome is GalleryPending) {
+      return ListTile(
+        key: Key('galleryItem$number'),
+        leading: Icon(Icons.error_outline, color: tokens.review),
+        title: Text(title),
+        subtitle: Text(
+          [
+            l10n.resultsStatusReview,
+            outcome.blank ? l10n.blankMissing : l10n.blankInvalid,
+          ].join(' · '),
+        ),
+      );
+    }
     if (outcome is GalleryGraded) {
       final capture = outcome.capture;
       final code = capture.submission.studentCode;
@@ -364,7 +377,9 @@ class _ItemRow extends ConsumerWidget {
       },
     ),
     GalleryRepeated() => l10n.galleryItemRepeated,
-    GalleryFailed() || GalleryGraded() => l10n.galleryItemFailed,
+    GalleryPending() ||
+    GalleryFailed() ||
+    GalleryGraded() => l10n.galleryItemFailed,
   };
 }
 

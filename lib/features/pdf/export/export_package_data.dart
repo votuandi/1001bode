@@ -22,6 +22,7 @@ AnswerSheetTexts answerSheetTexts(AppLocalizations l10n) => AnswerSheetTexts(
   studentId: l10n.sheetPdfStudentId,
   variantCode: l10n.sheetPdfVariantCode,
   instructions: l10n.sheetPdfInstructions,
+  reminder: l10n.blankReminder,
 );
 
 /// The package of [options] from what is stored: exam papers in the stored
@@ -45,12 +46,16 @@ ExamPackageRequest examPackageRequest({
       byCode[code] ?? (throw VariantMismatch('Variant $code is missing')),
   ];
   if (picked.isEmpty) throw ArgumentError('No variant picked');
-  final withPaper = options.kind != ExamPackageKind.sheetsOnly;
+  final withPaper = options.withPaper;
   final table = AnswerTable.of(picked);
 
   return ExamPackageRequest(
     kind: options.kind,
-    copies: options.kind == ExamPackageKind.combined ? options.copies : 1,
+    copies:
+        options.kind == ExamPackageKind.combined ||
+            options.kind == ExamPackageKind.shared
+        ? options.copies
+        : 1,
     interleave: options.interleave,
     sheetTexts: answerSheetTexts(l10n),
     names: ExamPackageNames(exportFileStem(examSet)),

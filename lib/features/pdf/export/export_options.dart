@@ -16,8 +16,10 @@ class ExportOptions {
   /// Variants to export, ascending.
   final List<int> codes;
   final ExamPackageKind kind;
+  bool get withPaper =>
+      kind == ExamPackageKind.combined || kind == ExamPackageKind.perVariant;
 
-  /// Copies of each variant; used by [ExamPackageKind.combined] only.
+  /// Copies of each variant; or total sheets for a shared batch.
   final int copies;
 
   /// 101, 102, 103, 101… in a combined file.

@@ -64,6 +64,11 @@ final variantRepositoryProvider = Provider<VariantRepository>(
   (ref) => VariantRepository(ref.watch(appDatabaseProvider)),
 );
 
+final pendingSheetsProvider = StreamProvider.autoDispose
+    .family<List<PendingSheet>, String>(
+      (ref, id) => ref.watch(submissionRepositoryProvider).watchPending(id),
+    );
+
 final submissionRepositoryProvider = Provider<SubmissionRepository>(
   (ref) => SubmissionRepository(ref.watch(appDatabaseProvider)),
 );

@@ -259,7 +259,8 @@ String scanFailureMessage(
 /// tô vì QR không đọc được.
 String scanReadMessage(AppLocalizations l10n, ScanSuccess result) => [
   l10n.scanResultRead(result.variantCode),
-  if (result.variantCodeSource == VariantCodeSource.grid)
+  if (result.payload == null &&
+      result.variantCodeSource == VariantCodeSource.grid)
     l10n.scanNoteVariantFromGrid,
 ].join(' · ');
 
@@ -1008,6 +1009,14 @@ class _StatusPill extends ConsumerWidget {
               needsReview ? Icons.error_outline : Icons.check_circle_outline,
               needsReview ? tokens.review : tokens.correct,
               scanReadMessage(l10n, read),
+            ),
+            CapturePending(:final blank) => (
+              Icons.error_outline,
+              tokens.review,
+              [
+                l10n.resultsStatusReview,
+                blank ? l10n.blankMissing : l10n.blankInvalid,
+              ].join(' · '),
             ),
             CaptureRepeated() => (
               Icons.check_circle_outline,

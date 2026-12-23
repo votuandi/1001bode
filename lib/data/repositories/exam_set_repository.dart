@@ -346,6 +346,9 @@ class ExamSetRepository {
       _db.variants,
     )..where((t) => t.examSetId.equals(id))).get();
     final variantIds = [for (final v in variants) v.id];
+    final pending = await (_db.select(
+      _db.pendingSheets,
+    )..where((s) => s.examSetId.equals(id))).get();
     final submissions = await (_db.select(
       _db.submissions,
     )..where((t) => t.variantId.isIn(variantIds))).get();
@@ -367,6 +370,7 @@ class ExamSetRepository {
       questions: questions,
       options: options,
       variants: variants,
+      pending: pending,
       submissions: submissions,
       answerChanges: answerChanges,
       tagIds: tagIds,
@@ -400,6 +404,9 @@ class ExamSetRepository {
           await _db.into(_db.variants).insert(_variantCompanion(v));
         }
         await RosterRepository(_db).link(deleted.examSet.id, deleted.classIds);
+        for (final sheet in deleted.pending) {
+          await _db.into(_db.pendingSheets).insert(sheet);
+        }
         for (final s in deleted.submissions) {
           await _db.into(_db.submissions).insert(_submissionCompanion(s));
         }
@@ -1053,6 +1060,7 @@ class DeletedExamSet {
     required this.questions,
     required this.options,
     required this.variants,
+    required this.pending,
     required this.submissions,
     required this.answerChanges,
     required this.tagIds,
@@ -1063,6 +1071,7 @@ class DeletedExamSet {
   final List<Question> questions;
   final List<AnswerOption> options;
   final List<Variant> variants;
+  final List<PendingSheet> pending;
   final List<Submission> submissions;
   final List<AnswerChange> answerChanges;
   final List<String> tagIds;

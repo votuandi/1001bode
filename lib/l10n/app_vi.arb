@@ -186,6 +186,13 @@
   "@sampleSheetEmptyHint": {
     "description": "Gợi ý khi chưa tạo PDF"
   },
+  "blankMenu": "In phiếu trống",
+  "blankShared": "Dùng chung, học sinh tự tô mã đề",
+  "blankCopies": "Số bản",
+  "blankReminder": "Nhớ tô mã đề",
+  "blankMissing": "Chưa tô mã đề",
+  "blankInvalid": "Mã đề không rõ hoặc không thuộc bộ đề",
+  "blankChoose": "Chọn mã đề",
   "sheetPdfTitle": "PHIẾU TRẢ LỜI TRẮC NGHIỆM",
   "@sheetPdfTitle": {
     "description": "Tiêu đề in trên phiếu trả lời (PDF)"
