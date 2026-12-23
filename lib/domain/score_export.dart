@@ -82,7 +82,7 @@ int reviewCountOf(Iterable<GradedSubmission> sheets) => sheets
 const _letters = ['A', 'B', 'C', 'D'];
 
 /// One row per sheet, sorted by student number (unread numbers last, then
-/// by time graded). The name stays empty until class lists exist (US-41).
+/// by time graded). Students with no sheet have no score.
 /// With [withAnswers], one column per printed question holds the letter
 /// the student chose: the teacher's fix when there is one. Scores and
 /// correct counts are the stored ones, so a question scored for everyone
@@ -90,9 +90,9 @@ const _letters = ['A', 'B', 'C', 'D'];
 ScoreTable buildScoreTable(
   Iterable<GradedSubmission> sheets, {
   required ScoreExportLabels labels,
-  bool withAnswers = false,
+  bool withAnswers = false,Map<String,String> names=const {},String absentLabel="",
 }) {
-  final sorted = sheets.toList()..sort(_byStudent);
+  final sorted = sheets.toList();
   final questions = withAnswers
       ? sorted.fold<int>(
           0,
@@ -101,7 +101,14 @@ ScoreTable buildScoreTable(
               : most,
         )
       : 0;
-  return ScoreTable(
+  final records=<({String? code,GradedSubmission? sheet})>[
+ for(final sheet in sorted)(code:sheet.submission.studentCode,sheet:sheet),
+ for(final code in names.keys.toSet().difference({for(final sheet in sorted) ?sheet.submission.studentCode}))(code:code,sheet:null),
+ ]..sort((a,b){
+ final byCode=(a.code??'~').compareTo(b.code??'~');
+ return byCode!=0?byCode:_byStudent(a.sheet!,b.sheet!);
+ });
+ return ScoreTable(
     header: [
       labels.index,
       labels.studentCode,
@@ -114,11 +121,11 @@ ScoreTable buildScoreTable(
       for (var i = 1; i <= questions; i++) labels.question(i),
     ],
     rows: [
-      for (final (i, sheet) in sorted.indexed)
-        [
+      for(final (i,record) in records.indexed)
+ if(record.sheet case final sheet?) [
           i + 1,
           sheet.submission.studentCode ?? '',
-          '',
+          names[record.code]??'',
           sheet.variantCode,
           sheet.submission.correctCount,
           sheet.submission.score,
@@ -130,7 +137,7 @@ ScoreTable buildScoreTable(
           _dateTime(sheet.submission.scannedAt),
           for (var q = 0; q < questions; q++)
             _answer(sheet.submission.answers, q, labels),
-        ],
+        ]else[i+1,record.code,names[record.code],null,null,null,absentLabel,null,for(var i=0;i<questions;i++)null],
     ],
   );
 }

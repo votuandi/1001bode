@@ -5640,5 +5640,34 @@
   "wordReadFailed": "Chưa đọc được file Word. Hãy kiểm tra file rồi chọn lại.",
   "wordNothingFound": "Không tìm thấy câu hỏi. Hãy kiểm tra cách viết Câu 1, A., B., C., D. trong file.",
   "wordUnsupportedEquation": "Chứa công thức Equation — chưa hỗ trợ",
-  "wordUnsupportedImage": "Ảnh nhúng chưa đọc được đầy đủ — cần kiểm tra file gốc"
+  "wordUnsupportedImage": "Ảnh nhúng chưa đọc được đầy đủ — cần kiểm tra file gốc",
+  "classesTitle": "Lớp học",
+  "classNew": "Lớp mới",
+  "className": "Tên lớp",
+  "classAdd": "Thêm học sinh",
+  "classImport": "Nhập từ Excel",
+  "classEmpty": "Chưa có lớp học",
+  "classImportFailed": "Không đọc được danh sách. Chọn tệp .xlsx có cột SBD và Họ tên.",
+  "classDuplicate": "Trùng SBD",
+  "classInvalid": "Kiểm tra SBD và họ tên",
+  "classConflict": "Các lớp cùng bộ đề có SBD trùng nhau. Hãy kiểm tra lại danh sách.",
+  "classOutside": "SBD không có trong danh sách lớp",
+  "classAbsent": "Chưa có bài",
+  "classDone": "Xong",
+  "classSize": "{count} học sinh",
+  "classMissing": "Chưa có bài: {count} em",
+  "@classSize": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@classMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

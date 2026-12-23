@@ -1,3 +1,4 @@
+import 'classes_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,6 +45,7 @@ class SettingsHomeScreen extends ConsumerWidget {
                   onTap: () => context.push(AppRoutes.printHeader),
                 ),
                 const _TagGroupsTile(),
+                _LinkTile(tileKey:"settingsClasses",icon:Icons.groups_outlined,title:l10n.classesTitle,onTap:()=>Navigator.of(context,rootNavigator:true).push(MaterialPageRoute<void>(builder:(_)=>const ClassesScreen()))),
               ],
             ),
             SizedBox(height: spacing.lg),

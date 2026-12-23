@@ -5459,6 +5459,709 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
   }
 }
 
+class $SchoolClassesTable extends SchoolClasses
+    with TableInfo<$SchoolClassesTable, SchoolClassesData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SchoolClassesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'school_classes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SchoolClassesData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SchoolClassesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SchoolClassesData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+    );
+  }
+
+  @override
+  $SchoolClassesTable createAlias(String alias) {
+    return $SchoolClassesTable(attachedDatabase, alias);
+  }
+}
+
+class SchoolClassesData extends DataClass
+    implements Insertable<SchoolClassesData> {
+  final String id;
+  final String name;
+  const SchoolClassesData({required this.id, required this.name});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    return map;
+  }
+
+  SchoolClassesCompanion toCompanion(bool nullToAbsent) {
+    return SchoolClassesCompanion(id: Value(id), name: Value(name));
+  }
+
+  factory SchoolClassesData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SchoolClassesData(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+    };
+  }
+
+  SchoolClassesData copyWith({String? id, String? name}) =>
+      SchoolClassesData(id: id ?? this.id, name: name ?? this.name);
+  SchoolClassesData copyWithCompanion(SchoolClassesCompanion data) {
+    return SchoolClassesData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SchoolClassesData(')
+          ..write('id: $id, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SchoolClassesData &&
+          other.id == this.id &&
+          other.name == this.name);
+}
+
+class SchoolClassesCompanion extends UpdateCompanion<SchoolClassesData> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<int> rowid;
+  const SchoolClassesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SchoolClassesCompanion.insert({
+    required String id,
+    required String name,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name);
+  static Insertable<SchoolClassesData> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SchoolClassesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<int>? rowid,
+  }) {
+    return SchoolClassesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SchoolClassesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PupilsTable extends Pupils with TableInfo<$PupilsTable, Pupil> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PupilsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _classIdMeta = const VerificationMeta(
+    'classId',
+  );
+  @override
+  late final GeneratedColumn<String> classId = GeneratedColumn<String>(
+    'class_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES school_classes (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _studentCodeMeta = const VerificationMeta(
+    'studentCode',
+  );
+  @override
+  late final GeneratedColumn<String> studentCode = GeneratedColumn<String>(
+    'student_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fullNameMeta = const VerificationMeta(
+    'fullName',
+  );
+  @override
+  late final GeneratedColumn<String> fullName = GeneratedColumn<String>(
+    'full_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [classId, studentCode, fullName];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pupils';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Pupil> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('class_id')) {
+      context.handle(
+        _classIdMeta,
+        classId.isAcceptableOrUnknown(data['class_id']!, _classIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_classIdMeta);
+    }
+    if (data.containsKey('student_code')) {
+      context.handle(
+        _studentCodeMeta,
+        studentCode.isAcceptableOrUnknown(
+          data['student_code']!,
+          _studentCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_studentCodeMeta);
+    }
+    if (data.containsKey('full_name')) {
+      context.handle(
+        _fullNameMeta,
+        fullName.isAcceptableOrUnknown(data['full_name']!, _fullNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fullNameMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {classId, studentCode};
+  @override
+  Pupil map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Pupil(
+      classId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}class_id'],
+      )!,
+      studentCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}student_code'],
+      )!,
+      fullName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}full_name'],
+      )!,
+    );
+  }
+
+  @override
+  $PupilsTable createAlias(String alias) {
+    return $PupilsTable(attachedDatabase, alias);
+  }
+}
+
+class Pupil extends DataClass implements Insertable<Pupil> {
+  final String classId;
+  final String studentCode;
+  final String fullName;
+  const Pupil({
+    required this.classId,
+    required this.studentCode,
+    required this.fullName,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['class_id'] = Variable<String>(classId);
+    map['student_code'] = Variable<String>(studentCode);
+    map['full_name'] = Variable<String>(fullName);
+    return map;
+  }
+
+  PupilsCompanion toCompanion(bool nullToAbsent) {
+    return PupilsCompanion(
+      classId: Value(classId),
+      studentCode: Value(studentCode),
+      fullName: Value(fullName),
+    );
+  }
+
+  factory Pupil.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Pupil(
+      classId: serializer.fromJson<String>(json['classId']),
+      studentCode: serializer.fromJson<String>(json['studentCode']),
+      fullName: serializer.fromJson<String>(json['fullName']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'classId': serializer.toJson<String>(classId),
+      'studentCode': serializer.toJson<String>(studentCode),
+      'fullName': serializer.toJson<String>(fullName),
+    };
+  }
+
+  Pupil copyWith({String? classId, String? studentCode, String? fullName}) =>
+      Pupil(
+        classId: classId ?? this.classId,
+        studentCode: studentCode ?? this.studentCode,
+        fullName: fullName ?? this.fullName,
+      );
+  Pupil copyWithCompanion(PupilsCompanion data) {
+    return Pupil(
+      classId: data.classId.present ? data.classId.value : this.classId,
+      studentCode: data.studentCode.present
+          ? data.studentCode.value
+          : this.studentCode,
+      fullName: data.fullName.present ? data.fullName.value : this.fullName,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Pupil(')
+          ..write('classId: $classId, ')
+          ..write('studentCode: $studentCode, ')
+          ..write('fullName: $fullName')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(classId, studentCode, fullName);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Pupil &&
+          other.classId == this.classId &&
+          other.studentCode == this.studentCode &&
+          other.fullName == this.fullName);
+}
+
+class PupilsCompanion extends UpdateCompanion<Pupil> {
+  final Value<String> classId;
+  final Value<String> studentCode;
+  final Value<String> fullName;
+  final Value<int> rowid;
+  const PupilsCompanion({
+    this.classId = const Value.absent(),
+    this.studentCode = const Value.absent(),
+    this.fullName = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PupilsCompanion.insert({
+    required String classId,
+    required String studentCode,
+    required String fullName,
+    this.rowid = const Value.absent(),
+  }) : classId = Value(classId),
+       studentCode = Value(studentCode),
+       fullName = Value(fullName);
+  static Insertable<Pupil> custom({
+    Expression<String>? classId,
+    Expression<String>? studentCode,
+    Expression<String>? fullName,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (classId != null) 'class_id': classId,
+      if (studentCode != null) 'student_code': studentCode,
+      if (fullName != null) 'full_name': fullName,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PupilsCompanion copyWith({
+    Value<String>? classId,
+    Value<String>? studentCode,
+    Value<String>? fullName,
+    Value<int>? rowid,
+  }) {
+    return PupilsCompanion(
+      classId: classId ?? this.classId,
+      studentCode: studentCode ?? this.studentCode,
+      fullName: fullName ?? this.fullName,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (classId.present) {
+      map['class_id'] = Variable<String>(classId.value);
+    }
+    if (studentCode.present) {
+      map['student_code'] = Variable<String>(studentCode.value);
+    }
+    if (fullName.present) {
+      map['full_name'] = Variable<String>(fullName.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PupilsCompanion(')
+          ..write('classId: $classId, ')
+          ..write('studentCode: $studentCode, ')
+          ..write('fullName: $fullName, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ExamClassesTable extends ExamClasses
+    with TableInfo<$ExamClassesTable, ExamClassesData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExamClassesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _examSetIdMeta = const VerificationMeta(
+    'examSetId',
+  );
+  @override
+  late final GeneratedColumn<String> examSetId = GeneratedColumn<String>(
+    'exam_set_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES exam_set (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _classIdMeta = const VerificationMeta(
+    'classId',
+  );
+  @override
+  late final GeneratedColumn<String> classId = GeneratedColumn<String>(
+    'class_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES school_classes (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [examSetId, classId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exam_classes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExamClassesData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('exam_set_id')) {
+      context.handle(
+        _examSetIdMeta,
+        examSetId.isAcceptableOrUnknown(data['exam_set_id']!, _examSetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_examSetIdMeta);
+    }
+    if (data.containsKey('class_id')) {
+      context.handle(
+        _classIdMeta,
+        classId.isAcceptableOrUnknown(data['class_id']!, _classIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_classIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {examSetId, classId};
+  @override
+  ExamClassesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExamClassesData(
+      examSetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exam_set_id'],
+      )!,
+      classId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}class_id'],
+      )!,
+    );
+  }
+
+  @override
+  $ExamClassesTable createAlias(String alias) {
+    return $ExamClassesTable(attachedDatabase, alias);
+  }
+}
+
+class ExamClassesData extends DataClass implements Insertable<ExamClassesData> {
+  final String examSetId;
+  final String classId;
+  const ExamClassesData({required this.examSetId, required this.classId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['exam_set_id'] = Variable<String>(examSetId);
+    map['class_id'] = Variable<String>(classId);
+    return map;
+  }
+
+  ExamClassesCompanion toCompanion(bool nullToAbsent) {
+    return ExamClassesCompanion(
+      examSetId: Value(examSetId),
+      classId: Value(classId),
+    );
+  }
+
+  factory ExamClassesData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExamClassesData(
+      examSetId: serializer.fromJson<String>(json['examSetId']),
+      classId: serializer.fromJson<String>(json['classId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'examSetId': serializer.toJson<String>(examSetId),
+      'classId': serializer.toJson<String>(classId),
+    };
+  }
+
+  ExamClassesData copyWith({String? examSetId, String? classId}) =>
+      ExamClassesData(
+        examSetId: examSetId ?? this.examSetId,
+        classId: classId ?? this.classId,
+      );
+  ExamClassesData copyWithCompanion(ExamClassesCompanion data) {
+    return ExamClassesData(
+      examSetId: data.examSetId.present ? data.examSetId.value : this.examSetId,
+      classId: data.classId.present ? data.classId.value : this.classId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExamClassesData(')
+          ..write('examSetId: $examSetId, ')
+          ..write('classId: $classId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(examSetId, classId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExamClassesData &&
+          other.examSetId == this.examSetId &&
+          other.classId == this.classId);
+}
+
+class ExamClassesCompanion extends UpdateCompanion<ExamClassesData> {
+  final Value<String> examSetId;
+  final Value<String> classId;
+  final Value<int> rowid;
+  const ExamClassesCompanion({
+    this.examSetId = const Value.absent(),
+    this.classId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExamClassesCompanion.insert({
+    required String examSetId,
+    required String classId,
+    this.rowid = const Value.absent(),
+  }) : examSetId = Value(examSetId),
+       classId = Value(classId);
+  static Insertable<ExamClassesData> custom({
+    Expression<String>? examSetId,
+    Expression<String>? classId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (examSetId != null) 'exam_set_id': examSetId,
+      if (classId != null) 'class_id': classId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExamClassesCompanion copyWith({
+    Value<String>? examSetId,
+    Value<String>? classId,
+    Value<int>? rowid,
+  }) {
+    return ExamClassesCompanion(
+      examSetId: examSetId ?? this.examSetId,
+      classId: classId ?? this.classId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (examSetId.present) {
+      map['exam_set_id'] = Variable<String>(examSetId.value);
+    }
+    if (classId.present) {
+      map['class_id'] = Variable<String>(classId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExamClassesCompanion(')
+          ..write('examSetId: $examSetId, ')
+          ..write('classId: $classId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AnswerChangesTable extends AnswerChanges
     with TableInfo<$AnswerChangesTable, AnswerChange> {
   @override
@@ -5888,6 +6591,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ExamSetTagsTable examSetTags = $ExamSetTagsTable(this);
   late final $PrintHeadersTable printHeaders = $PrintHeadersTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $SchoolClassesTable schoolClasses = $SchoolClassesTable(this);
+  late final $PupilsTable pupils = $PupilsTable(this);
+  late final $ExamClassesTable examClasses = $ExamClassesTable(this);
   late final $AnswerChangesTable answerChanges = $AnswerChangesTable(this);
   late final Index examSetCreatedAt = Index(
     'exam_set_created_at',
@@ -5947,6 +6653,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     examSetTags,
     printHeaders,
     appSettings,
+    schoolClasses,
+    pupils,
+    examClasses,
     answerChanges,
     examSetCreatedAt,
     examSetUpdatedAt,
@@ -6030,6 +6739,27 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('exam_set_tag', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'school_classes',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('pupils', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'exam_set',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('exam_classes', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'school_classes',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('exam_classes', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -6143,6 +6873,24 @@ final class $$ExamSetsTableReferences
     ).filter((f) => f.examSetId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_examSetTagsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ExamClassesTable, List<ExamClassesData>>
+  _examClassesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.examClasses,
+    aliasName: 'exam_set__id__exam_classes__exam_set_id',
+  );
+
+  $$ExamClassesTableProcessedTableManager get examClassesRefs {
+    final manager = $$ExamClassesTableTableManager(
+      $_db,
+      $_db.examClasses,
+    ).filter((f) => f.examSetId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_examClassesRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -6328,6 +7076,31 @@ class $$ExamSetsTableFilterComposer
           }) => $$ExamSetTagsTableFilterComposer(
             $db: $db,
             $table: $db.examSetTags,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> examClassesRefs(
+    Expression<bool> Function($$ExamClassesTableFilterComposer f) f,
+  ) {
+    final $$ExamClassesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.examClasses,
+      getReferencedColumn: (t) => t.examSetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamClassesTableFilterComposer(
+            $db: $db,
+            $table: $db.examClasses,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -6607,6 +7380,31 @@ class $$ExamSetsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> examClassesRefs<T extends Object>(
+    Expression<T> Function($$ExamClassesTableAnnotationComposer a) f,
+  ) {
+    final $$ExamClassesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.examClasses,
+      getReferencedColumn: (t) => t.examSetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamClassesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.examClasses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> answerChangesRefs<T extends Object>(
     Expression<T> Function($$AnswerChangesTableAnnotationComposer a) f,
   ) {
@@ -6650,6 +7448,7 @@ class $$ExamSetsTableTableManager
             bool questionsRefs,
             bool variantsRefs,
             bool examSetTagsRefs,
+            bool examClassesRefs,
             bool answerChangesRefs,
           })
         > {
@@ -6757,6 +7556,7 @@ class $$ExamSetsTableTableManager
                 questionsRefs = false,
                 variantsRefs = false,
                 examSetTagsRefs = false,
+                examClassesRefs = false,
                 answerChangesRefs = false,
               }) {
                 return PrefetchHooks(
@@ -6765,6 +7565,7 @@ class $$ExamSetsTableTableManager
                     if (questionsRefs) db.questions,
                     if (variantsRefs) db.variants,
                     if (examSetTagsRefs) db.examSetTags,
+                    if (examClassesRefs) db.examClasses,
                     if (answerChangesRefs) db.answerChanges,
                   ],
                   addJoins: null,
@@ -6830,6 +7631,26 @@ class $$ExamSetsTableTableManager
                           referencedColumn: 'exam_set_id',
                           typedResults: items,
                         ),
+                      if (examClassesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ExamSet,
+                          $ExamSetsTable,
+                          ExamClassesData,
+                          $ExamClassesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ExamSetsTableReferences
+                              ._examClassesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ExamSetsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).examClassesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'exam_set_id',
+                          typedResults: items,
+                        ),
                       if (answerChangesRefs)
                         await $_getPrefetchedDataByColumns<
                           ExamSet,
@@ -6874,6 +7695,7 @@ typedef $$ExamSetsTableProcessedTableManager =
         bool questionsRefs,
         bool variantsRefs,
         bool examSetTagsRefs,
+        bool examClassesRefs,
         bool answerChangesRefs,
       })
     >;
@@ -11833,6 +12655,959 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSettingRow,
       PrefetchHooks Function()
     >;
+typedef $$SchoolClassesTableCreateCompanionBuilder =
+    SchoolClassesCompanion Function({
+      required String id,
+      required String name,
+      Value<int> rowid,
+    });
+typedef $$SchoolClassesTableUpdateCompanionBuilder =
+    SchoolClassesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<int> rowid,
+    });
+
+final class $$SchoolClassesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $SchoolClassesTable, SchoolClassesData> {
+  $$SchoolClassesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$PupilsTable, List<Pupil>> _pupilsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.pupils,
+    aliasName: 'school_classes__id__pupils__class_id',
+  );
+
+  $$PupilsTableProcessedTableManager get pupilsRefs {
+    final manager = $$PupilsTableTableManager(
+      $_db,
+      $_db.pupils,
+    ).filter((f) => f.classId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_pupilsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ExamClassesTable, List<ExamClassesData>>
+  _examClassesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.examClasses,
+    aliasName: 'school_classes__id__exam_classes__class_id',
+  );
+
+  $$ExamClassesTableProcessedTableManager get examClassesRefs {
+    final manager = $$ExamClassesTableTableManager(
+      $_db,
+      $_db.examClasses,
+    ).filter((f) => f.classId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_examClassesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$SchoolClassesTableFilterComposer
+    extends Composer<_$AppDatabase, $SchoolClassesTable> {
+  $$SchoolClassesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> pupilsRefs(
+    Expression<bool> Function($$PupilsTableFilterComposer f) f,
+  ) {
+    final $$PupilsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.pupils,
+      getReferencedColumn: (t) => t.classId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PupilsTableFilterComposer(
+            $db: $db,
+            $table: $db.pupils,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> examClassesRefs(
+    Expression<bool> Function($$ExamClassesTableFilterComposer f) f,
+  ) {
+    final $$ExamClassesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.examClasses,
+      getReferencedColumn: (t) => t.classId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamClassesTableFilterComposer(
+            $db: $db,
+            $table: $db.examClasses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SchoolClassesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SchoolClassesTable> {
+  $$SchoolClassesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SchoolClassesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SchoolClassesTable> {
+  $$SchoolClassesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  Expression<T> pupilsRefs<T extends Object>(
+    Expression<T> Function($$PupilsTableAnnotationComposer a) f,
+  ) {
+    final $$PupilsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.pupils,
+      getReferencedColumn: (t) => t.classId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PupilsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.pupils,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> examClassesRefs<T extends Object>(
+    Expression<T> Function($$ExamClassesTableAnnotationComposer a) f,
+  ) {
+    final $$ExamClassesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.examClasses,
+      getReferencedColumn: (t) => t.classId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamClassesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.examClasses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SchoolClassesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SchoolClassesTable,
+          SchoolClassesData,
+          $$SchoolClassesTableFilterComposer,
+          $$SchoolClassesTableOrderingComposer,
+          $$SchoolClassesTableAnnotationComposer,
+          $$SchoolClassesTableCreateCompanionBuilder,
+          $$SchoolClassesTableUpdateCompanionBuilder,
+          (SchoolClassesData, $$SchoolClassesTableReferences),
+          SchoolClassesData,
+          PrefetchHooks Function({bool pupilsRefs, bool examClassesRefs})
+        > {
+  $$SchoolClassesTableTableManager(_$AppDatabase db, $SchoolClassesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SchoolClassesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SchoolClassesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SchoolClassesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => SchoolClassesCompanion(id: id, name: name, rowid: rowid),
+          createCompanionCallback: ({
+            required String id,
+            required String name,
+            Value<int> rowid = const Value.absent(),
+          }) => SchoolClassesCompanion.insert(id: id, name: name, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SchoolClassesTable, SchoolClassesData>(table),
+                  $$SchoolClassesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({pupilsRefs = false, examClassesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (pupilsRefs) db.pupils,
+                    if (examClassesRefs) db.examClasses,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (pupilsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SchoolClassesData,
+                          $SchoolClassesTable,
+                          Pupil,
+                          $PupilsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SchoolClassesTableReferences
+                              ._pupilsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SchoolClassesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).pupilsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'class_id',
+                          typedResults: items,
+                        ),
+                      if (examClassesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SchoolClassesData,
+                          $SchoolClassesTable,
+                          ExamClassesData,
+                          $ExamClassesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SchoolClassesTableReferences
+                              ._examClassesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SchoolClassesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).examClassesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'class_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$SchoolClassesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SchoolClassesTable,
+      SchoolClassesData,
+      $$SchoolClassesTableFilterComposer,
+      $$SchoolClassesTableOrderingComposer,
+      $$SchoolClassesTableAnnotationComposer,
+      $$SchoolClassesTableCreateCompanionBuilder,
+      $$SchoolClassesTableUpdateCompanionBuilder,
+      (SchoolClassesData, $$SchoolClassesTableReferences),
+      SchoolClassesData,
+      PrefetchHooks Function({bool pupilsRefs, bool examClassesRefs})
+    >;
+typedef $$PupilsTableCreateCompanionBuilder = PupilsCompanion Function({
+  required String classId,
+  required String studentCode,
+  required String fullName,
+  Value<int> rowid,
+});
+typedef $$PupilsTableUpdateCompanionBuilder = PupilsCompanion Function({
+  Value<String> classId,
+  Value<String> studentCode,
+  Value<String> fullName,
+  Value<int> rowid,
+});
+
+final class $$PupilsTableReferences
+    extends BaseReferences<_$AppDatabase, $PupilsTable, Pupil> {
+  $$PupilsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $SchoolClassesTable _classIdTable(_$AppDatabase db) =>
+      db.schoolClasses.createAlias('pupils__class_id__school_classes__id');
+
+  $$SchoolClassesTableProcessedTableManager get classId {
+    final $_column = $_itemColumn<String>('class_id')!;
+
+    final manager = $$SchoolClassesTableTableManager(
+      $_db,
+      $_db.schoolClasses,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_classIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PupilsTableFilterComposer
+    extends Composer<_$AppDatabase, $PupilsTable> {
+  $$PupilsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get studentCode => $composableBuilder(
+    column: $table.studentCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fullName => $composableBuilder(
+    column: $table.fullName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SchoolClassesTableFilterComposer get classId {
+    final $$SchoolClassesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.classId,
+      referencedTable: $db.schoolClasses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SchoolClassesTableFilterComposer(
+            $db: $db,
+            $table: $db.schoolClasses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PupilsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PupilsTable> {
+  $$PupilsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get studentCode => $composableBuilder(
+    column: $table.studentCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fullName => $composableBuilder(
+    column: $table.fullName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SchoolClassesTableOrderingComposer get classId {
+    final $$SchoolClassesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.classId,
+      referencedTable: $db.schoolClasses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SchoolClassesTableOrderingComposer(
+            $db: $db,
+            $table: $db.schoolClasses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PupilsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PupilsTable> {
+  $$PupilsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get studentCode => $composableBuilder(
+    column: $table.studentCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get fullName =>
+      $composableBuilder(column: $table.fullName, builder: (column) => column);
+
+  $$SchoolClassesTableAnnotationComposer get classId {
+    final $$SchoolClassesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.classId,
+      referencedTable: $db.schoolClasses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SchoolClassesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.schoolClasses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PupilsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PupilsTable,
+          Pupil,
+          $$PupilsTableFilterComposer,
+          $$PupilsTableOrderingComposer,
+          $$PupilsTableAnnotationComposer,
+          $$PupilsTableCreateCompanionBuilder,
+          $$PupilsTableUpdateCompanionBuilder,
+          (Pupil, $$PupilsTableReferences),
+          Pupil,
+          PrefetchHooks Function({bool classId})
+        > {
+  $$PupilsTableTableManager(_$AppDatabase db, $PupilsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PupilsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PupilsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PupilsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> classId = const Value.absent(),
+                Value<String> studentCode = const Value.absent(),
+                Value<String> fullName = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PupilsCompanion(
+                classId: classId,
+                studentCode: studentCode,
+                fullName: fullName,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String classId,
+                required String studentCode,
+                required String fullName,
+                Value<int> rowid = const Value.absent(),
+              }) => PupilsCompanion.insert(
+                classId: classId,
+                studentCode: studentCode,
+                fullName: fullName,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PupilsTable, Pupil>(table),
+                  $$PupilsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({classId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (classId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.classId,
+                        referencedTable: $$PupilsTableReferences._classIdTable(
+                          db,
+                        ),
+                        referencedColumn: $$PupilsTableReferences
+                            ._classIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PupilsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PupilsTable,
+      Pupil,
+      $$PupilsTableFilterComposer,
+      $$PupilsTableOrderingComposer,
+      $$PupilsTableAnnotationComposer,
+      $$PupilsTableCreateCompanionBuilder,
+      $$PupilsTableUpdateCompanionBuilder,
+      (Pupil, $$PupilsTableReferences),
+      Pupil,
+      PrefetchHooks Function({bool classId})
+    >;
+typedef $$ExamClassesTableCreateCompanionBuilder =
+    ExamClassesCompanion Function({
+      required String examSetId,
+      required String classId,
+      Value<int> rowid,
+    });
+typedef $$ExamClassesTableUpdateCompanionBuilder =
+    ExamClassesCompanion Function({
+      Value<String> examSetId,
+      Value<String> classId,
+      Value<int> rowid,
+    });
+
+final class $$ExamClassesTableReferences
+    extends BaseReferences<_$AppDatabase, $ExamClassesTable, ExamClassesData> {
+  $$ExamClassesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ExamSetsTable _examSetIdTable(_$AppDatabase db) =>
+      db.examSets.createAlias('exam_classes__exam_set_id__exam_set__id');
+
+  $$ExamSetsTableProcessedTableManager get examSetId {
+    final $_column = $_itemColumn<String>('exam_set_id')!;
+
+    final manager = $$ExamSetsTableTableManager(
+      $_db,
+      $_db.examSets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_examSetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $SchoolClassesTable _classIdTable(_$AppDatabase db) => db.schoolClasses
+      .createAlias('exam_classes__class_id__school_classes__id');
+
+  $$SchoolClassesTableProcessedTableManager get classId {
+    final $_column = $_itemColumn<String>('class_id')!;
+
+    final manager = $$SchoolClassesTableTableManager(
+      $_db,
+      $_db.schoolClasses,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_classIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ExamClassesTableFilterComposer
+    extends Composer<_$AppDatabase, $ExamClassesTable> {
+  $$ExamClassesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ExamSetsTableFilterComposer get examSetId {
+    final $$ExamSetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.examSetId,
+      referencedTable: $db.examSets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamSetsTableFilterComposer(
+            $db: $db,
+            $table: $db.examSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SchoolClassesTableFilterComposer get classId {
+    final $$SchoolClassesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.classId,
+      referencedTable: $db.schoolClasses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SchoolClassesTableFilterComposer(
+            $db: $db,
+            $table: $db.schoolClasses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExamClassesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExamClassesTable> {
+  $$ExamClassesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ExamSetsTableOrderingComposer get examSetId {
+    final $$ExamSetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.examSetId,
+      referencedTable: $db.examSets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamSetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.examSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SchoolClassesTableOrderingComposer get classId {
+    final $$SchoolClassesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.classId,
+      referencedTable: $db.schoolClasses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SchoolClassesTableOrderingComposer(
+            $db: $db,
+            $table: $db.schoolClasses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExamClassesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExamClassesTable> {
+  $$ExamClassesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ExamSetsTableAnnotationComposer get examSetId {
+    final $$ExamSetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.examSetId,
+      referencedTable: $db.examSets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamSetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.examSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SchoolClassesTableAnnotationComposer get classId {
+    final $$SchoolClassesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.classId,
+      referencedTable: $db.schoolClasses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SchoolClassesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.schoolClasses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExamClassesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExamClassesTable,
+          ExamClassesData,
+          $$ExamClassesTableFilterComposer,
+          $$ExamClassesTableOrderingComposer,
+          $$ExamClassesTableAnnotationComposer,
+          $$ExamClassesTableCreateCompanionBuilder,
+          $$ExamClassesTableUpdateCompanionBuilder,
+          (ExamClassesData, $$ExamClassesTableReferences),
+          ExamClassesData,
+          PrefetchHooks Function({bool examSetId, bool classId})
+        > {
+  $$ExamClassesTableTableManager(_$AppDatabase db, $ExamClassesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExamClassesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExamClassesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExamClassesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> examSetId = const Value.absent(),
+                Value<String> classId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExamClassesCompanion(
+                examSetId: examSetId,
+                classId: classId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String examSetId,
+                required String classId,
+                Value<int> rowid = const Value.absent(),
+              }) => ExamClassesCompanion.insert(
+                examSetId: examSetId,
+                classId: classId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ExamClassesTable, ExamClassesData>(table),
+                  $$ExamClassesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({examSetId = false, classId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (examSetId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.examSetId,
+                        referencedTable: $$ExamClassesTableReferences
+                            ._examSetIdTable(db),
+                        referencedColumn: $$ExamClassesTableReferences
+                            ._examSetIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (classId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.classId,
+                        referencedTable: $$ExamClassesTableReferences
+                            ._classIdTable(db),
+                        referencedColumn: $$ExamClassesTableReferences
+                            ._classIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ExamClassesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExamClassesTable,
+      ExamClassesData,
+      $$ExamClassesTableFilterComposer,
+      $$ExamClassesTableOrderingComposer,
+      $$ExamClassesTableAnnotationComposer,
+      $$ExamClassesTableCreateCompanionBuilder,
+      $$ExamClassesTableUpdateCompanionBuilder,
+      (ExamClassesData, $$ExamClassesTableReferences),
+      ExamClassesData,
+      PrefetchHooks Function({bool examSetId, bool classId})
+    >;
 typedef $$AnswerChangesTableCreateCompanionBuilder =
     AnswerChangesCompanion Function({
       required String id,
@@ -12347,6 +14122,12 @@ class $AppDatabaseManager {
       $$PrintHeadersTableTableManager(_db, _db.printHeaders);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$SchoolClassesTableTableManager get schoolClasses =>
+      $$SchoolClassesTableTableManager(_db, _db.schoolClasses);
+  $$PupilsTableTableManager get pupils =>
+      $$PupilsTableTableManager(_db, _db.pupils);
+  $$ExamClassesTableTableManager get examClasses =>
+      $$ExamClassesTableTableManager(_db, _db.examClasses);
   $$AnswerChangesTableTableManager get answerChanges =>
       $$AnswerChangesTableTableManager(_db, _db.answerChanges);
 }

@@ -6087,6 +6087,96 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ảnh nhúng chưa đọc được đầy đủ — cần kiểm tra file gốc'**
   String get wordUnsupportedImage;
+
+  /// No description provided for @classesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp học'**
+  String get classesTitle;
+
+  /// No description provided for @classNew.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp mới'**
+  String get classNew;
+
+  /// No description provided for @className.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên lớp'**
+  String get className;
+
+  /// No description provided for @classAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm học sinh'**
+  String get classAdd;
+
+  /// No description provided for @classImport.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập từ Excel'**
+  String get classImport;
+
+  /// No description provided for @classEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lớp học'**
+  String get classEmpty;
+
+  /// No description provided for @classImportFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được danh sách. Chọn tệp .xlsx có cột SBD và Họ tên.'**
+  String get classImportFailed;
+
+  /// No description provided for @classDuplicate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trùng SBD'**
+  String get classDuplicate;
+
+  /// No description provided for @classInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra SBD và họ tên'**
+  String get classInvalid;
+
+  /// No description provided for @classConflict.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các lớp cùng bộ đề có SBD trùng nhau. Hãy kiểm tra lại danh sách.'**
+  String get classConflict;
+
+  /// No description provided for @classOutside.
+  ///
+  /// In vi, this message translates to:
+  /// **'SBD không có trong danh sách lớp'**
+  String get classOutside;
+
+  /// No description provided for @classAbsent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bài'**
+  String get classAbsent;
+
+  /// No description provided for @classDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong'**
+  String get classDone;
+
+  /// No description provided for @classSize.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} học sinh'**
+  String classSize(int count);
+
+  /// No description provided for @classMissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bài: {count} em'**
+  String classMissing(int count);
 }
 
 class _AppLocalizationsDelegate

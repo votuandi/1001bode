@@ -13,6 +13,8 @@ import '../ids.dart';
 import '../question_images.dart';
 import 'submission_repository.dart';
 import 'tag_repository.dart';
+import 'roster_repository.dart';
+import '../../domain/roster.dart';
 
 /// Exam sets, their questions and answer options.
 ///
@@ -53,7 +55,7 @@ class ExamSetRepository {
   }
 
   Selectable<QueryRow> _summaryQuery({String? id}) => _db.customSelect(
-    'SELECT e.*, '
+    'SELECT e.*, ' '(SELECT group_concat(c.class_id) FROM exam_classes c WHERE c.exam_set_id=e.id) AS class_ids, '
     '(SELECT group_concat(t.tag_id) FROM exam_set_tag t WHERE t.exam_set_id = e.id) AS tag_ids, '
     '(SELECT COUNT(*) FROM question q WHERE q.exam_set_id = e.id) '
     'AS question_total, '
@@ -72,6 +74,7 @@ class ExamSetRepository {
       _db.variants,
       _db.submissions,
       _db.examSetTags,
+      _db.examClasses,
     },
   );
 
@@ -81,7 +84,7 @@ class ExamSetRepository {
   Stream<List<ExamSetSummary>> watchGradableExamSets() => _db
       .customSelect(
         'SELECT * FROM ('
-        'SELECT e.*, '
+        'SELECT e.*, ' '(SELECT group_concat(c.class_id) FROM exam_classes c WHERE c.exam_set_id=e.id) AS class_ids, '
         '(SELECT group_concat(t.tag_id) FROM exam_set_tag t WHERE t.exam_set_id = e.id) AS tag_ids, '
         '(SELECT COUNT(*) FROM question q WHERE q.exam_set_id = e.id) '
         'AS question_total, '
@@ -103,6 +106,7 @@ class ExamSetRepository {
           _db.variants,
           _db.submissions,
           _db.examSetTags,
+      _db.examClasses,
         },
       )
       .watch()
@@ -113,7 +117,7 @@ class ExamSetRepository {
     questionTotal: row.read<int>('question_total'),
     variantTotal: row.read<int>('variant_total'),
     submissionTotal: row.read<int>('submission_total'),
-    tagIds: {...?row.readNullable<String>('tag_ids')?.split(',')},
+    classIds:{...?row.readNullable<String>('class_ids')?.split(',')}, tagIds: {...?row.readNullable<String>('tag_ids')?.split(',')},
   );
 
   /// Exam sets the teacher made, without the onboarding sample (US-33-AC2):
@@ -148,6 +152,8 @@ class ExamSetRepository {
     _db.examSets,
   )..where((t) => t.id.equals(id))).watchSingleOrNull();
 
+  Future<Roster> roster(String id)=>RosterRepository(_db).roster(id);
+
   Future<ExamSet> createExamSet({
     required String title,
     String? subject,
@@ -158,7 +164,7 @@ class ExamSetRepository {
     int? questionCount,
     String? examPeriod,
     bool isSample = false,
-    Set<String> tagIds = const {},
+    Set<String> tagIds = const {},Set<String> classIds=const {},
     int? variantCount,
     double? pdfFontSize,
   }) => _db.transaction(() async {
@@ -183,7 +189,7 @@ class ExamSetRepository {
       pdfFontSize: pdfFontSize,
     );
     await _db.into(_db.examSets).insert(_examSetCompanion(row));
-    if (tagIds.isNotEmpty) {
+    if(classIds.isNotEmpty)await RosterRepository(_db).link(row.id,classIds); if (tagIds.isNotEmpty) {
       await TagRepository(_db).setExamSetTags(row.id, tagIds);
     }
     return row;
@@ -228,7 +234,7 @@ class ExamSetRepository {
   /// its correct count with the set's max score and rounding step.
   Future<void> saveExamSetInfo(
     ExamSet examSet, {
-    Set<String>? tagIds,
+    Set<String>? tagIds, Set<String>? classIds,
     bool trimQuestions = false,
     bool rescore = false,
   }) async {
@@ -264,7 +270,7 @@ class ExamSetRepository {
             .go();
       }
       await updateExamSet(examSet);
-      if (tagIds != null) {
+      if(classIds!=null)await RosterRepository(_db).link(examSet.id,classIds); if (tagIds != null) {
         await TagRepository(_db).setExamSetTags(examSet.id, tagIds);
       }
       if (rescore) await _rescore(examSet);
@@ -335,6 +341,7 @@ class ExamSetRepository {
     final answerChanges = await (_db.select(
       _db.answerChanges,
     )..where((t) => t.examSetId.equals(id))).get();
+    final classIds=await (_db.select(_db.examClasses)..where((t)=>t.examSetId.equals(id))).get();
     final tagIds =
         await (_db.selectOnly(_db.examSetTags)
               ..addColumns([_db.examSetTags.tagId])
@@ -349,7 +356,7 @@ class ExamSetRepository {
       variants: variants,
       submissions: submissions,
       answerChanges: answerChanges,
-      tagIds: tagIds,
+      tagIds: tagIds,classIds:{for(final link in classIds)link.classId},
     );
   });
 
@@ -384,6 +391,7 @@ class ExamSetRepository {
         for (final c in deleted.answerChanges) {
           await _db.into(_db.answerChanges).insert(_answerChangeCompanion(c));
         }
+        await RosterRepository(_db).link(deleted.examSet.id,deleted.classIds);
         final liveTags =
             await (_db.selectOnly(_db.tags)
                   ..addColumns([_db.tags.id])
@@ -1032,7 +1040,7 @@ class DeletedExamSet {
     required this.variants,
     required this.submissions,
     required this.answerChanges,
-    required this.tagIds,
+    required this.tagIds,required this.classIds,
   });
 
   final ExamSet examSet;
@@ -1041,7 +1049,7 @@ class DeletedExamSet {
   final List<Variant> variants;
   final List<Submission> submissions;
   final List<AnswerChange> answerChanges;
-  final List<String> tagIds;
+  final List<String> tagIds; final Set<String> classIds;
 }
 
 /// A question removed by [ExamSetRepository.removeQuestion], kept in memory

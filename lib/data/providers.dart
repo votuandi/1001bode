@@ -12,6 +12,8 @@ import '../domain/grading_feedback_settings.dart';
 import '../domain/new_exam_set_defaults.dart';
 import '../domain/question.dart';
 import '../domain/results.dart';
+import '../domain/roster.dart';
+import 'repositories/roster_repository.dart';
 import '../domain/tag.dart';
 import '../domain/variant.dart';
 import 'backup.dart';
@@ -245,3 +247,7 @@ final backupPreferencesStoreProvider = Provider<BackupPreferencesStore>(
 final backupPreferencesProvider = FutureProvider<BackupPreferences>(
   (ref) => ref.watch(backupPreferencesStoreProvider).load(),
 );
+
+final rosterRepositoryProvider=Provider((ref)=>RosterRepository(ref.watch(appDatabaseProvider)));
+final schoolClassesProvider=StreamProvider.autoDispose((ref)=>ref.watch(rosterRepositoryProvider).watchClasses());
+final rosterProvider=StreamProvider.autoDispose.family<Roster,String>((ref,id)=>ref.watch(rosterRepositoryProvider).watchRoster(id));

@@ -246,7 +246,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
                     ),
                     onExplain: _explain,
                   ),
-                  2 when graded > 0 => ResultsBottomBar(
+                  2 when graded > 0 || (variants.isNotEmpty && ref.watch(rosterProvider(set.id)).value?.names.isNotEmpty==true) => ResultsBottomBar(
                     set: set,
                     onGrade: () => unawaited(
                       context.push(AppRoutes.gradingCamera(set.id)),
