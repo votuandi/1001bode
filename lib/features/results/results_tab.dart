@@ -916,8 +916,9 @@ class _ResultsBottomBarState extends ConsumerState<ResultsBottomBar> {
   Future<void> _export() async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    final sheets =
-        ref.read(examSetResultsProvider(widget.set.id)).value ?? const [];
+    final results = ref.read(examSetResultsProvider(widget.set.id));
+    if (results.isLoading || results.hasError || !results.hasValue) return;
+    final sheets = results.requireValue;
     if (sheets.isEmpty &&
         ref.read(rosterProvider(widget.set.id)).value?.names.isNotEmpty !=
             true) {
@@ -966,6 +967,9 @@ class _ResultsBottomBarState extends ConsumerState<ResultsBottomBar> {
     final l10n = AppLocalizations.of(context)!;
     final tokens = BodeColorTokens.of(context);
     final spacing = BodeSpacing.of(context);
+    final results = ref.watch(examSetResultsProvider(widget.set.id));
+    final canExport =
+        results.hasValue && !results.hasError && !results.isLoading;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: tokens.surface,
@@ -990,7 +994,9 @@ class _ResultsBottomBarState extends ConsumerState<ResultsBottomBar> {
                 icon: Icons.table_chart_outlined,
                 variant: AppButtonVariant.secondary,
                 expand: true,
-                onPressed: _exporting ? null : () => unawaited(_export()),
+                onPressed: _exporting || !canExport
+                    ? null
+                    : () => unawaited(_export()),
               );
               final grade = AppButton(
                 key: const Key('resultsGradeMore'),

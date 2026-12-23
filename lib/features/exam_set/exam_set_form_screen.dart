@@ -18,6 +18,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
 import '../../ui/app_top_bar.dart';
 import '../../ui/confirm_dialog.dart';
+import '../../ui/confirm_score_reassignment.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/labeled_text_field.dart';
 import '../../ui/tag_picker.dart';
@@ -722,29 +723,37 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
         context.pushReplacement(AppRoutes.questionEditor(created.id));
       } else {
         final before = original.examSet;
-        await repo.saveExamSetInfo(
-          // Built in full, not with copyWith, so cleared fields become null.
-          ExamSet(
-            id: before.id,
-            shortId: before.shortId,
-            title: title,
-            subject: _subject,
-            grade: _grade,
-            durationMin: duration,
-            maxScore: maxScore,
-            roundingStep: _rounding.step,
-            status: before.status,
-            createdAt: before.createdAt,
-            questionCount: _locked ? before.questionCount : questionCount,
-            updatedAt: before.updatedAt,
-            examPeriod: examPeriod.isEmpty ? null : examPeriod,
+        final saved = await saveWithScoreConfirmation(
+          context,
+          (approved) => repo.saveExamSetInfo(
+            // Built in full, not with copyWith, so cleared fields become null.
+            ExamSet(
+              id: before.id,
+              shortId: before.shortId,
+              title: title,
+              subject: _subject,
+              grade: _grade,
+              durationMin: duration,
+              maxScore: maxScore,
+              roundingStep: _rounding.step,
+              status: before.status,
+              createdAt: before.createdAt,
+              questionCount: _locked ? before.questionCount : questionCount,
+              updatedAt: before.updatedAt,
+              examPeriod: examPeriod.isEmpty ? null : examPeriod,
+            ),
+            classIds: _classesChanged ? _classes : null,
+            approved: approved,
+            tagIds: _tagsChanged ? _tags : null,
+            trimQuestions: trim,
+            rescore: rescore,
           ),
-          classIds: _classesChanged ? _classes : null,
-          tagIds: _tagsChanged ? _tags : null,
-          trimQuestions: trim,
-          rescore: rescore,
         );
         if (!mounted) return;
+        if (!saved) {
+          setState(() => _saving = false);
+          return;
+        }
         showInfoSnackBar(context, l10n.examSetSaved);
         setState(() => _leaving = true);
         context.pop();

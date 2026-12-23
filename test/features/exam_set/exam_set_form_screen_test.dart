@@ -204,6 +204,8 @@ void main() {
       );
       await settle(tester);
       for (final name in ['10A1', '10A2']) {
+        await tester.ensureVisible(find.text(name));
+        await settle(tester);
         await tester.tap(find.text(name));
         await settle(tester);
       }

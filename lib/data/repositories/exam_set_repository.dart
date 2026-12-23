@@ -241,6 +241,7 @@ class ExamSetRepository {
     ExamSet examSet, {
     Set<String>? tagIds,
     Set<String>? classIds,
+    ScoreReassignment? approved,
     bool trimQuestions = false,
     bool rescore = false,
   }) async {
@@ -277,7 +278,8 @@ class ExamSetRepository {
       }
       await updateExamSet(examSet);
       if (classIds != null) {
-        await RosterRepository(_db).link(examSet.id, classIds);
+        await RosterRepository(_db)
+            .link(examSet.id, classIds, approved: approved);
       }
       if (tagIds != null) {
         await TagRepository(_db).setExamSetTags(examSet.id, tagIds);
@@ -397,13 +399,14 @@ class ExamSetRepository {
         for (final v in deleted.variants) {
           await _db.into(_db.variants).insert(_variantCompanion(v));
         }
+        await RosterRepository(_db).link(deleted.examSet.id, deleted.classIds);
         for (final s in deleted.submissions) {
           await _db.into(_db.submissions).insert(_submissionCompanion(s));
         }
         for (final c in deleted.answerChanges) {
           await _db.into(_db.answerChanges).insert(_answerChangeCompanion(c));
         }
-        await RosterRepository(_db).link(deleted.examSet.id, deleted.classIds);
+
         final liveTags =
             await (_db.selectOnly(_db.tags)
                   ..addColumns([_db.tags.id])

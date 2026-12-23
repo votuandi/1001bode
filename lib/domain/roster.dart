@@ -10,6 +10,16 @@ typedef Student = (String code, String name);
 typedef ClassList = ({String id, String name, List<Student> students});
 typedef Roster = ({bool linked, Map<String, String> names});
 
+typedef ScoreOwner = ({String classId, String code, String name});
+typedef ScoreChange = ({String sheet, ScoreOwner? before, ScoreOwner? after});
+
+/// Only the exact changes shown for confirmation may be retried.
+class ScoreReassignment implements Exception {
+  ScoreReassignment(Set<ScoreChange> changes)
+    : changes = Set.unmodifiable(changes);
+  final Set<ScoreChange> changes;
+}
+
 class OverlappingClasses implements Exception {
   const OverlappingClasses();
 }

@@ -3742,6 +3742,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get classInvalid => 'Kiểm tra SBD và họ tên';
 
   @override
+  String get classReassignTitle => 'Gán lại điểm?';
+
+  @override
+  String classReassignMessage(int count) {
+    return 'Thay đổi danh sách sẽ đổi hoặc bỏ liên kết học sinh của $count bài đã chấm theo SBD. Điểm cũ có thể được gán cho học sinh khác. Bạn có chắc muốn tiếp tục?';
+  }
+
+  @override
+  String get classReassignConfirm => 'Gán lại';
+
+  @override
   String get classConflict =>
       'Các lớp cùng bộ đề có SBD trùng nhau. Hãy kiểm tra lại danh sách.';
 

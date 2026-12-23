@@ -9,6 +9,7 @@ import '../../data/providers.dart';
 import '../../domain/roster.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_top_bar.dart';
+import '../../ui/confirm_score_reassignment.dart';
 
 final rosterPickerProvider = Provider<Future<List<Student>?> Function()>(
   (ref) => () async {
@@ -117,10 +118,13 @@ class _EditorState extends ConsumerState<_Editor> {
       error = null;
     });
     try {
-      await ref
-          .read(rosterRepositoryProvider)
-          .save(widget.group?.id, name, rows);
-      if (mounted) Navigator.pop(context);
+      final saved = await saveWithScoreConfirmation(
+        context,
+        (approved) => ref
+            .read(rosterRepositoryProvider)
+            .save(widget.group?.id, name, rows, approved: approved),
+      );
+      if (mounted && saved) Navigator.pop(context);
     } on OverlappingClasses {
       error = l.classConflict;
     } on Object {

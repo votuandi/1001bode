@@ -548,7 +548,9 @@ void main() {
         });
         if (state != 'empty') await h.add(tester, student: '012345', score: 8);
         final source = StreamController<List<GradedSubmission>>.broadcast();
-        addTearDown(source.close);
+        addTearDown(() {
+          unawaited(source.close());
+        });
         await h.open(
           tester,
           set.id,

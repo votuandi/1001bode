@@ -6142,6 +6142,24 @@ abstract class AppLocalizations {
   /// **'Kiểm tra SBD và họ tên'**
   String get classInvalid;
 
+  /// No description provided for @classReassignTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán lại điểm?'**
+  String get classReassignTitle;
+
+  /// No description provided for @classReassignMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thay đổi danh sách sẽ đổi hoặc bỏ liên kết học sinh của {count} bài đã chấm theo SBD. Điểm cũ có thể được gán cho học sinh khác. Bạn có chắc muốn tiếp tục?'**
+  String classReassignMessage(int count);
+
+  /// No description provided for @classReassignConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán lại'**
+  String get classReassignConfirm;
+
   /// No description provided for @classConflict.
   ///
   /// In vi, this message translates to:
