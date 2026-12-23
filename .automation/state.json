@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 966,
-  "active": null,
+  "generation": 967,
+  "active": {
+    "run_id": "235782e8-047b-4005-aa6f-8bef9d007f06",
+    "task": {
+      "id": "us-44-eda78a5802",
+      "title": "[US-44](stories/US-44.md) In phiếu trả lời trống hàng loạt (2 giờ, Could)",
+      "section": "Phase 2 · sau MVP (85 giờ)",
+      "release": "Phase 2 · sau MVP",
+      "line": 152,
+      "done": false
+    },
+    "base_sha": "2f9b7db36633b448a0f2ec97d53c65ef508723f1",
+    "branch": "agent/us-44-eda78a5802",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "c08974a9-250f-456e-9ab7-36660fdd6d41",
+      "expires_at": 1798030534.6074445
+    },
+    "updated_at": 1798028734.6074445
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
@@ -42437,7 +42463,6 @@
       "us-40-dce01d38f8",
       "us-41-b87f90d08a",
       "us-42-0fb7ed1165",
-      "us-43-ed7b6862e8",
       "us-44-eda78a5802"
     ]
   }
