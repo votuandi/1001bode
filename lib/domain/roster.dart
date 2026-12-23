@@ -53,12 +53,14 @@ List<Student> parseRoster(List<int> bytes) {
 
     final strings = [
       for (final s
-          in read('xl/sharedStrings.xml')?.findAllElements('si') ??
+          in read('xl/sharedStrings.xml')
+                  ?.findAllElements('si', namespaceUri: '*') ??
               <XmlElement>[])
         _text(s),
     ];
     String value(XmlElement cell) {
-      final raw = cell.getElement('v')?.innerText.trim() ?? '';
+      final raw =
+          cell.getElement('v', namespaceUri: '*')?.innerText.trim() ?? '';
       return switch (cell.getAttribute('t')) {
         's' => strings[int.parse(raw)],
         'inlineStr' => _text(cell),
@@ -71,9 +73,11 @@ List<Student> parseRoster(List<int> bytes) {
     )) {
       String? code, name;
       final rows = <Student>[];
-      for (final row in read(file.name)!.findAllElements('row')) {
+      for (final row in read(
+        file.name,
+      )!.findAllElements('row', namespaceUri: '*')) {
         final cells = <String, String>{};
-        for (final cell in row.findElements('c')) {
+        for (final cell in row.findElements('c', namespaceUri: '*')) {
           final column =
               cell.getAttribute('r')?.replaceAll(RegExp('[0-9]'), '') ??
               cells.length.toString();
@@ -115,5 +119,8 @@ List<Student> parseRoster(List<int> bytes) {
   throw const FormatException();
 }
 
-String _text(XmlElement e) =>
-    e.findAllElements('t').map((t) => t.innerText).join().trim();
+String _text(XmlElement e) => e
+    .findAllElements('t', namespaceUri: '*')
+    .map((t) => t.innerText)
+    .join()
+    .trim();

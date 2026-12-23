@@ -146,6 +146,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 - [ ] [US-40](stories/US-40.md) Nhóm câu hỏi dùng chung đoạn dẫn (6 giờ, Should)
   - US-40: Tạo nhóm từ “Thêm câu”, kéo cả khối, trộn nội bộ tuỳ chọn. Câu ghim giữ khối tại chỗ. Nếu đoạn dẫn và câu đầu vượt một trang, PDF báo cần rút ngắn. Chờ kiểm trên thiết bị thật.
 - [ ] [US-41](stories/US-41.md) Lớp học và danh sách học sinh (8 giờ, Should)
+  - Ghi chú (agent/us-41): Cài đặt → Lớp học cho nhập tay hoặc xem trước và sửa danh sách .xlsx (SBD và Họ tên, có hoặc không dấu). SBD ngắn được thêm số 0 bên trái theo phiếu. Chặn trùng SBD trong một lớp hoặc giữa các lớp cùng bộ đề. Tra tên khi chấm, lưu bài ngoài danh sách để xem lại, liệt kê học sinh chưa có bài và xuất cả các em này trong Excel/CSV với điểm trống. Bản sao lưu SQLite v16 gồm lớp, học sinh và liên kết bộ đề. Còn kiểm tra tích hợp Android, máy thật và iOS trước phát hành.
 - [ ] [US-42](stories/US-42.md) Thống kê bài kiểm tra (6 giờ, Should)
 - [ ] [US-43](stories/US-43.md) Gói Pro và giới hạn bản miễn phí (8 giờ, Must)
 - [ ] [US-44](stories/US-44.md) In phiếu trả lời trống hàng loạt (2 giờ, Could)
