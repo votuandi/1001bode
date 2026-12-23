@@ -12,6 +12,8 @@ class Question {
     this.imagePath,
     required this.lockOptionOrder,
     this.groupId,
+    this.passage,
+    this.shuffleWithinGroup = false,
     this.sourceBankId,
     this.keepPosition = false,
     this.optionLockHintDone = false,
@@ -30,6 +32,8 @@ class Question {
   /// Keep A–D in place when shuffling (e.g. "Cả A, B, C đều đúng").
   final bool lockOptionOrder;
   final String? groupId;
+  final String? passage;
+  final bool shuffleWithinGroup;
 
   /// Bank question this was copied from, if any. A plain id, not a foreign
   /// key: the copy stays as it is when the bank question changes or goes.
@@ -63,6 +67,8 @@ class Question {
     imagePath: imagePath == null ? this.imagePath : imagePath(),
     lockOptionOrder: lockOptionOrder ?? this.lockOptionOrder,
     groupId: groupId,
+    passage: passage,
+    shuffleWithinGroup: shuffleWithinGroup,
     sourceBankId: sourceBankId,
     keepPosition: keepPosition ?? this.keepPosition,
     optionLockHintDone: optionLockHintDone ?? this.optionLockHintDone,

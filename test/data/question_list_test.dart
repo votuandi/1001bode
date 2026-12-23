@@ -60,6 +60,88 @@ void main() {
   Future<void> lock(ExamSet set) =>
       repo.updateExamSet(set.copyWith(status: ExamSetStatus.locked));
 
+  for (final up in [true, false]) {
+    for (final offset in [0, 1, 2]) {
+      test(
+        'US-40 undo member $offset after moving the group ${up ? "up" : "down"} preserves IDs in order',
+        () async {
+          final set = await seed(2, planned: 5);
+          await repo.addQuestionGroup(
+            set.id,
+            passage: 'Đoạn dẫn',
+            count: 3,
+            shuffleWithinGroup: false,
+          );
+          final original = await repo.getQuestions(set.id);
+          final ids = original.map((row) => row.question.id).toList();
+          if (!up) await repo.moveQuestion(set.id, from: 2, to: 0);
+          final deleted = (await repo.removeQuestion(ids[2 + offset]))!;
+          await repo.moveQuestion(set.id, from: up ? 2 : 0, to: up ? 0 : 2);
+          await repo.restoreQuestion(deleted);
+          final restored = await repo.getQuestions(set.id);
+          expect(
+            restored.map((row) => row.question.id),
+            up ? [...ids.skip(2), ...ids.take(2)] : ids,
+          );
+        },
+      );
+    }
+  }
+
+  test(
+    'US-40 block move, edit, undo and duplicate keep the same passage',
+    () async {
+      final set = await seed(2, planned: 5);
+      await repo.addQuestionGroup(
+        set.id,
+        passage: 'Đoạn một',
+        count: 3,
+        shuffleWithinGroup: false,
+      );
+      final original = await repo.getQuestions(set.id);
+      final group = original.last.question.groupId!;
+      final removed = (await repo.removeQuestion(original[3].question.id))!;
+      await repo.moveQuestion(set.id, from: 2, to: 0);
+      await repo.updateQuestionGroup(
+        set.id,
+        group,
+        passage: 'Đoạn hai',
+        shuffleWithinGroup: true,
+      );
+      await repo.restoreQuestion(removed);
+      final restored = await repo.getQuestions(set.id);
+      expect(
+        restored.take(3).map((q) => q.question.id),
+        original.skip(2).map((q) => q.question.id),
+      );
+      final copy = await repo.duplicateExamSet(set.id, title: 'Bản sao');
+      for (final id in [set.id, copy.id]) {
+        final rows = await repo.getQuestions(id);
+        expect(rows.map((q) => q.question.passage), [
+          'Đoạn hai',
+          'Đoạn hai',
+          'Đoạn hai',
+          null,
+          null,
+        ]);
+        expect(
+          rows.take(3).every((q) => q.question.shuffleWithinGroup),
+          isTrue,
+        );
+        expect(rows.skip(3).map((q) => q.question.content), ['Câu 1', 'Câu 2']);
+      }
+      await repo.updateExamSet(set.copyWith(status: ExamSetStatus.locked));
+      await expectLater(
+        repo.updateQuestionGroup(
+          set.id,
+          group,
+          passage: 'Đổi',
+          shuffleWithinGroup: false,
+        ),
+        throwsStateError,
+      );
+    },
+  );
   group('US-13-AC1 the order after a drag is stored right away', () {
     test('moving question 5 down to place 8', () async {
       final set = await seed(10);

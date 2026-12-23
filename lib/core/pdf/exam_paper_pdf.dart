@@ -66,14 +66,20 @@ class ExamPaperLine {
   final ExamPaperLineStyle style;
 }
 
+class PassageTooLong implements Exception {
+  const PassageTooLong();
+}
+
 class ExamPaperQuestion {
   const ExamPaperQuestion({
     required this.content,
     this.image,
+    this.passage,
     required this.options,
   });
 
   final String content;
+  final String? passage;
 
   /// JPEG or PNG bytes.
   final Uint8List? image;
@@ -476,6 +482,8 @@ class _ExamPaperBody {
         ),
       ];
     }
+    // Never produce a dangling passage, even for an oversized block.
+    if (q.passage != null) throw const PassageTooLong();
     return _question(index, q, span: true);
   }
 
@@ -489,6 +497,10 @@ class _ExamPaperBody {
     final labelStyle = pw.TextStyle(font: bold, fontWeight: pw.FontWeight.bold);
     final image = images.questions[index];
     return [
+      if (q.passage case final passage?) ...[
+        pw.Text(passage),
+        pw.SizedBox(height: _gap / 2),
+      ],
       pw.RichText(
         overflow: span ? pw.TextOverflow.span : pw.TextOverflow.clip,
         text: pw.TextSpan(

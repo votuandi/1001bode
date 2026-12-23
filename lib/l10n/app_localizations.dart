@@ -91,6 +91,54 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('vi')];
 
+  /// No description provided for @passageTooLong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đoạn dẫn và câu đầu không vừa một trang. Hãy nhân bản bộ đề và rút ngắn nội dung.'**
+  String get passageTooLong;
+
+  /// No description provided for @addQuestionGroup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm nhóm câu'**
+  String get addQuestionGroup;
+
+  /// No description provided for @questionPassage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đoạn dẫn'**
+  String get questionPassage;
+
+  /// No description provided for @groupCountHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ 2 đến {limit} câu'**
+  String groupCountHint(int limit);
+
+  /// No description provided for @groupCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số câu trong nhóm'**
+  String get groupCount;
+
+  /// No description provided for @shuffleWithinGroup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trộn câu trong nhóm'**
+  String get shuffleWithinGroup;
+
+  /// No description provided for @createQuestionGroup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo nhóm'**
+  String get createQuestionGroup;
+
+  /// No description provided for @groupInstruction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đọc đoạn văn sau và trả lời từ câu {first} đến câu {last}'**
+  String groupInstruction(int first, int last);
+
   /// No description provided for @questionFormulaError.
   ///
   /// In vi, this message translates to:

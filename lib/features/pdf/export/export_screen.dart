@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/pdf/exam_package_pdf.dart';
+import '../../../core/pdf/exam_paper_pdf.dart' show PassageTooLong;
 import '../../../l10n/app_localizations.dart';
 import '../../../ui/app_button.dart';
 import '../../../ui/app_card.dart';
@@ -38,6 +39,7 @@ class ExportScreen extends ConsumerStatefulWidget {
 class _ExportScreenState extends ConsumerState<ExportScreen> {
   (int, int) _progress = (0, 0);
   List<SavedPdf>? _files;
+  var _passageTooLong = false;
   var _failed = false;
   var _busy = false;
   late final ExportFileStore _store;
@@ -80,7 +82,8 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
             },
           );
       if (mounted) setState(() => _files = files);
-    } catch (_) {
+    } catch (error) {
+      _passageTooLong = error is PassageTooLong;
       // Nothing of the exam goes to a log (AGENTS.md rule 7).
       if (mounted) setState(() => _failed = true);
     }
@@ -111,7 +114,9 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
           key: const Key('exportError'),
           icon: Icons.error_outline,
           title: l10n.exportFailed,
-          message: l10n.examPdfFailedMessage,
+          message: _passageTooLong
+              ? l10n.passageTooLong
+              : l10n.examPdfFailedMessage,
           action: widget.options == null
               ? null
               : AppButton(

@@ -106,8 +106,15 @@ void _checkExamSet(ShuffleExamSet examSet) {
   if (questions.isEmpty) {
     throw ArgumentError.value(examSet, 'examSet', 'has no questions');
   }
+  final groups = <String>{};
   for (var i = 0; i < questions.length; i++) {
     final correct = questions[i].correctIndex;
+    final id = questions[i].groupId;
+    if (id != null &&
+        (i == 0 || questions[i - 1].groupId != id) &&
+        !groups.add(id)) {
+      throw ArgumentError('Non-contiguous question group');
+    }
     if (correct < 0 || correct >= optionCount) {
       throw ArgumentError.value(
         correct,
@@ -123,17 +130,7 @@ ShuffledVariant _build(ShuffleExamSet examSet, int code, int seed) {
   final n = questions.length;
   final rng = Prng(seed);
 
-  // 1. Question order: Fisher–Yates over the slots not kept in place.
-  final freeSlots = [
-    for (var i = 0; i < n; i++)
-      if (!questions[i].keepPosition) i,
-  ];
-  final moved = List.of(freeSlots);
-  rng.shuffle(moved);
-  final order = List.generate(n, (i) => i);
-  for (var k = 0; k < freeSlots.length; k++) {
-    order[freeSlots[k]] = moved[k];
-  }
+  final order = _questionOrder(questions, rng);
 
   // 2. Target letters; questions with locked options keep their own letter.
   final fixed = [
@@ -172,6 +169,61 @@ ShuffledVariant _build(ShuffleExamSet examSet, int code, int seed) {
     optionOrders: List.unmodifiable(optionOrders),
     answerKey: List.unmodifiable(targets),
   );
+}
+
+List<int> _questionOrder(List<ShuffleQuestion> questions, Prng rng) {
+  if (!questions.any((q) => q.groupId != null)) {
+    return _shuffleFree(questions, [
+      for (var i = 0; i < questions.length; i++) i,
+    ], rng);
+  }
+  // A pinned member anchors the whole block. Shuffle variable-size blocks
+  // between anchors so no block can straddle a fixed position.
+  final result = <int>[];
+  final free = <List<int>>[];
+  void flush() {
+    rng.shuffle(free);
+    result.addAll(free.expand((b) => b));
+    free.clear();
+  }
+
+  for (var start = 0; start < questions.length;) {
+    final first = questions[start];
+    var end = start + 1;
+    while (first.groupId != null &&
+        end < questions.length &&
+        questions[end].groupId == first.groupId) {
+      end++;
+    }
+    var block = [for (var i = start; i < end; i++) i];
+    if (first.shuffleWithinGroup) block = _shuffleFree(questions, block, rng);
+    if (block.any((i) => questions[i].keepPosition)) {
+      flush();
+      result.addAll(block);
+    } else {
+      free.add(block);
+    }
+    start = end;
+  }
+  flush();
+  return result;
+}
+
+List<int> _shuffleFree(
+  List<ShuffleQuestion> questions,
+  List<int> order,
+  Prng rng,
+) {
+  final slots = [
+    for (final (i, q) in order.indexed)
+      if (!questions[q].keepPosition) i,
+  ];
+  final moved = [for (final i in slots) order[i]];
+  rng.shuffle(moved);
+  for (final (k, i) in slots.indexed) {
+    order[i] = moved[k];
+  }
+  return order;
 }
 
 /// A letter (0–3) per printed position. [fixed] holds the letter of

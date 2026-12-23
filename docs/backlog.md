@@ -144,6 +144,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 - [ ] [US-39](stories/US-39.md) Công thức Toán (LaTeX) (16 giờ, Must)
   - Đã thêm chèn và xem trước LaTeX, kiểm tra cú pháp, ảnh công thức 360 dpi trong PDF và xếp đáp án theo chiều rộng. Kiểm thử bằng ảnh chuẩn 50 mẫu, bố cục 4/2/1 cột và thời gian dựng đề 40 câu. Nhập được phân số, căn, mũ, chỉ số Word có cấu trúc đơn giản. Giữ cảnh báo với Equation chưa chuyển được. Chờ review, kiểm Android và iPhone thật.
 - [ ] [US-40](stories/US-40.md) Nhóm câu hỏi dùng chung đoạn dẫn (6 giờ, Should)
+  - US-40: Tạo nhóm từ “Thêm câu”, kéo cả khối, trộn nội bộ tuỳ chọn. Câu ghim giữ khối tại chỗ. Nếu đoạn dẫn và câu đầu vượt một trang, PDF báo cần rút ngắn. Chờ kiểm trên thiết bị thật.
 - [ ] [US-41](stories/US-41.md) Lớp học và danh sách học sinh (8 giờ, Should)
 - [ ] [US-42](stories/US-42.md) Thống kê bài kiểm tra (6 giờ, Should)
 - [ ] [US-43](stories/US-43.md) Gói Pro và giới hạn bản miễn phí (8 giờ, Must)

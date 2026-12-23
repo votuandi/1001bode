@@ -14,6 +14,40 @@ import '../core/pdf/pdf_text.dart';
 // Update: fvm flutter test --update-goldens test/golden
 
 void main() {
+  test('US-40-AC2 refuses a passage larger than a page', () async {
+    final questions = [
+      for (var i = 0; i < 2; i++)
+        sampleQuestion(i, groupId: 'g', passage: 'Dòng văn bản\n' * 100),
+    ];
+    await expectLater(
+      buildSample(samplePaper(questions, sampleVariant(2))),
+      throwsA(isA<PassageTooLong>()),
+    );
+  });
+  test('US-40-AC2 passage travels with the first printed question', () async {
+    for (final size in examPaperFontSizes) {
+      final questions = [
+        for (var i = 0; i < 12; i++)
+          sampleQuestion(
+            i,
+            groupId: i < 2 ? 'g' : null,
+            passage: i < 2 ? 'ĐOẠN CHUNG' : null,
+            content: i == 1 ? "CÂU ĐẦU${'\nDòng văn bản' * 12}" : null,
+          ),
+      ];
+      final pages = readPdfPages(
+        await buildSample(
+          samplePaper(questions, sampleVariant(12), fontSize: size),
+        ),
+      ).map((p) => p.join(' ')).toList();
+      expect(pages.length, greaterThan(1));
+      final page = pages.singleWhere((p) => p.contains('CÂU ĐẦU'));
+      expect(page, contains('ĐOẠN CHUNG'));
+      expect(page, contains('từ câu 11 đến câu 12'));
+      expect('ĐOẠN CHUNG'.allMatches(pages.join()).length, 1);
+    }
+  });
+
   for (final size in examPaperFontSizes) {
     test('sample paper, 40 questions, code 101, $size pt matches golden', () async {
       final questions = [

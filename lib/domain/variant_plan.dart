@@ -181,6 +181,8 @@ ShuffleExamSet shuffleInput(
   for (final q in questions)
     ShuffleQuestion(
       correctIndex: _correctIndex(q),
+      groupId: q.question.groupId,
+      shuffleWithinGroup: q.question.shuffleWithinGroup,
       keepPosition: q.question.keepPosition || !shuffleQuestions,
       lockOptionOrder: q.question.lockOptionOrder || !shuffleOptions,
     ),
@@ -219,6 +221,12 @@ String examContentHash(List<QuestionWithOptions> questions) {
         ],
         // Only when set, so hashes stored before US-28 still match.
         if (q.question.scoreAll) 'score_all',
+        if (q.question.groupId != null)
+          [
+            q.question.groupId,
+            q.question.passage,
+            q.question.shuffleWithinGroup,
+          ],
       ],
   ]);
   return sha256.convert(utf8.encode(payload)).toString();

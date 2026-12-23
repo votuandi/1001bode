@@ -6,6 +6,8 @@ import 'package:bode1001/data/providers.dart';
 import 'package:bode1001/data/repositories/exam_set_repository.dart';
 import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/domain/question.dart';
+import 'package:bode1001/domain/variant_plan.dart';
+import 'package:bode1001/domain/variant_preview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -37,6 +39,75 @@ Future<List<String>> _contents(WidgetTester tester, String id) async => [
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets(
+    'US-40 keeps four questions together through reorder, undo and shuffle',
+    (tester) async {
+      await pumpBodeApp(tester);
+      final repo = _repo(tester);
+      final set = await repo.createExamSet(
+        title: 'Đề đọc hiểu',
+        questionCount: 5,
+      );
+      await repo.addQuestion(set.id, content: 'Câu riêng', options: _options);
+      await _openList(tester, set.id);
+      for (final target in [
+        find.byKey(const Key('questionListAdd')),
+        find.text('Thêm nhóm câu'),
+      ]) {
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+      await tester.enterText(find.byType(TextField).first, 'Đoạn văn chung');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Tạo nhóm'));
+      await tester.tap(find.text('Tạo nhóm'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đoạn văn chung'), findsOneWidget);
+      await repo.moveQuestion(set.id, from: 1, to: 0);
+      final rows = await repo.getQuestions(set.id);
+      expect(rows.last.question.content, 'Câu riêng');
+      for (final (i, row) in rows.take(4).indexed) {
+        await repo.updateQuestion(
+          row.question.copyWith(content: 'Câu đọc hiểu $i'),
+          _options,
+        );
+      }
+      final removed = (await repo.removeQuestion(rows[1].question.id))!;
+      await repo.restoreQuestion(removed);
+      final questions = await repo.getQuestions(set.id);
+      final variants = _container(tester).read(variantRepositoryProvider);
+      final plan = await variants.planVariants(
+        set.id,
+        const ShuffleSettings(count: 4, startCode: 101),
+      );
+      final saved = await variants.saveVariants(set.id, plan);
+      for (final v in saved) {
+        final printed = previewVariant(v, questions);
+        final first = printed.indexWhere((q) => q.passage != null);
+        expect(printed[first].passage, (
+          text: 'Đoạn văn chung',
+          first: first + 1,
+          last: first + 4,
+        ));
+        expect(printed.skip(first).take(4).map((q) => q.originalPosition), [
+          0,
+          1,
+          2,
+          3,
+        ]);
+      }
+      await expectLater(
+        repo.updateQuestionGroup(
+          set.id,
+          rows.first.question.groupId!,
+          passage: 'Đổi',
+          shuffleWithinGroup: true,
+        ),
+        throwsStateError,
+      );
+      await tester.pumpAndSettle();
+    },
+  );
 
   testWidgets('US-51 saves from locked set and explicitly saves again', (
     tester,
