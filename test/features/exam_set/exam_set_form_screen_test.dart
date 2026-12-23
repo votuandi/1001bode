@@ -69,9 +69,13 @@ class _Harness {
 
   /// Locked set of 2 questions, max 10, with 3 sheets of 1 correct (5 điểm).
   /// [plannedCount] is the stored planned count, which may be missing.
-  Future<ExamSet> locked({int? plannedCount = 2}) async {
+  Future<ExamSet> locked({
+    int? plannedCount = 2,
+    Set<String> classIds = const {},
+  }) async {
     final set = await examSets.createExamSet(
       title: 'Đề đã trộn',
+      classIds: classIds,
       subject: 'Toán',
       grade: 10,
       questionCount: plannedCount,
@@ -174,6 +178,53 @@ Future<void> _openNew(WidgetTester tester) async {
 
 void main() {
   setUpAll(loadAppFonts);
+  testWidgets(
+    'US-41-R1 class switch requires consent before transferring a score',
+    (tester) async {
+      setPhone(tester);
+      final h = _Harness();
+      final repo = RosterRepository(h.db);
+      final a = await runDb(
+        tester,
+        () => repo.save(null, '10A1', [('000001', 'An')]),
+      );
+      await runDb(tester, () => repo.save(null, '10A2', [('000001', 'Bình')]));
+      final set = await runDb(tester, () => h.locked(classIds: {a}));
+      await h.pump(tester);
+      await _openEdit(tester, 'Đề đã trộn');
+      await tester.scrollUntilVisible(
+        find.text('10A2'),
+        150,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('examSetForm')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await settle(tester);
+      for (final name in ['10A1', '10A2']) {
+        await tester.tap(find.text(name));
+        await settle(tester);
+      }
+      await _save(tester);
+      expect(find.text('Gán lại điểm?'), findsOneWidget);
+      await tester.tap(find.text('Huỷ'));
+      await settle(tester);
+      expect(
+        (await runDb(tester, () => repo.roster(set.id))).names['000001'],
+        'An',
+      );
+      await _save(tester);
+      await tester.tap(find.text('Gán lại'));
+      await settle(tester);
+      expect(
+        (await runDb(tester, () => repo.roster(set.id))).names['000001'],
+        'Bình',
+      );
+    },
+  );
+
   testWidgets('US-41 assign class through edit form', (tester) async {
     setPhone(tester);
     final h = _Harness();

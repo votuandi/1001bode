@@ -1,3 +1,9 @@
+import 'dart:convert';
+
+import 'package:archive/archive.dart';
+import 'package:bode1001/domain/roster.dart';
+import 'package:bode1001/data/repositories/roster_repository.dart';
+
 import 'dart:io';
 
 import 'package:bode1001/app/app.dart';
@@ -96,6 +102,55 @@ Future<void> _typeNumber(WidgetTester tester, String field, String text) async {
 }
 
 void main() {
+  testWidgets(
+    'US-41-R1 damaged file after a valid row preserves preview and saved class',
+    (tester) async {
+      final db = openTestDatabase();
+      addTearDown(db.close);
+      await runDb(
+        tester,
+        () => RosterRepository(db).save(null, '10A1', [('012345', 'An')]),
+      );
+      final zip = Archive()
+        ..addFile(
+          ArchiveFile.bytes(
+            'xl/worksheets/sheet1.xml',
+            utf8.encode('''<worksheet><sheetData>
+ <row><c t="inlineStr"><is><t>SBD</t></is></c><c t="inlineStr"><is><t>Họ tên</t></is></c></row>
+ <row><c><v>12346</v></c><c t="inlineStr"><is><t>Bình</t></is></c></row>
+ <row><c><v>12347</v></c><c t="s"><v>99</v></c></row>
+ </sheetData></worksheet>'''),
+          ),
+        );
+      await _pumpApp(
+        tester,
+        db,
+        extra: [
+          rosterPickerProvider.overrideWithValue(
+            () async => parseRoster(ZipEncoder().encode(zip)),
+          ),
+        ],
+      );
+      await _openSettings(tester);
+      await _tapTile(tester, 'settingsClasses');
+      await tester.tap(find.text('10A1'));
+      await settle(tester);
+      await tester.tap(find.text('Nhập từ Excel'));
+      await settle(tester);
+      expect(find.textContaining('Không đọc được danh sách'), findsOneWidget);
+      expect(find.text('An'), findsOneWidget);
+      expect(find.text('Bình'), findsNothing);
+      await tester.tap(find.text('Lưu'));
+      await settle(tester);
+      expect(find.byKey(const Key('className')), findsNothing);
+      await tester.tap(find.text('10A1'));
+      await settle(tester);
+      expect(find.text('An'), findsOneWidget);
+      expect(find.text('1 học sinh'), findsOneWidget);
+      expect(find.text('Bình'), findsNothing);
+    },
+  );
+
   testWidgets('US-41-AC1 preview duplicates, edit and save', (tester) async {
     final db = openTestDatabase();
     addTearDown(db.close);
