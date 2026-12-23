@@ -1,6 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 
 /// What the teacher picked in the exam-set action sheet (DS-07).
@@ -20,7 +22,7 @@ enum ExamSetAction {
 /// Bottom sheet opened from ⋮ on an exam-set card or the question list,
 /// offering [actions] (edit, duplicate and delete by default; "Dán nhiều câu"
 /// only from the question list). "Trộn lại toàn bộ" (US-17) is greyed out
-/// with the reason once [gradedCount] sheets are graded. "Chấm bài" opens the
+/// when a graded or pending sheet exists. "Chấm bài" opens the
 /// camera of a shuffled set (US-23). "Sửa đáp án đúng" opens the answer fix
 /// of a locked set (US-28). Later stories add
 /// "Xuất PDF".
@@ -34,7 +36,7 @@ Future<ExamSetAction?> showExamSetActionsSheet(
     ExamSetAction.duplicate,
     ExamSetAction.delete,
   ],
-  int gradedCount = 0,
+  required String examSetId,
 }) => showModalBottomSheet<ExamSetAction>(
   context: context,
   // Above the bottom navigation and any snackbar, like the dialogs.
@@ -94,15 +96,35 @@ Future<ExamSetAction?> showExamSetActionsSheet(
                 onTap: () => Navigator.of(context).pop(ExamSetAction.word),
               ),
             if (actions.contains(ExamSetAction.reshuffle))
-              ListTile(
-                key: const Key('examSetActionReshuffle'),
-                enabled: gradedCount == 0,
-                leading: const Icon(Icons.shuffle),
-                title: Text(l10n.examSetActionReshuffle),
-                subtitle: gradedCount == 0
-                    ? null
-                    : Text(l10n.examSetActionReshuffleGraded(gradedCount)),
-                onTap: () => Navigator.of(context).pop(ExamSetAction.reshuffle),
+              Consumer(
+                builder: (context, ref, _) {
+                  final graded = ref.watch(
+                    examSetSubmissionCountProvider(examSetId),
+                  );
+                  final pending = ref.watch(
+                    hasPendingSheetsProvider(examSetId),
+                  );
+                  final reason = switch ((graded.value, pending.value)) {
+                    _ when graded.hasError || pending.hasError =>
+                      l10n.examSetLoadFailed,
+                    (_, true) => l10n.examSetActionReshufflePending,
+                    (final int count, _) when count > 0 =>
+                      l10n.examSetActionReshuffleGraded(count),
+                    _ => null,
+                  };
+                  return ListTile(
+                    key: const Key('examSetActionReshuffle'),
+                    enabled:
+                        reason == null &&
+                        graded.value == 0 &&
+                        pending.value == false,
+                    leading: const Icon(Icons.shuffle),
+                    title: Text(l10n.examSetActionReshuffle),
+                    subtitle: reason == null ? null : Text(reason),
+                    onTap: () =>
+                        Navigator.of(context).pop(ExamSetAction.reshuffle),
+                  );
+                },
               ),
             if (actions.contains(ExamSetAction.fixAnswer))
               ListTile(

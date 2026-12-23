@@ -349,6 +349,7 @@ class _ExamSetsHomeScreenState extends ConsumerState<ExamSetsHomeScreen> {
   Future<void> _showActions(ExamSetSummary summary) async {
     final action = await showExamSetActionsSheet(
       context,
+      examSetId: summary.examSet.id,
       title: summary.examSet.title,
     );
     if (!mounted) return;

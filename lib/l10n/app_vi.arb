@@ -2059,6 +2059,7 @@
   "@examSetActionReshuffle": {
     "description": "Mục bảng ⋮: trộn lại toàn bộ mã đề"
   },
+  "examSetActionReshufflePending": "Có phiếu đang chờ chọn mã đề",
   "examSetActionReshuffleGraded": "Đã có {count} bài được chấm",
   "@examSetActionReshuffleGraded": {
     "description": "Mục bảng ⋮: lý do không trộn lại được",

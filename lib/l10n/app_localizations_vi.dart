@@ -1433,6 +1433,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get examSetActionReshuffle => 'Trộn lại toàn bộ';
 
   @override
+  String get examSetActionReshufflePending => 'Có phiếu đang chờ chọn mã đề';
+
+  @override
   String examSetActionReshuffleGraded(int count) {
     return 'Đã có $count bài được chấm';
   }

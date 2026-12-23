@@ -237,6 +237,12 @@ final examSetVariantsProvider = StreamProvider.autoDispose
       (ref, id) => ref.watch(variantRepositoryProvider).watchVariants(id),
     );
 
+final hasPendingSheetsProvider = StreamProvider.autoDispose
+    .family<bool, String>(
+      (ref, id) =>
+          ref.watch(variantRepositoryProvider).watchHasPendingSheets(id),
+    );
+
 /// Graded sheets over every variant of one exam set.
 final examSetSubmissionCountProvider = StreamProvider.autoDispose
     .family<int, String>(

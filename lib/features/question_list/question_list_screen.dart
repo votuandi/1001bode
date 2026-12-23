@@ -194,12 +194,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
                       tooltip: l10n.examSetMoreActions,
                       icon: const Icon(Icons.more_vert),
                       onPressed: () => unawaited(
-                        _showActions(
-                          set,
-                          codes: codes,
-                          graded: graded,
-                          status: status,
-                        ),
+                        _showActions(set, codes: codes, status: status),
                       ),
                     ),
                   ],
@@ -706,7 +701,6 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
   Future<void> _showActions(
     ExamSet set, {
     required List<int> codes,
-    required int graded,
     required QuestionListStatus status,
   }) async {
     final action = await showExamSetActionsSheet(
@@ -723,7 +717,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
         if (status.written > 0) ExamSetAction.saveBank,
         ExamSetAction.duplicate,
       ],
-      gradedCount: graded,
+      examSetId: set.id,
     );
     if (!mounted) return;
     switch (action) {

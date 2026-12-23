@@ -2454,6 +2454,12 @@ abstract class AppLocalizations {
   /// **'Trộn lại toàn bộ'**
   String get examSetActionReshuffle;
 
+  /// No description provided for @examSetActionReshufflePending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có phiếu đang chờ chọn mã đề'**
+  String get examSetActionReshufflePending;
+
   /// Mục bảng ⋮: lý do không trộn lại được
   ///
   /// In vi, this message translates to:

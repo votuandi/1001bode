@@ -64,6 +64,18 @@ class VariantRepository {
     return query.map((row) => row.read(count)!);
   }
 
+  /// Pending sheets have no variant FK yet, but still need the printed keys.
+  Selectable<bool> _hasPendingSheets(String examSetId) {
+    final count = _db.pendingSheets.id.count();
+    final query = _db.selectOnly(_db.pendingSheets)
+      ..addColumns([count])
+      ..where(_db.pendingSheets.examSetId.equals(examSetId));
+    return query.map((row) => row.read(count)! > 0);
+  }
+
+  Stream<bool> watchHasPendingSheets(String examSetId) =>
+      _hasPendingSheets(examSetId).watchSingle();
+
   /// Shuffles the questions of [examSetId] into the variants of [settings]
   /// with a fresh random seed. Nothing is stored: show
   /// [VariantPlan.lowDiversity] if set, then [saveVariants].
@@ -89,9 +101,9 @@ class VariantRepository {
   /// Stores [plan] and locks the set (US-17-AC3), all in one transaction.
   ///
   /// [replace] deletes the current variants first ("Trộn lại toàn bộ",
-  /// US-17-AC4); it is refused once a sheet is graded. Throws [StateError]
+  /// US-17-AC4); it is refused once a sheet is scanned. Throws [StateError]
   /// when the set changed since [plan] was made, is not ready, a code is
-  /// taken or a sheet is graded.
+  /// taken or a graded or pending sheet exists.
   Future<List<Variant>> saveVariants(
     String examSetId,
     VariantPlan plan, {
@@ -105,6 +117,9 @@ class VariantRepository {
       final graded = await _submissionCount(examSetId).getSingle();
       if (graded > 0) {
         throw StateError('Exam set $examSetId has $graded graded sheets');
+      }
+      if (await _hasPendingSheets(examSetId).getSingle()) {
+        throw StateError('Cannot replace variants while sheets await a code');
       }
       await (_db.delete(
         _db.variants,
