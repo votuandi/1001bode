@@ -48,6 +48,7 @@ Uint8List _bigSheetJpeg() {
 /// A read sheet of variant [code] with one reading per question.
 ScanSuccess _read({
   String code = '102',
+  String? sharedId,
   String? student = '012345',
   required List<QuestionReading> questions,
   Uint8List? picture,
@@ -55,7 +56,13 @@ ScanSuccess _read({
 }) {
   final layout = layoutFor(questionCount: questions.length);
   return ScanSuccess(
-    payload: null,
+    payload: sharedId == null
+        ? null
+        : SheetQrPayload(
+            shortId: sharedId,
+            variantCode: '',
+            questionCount: questions.length,
+          ),
     variantCode: code,
     variantCodeSource: source,
     layout: layout,
@@ -165,6 +172,24 @@ class _Harness {
 void main() {
   late Directory dir;
   late _Harness h;
+  test('US-44-AC2 retain ungraded marks until manual choice', () async {
+    final set = await h.set();
+    final read = _read(
+      code: '',
+      source: VariantCodeSource.grid,
+      sharedId: set.shortId,
+      questions: [for (var i = 0; i < 4; i++) _marked(i + 1, i)],
+    );
+    await h.recorder.record(set.id, read);
+    expect(await h.saved(set.id), isEmpty);
+    final pending = (await h.submissions.watchPending(set.id).first).single;
+    expect(pending.rawMarks, read.rawMarks);
+    await h.submissions.assignVariant(pending.id, 102);
+    expect(await h.submissions.watchPending(set.id).first, isEmpty);
+    final saved = (await h.saved(set.id)).single;
+    expect(saved.score, 10);
+    expect(saved.status, SubmissionStatus.needsReview);
+  });
   test(
     'US-41 identifies pupils and stores unknown numbers for review',
     () async {

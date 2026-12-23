@@ -157,6 +157,23 @@ Future<void> _tapKey(WidgetTester tester, String key) =>
     _tap(tester, find.byKey(Key(key)));
 
 void main() {
+  testWidgets('US-44 chọn in 45 phiếu dùng chung', (tester) async {
+    setPhone(tester);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    final set = await h.seed(tester);
+    await h.open(tester, set.id);
+    await _tapKey(tester, 'blankMenu');
+    await _tap(tester, find.text('In phiếu trống'));
+    expect(find.text('Dùng chung, học sinh tự tô mã đề'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '45');
+    await settle(tester);
+    await _tapKey(tester, 'exportCreate');
+    final options = h.exporter.calls.single;
+    expect(options.kind, ExamPackageKind.shared);
+    expect(options.copies, 45);
+    expect(options.includeAnswerKey, isFalse);
+  });
   testWidgets('journey 1–4: S12 picks, S13 shows progress then the files; '
       'print, share and save act on them', (tester) async {
     setPhone(tester);

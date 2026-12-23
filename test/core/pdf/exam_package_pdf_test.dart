@@ -95,6 +95,16 @@ List<String> _pageDrawings(Uint8List bytes) {
 }
 
 void main() {
+  test('US-44-AC1 45 identical sheets without a preset code', () async {
+    final file = (await _build(_request(ExamPackageKind.shared, copies: 45)))
+        .first;
+    final pages = readPdfPages(file.bytes);
+    expect(pages, hasLength(45));
+    expect(file.pages.map((p) => p.qr).toSet(), hasLength(1));
+    expect(SheetQrPayload.decode(file.pages.first.qr!).variantCode, isEmpty);
+    expect(compact(pages.first.join()), contains(compact('Nhớ tô mã đề')));
+    expect(file.codes, isEmpty);
+  });
   group('packageCodeOrder', () {
     test('interleaved: 101, 102, 103, 101, 102, 103', () {
       expect(packageCodeOrder(_codes, copies: 2, interleave: true), [

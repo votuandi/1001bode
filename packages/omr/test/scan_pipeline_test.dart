@@ -63,6 +63,48 @@ ScanFailure _failure(ScanResult r) {
 void main() {
   final pipeline = ScanPipeline(_target);
 
+  test('US-44-AC1 shared QR requires grid, ordinary QR keeps its code', () {
+    const marks = SheetMarks(studentId: '012345', variantGrid: '101');
+    final shared = _success(
+      pipeline.process(
+        _photo(
+          qrText: _qr(variant: ''),
+          marks: marks,
+        ),
+      ),
+    );
+    expect(shared.variantCode, '101');
+    expect(shared.variantCodeSource, VariantCodeSource.grid);
+    expect(shared.needsReview, isFalse);
+    expect(_success(pipeline.process(_photo(marks: marks))).variantCode, '102');
+    expect(
+      _failure(
+        pipeline.process(
+          _photo(
+            qrText: _qr(variant: '', shortId: 'XYZ789'),
+          ),
+        ),
+      ).error,
+      ScanErrorCode.wrongExamSet,
+    );
+  });
+
+  test('US-44-AC2 missing and foreign codes require review', () {
+    for (final grid in [null, '999']) {
+      final read = _success(
+        pipeline.process(
+          _photo(
+            qrText: _qr(variant: ''),
+            marks: SheetMarks(studentId: '012345', variantGrid: grid),
+          ),
+        ),
+      );
+      expect(read.needsReview, isTrue);
+      expect(read.variantCode, isEmpty);
+      expect(read.questions, hasLength(20));
+    }
+  });
+
   group('mã lỗi bộ đề', () {
     test('phiếu của bộ đề khác: WRONG_EXAM_SET kèm short_id của phiếu', () {
       final f = _failure(
