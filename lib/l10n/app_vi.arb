@@ -5685,6 +5685,14 @@
   "statsAverage": "Điểm trung bình theo mã đề",
   "statsCode": "Mã đề {code} · TB {score}",
   "statsRate": "Câu {number} (đề gốc) · {percent}% đúng",
+  "statsMissingOption": "Thiếu nội dung phương án {letter}",
+  "@statsMissingOption": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
   "statsWrong": "Đáp án sai được chọn nhiều nhất · {letter}. {content}",
   "statsChoice": "{letter} · {percent}%",
   "statsBar": "{score} điểm · {count} bài",

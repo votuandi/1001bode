@@ -93,6 +93,7 @@ class _ExamStatisticsViewState extends ConsumerState<ExamStatisticsView> {
     }
     final original = {for (final q in questions.value!) q.question.position: q};
     final stats = ExamStatistics.compute(
+      original.keys.toSet(),
       variants.value!,
       widget.sheets.map((row) => row.submission),
     );
@@ -103,6 +104,9 @@ class _ExamStatisticsViewState extends ConsumerState<ExamStatisticsView> {
     Widget row(QuestionStatistics q, {bool hardest = false}) {
       final item = original[q.position];
       if (item == null) return Text(l.resultsLoadFailed);
+      final options = {
+        for (final option in item.options) option.originalIndex: option,
+      };
       final wrong = q.commonWrong;
       final title = l.statsRate(
         q.position + 1,
@@ -115,7 +119,11 @@ class _ExamStatisticsViewState extends ConsumerState<ExamStatisticsView> {
         subtitle: wrong == null
             ? null
             : Text(
-                l.statsWrong(optionLetter(wrong), item.options[wrong].content),
+                l.statsWrong(
+                  optionLetter(wrong),
+                  options[wrong]?.content ??
+                      l.statsMissingOption(optionLetter(wrong)),
+                ),
               ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => showModalBottomSheet<void>(
@@ -130,17 +138,19 @@ class _ExamStatisticsViewState extends ConsumerState<ExamStatisticsView> {
               heading(title),
               if (item.question.passage case final passage?) Text(passage),
               ..._content(item.question.content, item.question.imagePath, s),
-              for (final option in item.options) ...[
+              for (var i = 0; i < 4; i++) ...[
                 const Divider(),
                 Text(
                   l.statsChoice(
-                    optionLetter(option.originalIndex),
-                    (100 * q.choices[option.originalIndex] / stats.count)
-                        .round(),
+                    optionLetter(i),
+                    (100 * q.choices[i] / stats.count).round(),
                   ),
                   style: theme.textTheme.titleSmall,
                 ),
-                ..._content(option.content, option.imagePath, s),
+                if (options[i] case final option?)
+                  ..._content(option.content, option.imagePath, s)
+                else
+                  Text(l.statsMissingOption(optionLetter(i))),
               ],
             ],
           ),

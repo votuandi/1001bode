@@ -118,7 +118,7 @@ void main() {
       String content,
       double score,
     ) async {
-      final result = Completer<(Uint8List, String, String)>();
+      late Completer<(Uint8List, String, String)> result;
       await openStats(
         tester,
         student: student,
@@ -135,6 +135,7 @@ void main() {
         ),
       );
       final captured = await tester.runAsync(() async {
+        result = Completer<(Uint8List, String, String)>();
         button.onPressed!();
         return result.future.timeout(const Duration(seconds: 5));
       });

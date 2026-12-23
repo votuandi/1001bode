@@ -6262,6 +6262,12 @@ abstract class AppLocalizations {
   /// **'Câu {number} (đề gốc) · {percent}% đúng'**
   String statsRate(int number, int percent);
 
+  /// No description provided for @statsMissingOption.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu nội dung phương án {letter}'**
+  String statsMissingOption(String letter);
+
   /// No description provided for @statsWrong.
   ///
   /// In vi, this message translates to:

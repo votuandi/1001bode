@@ -3819,6 +3819,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String statsMissingOption(String letter) {
+    return 'Thiếu nội dung phương án $letter';
+  }
+
+  @override
   String statsWrong(String letter, String content) {
     return 'Đáp án sai được chọn nhiều nhất · $letter. $content';
   }

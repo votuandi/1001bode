@@ -21,6 +21,17 @@ class QuestionStatistics {
   }
 }
 
+// Validate restored mappings once per variant, before counting any sheet.
+bool _isPermutation(List<int> order, Set<int> expected) =>
+    order.length == expected.length && order.toSet().containsAll(expected);
+
+bool _validVariant(Variant v, Set<int> positions) =>
+    _isPermutation(v.questionOrder, positions) &&
+    v.optionOrders.length == positions.length &&
+    v.optionOrders.every((row) => _isPermutation(row, const {0, 1, 2, 3})) &&
+    v.answerKey.length == positions.length &&
+    v.answerKey.every((key) => key == scoreAllAnswer || (key >= 0 && key < 4));
+
 class ExamStatistics {
   ExamStatistics._(
     this.count,
@@ -45,10 +56,14 @@ class ExamStatistics {
           .take(5);
 
   factory ExamStatistics.compute(
+    Set<int> originalPositions,
     List<Variant> variants,
     Iterable<Submission> sheets,
   ) {
-    final byId = {for (final v in variants) v.id: v};
+    final byId = {
+      for (final v in variants)
+        if (_validVariant(v, originalPositions)) v.id: v,
+    };
     final totals = <int, ({double sum, int count})>{};
     final scores = <double, int>{};
     final questions = <int, QuestionStatistics>{};
@@ -64,9 +79,12 @@ class ExamStatistics {
       if (v == null ||
           score == null ||
           answers.isEmpty ||
-          answers.length != v.questionOrder.length ||
-          answers.length != v.answerKey.length ||
-          answers.length != v.optionOrders.length) {
+          answers.length != originalPositions.length ||
+          answers.any(
+            (answer) =>
+                answer.choice != null &&
+                (answer.choice! < 0 || answer.choice! >= 4),
+          )) {
         incomplete++;
         continue;
       }
