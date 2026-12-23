@@ -41,6 +41,8 @@ enum ScanErrorCode {
 
 /// Lý do một phiếu đọc được vẫn cần giáo viên xem lại.
 enum ScanReviewReason {
+  variantUnresolved,
+
   /// QR không đọc được, mã đề lấy từ lưới tô tay ("Đọc mã đề từ ô tô").
   variantFromGrid,
 
@@ -176,7 +178,10 @@ final class ScanSuccess extends ScanResult {
 
   /// Mọi lý do cần giáo viên xem lại; rỗng khi phiếu rõ ràng.
   Set<ScanReviewReason> get reviewReasons => {
-    if (variantCodeSource == VariantCodeSource.grid)
+    if (variantCode.isEmpty)
+      ScanReviewReason.variantUnresolved
+    else if (variantCodeSource == VariantCodeSource.grid &&
+        payload?.isShared != true)
       ScanReviewReason.variantFromGrid,
     if (questions.any((q) => q.status == MarkStatus.needsReview))
       ScanReviewReason.answersNeedReview,
@@ -194,14 +199,20 @@ final class ScanSuccess extends ScanResult {
 
   /// Bản sao chỉ giữ [questionCount] câu đầu (bố cục, câu và ô đo). Toạ độ
   /// câu 1…n giống nhau ở mọi số câu của cùng phiên bản phiếu.
-  ScanSuccess truncatedTo(int questionCount) {
+  ScanSuccess truncatedTo(int questionCount) =>
+      _copy(questionCount, variantCode);
+
+  /// Keep the original marks for manual review, with no gradable code.
+  ScanSuccess withoutVariant() => _copy(layout.questionCount, '');
+
+  ScanSuccess _copy(int questionCount, String code) {
     final trimmed = layoutFor(
       questionCount: questionCount,
       version: layout.version,
     );
     return ScanSuccess(
       payload: payload,
-      variantCode: variantCode,
+      variantCode: code,
       variantCodeSource: variantCodeSource,
       layout: trimmed,
       questions: questions.take(questionCount).toList(growable: false),

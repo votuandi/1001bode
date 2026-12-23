@@ -62,8 +62,9 @@ class SubmissionRepository {
         await (_db.select(_db.variants)
               ..where((v) => v.examSetId.equals(set.id) & v.code.equals(code)))
             .getSingle();
-    if (variant.answerKey.length != sheet.machineAnswers.length)
+    if (variant.answerKey.length != sheet.machineAnswers.length) {
       throw StateError('Question count mismatch');
+    }
     final grade = gradeSheet(
       answers: sheet.machineAnswers,
       answerKey: variant.answerKey,

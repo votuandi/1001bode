@@ -313,14 +313,16 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
       final submission = await ref
           .read(submissionRepositoryProvider)
           .assignVariant(sheet.id, code);
-      if (mounted)
+      if (mounted) {
         await context.push(
           AppRoutes.sheetReview(sheet.examSetId, submission.id),
         );
+      }
     } on Object {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l10n.resultsLoadFailed)));
+      }
     }
   }
 

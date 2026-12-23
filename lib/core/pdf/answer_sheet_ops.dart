@@ -134,8 +134,9 @@ List<SheetOp> answerSheetOps({
     throw ArgumentError.value(payload.questionCount, 'payload.questionCount');
   }
 
-  if (payload.isShared && texts.reminder == null)
+  if (payload.isShared && texts.reminder == null) {
     throw ArgumentError('Missing shared sheet reminder');
+  }
   if (fill != null) {
     if (fill.choices.length > layout.questionCount) {
       throw ArgumentError.value(fill.choices.length, 'fill.choices');
@@ -181,7 +182,7 @@ List<SheetOp> answerSheetOps({
         gray: SheetPdfStyle.secondaryGray,
       ),
     );
-  if (!payload.isShared)
+  if (!payload.isShared) {
     ops.add(
       TextOp(
         'variantCodeLabel.code',
@@ -192,6 +193,7 @@ List<SheetOp> answerSheetOps({
         weight: SheetTextWeight.bold,
       ),
     );
+  }
 
   for (final (name, rect, text) in [
     ('nameField', layout.nameField, texts.name),

@@ -77,7 +77,7 @@ class SheetQrPayload {
     if (!isValidShortId(shortId)) {
       throw SheetQrPayloadException(SheetQrErrorKind.invalidShortId, shortId);
     }
-    if (!isValidVariantCode(variantCode)) {
+    if (variantCode.isNotEmpty && !isValidVariantCode(variantCode)) {
       throw SheetQrPayloadException(
         SheetQrErrorKind.invalidVariantCode,
         variantCode,
@@ -166,7 +166,10 @@ class SheetQrPayload {
   /// Mã ngắn 6 ký tự A–Z, 0–9 của bộ đề.
   final String shortId;
 
-  /// Mã đề, 1–3 chữ số (khớp lưới mã đề dự phòng trên phiếu).
+  /// Trường rỗng (vẫn có trong checksum) dành cho phiếu dùng chung.
+  bool get isShared => variantCode.isEmpty;
+
+  /// Mã đề 1–3 chữ số, hoặc rỗng khi học sinh phải tự tô.
   final String variantCode;
   final int questionCount;
 

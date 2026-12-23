@@ -67,6 +67,15 @@ class ScanPipeline {
     }
     final code = int.tryParse(r.variantCode);
     final count = code == null ? null : target.variantQuestionCounts[code];
+    if (payload != null && payload.isShared && count == null) {
+      if (!target.variantQuestionCounts.containsValue(payload.questionCount)) {
+        return fail(
+          ScanErrorCode.questionCountMismatch,
+          'No matching sheet length',
+        );
+      }
+      return r.withoutVariant();
+    }
     if (count == null) {
       return fail(
         ScanErrorCode.variantNotFound,
