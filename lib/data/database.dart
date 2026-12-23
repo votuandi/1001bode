@@ -313,25 +313,28 @@ class BankQuestionTags extends Table {
 }
 
 class SchoolClasses extends Table {
- TextColumn get id=>text()();
- TextColumn get name=>text()();
- @override
- Set<Column<Object>> get primaryKey=>{id};
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  @override
+  Set<Column<Object>> get primaryKey => {id};
 }
 
 class Pupils extends Table {
- TextColumn get classId=>text().references(SchoolClasses,#id,onDelete:KeyAction.cascade)();
- TextColumn get studentCode=>text()();
- TextColumn get fullName=>text()();
- @override
- Set<Column<Object>> get primaryKey=>{classId,studentCode};
+  TextColumn get classId =>
+      text().references(SchoolClasses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get studentCode => text()();
+  TextColumn get fullName => text()();
+  @override
+  Set<Column<Object>> get primaryKey => {classId, studentCode};
 }
 
 class ExamClasses extends Table {
- TextColumn get examSetId=>text().references(ExamSets,#id,onDelete:KeyAction.cascade)();
- TextColumn get classId=>text().references(SchoolClasses,#id,onDelete:KeyAction.cascade)();
- @override
- Set<Column<Object>> get primaryKey=>{examSetId,classId};
+  TextColumn get examSetId =>
+      text().references(ExamSets, #id, onDelete: KeyAction.cascade)();
+  TextColumn get classId =>
+      text().references(SchoolClasses, #id, onDelete: KeyAction.cascade)();
+  @override
+  Set<Column<Object>> get primaryKey => {examSetId, classId};
 }
 
 @TableIndex(name: 'exam_set_tag_tag', columns: {#tagId, #examSetId})
@@ -500,7 +503,10 @@ class SheetAnswersConverter extends TypeConverter<List<SheetAnswer>, String> {
     BankQuestionTags,
     ExamSetTags,
     PrintHeaders,
-    AppSettings, SchoolClasses,Pupils,ExamClasses,
+    AppSettings,
+    SchoolClasses,
+    Pupils,
+    ExamClasses,
     AnswerChanges,
   ],
 )
@@ -664,7 +670,7 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(appSettings, appSettings.bankGroupBy);
         }
       }
-      if(from<16){
+      if (from < 16) {
         await m.createTable(schoolClasses);
         await m.createTable(pupils);
         await m.createTable(examClasses);

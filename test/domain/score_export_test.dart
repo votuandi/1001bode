@@ -97,12 +97,23 @@ List<List<Object>> _xlsxRows(List<int> bytes) {
 }
 
 void main() {
- test('US-41-AC2 joins names and keeps absent scores blank',(){
- final table=buildScoreTable([_sheet('a',student:'012346',score:8)],labels:_labels,names:const {'012345':'An','012346':'Bình'},absentLabel:'Chưa có bài');
- expect(table.rows,[[1,'012345','An',null,null,null,'Chưa có bài',null],[2,'012346','Bình',101,null,8,'Tự động','19/12/2026 14:00']]);
- expect(_xlsxRows(encodeScoreXlsx(table,sheetName:'Điểm')).last,contains('Bình'));
- expect(utf8.decode(encodeScoreCsv(table)),contains('012345,An'));
- });
+  test('US-41-AC2 joins names and keeps absent scores blank', () {
+    final table = buildScoreTable(
+      [_sheet('a', student: '012346', score: 8)],
+      labels: _labels,
+      names: const {'012345': 'An', '012346': 'Bình'},
+      absentLabel: 'Chưa có bài',
+    );
+    expect(table.rows, [
+      [1, '012345', 'An', null, null, null, 'Chưa có bài', null],
+      [2, '012346', 'Bình', 101, null, 8, 'Tự động', '19/12/2026 14:00'],
+    ]);
+    expect(
+      _xlsxRows(encodeScoreXlsx(table, sheetName: 'Điểm')).last,
+      contains('Bình'),
+    );
+    expect(utf8.decode(encodeScoreCsv(table)), contains('012345,An'));
+  });
 
   group('buildScoreTable', () {
     test('columns of US-29, sorted by student number, empty name', () {

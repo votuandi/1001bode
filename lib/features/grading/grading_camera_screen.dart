@@ -658,6 +658,8 @@ class ResultCard extends StatelessWidget {
                   final info = Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (result.studentName case final name?)
+                        Text(name, style: theme.textTheme.titleMedium),
                       Text(
                         l10n.scanResultCorrect(
                           grade.correctCount,
@@ -717,6 +719,7 @@ class ResultCard extends StatelessWidget {
               SizedBox(height: spacing.md),
               _QuestionGrid(outcomes: grade.outcomes),
               SizedBox(height: spacing.sm),
+              if (result.outsideRoster) Text(l10n.classOutside),
               if (review)
                 _StatusLine(
                   key: const Key('scanResultReview'),

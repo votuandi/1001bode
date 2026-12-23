@@ -24,7 +24,13 @@ void main() {
   late SchemaVerifier verifier;
 
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
-  test("US-41 v15 gains empty classes",()async{final schema=await verifier.schemaAt(15);final db=AppDatabase(schema.newConnection());addTearDown(db.close);await verifier.migrateAndValidate(db,16);expect(await db.select(db.schoolClasses).get(),isEmpty);});
+  test("US-41 v15 gains empty classes", () async {
+    final schema = await verifier.schemaAt(15);
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, 16);
+    expect(await db.select(db.schoolClasses).get(), isEmpty);
+  });
 
   test('US-40 upgrades v14 without grouping existing questions', () async {
     final schema = await verifier.schemaAt(14);

@@ -1,4 +1,5 @@
 import 'package:bode1001/data/repositories/roster_repository.dart';
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -89,8 +90,8 @@ Future<void> _fill(_Phone phone) async {
   final setId = question.read<String>('exam_set_id');
   // US-41-AC3: compare all three tables after restoring on another phone.
   final classes = RosterRepository(db);
-  final id=await classes.save(null,'10A1',[('012345','An')]);
-  await classes.link(setId,{id});
+  final id = await classes.save(null, '10A1', [('012345', 'An')]);
+  await classes.link(setId, {id});
 
   await db.customStatement(
     'INSERT INTO answer_change (id, exam_set_id, question_id, position, '

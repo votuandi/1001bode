@@ -1,3 +1,5 @@
+import 'package:bode1001/data/repositories/roster_repository.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -561,6 +563,35 @@ void main() {
       expect(bytes.sublist(0, 2), [0x50, 0x4B]);
     });
 
+    testWidgets(
+      'US-41-AC2 named and missing pupils appear in results and CSV',
+      (tester) async {
+        await loadAppFonts();
+        setPhone(tester);
+        final h = _Harness();
+        addTearDown(h.db.close);
+        final set = await h.seed(tester);
+        await runDb(tester, () async {
+          final repo = RosterRepository(h.db);
+          final a = await repo.save(null, '10A1', [('012345', 'An')]);
+          final b = await repo.save(null, '10A2', [('012346', 'Bình')]);
+          await repo.link(set.id, {a, b});
+        });
+        await h.add(tester, student: '012345', score: 8);
+        await h.open(tester, set.id);
+        await tester.tap(find.text('Chưa có bài: 1 em'));
+        await settle(tester);
+        expect(find.text('Bình'), findsOneWidget);
+        await openSheet(tester);
+        await tester.tap(find.byKey(const Key('scoreExport-csv')));
+        await settle(tester);
+        await tester.tap(find.byKey(const Key('scoreExportSubmit')));
+        await settle(tester);
+        final csv = utf8.decode(h.shared.single.$3);
+        expect(csv, contains('012345,An,101,,8,'));
+        expect(csv, contains('012346,Bình,,,,Chưa có bài,'));
+      },
+    );
     testWidgets('US-29-AC1 CSV with BOM, no warning when all are checked', (
       tester,
     ) async {

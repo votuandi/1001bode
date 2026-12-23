@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:bode1001/app/app.dart';
+import 'package:bode1001/features/settings/classes_screen.dart';
 import 'package:bode1001/core/diagnostics/crash_reporting.dart';
 import 'package:bode1001/core/diagnostics/tech_log.dart';
 import 'package:bode1001/core/links/external_links.dart';
@@ -95,27 +96,64 @@ Future<void> _typeNumber(WidgetTester tester, String field, String text) async {
 }
 
 void main() {
- testWidgets('US-41 create a class manually and reopen it',(tester)async{
- final db=openTestDatabase();
- addTearDown(db.close);
- await _pumpApp(tester,db);
- await _openSettings(tester);
- await _tapTile(tester,'settingsClasses');
- await tester.tap(find.text('Lớp mới'));
- await settle(tester);
- await tester.enterText(find.byKey(const Key('className')),'10A1');
- await tester.tap(find.text('Thêm học sinh'));
- await settle(tester);
- await tester.enterText(find.byKey(const Key('pupilCode')),'012345');
- await tester.enterText(find.byKey(const Key('pupilName')),'An');
- await tester.tap(find.text('Xong'));
- await settle(tester);
- await tester.tap(find.text('Lưu'));
- await settle(tester);
- await tester.tap(find.text('10A1'));
- await settle(tester);
- expect(find.text('An'),findsOneWidget);
- });
+  testWidgets('US-41-AC1 preview duplicates, edit and save', (tester) async {
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    await _pumpApp(
+      tester,
+      db,
+      extra: [
+        rosterPickerProvider.overrideWithValue(
+          () async => [('012345', 'An'), ('012345', 'Bình')],
+        ),
+      ],
+    );
+    await _openSettings(tester);
+    await _tapTile(tester, 'settingsClasses');
+    await tester.tap(find.text('Lớp mới'));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('className')), '10A2');
+    await tester.tap(find.text('Nhập từ Excel'));
+    await settle(tester);
+    expect(find.text('Trùng SBD'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Lưu'))
+          .onPressed,
+      isNull,
+    );
+    await tester.tap(find.text('Bình'));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('pupilCode')), '012346');
+    await tester.tap(find.text('Xong'));
+    await settle(tester);
+    await tester.tap(find.text('Lưu'));
+    await settle(tester);
+    expect(find.text('10A2'), findsOneWidget);
+    expect(find.text('2 học sinh'), findsOneWidget);
+  });
+
+  testWidgets('US-41 create a class manually and reopen it', (tester) async {
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    await _pumpApp(tester, db);
+    await _openSettings(tester);
+    await _tapTile(tester, 'settingsClasses');
+    await tester.tap(find.text('Lớp mới'));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('className')), '10A1');
+    await tester.tap(find.text('Thêm học sinh'));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('pupilCode')), '012345');
+    await tester.enterText(find.byKey(const Key('pupilName')), 'An');
+    await tester.tap(find.text('Xong'));
+    await settle(tester);
+    await tester.tap(find.text('Lưu'));
+    await settle(tester);
+    await tester.tap(find.text('10A1'));
+    await settle(tester);
+    expect(find.text('An'), findsOneWidget);
+  });
 
   setUpAll(loadAppFonts);
 

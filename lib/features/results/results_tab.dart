@@ -77,7 +77,8 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
       }
     });
     final value = ref.watch(examSetResultsProvider(widget.examSetId));
-    final roster=ref.watch(rosterProvider(widget.examSetId)); if (value.hasError || roster.hasError) {
+    final roster = ref.watch(rosterProvider(widget.examSetId));
+    if (value.hasError || roster.hasError) {
       return SafeArea(
         child: EmptyState(
           icon: Icons.error_outline,
@@ -87,16 +88,19 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
       );
     }
     final rows = value.value;
-    if (rows == null||roster.value==null) return const Center(child: CircularProgressIndicator());
+    if (rows == null || roster.value == null)
+      return const Center(child: CircularProgressIndicator());
     final sheets = _hidden.isEmpty
         ? rows
         : [
             for (final r in rows)
               if (!_hidden.contains(r.id)) r,
           ];
-    final names=roster.value!.names;
- final missing=names.keys.toSet().difference({for(final sheet in sheets)?sheet.submission.studentCode});
- if (sheets.isEmpty && missing.isEmpty) {
+    final names = roster.value!.names;
+    final missing = names.keys.toSet().difference({
+      for (final sheet in sheets) ?sheet.submission.studentCode,
+    });
+    if (sheets.isEmpty && missing.isEmpty) {
       final start = widget.onStartGrading;
       return SafeArea(
         child: EmptyState(
@@ -137,8 +141,22 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
           sliver: SliverList.list(
             children: [
               _SummaryRow(summary: summary),
- if(missing.isNotEmpty)ExpansionTile(title:Text(l10n.classMissing(missing.length)),children:[for(final code in missing)ListTile(title:Text(names[code]!),subtitle:Text(l10n.resultsRowStudent(code)))]),
- if(sheets.isEmpty && widget.onStartGrading!=null)FilledButton(onPressed:widget.onStartGrading,child:Text(l10n.resultsStartGrading)),
+              if (missing.isNotEmpty)
+                ExpansionTile(
+                  title: Text(l10n.classMissing(missing.length)),
+                  children: [
+                    for (final code in missing)
+                      ListTile(
+                        title: Text(names[code]!),
+                        subtitle: Text(l10n.resultsRowStudent(code)),
+                      ),
+                  ],
+                ),
+              if (sheets.isEmpty && widget.onStartGrading != null)
+                FilledButton(
+                  onPressed: widget.onStartGrading,
+                  child: Text(l10n.resultsStartGrading),
+                ),
               if (summary.reviewCount > 0) ...[
                 gap,
                 _ReviewBanner(
@@ -198,7 +216,8 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
                 padding: EdgeInsets.only(top: i == 0 ? 0 : spacing.xs),
                 child: _DismissibleRow(
                   key: ValueKey('result-${shown[i].id}'),
-                  sheet: shown[i],roster:roster.value!,
+                  sheet: shown[i],
+                  roster: roster.value!,
                   maxScore: widget.maxScore,
                   now: now,
                   onDelete: () => unawaited(_delete(shown[i])),
@@ -610,14 +629,16 @@ class _FilterChips extends StatelessWidget {
 class _DismissibleRow extends StatelessWidget {
   const _DismissibleRow({
     super.key,
-    required this.sheet,required this.roster,
+    required this.sheet,
+    required this.roster,
     required this.maxScore,
     required this.now,
     required this.onDelete,
     required this.onOpen,
   });
 
-  final GradedSubmission sheet; final Roster roster;
+  final GradedSubmission sheet;
+  final Roster roster;
   final double maxScore;
   final DateTime now;
   final VoidCallback onDelete;
@@ -658,7 +679,8 @@ class _DismissibleRow extends StatelessWidget {
       ),
       onDismissed: (_) => onDelete(),
       child: _ResultRow(
-        sheet: sheet,roster:roster,
+        sheet: sheet,
+        roster: roster,
         maxScore: maxScore,
         now: now,
         onOpen: onOpen,
@@ -671,13 +693,15 @@ class _DismissibleRow extends StatelessWidget {
 /// with icon and text, and the score.
 class _ResultRow extends StatelessWidget {
   const _ResultRow({
-    required this.sheet,required this.roster,
+    required this.sheet,
+    required this.roster,
     required this.maxScore,
     required this.now,
     required this.onOpen,
   });
 
-  final GradedSubmission sheet; final Roster roster;
+  final GradedSubmission sheet;
+  final Roster roster;
   final double maxScore;
   final DateTime now;
 
@@ -692,7 +716,14 @@ class _ResultRow extends StatelessWidget {
     final spacing = BodeSpacing.of(context);
     final s = sheet.submission;
     final student = switch (s.studentCode) {
-      final code? => [?roster.names[code],l10n.resultsRowStudent(code),if(roster.linked&&!roster.names.containsKey(code)&&s.status==SubmissionStatus.needsReview)l10n.classOutside].join(' · '),
+      final code? => [
+        ?roster.names[code],
+        l10n.resultsRowStudent(code),
+        if (roster.linked &&
+            !roster.names.containsKey(code) &&
+            s.status == SubmissionStatus.needsReview)
+          l10n.classOutside,
+      ].join(' · '),
       null => l10n.resultsRowNoStudent,
     };
     final (
@@ -886,7 +917,9 @@ class _ResultsBottomBarState extends ConsumerState<ResultsBottomBar> {
     final messenger = ScaffoldMessenger.of(context);
     final sheets =
         ref.read(examSetResultsProvider(widget.set.id)).value ?? const [];
-    if (sheets.isEmpty && ref.read(rosterProvider(widget.set.id)).value?.names.isNotEmpty!=true) return;
+    if (sheets.isEmpty &&
+        ref.read(rosterProvider(widget.set.id)).value?.names.isNotEmpty != true)
+      return;
     final questions = sheets.fold<int>(
       0,
       (most, s) => math.max(most, s.submission.answers.length),
@@ -906,7 +939,17 @@ class _ResultsBottomBarState extends ConsumerState<ResultsBottomBar> {
     final sharer = ref.read(scoreFileSharerProvider);
     setState(() => _exporting = true);
     try {
-      final roster=await ref.read(rosterRepositoryProvider).roster(widget.set.id); if(!mounted)return; final file = buildScoreFile(widget.set, sheets, choice, l10n,names:roster.names);
+      final roster = await ref
+          .read(rosterRepositoryProvider)
+          .roster(widget.set.id);
+      if (!mounted) return;
+      final file = buildScoreFile(
+        widget.set,
+        sheets,
+        choice,
+        l10n,
+        names: roster.names,
+      );
       await sharer(file.bytes, file.fileName, choice.format.mimeType, origin);
     } on Object {
       messenger.showSnackBar(SnackBar(content: Text(l10n.scoreExportFailed)));

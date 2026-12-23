@@ -57,7 +57,8 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
   final _questionCount = TextEditingController();
   final _maxScore = TextEditingController(text: '10');
   String? _subject;
-  Set<String> _tags = const {}; Set<String> _classes=const {};
+  Set<String> _tags = const {};
+  Set<String> _classes = const {};
   int? _grade;
   var _rounding = ScoreRounding.quarter;
 
@@ -139,7 +140,8 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
       _rounding = ScoreRounding.fromStep(set.roundingStep);
       setState(() {
         _original = summary;
-        _tags = summary.tagIds;_classes=summary.classIds;
+        _tags = summary.tagIds;
+        _classes = summary.classIds;
         _initial = _values;
         _loading = false;
       });
@@ -174,8 +176,11 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
   );
 
   bool get _dirty =>
-      !_loading && !_loadFailed && (_values != _initial || _tagsChanged || _classesChanged);
-  bool get _classesChanged=>!setEquals(_classes,_original?.classIds??const <String>{});
+      !_loading &&
+      !_loadFailed &&
+      (_values != _initial || _tagsChanged || _classesChanged);
+  bool get _classesChanged =>
+      !setEquals(_classes, _original?.classIds ?? const <String>{});
   bool get _tagsChanged =>
       !setEquals(_tags, _original?.tagIds ?? const <String>{});
 
@@ -370,10 +375,25 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
         ),
         SizedBox(height: spacing.lg),
         _tagField(l10n),
-        if(ref.watch(schoolClassesProvider).value case final groups? when groups.isNotEmpty)...[
-        SizedBox(height:spacing.md),
-        FieldLabel(label:l10n.classesTitle),
-        Wrap(spacing:spacing.xs,children:[for(final group in groups) FilterChip(label:Text(group.name),selected:_classes.contains(group.id),onSelected:(selected)=>setState(()=>_classes=selected?{..._classes,group.id}:({..._classes}..remove(group.id))))]),
+        if (ref.watch(schoolClassesProvider).value case final groups?
+            when groups.isNotEmpty) ...[
+          SizedBox(height: spacing.md),
+          FieldLabel(label: l10n.classesTitle),
+          Wrap(
+            spacing: spacing.xs,
+            children: [
+              for (final group in groups)
+                FilterChip(
+                  label: Text(group.name),
+                  selected: _classes.contains(group.id),
+                  onSelected: (selected) => setState(
+                    () => _classes = selected
+                        ? {..._classes, group.id}
+                        : ({..._classes}..remove(group.id)),
+                  ),
+                ),
+            ],
+          ),
         ],
       ],
     );
@@ -683,7 +703,8 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
     setState(() => _saving = true);
     try {
       if (original == null) {
-        final created = await repo.createExamSet(classIds:_classes,
+        final created = await repo.createExamSet(
+          classIds: _classes,
           tagIds: _tags,
           title: title,
           subject: _subject,
@@ -718,7 +739,8 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
             updatedAt: before.updatedAt,
             examPeriod: examPeriod.isEmpty ? null : examPeriod,
           ),
-          classIds:_classesChanged?_classes:null,tagIds: _tagsChanged ? _tags : null,
+          classIds: _classesChanged ? _classes : null,
+          tagIds: _tagsChanged ? _tags : null,
           trimQuestions: trim,
           rescore: rescore,
         );
@@ -730,7 +752,10 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      showInfoSnackBar(context, e is OverlappingClasses?l10n.classConflict:l10n.examSetSaveFailed);
+      showInfoSnackBar(
+        context,
+        e is OverlappingClasses ? l10n.classConflict : l10n.examSetSaveFailed,
+      );
     }
   }
 

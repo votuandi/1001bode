@@ -248,6 +248,12 @@ final backupPreferencesProvider = FutureProvider<BackupPreferences>(
   (ref) => ref.watch(backupPreferencesStoreProvider).load(),
 );
 
-final rosterRepositoryProvider=Provider((ref)=>RosterRepository(ref.watch(appDatabaseProvider)));
-final schoolClassesProvider=StreamProvider.autoDispose((ref)=>ref.watch(rosterRepositoryProvider).watchClasses());
-final rosterProvider=StreamProvider.autoDispose.family<Roster,String>((ref,id)=>ref.watch(rosterRepositoryProvider).watchRoster(id));
+final rosterRepositoryProvider = Provider(
+  (ref) => RosterRepository(ref.watch(appDatabaseProvider)),
+);
+final schoolClassesProvider = StreamProvider.autoDispose(
+  (ref) => ref.watch(rosterRepositoryProvider).watchClasses(),
+);
+final rosterProvider = StreamProvider.autoDispose.family<Roster, String>(
+  (ref, id) => ref.watch(rosterRepositoryProvider).watchRoster(id),
+);

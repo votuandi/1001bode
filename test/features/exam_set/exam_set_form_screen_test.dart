@@ -1,3 +1,5 @@
+import 'package:bode1001/data/repositories/roster_repository.dart';
+
 import 'dart:async';
 
 import 'package:bode1001/app/app.dart';
@@ -172,6 +174,33 @@ Future<void> _openNew(WidgetTester tester) async {
 
 void main() {
   setUpAll(loadAppFonts);
+  testWidgets('US-41 assign class through edit form', (tester) async {
+    setPhone(tester);
+    final h = _Harness();
+    final set = await runDb(tester, () => h.draft());
+    final repo = RosterRepository(h.db);
+    await runDb(tester, () => repo.save(null, '10A1', [('012345', 'An')]));
+    await h.pump(tester);
+    await _openEdit(tester, 'Đề nháp');
+    final chip = find.text('10A1');
+    await tester.scrollUntilVisible(
+      chip,
+      150,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('examSetForm')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await settle(tester);
+    await tester.tap(chip);
+    await settle(tester);
+    await _save(tester);
+    expect((await runDb(tester, () => repo.roster(set.id))).names, {
+      '012345': 'An',
+    });
+  });
 
   testWidgets('new set: focus on name, required errors, then save opens the '
       'questions', (tester) async {
