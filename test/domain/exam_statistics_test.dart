@@ -88,4 +88,39 @@ void main() {
     expect(stats.incomplete, 1);
     expect(stats.hardest, isEmpty);
   });
+  for (final (name, order, options, first) in [
+    ('duplicate question', [0, 0], [0, 1, 2, 3], a),
+    ('unknown position', [0, 2], [0, 1, 2, 3], a),
+    ('missing D', [0, 1], [0, 1, 2], d),
+    ('duplicate option', [0, 1], [0, 1, 1, 3], b),
+    ('out of range option', [0, 1], [0, 1, 2, 4], d),
+  ]) {
+    test('US-42-R1 excludes the whole sheet for $name', () {
+      final broken = Variant(
+        id: 'bad',
+        examSetId: 'set',
+        code: 103,
+        seed: 0,
+        questionOrder: order,
+        optionOrders: [
+          options,
+          [0, 1, 2, 3],
+        ],
+        answerKey: [0, 1],
+        contentHash: 'bad',
+      );
+      final stats = ExamStatistics.compute(
+        [...variants, broken],
+        [
+          sheet('bad', 10, [first, b]),
+          sheet('a', 5, [a, c]),
+        ],
+      );
+      expect(stats.incomplete, 1);
+      expect(stats.count, 1);
+      expect(stats.averages, {101: 5});
+      expect(stats.distribution, {5: 1});
+      expect(stats.questions.map((q) => q.correct), [1, 0]);
+    });
+  }
 }
