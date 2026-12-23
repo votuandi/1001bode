@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../data/providers.dart';
 import '../../domain/exam_statistics.dart';
-import '../../domain/question.dart';
 import '../../domain/question_draft.dart';
 import '../../domain/results.dart';
 import '../../domain/scoring.dart';
@@ -42,20 +41,22 @@ class _ExamStatisticsViewState extends ConsumerState<ExamStatisticsView> {
       final image = await boundary.toImage(pixelRatio: 2);
       try {
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-        if (mounted)
+        if (mounted) {
           await ref.read(scoreFileSharerProvider)(
             bytes!.buffer.asUint8List(),
             'thong-ke.png',
             'image/png',
             origin,
           );
+        }
       } finally {
         image.dispose();
       }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l.statsShareError)));
+      }
     }
   }
 
@@ -87,8 +88,9 @@ class _ExamStatisticsViewState extends ConsumerState<ExamStatisticsView> {
         ],
       );
     }
-    if (questions.value == null || variants.value == null)
+    if (questions.value == null || variants.value == null) {
       return Column(children: [back, const CircularProgressIndicator()]);
+    }
     final original = {for (final q in questions.value!) q.question.position: q};
     final stats = ExamStatistics.compute(
       variants.value!,
