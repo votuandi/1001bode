@@ -125,10 +125,13 @@ void main() {
     await tester.tap(find.text('Bình'));
     await settle(tester);
     await tester.enterText(find.byKey(const Key('pupilCode')), '012346');
+    await tester.pump();
     await tester.tap(find.text('Xong'));
     await settle(tester);
+    expect(find.byType(AlertDialog), findsNothing);
     await tester.tap(find.text('Lưu'));
     await settle(tester);
+    expect(find.byKey(const Key('className')), findsNothing);
     expect(find.text('10A2'), findsOneWidget);
     expect(find.text('2 học sinh'), findsOneWidget);
   });
@@ -146,10 +149,13 @@ void main() {
     await settle(tester);
     await tester.enterText(find.byKey(const Key('pupilCode')), '012345');
     await tester.enterText(find.byKey(const Key('pupilName')), 'An');
+    await tester.pump();
     await tester.tap(find.text('Xong'));
     await settle(tester);
+    expect(find.byType(AlertDialog), findsNothing);
     await tester.tap(find.text('Lưu'));
     await settle(tester);
+    expect(find.byKey(const Key('className')), findsNothing);
     await tester.tap(find.text('10A1'));
     await settle(tester);
     expect(find.text('An'), findsOneWidget);
