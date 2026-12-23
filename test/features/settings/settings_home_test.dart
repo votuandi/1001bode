@@ -1,6 +1,13 @@
+import 'dart:convert';
+
+import 'package:archive/archive.dart';
+import 'package:bode1001/domain/roster.dart';
+import 'package:bode1001/data/repositories/roster_repository.dart';
+
 import 'dart:io';
 
 import 'package:bode1001/app/app.dart';
+import 'package:bode1001/features/settings/classes_screen.dart';
 import 'package:bode1001/core/diagnostics/crash_reporting.dart';
 import 'package:bode1001/core/diagnostics/tech_log.dart';
 import 'package:bode1001/core/links/external_links.dart';
@@ -95,6 +102,120 @@ Future<void> _typeNumber(WidgetTester tester, String field, String text) async {
 }
 
 void main() {
+  testWidgets(
+    'US-41-R1 damaged file after a valid row preserves preview and saved class',
+    (tester) async {
+      final db = openTestDatabase();
+      addTearDown(db.close);
+      await runDb(
+        tester,
+        () => RosterRepository(db).save(null, '10A1', [('012345', 'An')]),
+      );
+      final zip = Archive()
+        ..addFile(
+          ArchiveFile.bytes(
+            'xl/worksheets/sheet1.xml',
+            utf8.encode('''<worksheet><sheetData>
+ <row><c t="inlineStr"><is><t>SBD</t></is></c><c t="inlineStr"><is><t>Họ tên</t></is></c></row>
+ <row><c><v>12346</v></c><c t="inlineStr"><is><t>Bình</t></is></c></row>
+ <row><c><v>12347</v></c><c t="s"><v>99</v></c></row>
+ </sheetData></worksheet>'''),
+          ),
+        );
+      await _pumpApp(
+        tester,
+        db,
+        extra: [
+          rosterPickerProvider.overrideWithValue(
+            () async => parseRoster(ZipEncoder().encode(zip)),
+          ),
+        ],
+      );
+      await _openSettings(tester);
+      await _tapTile(tester, 'settingsClasses');
+      await tester.tap(find.text('10A1'));
+      await settle(tester);
+      await tester.tap(find.text('Nhập từ Excel'));
+      await settle(tester);
+      expect(find.textContaining('Không đọc được danh sách'), findsOneWidget);
+      expect(find.text('An'), findsOneWidget);
+      expect(find.text('Bình'), findsNothing);
+      await tester.tap(find.text('Lưu'));
+      await settle(tester);
+      expect(find.byKey(const Key('className')), findsNothing);
+      await tester.tap(find.text('10A1'));
+      await settle(tester);
+      expect(find.text('An'), findsOneWidget);
+      expect(find.text('1 học sinh'), findsOneWidget);
+      expect(find.text('Bình'), findsNothing);
+    },
+  );
+
+  testWidgets('US-41-AC1 preview duplicates, edit and save', (tester) async {
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    await _pumpApp(
+      tester,
+      db,
+      extra: [
+        rosterPickerProvider.overrideWithValue(
+          () async => [('012345', 'An'), ('012345', 'Bình')],
+        ),
+      ],
+    );
+    await _openSettings(tester);
+    await _tapTile(tester, 'settingsClasses');
+    await tester.tap(find.text('Lớp mới'));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('className')), '10A2');
+    await tester.tap(find.text('Nhập từ Excel'));
+    await settle(tester);
+    expect(find.text('Trùng SBD'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Lưu'))
+          .onPressed,
+      isNull,
+    );
+    await tester.tap(find.text('Bình'));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('pupilCode')), '012346');
+    await tester.pump();
+    await tester.tap(find.text('Xong'));
+    await settle(tester);
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.tap(find.text('Lưu'));
+    await settle(tester);
+    expect(find.byKey(const Key('className')), findsNothing);
+    expect(find.text('10A2'), findsOneWidget);
+    expect(find.text('2 học sinh'), findsOneWidget);
+  });
+
+  testWidgets('US-41 create a class manually and reopen it', (tester) async {
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    await _pumpApp(tester, db);
+    await _openSettings(tester);
+    await _tapTile(tester, 'settingsClasses');
+    await tester.tap(find.text('Lớp mới'));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('className')), '10A1');
+    await tester.tap(find.text('Thêm học sinh'));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('pupilCode')), '012345');
+    await tester.enterText(find.byKey(const Key('pupilName')), 'An');
+    await tester.pump();
+    await tester.tap(find.text('Xong'));
+    await settle(tester);
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.tap(find.text('Lưu'));
+    await settle(tester);
+    expect(find.byKey(const Key('className')), findsNothing);
+    await tester.tap(find.text('10A1'));
+    await settle(tester);
+    expect(find.text('An'), findsOneWidget);
+  });
+
   setUpAll(loadAppFonts);
 
   for (final (size, scale) in [

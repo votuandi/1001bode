@@ -312,6 +312,31 @@ class BankQuestionTags extends Table {
   Set<Column<Object>> get primaryKey => {bankQuestionId, tagId};
 }
 
+class SchoolClasses extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class Pupils extends Table {
+  TextColumn get classId =>
+      text().references(SchoolClasses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get studentCode => text()();
+  TextColumn get fullName => text()();
+  @override
+  Set<Column<Object>> get primaryKey => {classId, studentCode};
+}
+
+class ExamClasses extends Table {
+  TextColumn get examSetId =>
+      text().references(ExamSets, #id, onDelete: KeyAction.cascade)();
+  TextColumn get classId =>
+      text().references(SchoolClasses, #id, onDelete: KeyAction.cascade)();
+  @override
+  Set<Column<Object>> get primaryKey => {examSetId, classId};
+}
+
 @TableIndex(name: 'exam_set_tag_tag', columns: {#tagId, #examSetId})
 class ExamSetTags extends Table {
   @override
@@ -479,6 +504,9 @@ class SheetAnswersConverter extends TypeConverter<List<SheetAnswer>, String> {
     ExamSetTags,
     PrintHeaders,
     AppSettings,
+    SchoolClasses,
+    Pupils,
+    ExamClasses,
     AnswerChanges,
   ],
 )
@@ -489,7 +517,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -641,6 +669,11 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(appSettings, appSettings.bankSort);
           await m.addColumn(appSettings, appSettings.bankGroupBy);
         }
+      }
+      if (from < 16) {
+        await m.createTable(schoolClasses);
+        await m.createTable(pupils);
+        await m.createTable(examClasses);
       }
       if (from < 15) {
         await m.addColumn(questions, questions.passage);

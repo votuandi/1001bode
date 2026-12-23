@@ -101,11 +101,15 @@ final class CaptureGraded extends CaptureOutcome {
     required this.read,
     required this.grade,
     required this.submission,
+    this.studentName,
+    this.outsideRoster = false,
   });
 
   final ScanSuccess read;
   final SheetGrade grade;
   final Submission submission;
+  final String? studentName;
+  final bool outsideRoster;
 
   /// Có câu, SBD hoặc mã đề cần giáo viên xem lại.
   bool get needsReview => submission.status == SubmissionStatus.needsReview;

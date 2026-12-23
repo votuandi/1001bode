@@ -3712,4 +3712,66 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get wordUnsupportedImage =>
       'Ảnh nhúng chưa đọc được đầy đủ — cần kiểm tra file gốc';
+
+  @override
+  String get classesTitle => 'Lớp học';
+
+  @override
+  String get classNew => 'Lớp mới';
+
+  @override
+  String get className => 'Tên lớp';
+
+  @override
+  String get classAdd => 'Thêm học sinh';
+
+  @override
+  String get classImport => 'Nhập từ Excel';
+
+  @override
+  String get classEmpty => 'Chưa có lớp học';
+
+  @override
+  String get classImportFailed =>
+      'Không đọc được danh sách. Chọn tệp .xlsx có cột SBD và Họ tên.';
+
+  @override
+  String get classDuplicate => 'Trùng SBD';
+
+  @override
+  String get classInvalid => 'Kiểm tra SBD và họ tên';
+
+  @override
+  String get classReassignTitle => 'Gán lại điểm?';
+
+  @override
+  String classReassignMessage(int count) {
+    return 'Thay đổi danh sách sẽ đổi hoặc bỏ liên kết học sinh của $count bài đã chấm theo SBD. Điểm cũ có thể được gán cho học sinh khác. Bạn có chắc muốn tiếp tục?';
+  }
+
+  @override
+  String get classReassignConfirm => 'Gán lại';
+
+  @override
+  String get classConflict =>
+      'Các lớp cùng bộ đề có SBD trùng nhau. Hãy kiểm tra lại danh sách.';
+
+  @override
+  String get classOutside => 'SBD không có trong danh sách lớp';
+
+  @override
+  String get classAbsent => 'Chưa có bài';
+
+  @override
+  String get classDone => 'Xong';
+
+  @override
+  String classSize(int count) {
+    return '$count học sinh';
+  }
+
+  @override
+  String classMissing(int count) {
+    return 'Chưa có bài: $count em';
+  }
 }

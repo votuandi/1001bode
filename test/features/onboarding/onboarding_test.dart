@@ -191,6 +191,8 @@ void main() {
       find.byKey(const Key('settingsViewGuide')),
       100,
     );
+    await tester.ensureVisible(find.byKey(const Key('settingsViewGuide')));
+    await settle(tester);
     await tester.tap(find.byKey(const Key('settingsViewGuide')));
     await settle(tester);
     expect(find.text('1/3'), findsOneWidget);

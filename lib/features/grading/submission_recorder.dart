@@ -67,6 +67,10 @@ class SubmissionRecorder {
       maxScore: examSet.maxScore,
       rounding: ScoreRounding.fromStep(examSet.roundingStep),
     );
+    final roster = await _examSets.roster(examSetId);
+    final studentName = roster.names[studentCode];
+    final outsideRoster =
+        roster.linked && studentCode != null && studentName == null;
     final picture = read.warpedImage;
     final imagePath = picture == null ? null : await _images.save(picture);
     final Submission submission;
@@ -78,7 +82,7 @@ class SubmissionRecorder {
           rawMarks: read.rawMarks,
           score: grade.score,
           correctCount: grade.correctCount,
-          status: read.needsReview || grade.reviewCount > 0
+          status: outsideRoster || read.needsReview || grade.reviewCount > 0
               ? SubmissionStatus.needsReview
               : SubmissionStatus.auto,
           imagePath: imagePath,
@@ -93,7 +97,13 @@ class SubmissionRecorder {
     // Remembered from when the sheet is stored: a slow save must not open a
     // window for the same sheet to be saved again.
     _guard.remember(fingerprint, _monotonic());
-    return CaptureGraded(read: read, grade: grade, submission: submission);
+    return CaptureGraded(
+      studentName: studentName,
+      outsideRoster: outsideRoster,
+      read: read,
+      grade: grade,
+      submission: submission,
+    );
   }
 
   static SheetAnswer _answer(QuestionReading q) => switch (q.status) {

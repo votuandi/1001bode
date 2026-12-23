@@ -200,11 +200,14 @@ ScoreExportLabels scoreExportLabels(AppLocalizations l10n) => ScoreExportLabels(
   ExamSet set,
   List<GradedSubmission> sheets,
   ScoreExportChoice choice,
-  AppLocalizations l10n,
-) {
+  AppLocalizations l10n, {
+  Map<String, String> names = const {},
+}) {
   final table = buildScoreTable(
     sheets,
     labels: scoreExportLabels(l10n),
+    names: names,
+    absentLabel: l10n.classAbsent,
     withAnswers: choice.withAnswers,
   );
   final bytes = switch (choice.format) {

@@ -1,4 +1,10 @@
+import 'package:bode1001/data/repositories/roster_repository.dart';
+
 import 'dart:async';
+
+import 'package:bode1001/ui/app_button.dart';
+import 'package:bode1001/domain/results.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -146,11 +152,17 @@ class _Harness {
     await add(tester, student: '012341', code: 102, score: 3.5, minute: 28);
   }
 
-  Future<void> open(WidgetTester tester, String examSetId) async {
+  Future<void> open(
+    WidgetTester tester,
+    String examSetId, {
+    Stream<List<GradedSubmission>>? results,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
+          if (results != null)
+            examSetResultsProvider(examSetId).overrideWith((ref) => results),
           submissionImageStoreProvider.overrideWithValue(images),
           clockProvider.overrideWithValue(() => _now),
           scoreFileSharerProvider.overrideWithValue(
@@ -522,6 +534,53 @@ void main() {
       expect(find.text('Kèm đáp án từng câu'), findsOneWidget);
     }
 
+    for (final state in ['loading', 'error', 'empty']) {
+      testWidgets('US-41-R1 export when results are $state', (tester) async {
+        await loadAppFonts();
+        setPhone(tester);
+        final h = _Harness();
+        addTearDown(h.db.close);
+        final set = await h.seed(tester);
+        await runDb(tester, () async {
+          final repo = RosterRepository(h.db);
+          final id = await repo.save(null, '10A1', [('012345', 'An')]);
+          await repo.link(set.id, {id});
+        });
+        if (state != 'empty') await h.add(tester, student: '012345', score: 8);
+        final source = StreamController<List<GradedSubmission>>.broadcast();
+        addTearDown(() {
+          unawaited(source.close());
+        });
+        await h.open(
+          tester,
+          set.id,
+          results: state == 'empty' ? null : source.stream,
+        );
+        if (state == 'error') {
+          source.addError(StateError('read failed'));
+          await settle(tester);
+        }
+        if (state != 'empty') {
+          expect(
+            tester
+                .widget<AppButton>(find.widgetWithText(AppButton, 'Xuất Excel'))
+                .onPressed,
+            isNull,
+          );
+          expect(h.shared, isEmpty);
+        } else {
+          await openSheet(tester);
+          await tester.tap(find.byKey(const Key('scoreExport-csv')));
+          await settle(tester);
+          await tester.tap(find.byKey(const Key('scoreExportSubmit')));
+          await settle(tester);
+          expect(
+            utf8.decode(h.shared.single.$3),
+            contains('012345,An,,,,Chưa có bài,'),
+          );
+        }
+      });
+    }
     testWidgets('US-29-AC3 warns about sheets to review before exporting', (
       tester,
     ) async {
@@ -561,6 +620,35 @@ void main() {
       expect(bytes.sublist(0, 2), [0x50, 0x4B]);
     });
 
+    testWidgets(
+      'US-41-AC2 named and missing pupils appear in results and CSV',
+      (tester) async {
+        await loadAppFonts();
+        setPhone(tester);
+        final h = _Harness();
+        addTearDown(h.db.close);
+        final set = await h.seed(tester);
+        await runDb(tester, () async {
+          final repo = RosterRepository(h.db);
+          final a = await repo.save(null, '10A1', [('012345', 'An')]);
+          final b = await repo.save(null, '10A2', [('012346', 'Bình')]);
+          await repo.link(set.id, {a, b});
+        });
+        await h.add(tester, student: '012345', score: 8);
+        await h.open(tester, set.id);
+        await tester.tap(find.text('Chưa có bài: 1 em'));
+        await settle(tester);
+        expect(find.text('Bình'), findsOneWidget);
+        await openSheet(tester);
+        await tester.tap(find.byKey(const Key('scoreExport-csv')));
+        await settle(tester);
+        await tester.tap(find.byKey(const Key('scoreExportSubmit')));
+        await settle(tester);
+        final csv = utf8.decode(h.shared.single.$3);
+        expect(csv, contains('012345,An,101,,8,'));
+        expect(csv, contains('012346,Bình,,,,Chưa có bài,'));
+      },
+    );
     testWidgets('US-29-AC1 CSV with BOM, no warning when all are checked', (
       tester,
     ) async {

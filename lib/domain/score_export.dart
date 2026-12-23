@@ -82,7 +82,7 @@ int reviewCountOf(Iterable<GradedSubmission> sheets) => sheets
 const _letters = ['A', 'B', 'C', 'D'];
 
 /// One row per sheet, sorted by student number (unread numbers last, then
-/// by time graded). The name stays empty until class lists exist (US-41).
+/// by time graded). Students with no sheet have no score.
 /// With [withAnswers], one column per printed question holds the letter
 /// the student chose: the teacher's fix when there is one. Scores and
 /// correct counts are the stored ones, so a question scored for everyone
@@ -91,16 +91,33 @@ ScoreTable buildScoreTable(
   Iterable<GradedSubmission> sheets, {
   required ScoreExportLabels labels,
   bool withAnswers = false,
+  Map<String, String> names = const {},
+  String absentLabel = "",
 }) {
-  final sorted = sheets.toList()..sort(_byStudent);
+  final submitted = sheets.toList();
   final questions = withAnswers
-      ? sorted.fold<int>(
+      ? submitted.fold<int>(
           0,
           (most, s) => s.submission.answers.length > most
               ? s.submission.answers.length
               : most,
         )
       : 0;
+  final records =
+      <({String? code, GradedSubmission? sheet})>[
+        for (final sheet in submitted)
+          (code: sheet.submission.studentCode, sheet: sheet),
+        for (final code in names.keys.toSet().difference({
+          for (final sheet in submitted) ?sheet.submission.studentCode,
+        }))
+          (code: code, sheet: null),
+      ]..sort((a, b) {
+        if (a.code == null && b.code != null) return 1;
+        if (b.code == null && a.code != null) return -1;
+        final byCode = (a.code ?? '').compareTo(b.code ?? '');
+        if (byCode != 0 || a.sheet == null || b.sheet == null) return byCode;
+        return _byTime(a.sheet!, b.sheet!);
+      });
   return ScoreTable(
     header: [
       labels.index,
@@ -114,34 +131,41 @@ ScoreTable buildScoreTable(
       for (var i = 1; i <= questions; i++) labels.question(i),
     ],
     rows: [
-      for (final (i, sheet) in sorted.indexed)
-        [
-          i + 1,
-          sheet.submission.studentCode ?? '',
-          '',
-          sheet.variantCode,
-          sheet.submission.correctCount,
-          sheet.submission.score,
-          switch (sheet.submission.status) {
-            SubmissionStatus.auto => labels.statusAuto,
-            SubmissionStatus.needsReview => labels.statusReview,
-            SubmissionStatus.edited => labels.statusEdited,
-          },
-          _dateTime(sheet.submission.scannedAt),
-          for (var q = 0; q < questions; q++)
-            _answer(sheet.submission.answers, q, labels),
-        ],
+      for (final (i, record) in records.indexed)
+        if (record.sheet case final sheet?)
+          [
+            i + 1,
+            sheet.submission.studentCode ?? '',
+            names[record.code] ?? '',
+            sheet.variantCode,
+            sheet.submission.correctCount,
+            sheet.submission.score,
+            switch (sheet.submission.status) {
+              SubmissionStatus.auto => labels.statusAuto,
+              SubmissionStatus.needsReview => labels.statusReview,
+              SubmissionStatus.edited => labels.statusEdited,
+            },
+            _dateTime(sheet.submission.scannedAt),
+            for (var q = 0; q < questions; q++)
+              _answer(sheet.submission.answers, q, labels),
+          ]
+        else
+          [
+            i + 1,
+            record.code,
+            names[record.code],
+            null,
+            null,
+            null,
+            absentLabel,
+            null,
+            for (var i = 0; i < questions; i++) null,
+          ],
     ],
   );
 }
 
-int _byStudent(GradedSubmission a, GradedSubmission b) {
-  final x = a.submission.studentCode;
-  final y = b.submission.studentCode;
-  final byCode = x == null
-      ? (y == null ? 0 : 1)
-      : (y == null ? -1 : x.compareTo(y));
-  if (byCode != 0) return byCode;
+int _byTime(GradedSubmission a, GradedSubmission b) {
   final time = a.submission.scannedAt.compareTo(b.submission.scannedAt);
   return time != 0 ? time : a.id.compareTo(b.id);
 }
@@ -186,7 +210,19 @@ Uint8List encodeScoreCsv(ScoreTable table) {
   final text = StringBuffer();
   for (final row in [table.header, ...table.rows]) {
     text
-      ..write(row.map(field).join(','))
+      ..write(
+        row.indexed
+            .map((entry) {
+              final (i, cell) = entry;
+              if (i == 2 &&
+                  cell is String &&
+                  RegExp(r'^\s*[=+@-]').hasMatch(cell)) {
+                return field("'$cell");
+              }
+              return field(cell);
+            })
+            .join(','),
+      )
       ..write('\r\n');
   }
   return Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode('$text')]);

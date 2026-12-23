@@ -321,6 +321,8 @@ class _ItemRow extends ConsumerWidget {
           isDropped
               ? l10n.galleryItemDropped
               : [
+                  ?capture.studentName,
+                  if (capture.outsideRoster) l10n.classOutside,
                   l10n.galleryItemScore(formatScore(capture.grade.score)),
                   if (code == null)
                     l10n.scanResultStudentUnread
