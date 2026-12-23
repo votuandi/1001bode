@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 901,
-  "active": null,
+  "generation": 902,
+  "active": {
+    "run_id": "fedccf3e-8d3e-47bc-bc00-7ee6de92a37f",
+    "task": {
+      "id": "us-41-b87f90d08a",
+      "title": "[US-41](stories/US-41.md) Lớp học và danh sách học sinh (8 giờ, Should)",
+      "section": "Phase 2 · sau MVP (93 giờ)",
+      "release": "Phase 2 · sau MVP",
+      "line": 148,
+      "done": false
+    },
+    "base_sha": "14142dd3e6bd63f9d19d3bde1bdc6addfb2b58c5",
+    "branch": "agent/us-41-b87f90d08a",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "8bda4a6e-a7a2-405c-9613-098228d2ed6c",
+      "expires_at": 1797991575.7180884
+    },
+    "updated_at": 1797989775.7180884
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
