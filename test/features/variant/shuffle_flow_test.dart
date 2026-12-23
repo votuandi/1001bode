@@ -308,6 +308,45 @@ void main() {
     );
   });
 
+  testWidgets(
+    'US-44 reshuffle disabled with only a shared sheet awaiting its code',
+    (tester) async {
+      setPhone(tester);
+      final h = _Harness();
+      addTearDown(h.db.close);
+      final set = await h.seed(tester);
+      await runDb(tester, () async {
+        final plan = await h.variants.planVariants(
+          set.id,
+          const ShuffleSettings(count: 4, startCode: 101),
+        );
+        await h.variants.saveVariants(set.id, plan);
+      });
+      await h.open(tester, set.id);
+      await runDb(
+        tester,
+        () => SubmissionRepository(h.db).queueForReview(
+          setId: set.id,
+          studentCode: null,
+          rawMarks: const [],
+          answers: const [],
+          imagePath: null,
+          scannedAt: DateTime.utc(2026, 12, 23),
+          blankCode: true,
+        ),
+      );
+      await settle(tester);
+      await _tap(tester, find.byTooltip('Thêm thao tác'));
+      expect(
+        tester
+            .widget<ListTile>(find.byKey(const Key('examSetActionReshuffle')))
+            .enabled,
+        isFalse,
+      );
+      expect(find.text('Có phiếu đang chờ chọn mã đề'), findsOneWidget);
+    },
+  );
+
   testWidgets('journey 6: "Trộn lại toàn bộ" is greyed out once sheets are '
       'graded', (tester) async {
     setPhone(tester);

@@ -3,6 +3,7 @@ import 'package:bode1001/data/repositories/exam_set_repository.dart';
 import 'package:bode1001/data/repositories/submission_repository.dart';
 import 'package:bode1001/data/repositories/variant_repository.dart';
 import 'package:bode1001/domain/exam_set.dart';
+import 'package:bode1001/domain/grading.dart';
 import 'package:bode1001/domain/question.dart';
 import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/domain/variant_plan.dart';
@@ -258,6 +259,49 @@ void main() {
       );
       await variants.saveVariants(set.id, plan, replace: true);
       expect((await examSets.getExamSet(set.id))!.published, isFalse);
+    });
+
+    test('US-44 pending sheet protects the original key even after planning a replacement', () async {
+      final set = await seedSet();
+      await shuffle(set);
+      final original = (await variants.findByCode(set.id, 101))!;
+      const settings = ShuffleSettings(count: 4, startCode: 101);
+      final plan = await variants.planVariants(set.id, settings, replace: true);
+      expect(plan.drafts.first.answerKey, isNot(original.answerKey));
+
+      // A scan arrives after the menu was opened, before the write.
+      await submissions.queueForReview(
+        setId: set.id,
+        studentCode: null,
+        rawMarks: [
+          for (final choice in original.answerKey)
+            [for (var i = 0; i < 4; i++) i == choice ? 1.0 : 0.0],
+        ],
+        answers: [
+          for (final choice in original.answerKey) SheetAnswer(choice: choice),
+        ],
+        imagePath: null,
+        scannedAt: DateTime.utc(2026, 12, 23),
+        blankCode: true,
+      );
+      await expectLater(
+        variants.saveVariants(set.id, plan, replace: true),
+        throwsStateError,
+      );
+      expect((await variants.findByCode(set.id, 101))!.id, original.id);
+      final other = await seedSet();
+      await shuffle(other);
+      final otherPlan = await variants.planVariants(
+        other.id,
+        settings,
+        replace: true,
+      );
+      await variants.saveVariants(other.id, otherPlan, replace: true);
+
+      final pending = (await submissions.watchPending(set.id).first).single;
+      final saved = await submissions.assignVariant(pending.id, 101);
+      expect(saved.variantId, original.id);
+      expect(saved.correctCount, original.answerKey.length);
     });
 
     test('is refused once a sheet is graded', () async {
