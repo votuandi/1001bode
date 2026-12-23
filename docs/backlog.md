@@ -150,6 +150,7 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 - [ ] [US-42](stories/US-42.md) Thống kê bài kiểm tra (6 giờ, Should)
   - Ghi chú (agent/us-42): Kết quả → Thống kê dùng đáp án sau sửa và hoán vị đã lưu. Báo riêng bài cần xem lại và bài thiếu dữ liệu. Ảnh PNG chỉ có phân bố điểm, trung bình theo mã và số bài bị loại. Còn kiểm trên Android và iPhone thật trước phát hành.
 - [ ] [US-44](stories/US-44.md) In phiếu trả lời trống hàng loạt (2 giờ, Could)
+  - US-44-AC1/2: QR dùng chung để trống trường mã đề, đọc lưới tô tay. Phiếu chưa xác định mã chờ giáo viên chọn ở Kết quả, chưa tính điểm. Còn kiểm in và chấm trên máy thật.
 
 ## Phase 3 (6 epic và gói Pro)
 

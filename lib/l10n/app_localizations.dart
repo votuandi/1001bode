@@ -397,6 +397,48 @@ abstract class AppLocalizations {
   /// **'Nhập số câu, mã đề và mã bộ đề rồi chạm “Tạo PDF”.'**
   String get sampleSheetEmptyHint;
 
+  /// No description provided for @blankMenu.
+  ///
+  /// In vi, this message translates to:
+  /// **'In phiếu trống'**
+  String get blankMenu;
+
+  /// No description provided for @blankShared.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng chung, học sinh tự tô mã đề'**
+  String get blankShared;
+
+  /// No description provided for @blankCopies.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số bản'**
+  String get blankCopies;
+
+  /// No description provided for @blankReminder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhớ tô mã đề'**
+  String get blankReminder;
+
+  /// No description provided for @blankMissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tô mã đề'**
+  String get blankMissing;
+
+  /// No description provided for @blankInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề không rõ hoặc không thuộc bộ đề'**
+  String get blankInvalid;
+
+  /// No description provided for @blankChoose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn mã đề'**
+  String get blankChoose;
+
   /// Tiêu đề in trên phiếu trả lời (PDF)
   ///
   /// In vi, this message translates to:
@@ -2411,6 +2453,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Trộn lại toàn bộ'**
   String get examSetActionReshuffle;
+
+  /// No description provided for @examSetActionReshufflePending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có phiếu đang chờ chọn mã đề'**
+  String get examSetActionReshufflePending;
 
   /// Mục bảng ⋮: lý do không trộn lại được
   ///

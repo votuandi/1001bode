@@ -12,7 +12,7 @@ import 'formula_image.dart';
 
 export 'answer_key_pdf.dart' show AnswerKeyDoc;
 
-/// The three ways of exporting a locked exam set (US-21, S12).
+/// The ways of exporting a locked exam set (US-21, S12).
 enum ExamPackageKind {
   /// One file per variant: its exam paper and one answer sheet.
   perVariant,
@@ -24,6 +24,7 @@ enum ExamPackageKind {
   /// One file with the answer sheet of every variant, for an exam that is
   /// projected or already printed.
   sheetsOnly,
+  shared,
 }
 
 /// One variant to export, worded and read in the main isolate.
@@ -89,7 +90,7 @@ class PackagePage {
   const PackagePage.exam(this.code, this.index) : qr = null;
   const PackagePage.sheet(this.code, String this.qr) : index = 0;
 
-  final int code;
+  final int? code;
 
   /// Page of the exam paper (0-based); 0 for a sheet.
   final int index;
@@ -273,6 +274,50 @@ Future<List<ExportedPdf>> buildExamPackage(
         onProgress?.call(i + 1, total);
       }
 
+    case ExamPackageKind.shared:
+      final doc = pw.Document(compress: compress);
+      final base = request.variants.first.sheet;
+      if (request.variants.any(
+        (v) =>
+            v.sheet.shortId != base.shortId ||
+            v.sheet.questionCount != base.questionCount,
+      )) {
+        throw ArgumentError('Inconsistent shared sheets');
+      }
+      final payload = SheetQrPayload(
+        shortId: base.shortId,
+        variantCode: '',
+        questionCount: base.questionCount,
+      );
+      doc.addPage(
+        answerSheetPage(
+          layout: layoutFor(questionCount: base.questionCount),
+          payload: payload,
+          texts: request.sheetTexts,
+          fonts: sheetFonts,
+        ),
+      );
+      final pages = doc.document.pdfPageList.pages;
+      for (var i = 1; i < request.copies; i++) {
+        // PdfPage registers itself with the document.
+        _PageCopy(doc.document, pages.first);
+      }
+      files.add(
+        ExportedPdf(
+          kind: ExportedPdfKind.sheets,
+          fileName: '${request.names.stem}_phieu_trong.pdf',
+          bytes: await doc.save(),
+          pageCount: request.copies,
+          codes: const [],
+          copies: request.copies,
+          pages: List.filled(
+            request.copies,
+            PackagePage.sheet(null, payload.encode()),
+          ),
+        ),
+      );
+      onProgress?.call(total, total);
+
     case ExamPackageKind.sheetsOnly:
       final doc = pw.Document(compress: compress);
       final shown = <PackagePage>[];
@@ -332,7 +377,7 @@ Future<List<ExportedPdf>> buildExamPackage(
   }
 
   final key = request.answerKey;
-  if (key != null) {
+  if (key != null && request.kind != ExamPackageKind.shared) {
     final (bytes, pages) = await buildAnswerKeyPdf(
       key,
       pdfFonts,

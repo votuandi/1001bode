@@ -122,7 +122,7 @@ class PdfExporter {
     final questions = await examSets.getQuestions(examSetId);
     final stored = await variants.watchVariants(examSetId).first;
     final header = await settings.getPrintHeader();
-    final images = options.kind == ExamPackageKind.sheetsOnly
+    final images = !options.withPaper
         ? const <String, Uint8List>{}
         : await loadImages(paperImagePaths(questions));
     final request = examPackageRequest(

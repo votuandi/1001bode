@@ -158,6 +158,22 @@ class Variants extends Table {
   ];
 }
 
+/// Shared sheets without a usable variant have no score or variant FK yet.
+class PendingSheets extends Table {
+  TextColumn get id => text()();
+  TextColumn get examSetId =>
+      text().references(ExamSets, #id, onDelete: KeyAction.cascade)();
+  TextColumn get studentCode => text().nullable()();
+  TextColumn get rawMarks => text().map(const DoubleMatrixConverter())();
+  TextColumn get machineAnswers => text().map(const SheetAnswersConverter())();
+  TextColumn get imagePath => text().nullable()();
+  DateTimeColumn get scannedAt => dateTime()();
+  BoolColumn get blankCode => boolean()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 @UseRowClass(Submission)
 @TableIndex(name: 'submission_variant', columns: {#variantId})
 class Submissions extends Table {
@@ -496,6 +512,7 @@ class SheetAnswersConverter extends TypeConverter<List<SheetAnswer>, String> {
     AnswerOptions,
     Variants,
     Submissions,
+    PendingSheets,
     BankQuestions,
     BankOptions,
     TagGroups,
@@ -517,7 +534,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -670,6 +687,7 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(appSettings, appSettings.bankGroupBy);
         }
       }
+      if (from < 17) await m.createTable(pendingSheets);
       if (from < 16) {
         await m.createTable(schoolClasses);
         await m.createTable(pupils);

@@ -187,6 +187,27 @@ class AppLocalizationsVi extends AppLocalizations {
       'Nhập số câu, mã đề và mã bộ đề rồi chạm “Tạo PDF”.';
 
   @override
+  String get blankMenu => 'In phiếu trống';
+
+  @override
+  String get blankShared => 'Dùng chung, học sinh tự tô mã đề';
+
+  @override
+  String get blankCopies => 'Số bản';
+
+  @override
+  String get blankReminder => 'Nhớ tô mã đề';
+
+  @override
+  String get blankMissing => 'Chưa tô mã đề';
+
+  @override
+  String get blankInvalid => 'Mã đề không rõ hoặc không thuộc bộ đề';
+
+  @override
+  String get blankChoose => 'Chọn mã đề';
+
+  @override
   String get sheetPdfTitle => 'PHIẾU TRẢ LỜI TRẮC NGHIỆM';
 
   @override
@@ -1410,6 +1431,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get examSetActionReshuffle => 'Trộn lại toàn bộ';
+
+  @override
+  String get examSetActionReshufflePending => 'Có phiếu đang chờ chọn mã đề';
 
   @override
   String examSetActionReshuffleGraded(int count) {

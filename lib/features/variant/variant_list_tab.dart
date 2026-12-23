@@ -101,6 +101,7 @@ class _VariantListTabState extends ConsumerState<VariantListTab> {
         if (_view == _View.list) ...[
           // S12 (US-21): "Xuất PDF" beside "Thêm mã đề".
           _ListActions(
+            onBlank: () => unawaited(_export(variants, shared: true)),
             onExport: () => unawaited(_export(variants)),
             onAdd: widget.onAddVariants,
           ),
@@ -131,9 +132,10 @@ class _VariantListTabState extends ConsumerState<VariantListTab> {
     );
   }
 
-  Future<void> _export(List<Variant> variants) async {
+  Future<void> _export(List<Variant> variants, {bool shared = false}) async {
     final options = await showExportSheet(
       context,
+      shared: shared,
       codes: [for (final v in variants) v.code]..sort(),
     );
     if (options == null || !mounted) return;
@@ -515,9 +517,13 @@ class _ShareBar extends StatelessWidget {
 /// "Xuất PDF" and "Thêm mã đề" side by side (S09), one above the other
 /// when half the width cannot hold a label at the current text size.
 class _ListActions extends StatelessWidget {
-  const _ListActions({required this.onExport, this.onAdd});
+  const _ListActions({
+    required this.onExport,
+    required this.onBlank,
+    this.onAdd,
+  });
 
-  final VoidCallback onExport;
+  final VoidCallback onExport, onBlank;
   final VoidCallback? onAdd;
 
   @override
@@ -526,12 +532,25 @@ class _ListActions extends StatelessWidget {
     final theme = Theme.of(context);
     final spacing = BodeSpacing.of(context);
     final scaler = MediaQuery.textScalerOf(context);
-    final export = AppButton(
-      key: const Key('variantListExport'),
-      label: l10n.variantListExport,
-      icon: Icons.download,
-      expand: true,
-      onPressed: onExport,
+    final export = Row(
+      children: [
+        Expanded(
+          child: AppButton(
+            key: const Key('variantListExport'),
+            label: l10n.variantListExport,
+            icon: Icons.download,
+            expand: true,
+            onPressed: onExport,
+          ),
+        ),
+        PopupMenuButton<int>(
+          key: const Key('blankMenu'),
+          onSelected: (_) => onBlank(),
+          itemBuilder: (_) => [
+            PopupMenuItem(value: 1, child: Text(l10n.blankMenu)),
+          ],
+        ),
+      ],
     );
     final add = switch (onAdd) {
       final onAdd? => AppButton(
@@ -564,7 +583,8 @@ class _ListActions extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) =>
-          constraints.maxWidth >= 2 * needed + spacing.sm
+          constraints.maxWidth >=
+              2 * (needed + kMinInteractiveDimension) + spacing.sm
           ? Row(
               children: [
                 Expanded(child: export),

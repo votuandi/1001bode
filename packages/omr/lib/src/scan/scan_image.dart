@@ -305,11 +305,15 @@ ScanResult _scanGray(
 
   final String variantCode;
   final VariantCodeSource source;
-  if (payload != null) {
+  if (payload != null && !payload.isShared) {
     variantCode = payload.variantCode;
     source = VariantCodeSource.qr;
   } else if (variantGrid.status == DigitFieldStatus.complete) {
     variantCode = variantGrid.value!;
+    source = VariantCodeSource.grid;
+  } else if (payload != null) {
+    // A validated shared QR provides the layout even without a readable code.
+    variantCode = '';
     source = VariantCodeSource.grid;
   } else {
     return fail(

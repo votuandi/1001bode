@@ -224,6 +224,41 @@ Future<void> _tap(WidgetTester tester, String key) async {
 }
 
 void main() {
+  testWidgets('US-44 choose code explicitly before grading a blank sheet', (
+    tester,
+  ) async {
+    setPhone(tester);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    final set = await h.seed(tester);
+    await runDb(
+      tester,
+      () => h.submissions.queueForReview(
+        setId: set.id,
+        studentCode: '123456',
+        rawMarks: const [
+          [1, 0, 0, 0],
+          [1, 0, 0, 0],
+        ],
+        answers: const [SheetAnswer(choice: 0), SheetAnswer(choice: 0)],
+        imagePath: null,
+        scannedAt: _now,
+        blankCode: true,
+      ),
+    );
+    await h.open(tester, set.id);
+    await tester.tap(find.text('Chưa tô mã đề'));
+    await settle(tester);
+    expect(find.text('Chọn mã đề'), findsOneWidget);
+    await tester.tap(find.text('Mã 103'));
+    await settle(tester);
+    final saved = await runDb(
+      tester,
+      () => h.submissions.watchResults(set.id).first,
+    );
+    expect(saved.single.variantCode, 103);
+    expect(saved.single.submission.status, SubmissionStatus.needsReview);
+  });
   testWidgets(
     'US-42-AC1/2 statistics show original options and pending count',
     (tester) async {

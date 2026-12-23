@@ -12,5 +12,6 @@ AnswerSheetTexts viTexts() {
     studentId: l10n.sheetPdfStudentId,
     variantCode: l10n.sheetPdfVariantCode,
     instructions: l10n.sheetPdfInstructions,
+    reminder: l10n.blankReminder,
   );
 }

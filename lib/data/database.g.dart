@@ -2458,6 +2458,541 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
   }
 }
 
+class $PendingSheetsTable extends PendingSheets
+    with TableInfo<$PendingSheetsTable, PendingSheet> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PendingSheetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _examSetIdMeta = const VerificationMeta(
+    'examSetId',
+  );
+  @override
+  late final GeneratedColumn<String> examSetId = GeneratedColumn<String>(
+    'exam_set_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES exam_set (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _studentCodeMeta = const VerificationMeta(
+    'studentCode',
+  );
+  @override
+  late final GeneratedColumn<String> studentCode = GeneratedColumn<String>(
+    'student_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<List<double>>, String>
+  rawMarks = GeneratedColumn<String>(
+    'raw_marks',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<List<List<double>>>($PendingSheetsTable.$converterrawMarks);
+  @override
+  late final GeneratedColumnWithTypeConverter<List<SheetAnswer>, String>
+  machineAnswers =
+      GeneratedColumn<String>(
+        'machine_answers',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<List<SheetAnswer>>(
+        $PendingSheetsTable.$convertermachineAnswers,
+      );
+  static const VerificationMeta _imagePathMeta = const VerificationMeta(
+    'imagePath',
+  );
+  @override
+  late final GeneratedColumn<String> imagePath = GeneratedColumn<String>(
+    'image_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _scannedAtMeta = const VerificationMeta(
+    'scannedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> scannedAt = GeneratedColumn<DateTime>(
+    'scanned_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _blankCodeMeta = const VerificationMeta(
+    'blankCode',
+  );
+  @override
+  late final GeneratedColumn<bool> blankCode = GeneratedColumn<bool>(
+    'blank_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("blank_code" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    examSetId,
+    studentCode,
+    rawMarks,
+    machineAnswers,
+    imagePath,
+    scannedAt,
+    blankCode,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pending_sheets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PendingSheet> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('exam_set_id')) {
+      context.handle(
+        _examSetIdMeta,
+        examSetId.isAcceptableOrUnknown(data['exam_set_id']!, _examSetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_examSetIdMeta);
+    }
+    if (data.containsKey('student_code')) {
+      context.handle(
+        _studentCodeMeta,
+        studentCode.isAcceptableOrUnknown(
+          data['student_code']!,
+          _studentCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('image_path')) {
+      context.handle(
+        _imagePathMeta,
+        imagePath.isAcceptableOrUnknown(data['image_path']!, _imagePathMeta),
+      );
+    }
+    if (data.containsKey('scanned_at')) {
+      context.handle(
+        _scannedAtMeta,
+        scannedAt.isAcceptableOrUnknown(data['scanned_at']!, _scannedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scannedAtMeta);
+    }
+    if (data.containsKey('blank_code')) {
+      context.handle(
+        _blankCodeMeta,
+        blankCode.isAcceptableOrUnknown(data['blank_code']!, _blankCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_blankCodeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PendingSheet map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PendingSheet(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      examSetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exam_set_id'],
+      )!,
+      studentCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}student_code'],
+      ),
+      rawMarks: $PendingSheetsTable.$converterrawMarks.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}raw_marks'],
+        )!,
+      ),
+      machineAnswers: $PendingSheetsTable.$convertermachineAnswers.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}machine_answers'],
+        )!,
+      ),
+      imagePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_path'],
+      ),
+      scannedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}scanned_at'],
+      )!,
+      blankCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}blank_code'],
+      )!,
+    );
+  }
+
+  @override
+  $PendingSheetsTable createAlias(String alias) {
+    return $PendingSheetsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<List<List<double>>, String> $converterrawMarks =
+      const DoubleMatrixConverter();
+  static TypeConverter<List<SheetAnswer>, String> $convertermachineAnswers =
+      const SheetAnswersConverter();
+}
+
+class PendingSheet extends DataClass implements Insertable<PendingSheet> {
+  final String id;
+  final String examSetId;
+  final String? studentCode;
+  final List<List<double>> rawMarks;
+  final List<SheetAnswer> machineAnswers;
+  final String? imagePath;
+  final DateTime scannedAt;
+  final bool blankCode;
+  const PendingSheet({
+    required this.id,
+    required this.examSetId,
+    this.studentCode,
+    required this.rawMarks,
+    required this.machineAnswers,
+    this.imagePath,
+    required this.scannedAt,
+    required this.blankCode,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['exam_set_id'] = Variable<String>(examSetId);
+    if (!nullToAbsent || studentCode != null) {
+      map['student_code'] = Variable<String>(studentCode);
+    }
+    {
+      map['raw_marks'] = Variable<String>(
+        $PendingSheetsTable.$converterrawMarks.toSql(rawMarks),
+      );
+    }
+    {
+      map['machine_answers'] = Variable<String>(
+        $PendingSheetsTable.$convertermachineAnswers.toSql(machineAnswers),
+      );
+    }
+    if (!nullToAbsent || imagePath != null) {
+      map['image_path'] = Variable<String>(imagePath);
+    }
+    map['scanned_at'] = Variable<DateTime>(scannedAt);
+    map['blank_code'] = Variable<bool>(blankCode);
+    return map;
+  }
+
+  PendingSheetsCompanion toCompanion(bool nullToAbsent) {
+    return PendingSheetsCompanion(
+      id: Value(id),
+      examSetId: Value(examSetId),
+      studentCode: studentCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(studentCode),
+      rawMarks: Value(rawMarks),
+      machineAnswers: Value(machineAnswers),
+      imagePath: imagePath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imagePath),
+      scannedAt: Value(scannedAt),
+      blankCode: Value(blankCode),
+    );
+  }
+
+  factory PendingSheet.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PendingSheet(
+      id: serializer.fromJson<String>(json['id']),
+      examSetId: serializer.fromJson<String>(json['examSetId']),
+      studentCode: serializer.fromJson<String?>(json['studentCode']),
+      rawMarks: serializer.fromJson<List<List<double>>>(json['rawMarks']),
+      machineAnswers: serializer.fromJson<List<SheetAnswer>>(
+        json['machineAnswers'],
+      ),
+      imagePath: serializer.fromJson<String?>(json['imagePath']),
+      scannedAt: serializer.fromJson<DateTime>(json['scannedAt']),
+      blankCode: serializer.fromJson<bool>(json['blankCode']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'examSetId': serializer.toJson<String>(examSetId),
+      'studentCode': serializer.toJson<String?>(studentCode),
+      'rawMarks': serializer.toJson<List<List<double>>>(rawMarks),
+      'machineAnswers': serializer.toJson<List<SheetAnswer>>(machineAnswers),
+      'imagePath': serializer.toJson<String?>(imagePath),
+      'scannedAt': serializer.toJson<DateTime>(scannedAt),
+      'blankCode': serializer.toJson<bool>(blankCode),
+    };
+  }
+
+  PendingSheet copyWith({
+    String? id,
+    String? examSetId,
+    Value<String?> studentCode = const Value.absent(),
+    List<List<double>>? rawMarks,
+    List<SheetAnswer>? machineAnswers,
+    Value<String?> imagePath = const Value.absent(),
+    DateTime? scannedAt,
+    bool? blankCode,
+  }) => PendingSheet(
+    id: id ?? this.id,
+    examSetId: examSetId ?? this.examSetId,
+    studentCode: studentCode.present ? studentCode.value : this.studentCode,
+    rawMarks: rawMarks ?? this.rawMarks,
+    machineAnswers: machineAnswers ?? this.machineAnswers,
+    imagePath: imagePath.present ? imagePath.value : this.imagePath,
+    scannedAt: scannedAt ?? this.scannedAt,
+    blankCode: blankCode ?? this.blankCode,
+  );
+  PendingSheet copyWithCompanion(PendingSheetsCompanion data) {
+    return PendingSheet(
+      id: data.id.present ? data.id.value : this.id,
+      examSetId: data.examSetId.present ? data.examSetId.value : this.examSetId,
+      studentCode: data.studentCode.present
+          ? data.studentCode.value
+          : this.studentCode,
+      rawMarks: data.rawMarks.present ? data.rawMarks.value : this.rawMarks,
+      machineAnswers: data.machineAnswers.present
+          ? data.machineAnswers.value
+          : this.machineAnswers,
+      imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
+      scannedAt: data.scannedAt.present ? data.scannedAt.value : this.scannedAt,
+      blankCode: data.blankCode.present ? data.blankCode.value : this.blankCode,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingSheet(')
+          ..write('id: $id, ')
+          ..write('examSetId: $examSetId, ')
+          ..write('studentCode: $studentCode, ')
+          ..write('rawMarks: $rawMarks, ')
+          ..write('machineAnswers: $machineAnswers, ')
+          ..write('imagePath: $imagePath, ')
+          ..write('scannedAt: $scannedAt, ')
+          ..write('blankCode: $blankCode')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    examSetId,
+    studentCode,
+    rawMarks,
+    machineAnswers,
+    imagePath,
+    scannedAt,
+    blankCode,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PendingSheet &&
+          other.id == this.id &&
+          other.examSetId == this.examSetId &&
+          other.studentCode == this.studentCode &&
+          other.rawMarks == this.rawMarks &&
+          other.machineAnswers == this.machineAnswers &&
+          other.imagePath == this.imagePath &&
+          other.scannedAt == this.scannedAt &&
+          other.blankCode == this.blankCode);
+}
+
+class PendingSheetsCompanion extends UpdateCompanion<PendingSheet> {
+  final Value<String> id;
+  final Value<String> examSetId;
+  final Value<String?> studentCode;
+  final Value<List<List<double>>> rawMarks;
+  final Value<List<SheetAnswer>> machineAnswers;
+  final Value<String?> imagePath;
+  final Value<DateTime> scannedAt;
+  final Value<bool> blankCode;
+  final Value<int> rowid;
+  const PendingSheetsCompanion({
+    this.id = const Value.absent(),
+    this.examSetId = const Value.absent(),
+    this.studentCode = const Value.absent(),
+    this.rawMarks = const Value.absent(),
+    this.machineAnswers = const Value.absent(),
+    this.imagePath = const Value.absent(),
+    this.scannedAt = const Value.absent(),
+    this.blankCode = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PendingSheetsCompanion.insert({
+    required String id,
+    required String examSetId,
+    this.studentCode = const Value.absent(),
+    required List<List<double>> rawMarks,
+    required List<SheetAnswer> machineAnswers,
+    this.imagePath = const Value.absent(),
+    required DateTime scannedAt,
+    required bool blankCode,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       examSetId = Value(examSetId),
+       rawMarks = Value(rawMarks),
+       machineAnswers = Value(machineAnswers),
+       scannedAt = Value(scannedAt),
+       blankCode = Value(blankCode);
+  static Insertable<PendingSheet> custom({
+    Expression<String>? id,
+    Expression<String>? examSetId,
+    Expression<String>? studentCode,
+    Expression<String>? rawMarks,
+    Expression<String>? machineAnswers,
+    Expression<String>? imagePath,
+    Expression<DateTime>? scannedAt,
+    Expression<bool>? blankCode,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (examSetId != null) 'exam_set_id': examSetId,
+      if (studentCode != null) 'student_code': studentCode,
+      if (rawMarks != null) 'raw_marks': rawMarks,
+      if (machineAnswers != null) 'machine_answers': machineAnswers,
+      if (imagePath != null) 'image_path': imagePath,
+      if (scannedAt != null) 'scanned_at': scannedAt,
+      if (blankCode != null) 'blank_code': blankCode,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PendingSheetsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? examSetId,
+    Value<String?>? studentCode,
+    Value<List<List<double>>>? rawMarks,
+    Value<List<SheetAnswer>>? machineAnswers,
+    Value<String?>? imagePath,
+    Value<DateTime>? scannedAt,
+    Value<bool>? blankCode,
+    Value<int>? rowid,
+  }) {
+    return PendingSheetsCompanion(
+      id: id ?? this.id,
+      examSetId: examSetId ?? this.examSetId,
+      studentCode: studentCode ?? this.studentCode,
+      rawMarks: rawMarks ?? this.rawMarks,
+      machineAnswers: machineAnswers ?? this.machineAnswers,
+      imagePath: imagePath ?? this.imagePath,
+      scannedAt: scannedAt ?? this.scannedAt,
+      blankCode: blankCode ?? this.blankCode,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (examSetId.present) {
+      map['exam_set_id'] = Variable<String>(examSetId.value);
+    }
+    if (studentCode.present) {
+      map['student_code'] = Variable<String>(studentCode.value);
+    }
+    if (rawMarks.present) {
+      map['raw_marks'] = Variable<String>(
+        $PendingSheetsTable.$converterrawMarks.toSql(rawMarks.value),
+      );
+    }
+    if (machineAnswers.present) {
+      map['machine_answers'] = Variable<String>(
+        $PendingSheetsTable.$convertermachineAnswers.toSql(
+          machineAnswers.value,
+        ),
+      );
+    }
+    if (imagePath.present) {
+      map['image_path'] = Variable<String>(imagePath.value);
+    }
+    if (scannedAt.present) {
+      map['scanned_at'] = Variable<DateTime>(scannedAt.value);
+    }
+    if (blankCode.present) {
+      map['blank_code'] = Variable<bool>(blankCode.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingSheetsCompanion(')
+          ..write('id: $id, ')
+          ..write('examSetId: $examSetId, ')
+          ..write('studentCode: $studentCode, ')
+          ..write('rawMarks: $rawMarks, ')
+          ..write('machineAnswers: $machineAnswers, ')
+          ..write('imagePath: $imagePath, ')
+          ..write('scannedAt: $scannedAt, ')
+          ..write('blankCode: $blankCode, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $BankQuestionsTable extends BankQuestions
     with TableInfo<$BankQuestionsTable, BankQuestion> {
   @override
@@ -6581,6 +7116,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AnswerOptionsTable answerOptions = $AnswerOptionsTable(this);
   late final $VariantsTable variants = $VariantsTable(this);
   late final $SubmissionsTable submissions = $SubmissionsTable(this);
+  late final $PendingSheetsTable pendingSheets = $PendingSheetsTable(this);
   late final $BankQuestionsTable bankQuestions = $BankQuestionsTable(this);
   late final $BankOptionsTable bankOptions = $BankOptionsTable(this);
   late final $TagGroupsTable tagGroups = $TagGroupsTable(this);
@@ -6645,6 +7181,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     answerOptions,
     variants,
     submissions,
+    pendingSheets,
     bankQuestions,
     bankOptions,
     tagGroups,
@@ -6697,6 +7234,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('submission', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'exam_set',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('pending_sheets', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -6855,6 +7399,24 @@ final class $$ExamSetsTableReferences
     ).filter((f) => f.examSetId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_variantsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PendingSheetsTable, List<PendingSheet>>
+  _pendingSheetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.pendingSheets,
+    aliasName: 'exam_set__id__pending_sheets__exam_set_id',
+  );
+
+  $$PendingSheetsTableProcessedTableManager get pendingSheetsRefs {
+    final manager = $$PendingSheetsTableTableManager(
+      $_db,
+      $_db.pendingSheets,
+    ).filter((f) => f.examSetId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_pendingSheetsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -7051,6 +7613,31 @@ class $$ExamSetsTableFilterComposer
           }) => $$VariantsTableFilterComposer(
             $db: $db,
             $table: $db.variants,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> pendingSheetsRefs(
+    Expression<bool> Function($$PendingSheetsTableFilterComposer f) f,
+  ) {
+    final $$PendingSheetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.pendingSheets,
+      getReferencedColumn: (t) => t.examSetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PendingSheetsTableFilterComposer(
+            $db: $db,
+            $table: $db.pendingSheets,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7355,6 +7942,31 @@ class $$ExamSetsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> pendingSheetsRefs<T extends Object>(
+    Expression<T> Function($$PendingSheetsTableAnnotationComposer a) f,
+  ) {
+    final $$PendingSheetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.pendingSheets,
+      getReferencedColumn: (t) => t.examSetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PendingSheetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.pendingSheets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> examSetTagsRefs<T extends Object>(
     Expression<T> Function($$ExamSetTagsTableAnnotationComposer a) f,
   ) {
@@ -7447,6 +8059,7 @@ class $$ExamSetsTableTableManager
           PrefetchHooks Function({
             bool questionsRefs,
             bool variantsRefs,
+            bool pendingSheetsRefs,
             bool examSetTagsRefs,
             bool examClassesRefs,
             bool answerChangesRefs,
@@ -7555,6 +8168,7 @@ class $$ExamSetsTableTableManager
               ({
                 questionsRefs = false,
                 variantsRefs = false,
+                pendingSheetsRefs = false,
                 examSetTagsRefs = false,
                 examClassesRefs = false,
                 answerChangesRefs = false,
@@ -7564,6 +8178,7 @@ class $$ExamSetsTableTableManager
                   explicitlyWatchedTables: [
                     if (questionsRefs) db.questions,
                     if (variantsRefs) db.variants,
+                    if (pendingSheetsRefs) db.pendingSheets,
                     if (examSetTagsRefs) db.examSetTags,
                     if (examClassesRefs) db.examClasses,
                     if (answerChangesRefs) db.answerChanges,
@@ -7607,6 +8222,26 @@ class $$ExamSetsTableTableManager
                                 table,
                                 p0,
                               ).variantsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'exam_set_id',
+                          typedResults: items,
+                        ),
+                      if (pendingSheetsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ExamSet,
+                          $ExamSetsTable,
+                          PendingSheet,
+                          $PendingSheetsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ExamSetsTableReferences
+                              ._pendingSheetsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ExamSetsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).pendingSheetsRefs,
                           currentColumn: 'id',
                           referencedColumn: 'exam_set_id',
                           typedResults: items,
@@ -7694,6 +8329,7 @@ typedef $$ExamSetsTableProcessedTableManager =
       PrefetchHooks Function({
         bool questionsRefs,
         bool variantsRefs,
+        bool pendingSheetsRefs,
         bool examSetTagsRefs,
         bool examClassesRefs,
         bool answerChangesRefs,
@@ -9686,6 +10322,389 @@ typedef $$SubmissionsTableProcessedTableManager =
       (Submission, $$SubmissionsTableReferences),
       Submission,
       PrefetchHooks Function({bool variantId})
+    >;
+typedef $$PendingSheetsTableCreateCompanionBuilder =
+    PendingSheetsCompanion Function({
+      required String id,
+      required String examSetId,
+      Value<String?> studentCode,
+      required List<List<double>> rawMarks,
+      required List<SheetAnswer> machineAnswers,
+      Value<String?> imagePath,
+      required DateTime scannedAt,
+      required bool blankCode,
+      Value<int> rowid,
+    });
+typedef $$PendingSheetsTableUpdateCompanionBuilder =
+    PendingSheetsCompanion Function({
+      Value<String> id,
+      Value<String> examSetId,
+      Value<String?> studentCode,
+      Value<List<List<double>>> rawMarks,
+      Value<List<SheetAnswer>> machineAnswers,
+      Value<String?> imagePath,
+      Value<DateTime> scannedAt,
+      Value<bool> blankCode,
+      Value<int> rowid,
+    });
+
+final class $$PendingSheetsTableReferences
+    extends BaseReferences<_$AppDatabase, $PendingSheetsTable, PendingSheet> {
+  $$PendingSheetsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ExamSetsTable _examSetIdTable(_$AppDatabase db) =>
+      db.examSets.createAlias('pending_sheets__exam_set_id__exam_set__id');
+
+  $$ExamSetsTableProcessedTableManager get examSetId {
+    final $_column = $_itemColumn<String>('exam_set_id')!;
+
+    final manager = $$ExamSetsTableTableManager(
+      $_db,
+      $_db.examSets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_examSetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PendingSheetsTableFilterComposer
+    extends Composer<_$AppDatabase, $PendingSheetsTable> {
+  $$PendingSheetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get studentCode => $composableBuilder(
+    column: $table.studentCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<List<double>>, List<List<double>>, String>
+  get rawMarks => $composableBuilder(
+    column: $table.rawMarks,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<SheetAnswer>, List<SheetAnswer>, String>
+  get machineAnswers => $composableBuilder(
+    column: $table.machineAnswers,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get scannedAt => $composableBuilder(
+    column: $table.scannedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get blankCode => $composableBuilder(
+    column: $table.blankCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ExamSetsTableFilterComposer get examSetId {
+    final $$ExamSetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.examSetId,
+      referencedTable: $db.examSets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamSetsTableFilterComposer(
+            $db: $db,
+            $table: $db.examSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PendingSheetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PendingSheetsTable> {
+  $$PendingSheetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get studentCode => $composableBuilder(
+    column: $table.studentCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rawMarks => $composableBuilder(
+    column: $table.rawMarks,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get machineAnswers => $composableBuilder(
+    column: $table.machineAnswers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get scannedAt => $composableBuilder(
+    column: $table.scannedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get blankCode => $composableBuilder(
+    column: $table.blankCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ExamSetsTableOrderingComposer get examSetId {
+    final $$ExamSetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.examSetId,
+      referencedTable: $db.examSets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamSetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.examSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PendingSheetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PendingSheetsTable> {
+  $$PendingSheetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get studentCode => $composableBuilder(
+    column: $table.studentCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<List<List<double>>, String> get rawMarks =>
+      $composableBuilder(column: $table.rawMarks, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<SheetAnswer>, String>
+  get machineAnswers => $composableBuilder(
+    column: $table.machineAnswers,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get imagePath =>
+      $composableBuilder(column: $table.imagePath, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get scannedAt =>
+      $composableBuilder(column: $table.scannedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get blankCode =>
+      $composableBuilder(column: $table.blankCode, builder: (column) => column);
+
+  $$ExamSetsTableAnnotationComposer get examSetId {
+    final $$ExamSetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.examSetId,
+      referencedTable: $db.examSets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExamSetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.examSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PendingSheetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PendingSheetsTable,
+          PendingSheet,
+          $$PendingSheetsTableFilterComposer,
+          $$PendingSheetsTableOrderingComposer,
+          $$PendingSheetsTableAnnotationComposer,
+          $$PendingSheetsTableCreateCompanionBuilder,
+          $$PendingSheetsTableUpdateCompanionBuilder,
+          (PendingSheet, $$PendingSheetsTableReferences),
+          PendingSheet,
+          PrefetchHooks Function({bool examSetId})
+        > {
+  $$PendingSheetsTableTableManager(_$AppDatabase db, $PendingSheetsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PendingSheetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PendingSheetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PendingSheetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> examSetId = const Value.absent(),
+                Value<String?> studentCode = const Value.absent(),
+                Value<List<List<double>>> rawMarks = const Value.absent(),
+                Value<List<SheetAnswer>> machineAnswers = const Value.absent(),
+                Value<String?> imagePath = const Value.absent(),
+                Value<DateTime> scannedAt = const Value.absent(),
+                Value<bool> blankCode = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PendingSheetsCompanion(
+                id: id,
+                examSetId: examSetId,
+                studentCode: studentCode,
+                rawMarks: rawMarks,
+                machineAnswers: machineAnswers,
+                imagePath: imagePath,
+                scannedAt: scannedAt,
+                blankCode: blankCode,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String examSetId,
+                Value<String?> studentCode = const Value.absent(),
+                required List<List<double>> rawMarks,
+                required List<SheetAnswer> machineAnswers,
+                Value<String?> imagePath = const Value.absent(),
+                required DateTime scannedAt,
+                required bool blankCode,
+                Value<int> rowid = const Value.absent(),
+              }) => PendingSheetsCompanion.insert(
+                id: id,
+                examSetId: examSetId,
+                studentCode: studentCode,
+                rawMarks: rawMarks,
+                machineAnswers: machineAnswers,
+                imagePath: imagePath,
+                scannedAt: scannedAt,
+                blankCode: blankCode,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PendingSheetsTable, PendingSheet>(table),
+                  $$PendingSheetsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({examSetId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (examSetId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.examSetId,
+                        referencedTable: $$PendingSheetsTableReferences
+                            ._examSetIdTable(db),
+                        referencedColumn: $$PendingSheetsTableReferences
+                            ._examSetIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PendingSheetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PendingSheetsTable,
+      PendingSheet,
+      $$PendingSheetsTableFilterComposer,
+      $$PendingSheetsTableOrderingComposer,
+      $$PendingSheetsTableAnnotationComposer,
+      $$PendingSheetsTableCreateCompanionBuilder,
+      $$PendingSheetsTableUpdateCompanionBuilder,
+      (PendingSheet, $$PendingSheetsTableReferences),
+      PendingSheet,
+      PrefetchHooks Function({bool examSetId})
     >;
 typedef $$BankQuestionsTableCreateCompanionBuilder =
     BankQuestionsCompanion Function({
@@ -14107,6 +15126,8 @@ class $AppDatabaseManager {
       $$VariantsTableTableManager(_db, _db.variants);
   $$SubmissionsTableTableManager get submissions =>
       $$SubmissionsTableTableManager(_db, _db.submissions);
+  $$PendingSheetsTableTableManager get pendingSheets =>
+      $$PendingSheetsTableTableManager(_db, _db.pendingSheets);
   $$BankQuestionsTableTableManager get bankQuestions =>
       $$BankQuestionsTableTableManager(_db, _db.bankQuestions);
   $$BankOptionsTableTableManager get bankOptions =>

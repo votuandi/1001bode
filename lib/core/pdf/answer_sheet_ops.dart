@@ -10,6 +10,7 @@ class AnswerSheetTexts {
     required this.studentId,
     required this.variantCode,
     required this.instructions,
+    this.reminder,
   });
 
   final String title;
@@ -20,6 +21,7 @@ class AnswerSheetTexts {
 
   /// Hướng dẫn tô, mỗi dòng một ý.
   final String instructions;
+  final String? reminder;
 }
 
 /// Ô tô sẵn của phiếu mẫu (US-33): như học sinh đã tô bằng bút chì.
@@ -132,6 +134,9 @@ List<SheetOp> answerSheetOps({
     throw ArgumentError.value(payload.questionCount, 'payload.questionCount');
   }
 
+  if (payload.isShared && texts.reminder == null) {
+    throw ArgumentError('Missing shared sheet reminder');
+  }
   if (fill != null) {
     if (fill.choices.length > layout.questionCount) {
       throw ArgumentError.value(fill.choices.length, 'fill.choices');
@@ -171,13 +176,14 @@ List<SheetOp> answerSheetOps({
       TextOp(
         'variantCodeLabel.caption',
         label,
-        texts.variantCode,
+        payload.isShared ? texts.reminder! : texts.variantCode,
         size: SheetPdfStyle.variantCaptionSize,
         vAlign: SheetTextVAlign.top,
         gray: SheetPdfStyle.secondaryGray,
       ),
-    )
-    ..add(
+    );
+  if (!payload.isShared) {
+    ops.add(
       TextOp(
         'variantCodeLabel.code',
         label,
@@ -187,6 +193,7 @@ List<SheetOp> answerSheetOps({
         weight: SheetTextWeight.bold,
       ),
     );
+  }
 
   for (final (name, rect, text) in [
     ('nameField', layout.nameField, texts.name),

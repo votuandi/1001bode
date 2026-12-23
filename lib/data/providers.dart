@@ -64,6 +64,33 @@ final variantRepositoryProvider = Provider<VariantRepository>(
   (ref) => VariantRepository(ref.watch(appDatabaseProvider)),
 );
 
+typedef PendingSheetSummary = ({
+  String id,
+  String? studentCode,
+  bool blankCode,
+  String? imagePath,
+  int questionCount,
+});
+
+final pendingSheetsProvider = StreamProvider.autoDispose
+    .family<List<PendingSheetSummary>, String>(
+      (ref, id) => ref
+          .watch(submissionRepositoryProvider)
+          .watchPending(id)
+          .map(
+            (rows) => [
+              for (final row in rows)
+                (
+                  id: row.id,
+                  studentCode: row.studentCode,
+                  blankCode: row.blankCode,
+                  imagePath: row.imagePath,
+                  questionCount: row.rawMarks.length,
+                ),
+            ],
+          ),
+    );
+
 final submissionRepositoryProvider = Provider<SubmissionRepository>(
   (ref) => SubmissionRepository(ref.watch(appDatabaseProvider)),
 );
@@ -208,6 +235,12 @@ final examSetQuestionsProvider = StreamProvider.autoDispose
 final examSetVariantsProvider = StreamProvider.autoDispose
     .family<List<Variant>, String>(
       (ref, id) => ref.watch(variantRepositoryProvider).watchVariants(id),
+    );
+
+final hasPendingSheetsProvider = StreamProvider.autoDispose
+    .family<bool, String>(
+      (ref, id) =>
+          ref.watch(variantRepositoryProvider).watchHasPendingSheets(id),
     );
 
 /// Graded sheets over every variant of one exam set.

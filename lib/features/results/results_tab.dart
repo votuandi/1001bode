@@ -80,7 +80,8 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
     });
     final value = ref.watch(examSetResultsProvider(widget.examSetId));
     final roster = ref.watch(rosterProvider(widget.examSetId));
-    if (value.hasError || roster.hasError) {
+    final queue = ref.watch(pendingSheetsProvider(widget.examSetId));
+    if (value.hasError || roster.hasError || queue.hasError) {
       return SafeArea(
         child: EmptyState(
           icon: Icons.error_outline,
@@ -90,7 +91,8 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
       );
     }
     final rows = value.value;
-    if (rows == null || roster.value == null) {
+    final pending = queue.value;
+    if (rows == null || roster.value == null || pending == null) {
       return const Center(child: CircularProgressIndicator());
     }
     final sheets = _hidden.isEmpty
@@ -99,11 +101,15 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
             for (final r in rows)
               if (!_hidden.contains(r.id)) r,
           ];
+    final variants = pending.isEmpty
+        ? null
+        : ref.watch(examSetVariantsProvider(widget.examSetId));
     final names = roster.value!.names;
     final missing = names.keys.toSet().difference({
+      for (final p in pending) ?p.studentCode,
       for (final sheet in sheets) ?sheet.submission.studentCode,
     });
-    if (sheets.isEmpty && missing.isEmpty) {
+    if (sheets.isEmpty && missing.isEmpty && pending.isEmpty) {
       final start = widget.onStartGrading;
       return SafeArea(
         child: EmptyState(
@@ -158,6 +164,33 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
                   onPressed: () => setState(() => _statistics = true),
                 ),
               ),
+              for (final sheet in pending)
+                ListTile(
+                  leading: Icon(
+                    Icons.error_outline,
+                    color: BodeColorTokens.of(context).review,
+                  ),
+                  title: Text(
+                    [
+                      l10n.resultsStatusReview,
+                      if (sheet.studentCode case final code?)
+                        l10n.scanResultStudent(code),
+                    ].join(' · '),
+                  ),
+                  subtitle: Text(
+                    sheet.blankCode ? l10n.blankMissing : l10n.blankInvalid,
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: variants?.value == null
+                      ? null
+                      : () => unawaited(
+                          _chooseVariant(sheet, [
+                            for (final v in variants!.requireValue)
+                              if (v.answerKey.length == sheet.questionCount)
+                                v.code,
+                          ]),
+                        ),
+                ),
               _SummaryRow(summary: summary),
               if (missing.isNotEmpty)
                 ExpansionTile(
@@ -205,7 +238,7 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
           ),
         ),
         SliverToBoxAdapter(child: gap),
-        if (shown.isEmpty)
+        if (shown.isEmpty && pending.isEmpty)
           SliverToBoxAdapter(
             child: EmptyState(
               icon: Icons.search_off,
@@ -250,6 +283,53 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
           ),
       ],
     );
+  }
+
+  Future<void> _chooseVariant(
+    PendingSheetSummary sheet,
+    List<int> codes,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final file = sheet.imagePath == null
+          ? null
+          : await ref
+                .read(submissionImageStoreProvider)
+                .resolve(sheet.imagePath!);
+      if (!mounted) return;
+      final code = await showDialog<int>(
+        context: context,
+        builder: (context) => SimpleDialog(
+          title: Text(l10n.blankChoose),
+          children: [
+            if (file != null)
+              Image.file(
+                file,
+                errorBuilder: (_, _, _) => Text(l10n.resultsLoadFailed),
+              ),
+            for (final variantCode in codes)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(context, variantCode),
+                child: Text(l10n.scanResultVariant('$variantCode')),
+              ),
+          ],
+        ),
+      );
+      if (code == null || !mounted) return;
+      final submission = await ref
+          .read(submissionRepositoryProvider)
+          .assignVariant(sheet.id, code);
+      if (mounted) {
+        await context.push(
+          AppRoutes.sheetReview(widget.examSetId, submission.id),
+        );
+      }
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.resultsLoadFailed)));
+      }
+    }
   }
 
   /// Deletes the row now, so the totals follow; undo puts it back. The

@@ -45,7 +45,8 @@ class SubmissionRecorder {
         ? read.studentId.value
         : null;
     final fingerprint = SheetFingerprint(
-      variantCode: read.variantCode,
+      variantCode:
+          '$examSetId|${read.variantCode.isEmpty ? read.variantCodeGrid.value : read.variantCode}',
       studentCode: studentCode,
       choices: [for (final q in read.questions) _fingerprintChoice(q)],
     );
@@ -58,7 +59,32 @@ class SubmissionRecorder {
     final variant = examSet == null || code == null
         ? null
         : await _variants.findByCode(examSetId, code);
-    if (examSet == null || variant == null) {
+    if (examSet == null ||
+        (read.payload != null && read.payload!.shortId != examSet.shortId)) {
+      throw StateError('Wrong exam set');
+    }
+    if (variant == null && read.payload?.isShared == true) {
+      final picture = read.warpedImage;
+      final path = picture == null ? null : await _images.save(picture);
+      final blank = read.variantCodeGrid.status == DigitFieldStatus.empty;
+      try {
+        await _submissions.queueForReview(
+          setId: examSetId,
+          studentCode: studentCode,
+          rawMarks: read.rawMarks,
+          answers: answers,
+          imagePath: path,
+          scannedAt: _now(),
+          blankCode: blank,
+        );
+      } on Object {
+        if (path != null) await _images.delete(path);
+        rethrow;
+      }
+      _guard.remember(fingerprint, _monotonic());
+      return CapturePending(blank);
+    }
+    if (variant == null) {
       throw StateError('exam set or variant not found');
     }
     final grade = gradeSheet(
