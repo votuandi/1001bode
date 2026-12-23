@@ -448,6 +448,7 @@ class BackupService {
           'WHERE image_path IS NOT NULL '
           'UNION SELECT image_path FROM bank_option '
           'WHERE image_path IS NOT NULL '
+          'UNION SELECT image_path FROM pending_sheets WHERE image_path IS NOT NULL '
           'UNION SELECT image_path FROM submission '
           'WHERE image_path IS NOT NULL',
         )

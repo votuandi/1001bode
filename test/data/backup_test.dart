@@ -104,7 +104,21 @@ Future<void> _fill(_Phone phone) async {
     'SELECT ?, id FROM tag LIMIT 1',
     [setId],
   );
+  await db
+      .into(db.pendingSheets)
+      .insert(
+        PendingSheet(
+          id: 'pending',
+          examSetId: setId,
+          studentCode: null,
+          rawMarks: const [],
+          machineAnswers: const [],
+          scannedAt: DateTime(2026),
+          blankCode: true,
+        ),
+      );
   final images = {
+    'pending_sheets': 'submission_images/pending.jpg',
     'question': 'question_images/q1.jpg',
     'option': 'question_images/o1.jpg',
     'bank_question': 'question_images/b1.jpg',
@@ -207,6 +221,7 @@ void main() {
         'question_images/o1.jpg',
         'question_images/b1.jpg',
         'submission_images/s1.jpg',
+        'submission_images/pending.jpg',
       });
     });
 

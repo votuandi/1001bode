@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
 import '../../app/theme.dart';
-import '../../data/database.dart' show PendingSheet;
 import '../../data/providers.dart';
 import '../../domain/exam_set.dart';
 import '../../domain/results.dart';
@@ -187,7 +186,7 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
                       : () => unawaited(
                           _chooseVariant(sheet, [
                             for (final v in variants!.requireValue)
-                              if (v.answerKey.length == sheet.rawMarks.length)
+                              if (v.answerKey.length == sheet.questionCount)
                                 v.code,
                           ]),
                         ),
@@ -286,7 +285,10 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
     );
   }
 
-  Future<void> _chooseVariant(PendingSheet sheet, List<int> codes) async {
+  Future<void> _chooseVariant(
+    PendingSheetSummary sheet,
+    List<int> codes,
+  ) async {
     final l10n = AppLocalizations.of(context)!;
     try {
       final file = sheet.imagePath == null
@@ -319,7 +321,7 @@ class _ResultsTabState extends ConsumerState<ResultsTab> {
           .assignVariant(sheet.id, code);
       if (mounted) {
         await context.push(
-          AppRoutes.sheetReview(sheet.examSetId, submission.id),
+          AppRoutes.sheetReview(widget.examSetId, submission.id),
         );
       }
     } on Object {

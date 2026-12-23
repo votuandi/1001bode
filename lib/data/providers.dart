@@ -64,9 +64,31 @@ final variantRepositoryProvider = Provider<VariantRepository>(
   (ref) => VariantRepository(ref.watch(appDatabaseProvider)),
 );
 
+typedef PendingSheetSummary = ({
+  String id,
+  String? studentCode,
+  bool blankCode,
+  String? imagePath,
+  int questionCount,
+});
+
 final pendingSheetsProvider = StreamProvider.autoDispose
-    .family<List<PendingSheet>, String>(
-      (ref, id) => ref.watch(submissionRepositoryProvider).watchPending(id),
+    .family<List<PendingSheetSummary>, String>(
+      (ref, id) => ref
+          .watch(submissionRepositoryProvider)
+          .watchPending(id)
+          .map(
+            (rows) => [
+              for (final row in rows)
+                (
+                  id: row.id,
+                  studentCode: row.studentCode,
+                  blankCode: row.blankCode,
+                  imagePath: row.imagePath,
+                  questionCount: row.rawMarks.length,
+                ),
+            ],
+          ),
     );
 
 final submissionRepositoryProvider = Provider<SubmissionRepository>(
