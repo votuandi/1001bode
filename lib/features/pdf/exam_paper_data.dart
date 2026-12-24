@@ -29,11 +29,17 @@ Set<String> paperImagePaths(List<QuestionWithOptions> questions) => {
   ],
 };
 
-/// Throws [VariantMismatch] for a "3 phần" set: a variant prints only its
-/// Phần I so far, and a paper or key without the other parts is wrong.
+/// A "3 phần" set cannot be printed yet: a paper or key with Phần I alone is
+/// wrong (US-60 prints all three).
+class ThreePartPrintingUnsupported extends VariantMismatch {
+  ThreePartPrintingUnsupported(String examSetId)
+    : super('Exam set $examSetId has three parts');
+}
+
+/// Throws [ThreePartPrintingUnsupported] for a "3 phần" set.
 void refuseThreeParts(ExamSet examSet) {
   if (examSet.kind == ExamSetKind.threeParts) {
-    throw VariantMismatch('Exam set ${examSet.id} has three parts');
+    throw ThreePartPrintingUnsupported(examSet.id);
   }
 }
 

@@ -46,6 +46,24 @@ class Variant {
   /// Phần II and III of a "3 phần" set; null in a "4 đáp án" set.
   final TrueFalsePart? trueFalse;
   final ShortAnswerPart? shortAnswer;
+
+  /// What was stored, to check it again.
+  VariantDraft get asDraft => VariantDraft(
+    code: code,
+    seed: seed,
+    questionOrder: questionOrder,
+    optionOrders: optionOrders,
+    answerKey: answerKey,
+    contentHash: contentHash,
+    trueFalse: trueFalse,
+    shortAnswer: shortAnswer,
+  );
+
+  /// Questions of all parts.
+  int get questionTotal =>
+      answerKey.length +
+      (trueFalse?.answerKey.length ?? 0) +
+      (shortAnswer?.answerKey.length ?? 0);
 }
 
 /// Input for a variant to store.

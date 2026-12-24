@@ -16,6 +16,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
 import '../../ui/empty_state.dart';
 import '../pdf/export/export_sheet.dart';
+import 'answer_cell_text.dart';
 import 'answer_table_image.dart';
 import 'answer_table_view.dart';
 
@@ -76,6 +77,7 @@ class _VariantListTabState extends ConsumerState<VariantListTab> {
 
     final spacing = BodeSpacing.of(context);
     final pair = mostSimilarPair(variants);
+    final threeParts = set?.kind == ExamSetKind.threeParts;
     final list = ListView(
       key: const Key('variantListBody'),
       padding: EdgeInsets.all(spacing.screenPaddingX),
@@ -99,12 +101,30 @@ class _VariantListTabState extends ConsumerState<VariantListTab> {
         ),
         SizedBox(height: spacing.md),
         if (_view == _View.list) ...[
-          // S12 (US-21): "Xuất PDF" beside "Thêm mã đề".
-          _ListActions(
-            onBlank: () => unawaited(_export(variants, shared: true)),
-            onExport: () => unawaited(_export(variants)),
-            onAdd: widget.onAddVariants,
-          ),
+          // S12 (US-21): "Xuất PDF" beside "Thêm mã đề". The PDFs of a
+          // "3 phần" set come with US-60.
+          if (threeParts) ...[
+            Text(
+              l10n.threePartsNotYetMessage,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            if (widget.onAddVariants case final onAdd?) ...[
+              SizedBox(height: spacing.sm),
+              AppButton(
+                key: const Key('variantListAdd'),
+                label: l10n.variantListAdd,
+                icon: Icons.add,
+                variant: AppButtonVariant.secondary,
+                expand: true,
+                onPressed: onAdd,
+              ),
+            ],
+          ] else
+            _ListActions(
+              onBlank: () => unawaited(_export(variants, shared: true)),
+              onExport: () => unawaited(_export(variants)),
+              onAdd: widget.onAddVariants,
+            ),
           SizedBox(height: spacing.md),
           _VariantGrid(
             variants: variants,
@@ -168,6 +188,8 @@ class _VariantListTabState extends ConsumerState<VariantListTab> {
           ].join(' · '),
           questionHeader: l10n.answerTableQuestionHeader,
           page: l10n.answerTableImagePage,
+          part: (part) => l10n.examPartName(part.numeral),
+          cell: (cell) => answerCellText(l10n, cell),
         ),
         colors: BodeColorTokens.light,
       );
@@ -297,10 +319,27 @@ class _VariantCard extends StatelessWidget {
     final counts = answerLetterCounts(variant.answerKey);
     final [a, b, c, d] = counts;
     final most = counts.reduce((x, y) => x > y ? x : y);
-    final questions = variant.answerKey.length;
+    final questions = variant.questionTotal;
+    final parts = switch ((variant.trueFalse, variant.shortAnswer)) {
+      (final part2?, final part3?) => [
+        (SheetPart.multipleChoice, variant.answerKey.length),
+        (SheetPart.trueFalse, part2.answerKey.length),
+        (SheetPart.shortAnswer, part3.answerKey.length),
+      ],
+      _ => null,
+    };
     return Semantics(
       button: true,
-      label: l10n.variantCardSemantics(variant.code, questions, a, b, c, d),
+      label: parts == null
+          ? l10n.variantCardSemantics(variant.code, questions, a, b, c, d)
+          : l10n.variantCardPartsSemantics(
+              variant.code,
+              questions,
+              [
+                for (final (part, count) in parts)
+                  l10n.examPartQuestions(part.numeral, count),
+              ].join(', '),
+            ),
       excludeSemantics: true,
       child: Card(
         key: ValueKey('variant-${variant.code}'),
@@ -332,21 +371,33 @@ class _VariantCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: spacing.xs),
-                Row(
-                  children: [
-                    for (final (k, count) in counts.indexed) ...[
-                      if (k > 0) SizedBox(width: spacing.xxs),
-                      Expanded(
-                        child: _LetterBar(
-                          letter: optionLetter(k),
-                          count: count,
-                          share: most == 0 ? 0 : count / most,
+                if (parts != null)
+                  Text(
+                    [
+                      for (final (part, count) in parts)
+                        l10n.variantCardPartCount(part.numeral, count),
+                    ].join(' · '),
+                    key: ValueKey('variantParts-${variant.code}'),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                // How often each letter is the answer, in Phần I.
+                if (variant.answerKey.isNotEmpty) ...[
+                  SizedBox(height: spacing.xs),
+                  Row(
+                    children: [
+                      for (final (k, count) in counts.indexed) ...[
+                        if (k > 0) SizedBox(width: spacing.xxs),
+                        Expanded(
+                          child: _LetterBar(
+                            letter: optionLetter(k),
+                            count: count,
+                            share: most == 0 ? 0 : count / most,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
-                ),
+                  ),
+                ],
                 const Spacer(),
                 SizedBox(height: spacing.xs),
                 Row(

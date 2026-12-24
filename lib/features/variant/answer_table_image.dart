@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import '../../domain/exam_parts.dart' show SheetPart;
 import '../../domain/variant_preview.dart';
 
 /// Pages of the shared answer-table image (US-18-AC3): A4 at [dpi], text
@@ -89,7 +90,16 @@ class AnswerTableImageLabels {
     required this.subtitle,
     required this.questionHeader,
     required this.page,
+    this.part = _noPart,
+    this.cell = _letterOnly,
   });
+
+  static String _noPart(SheetPart part) =>
+      throw UnsupportedError('Labels without part names');
+  static String _letterOnly(AnswerCell cell) => switch (cell) {
+    LetterCell(:final letter) => letter,
+    _ => throw UnsupportedError('Labels for letters only'),
+  };
 
   /// "Bảng đáp án – `tên bộ đề`".
   final String title;
@@ -100,36 +110,53 @@ class AnswerTableImageLabels {
 
   /// "Trang 1/2" for page index and count.
   final String Function(int page, int total) page;
+
+  /// "Phần II" above the rows of a part; needed for a "3 phần" set, as is
+  /// [cell].
+  final String Function(SheetPart part) part;
+
+  /// Text of an answer.
+  final String Function(AnswerCell cell) cell;
 }
 
-/// PNG pages of [table], one per [AnswerTableImageLayout.pages].
+/// Codes on one page of a "3 phần" table: "Đ S Đ S" and "0,5 / 0,50" need
+/// wider columns than a letter, so more codes go to more pages.
+const partCodesPerPage = 8;
+
+/// A row of the image; the heading of [section] when [row] is null.
+typedef _Row = ({AnswerTableSection section, int? row});
+
+/// PNG pages of [table], one per [AnswerTableImageLayout.pages]; those of a
+/// "3 phần" set for every [partCodesPerPage] codes in turn.
 Future<List<Uint8List>> renderAnswerTablePngs(
   AnswerTable table,
   AnswerTableImageLabels labels, {
   BodeColorTokens colors = BodeColorTokens.light,
 }) async {
-  final layout = AnswerTableImageLayout.plan(
-    questionCount: table.questionCount,
-    codeCount: table.codes.length,
-  );
+  final total = table.codes.length;
+  final perPage = table.hasParts ? partCodesPerPage : math.max(1, total);
+  final pages = [
+    for (var c = 0; c < total; c += perPage)
+      ..._pagesOf(table.columns(c, math.min(c + perPage, total))),
+  ];
   final pngs = <Uint8List>[];
-  for (final (index, rows) in layout.pages.indexed) {
+  for (final (index, page) in pages.indexed) {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     _paintPage(
       canvas,
-      table,
-      layout,
-      rows,
+      page.table,
+      page.layout,
+      page.rows,
       labels,
       colors,
       index,
-      layout.pages.length,
+      pages.length,
     );
     final picture = recorder.endRecording();
     final image = await picture.toImage(
-      layout.widthPx.toInt(),
-      layout.heightPx.toInt(),
+      page.layout.widthPx.toInt(),
+      page.layout.heightPx.toInt(),
     );
     picture.dispose();
     try {
@@ -143,11 +170,30 @@ Future<List<Uint8List>> renderAnswerTablePngs(
   return pngs;
 }
 
+Iterable<({AnswerTable table, AnswerTableImageLayout layout, List<_Row> rows})>
+_pagesOf(AnswerTable table) {
+  final rows = <_Row>[
+    for (final section in table.sections) ...[
+      if (section.part != null) (section: section, row: null),
+      for (var r = 0; r < section.questionCount; r++)
+        (section: section, row: r),
+    ],
+  ];
+  final layout = AnswerTableImageLayout.plan(
+    questionCount: rows.length,
+    codeCount: table.codes.length,
+  );
+  return [
+    for (final (:start, :end) in layout.pages)
+      (table: table, layout: layout, rows: rows.sublist(start, end)),
+  ];
+}
+
 void _paintPage(
   Canvas canvas,
   AnswerTable table,
   AnswerTableImageLayout layout,
-  ({int start, int end}) rows,
+  List<_Row> rows,
   AnswerTableImageLabels labels,
   BodeColorTokens colors,
   int pageIndex,
@@ -168,9 +214,9 @@ void _paintPage(
     FontWeight weight = FontWeight.w400,
     Color? color,
     double? centerIn,
-    double? maxWidth,
+    bool shrink = false,
   }) {
-    final painter = TextPainter(
+    TextPainter painterAt(double size) => TextPainter(
       text: TextSpan(
         text: value,
         style: TextStyle(
@@ -183,8 +229,20 @@ void _paintPage(
       ),
       textDirection: TextDirection.ltr,
       maxLines: 1,
-      ellipsis: '…',
-    )..layout(maxWidth: maxWidth ?? centerIn ?? width - 2 * margin);
+      ellipsis: shrink ? null : '…',
+    );
+    var painter = painterAt(size);
+    final room = centerIn ?? width - 2 * margin;
+    if (shrink) {
+      // An answer is never cut short: a long one is written smaller.
+      painter.layout();
+      final fit = (room - AnswerTableImageLayout.mm(1)) / painter.width;
+      if (fit < 1) {
+        painter.dispose();
+        painter = painterAt(size * fit);
+      }
+    }
+    painter.layout(maxWidth: shrink ? double.infinity : room);
     final dx = centerIn == null ? 0.0 : (centerIn - painter.width) / 2;
     painter.paint(canvas, at + Offset(dx, -painter.height / 2));
     painter.dispose();
@@ -210,7 +268,7 @@ void _paintPage(
   final qCol = AnswerTableImageLayout.questionColumnPx;
   final colW = layout.columnWidth;
   final tableW = qCol + colW * table.codes.length;
-  final rowCount = rows.end - rows.start + 1;
+  final rowCount = rows.length + 1;
   final grid = Paint()
     ..color = colors.text
     ..strokeWidth = AnswerTableImageLayout.mm(0.25)
@@ -237,22 +295,31 @@ void _paintPage(
       centerIn: colW,
     );
   }
-  for (var r = rows.start; r < rows.end; r++) {
-    final y = top + (r - rows.start + 1) * rowH + rowH / 2;
+  for (final (i, (:section, :row)) in rows.indexed) {
+    final y = top + (i + 1) * rowH + rowH / 2;
+    if (row == null) {
+      canvas.drawRect(
+        Rect.fromLTWH(margin, y - rowH / 2, tableW, rowH),
+        Paint()..color = colors.primaryTint,
+      );
+    }
     text(
-      '${r + 1}',
+      row == null ? labels.part(section.part!) : '${row + 1}',
       Offset(margin, y),
       size: AnswerTableImageLayout.headerTextPx,
-      weight: FontWeight.w600,
+      weight: row == null ? FontWeight.w700 : FontWeight.w600,
       centerIn: qCol,
+      shrink: row == null,
     );
+    if (row == null) continue;
     for (var c = 0; c < table.codes.length; c++) {
       text(
-        table.letter(r, c),
+        labels.cell(section.cell(row, c)),
         Offset(margin + qCol + c * colW, y),
         size: AnswerTableImageLayout.letterPx,
         weight: FontWeight.w700,
         centerIn: colW,
+        shrink: true,
       );
     }
   }

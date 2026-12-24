@@ -291,9 +291,14 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
   /// otherwise.
   bool _canChooseType(QuestionType type) {
     if (_part == null || type.part == _part) return true;
+    // The open question does not count: until the change is saved it is still
+    // stored in the part it came from, and it can go back there.
     final part = QuestionListStatus.ofSet(
       ref.read(examSetProvider(widget.examSetId)).value ?? _set!,
-      _questions,
+      [
+        for (final q in _questions)
+          if (q.question.id != _stored?.id) q,
+      ],
     ).partStatus(type.part)!;
     if (part.room > 0) return true;
     final l10n = AppLocalizations.of(context)!;

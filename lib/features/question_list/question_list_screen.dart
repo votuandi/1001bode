@@ -234,7 +234,6 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
                 )
               : switch (_tab) {
                   0 => _BottomBar(
-                    threeParts: threeParts,
                     locked: locked,
                     status: status,
                     duplicating: _duplicating,
@@ -298,23 +297,15 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
                       _partsTab(l10n, set, shown, status, places)
                     else
                       _questionsTab(l10n, set, shown, status, places),
-                    if (threeParts)
-                      const _NotYetTab()
-                    else
-                      VariantListTab(
-                        examSetId: widget.examSetId,
-                        onAddVariants: () => unawaited(
-                          _shuffle(
-                            set,
-                            status,
-                            ShuffleSheetMode.addMore,
-                            codes,
-                          ),
-                        ),
-                        onDuplicate: _duplicating
-                            ? null
-                            : () => unawaited(_duplicateToEdit(set)),
+                    VariantListTab(
+                      examSetId: widget.examSetId,
+                      onAddVariants: () => unawaited(
+                        _shuffle(set, status, ShuffleSheetMode.addMore, codes),
                       ),
+                      onDuplicate: _duplicating
+                          ? null
+                          : () => unawaited(_duplicateToEdit(set)),
+                    ),
                     if (threeParts)
                       const _NotYetTab()
                     else
@@ -888,16 +879,19 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
     required List<int> codes,
     required QuestionListStatus status,
   }) async {
+    final threeParts = set.kind == ExamSetKind.threeParts;
     final action = await showExamSetActionsSheet(
       context,
       title: set.title,
       actions: [
-        if (codes.isNotEmpty) ExamSetAction.grade,
+        if (codes.isNotEmpty && !threeParts) ExamSetAction.grade,
         ExamSetAction.edit,
         if (set.status != ExamSetStatus.locked) ExamSetAction.paste,
         if (set.status != ExamSetStatus.locked) ExamSetAction.word,
         if (codes.isNotEmpty) ExamSetAction.reshuffle,
-        if (set.status == ExamSetStatus.locked && codes.isNotEmpty)
+        if (set.status == ExamSetStatus.locked &&
+            codes.isNotEmpty &&
+            !threeParts)
           ExamSetAction.fixAnswer,
         if (status.written > 0) ExamSetAction.saveBank,
         ExamSetAction.duplicate,
@@ -1030,6 +1024,17 @@ String notReadyMessage(AppLocalizations l10n, QuestionListStatus status) {
   }
   if (status.overPlanned) {
     return l10n.questionListOverPlanned(status.written, status.planned!);
+  }
+  // Each part says how much it lacks (US-59-AC4).
+  if (unwritten > 0 && status.parts.isNotEmpty) {
+    final missing = [
+      for (final p in status.parts)
+        if (p.unwritten > 0)
+          l10n.examPartQuestions(p.part.numeral, p.unwritten),
+    ].join(', ');
+    return incomplete == 0
+        ? l10n.examPartsMissing(missing)
+        : l10n.examPartsMissingAndIncomplete(missing, incomplete);
   }
   if (unwritten > 0 && incomplete > 0) {
     return l10n.questionListNotReadyBoth(unwritten, incomplete);
@@ -1166,7 +1171,7 @@ class _PartHeader extends StatelessWidget {
   }
 }
 
-/// Variants and results of a "3 phần" set, which later stories bring.
+/// Results of a "3 phần" set, which US-62 brings.
 class _NotYetTab extends StatelessWidget {
   const _NotYetTab();
 
@@ -1230,7 +1235,6 @@ class _LockedBanner extends StatelessWidget {
 /// "Thêm câu" and "Trộn đề", or "Nhân bản để sửa" for a locked set.
 class _BottomBar extends StatelessWidget {
   const _BottomBar({
-    required this.threeParts,
     required this.locked,
     required this.status,
     required this.duplicating,
@@ -1240,8 +1244,6 @@ class _BottomBar extends StatelessWidget {
     required this.onExplain,
   });
 
-  /// Shuffling a "3 phần" set comes with US-59.
-  final bool threeParts;
   final bool locked;
   final QuestionListStatus status;
   final bool duplicating;
@@ -1266,7 +1268,7 @@ class _BottomBar extends StatelessWidget {
         onPressed: onDuplicate,
       );
     } else {
-      final ready = status.readyToShuffle && !threeParts;
+      final ready = status.readyToShuffle;
       content = Row(
         children: [
           Expanded(
@@ -1288,12 +1290,10 @@ class _BottomBar extends StatelessWidget {
           Expanded(
             child: _Explained(
               enabled: ready,
-              onDisabledTap: () => threeParts
-                  ? onExplain(l10n.threePartsNotYetMessage, null)
-                  : onExplain(
-                      notReadyMessage(l10n, status),
-                      status.nextPlaceToFix,
-                    ),
+              onDisabledTap: () => onExplain(
+                notReadyMessage(l10n, status),
+                status.nextPlaceToFix,
+              ),
               child: AppButton(
                 key: const Key('questionListShuffle'),
                 label: l10n.questionListShuffle,

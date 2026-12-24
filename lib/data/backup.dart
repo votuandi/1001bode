@@ -11,9 +11,13 @@ import 'package:sqlite3/sqlite3.dart' as sql;
 
 import '../domain/backup.dart';
 import '../domain/exam_set.dart';
+import '../domain/question.dart';
+import '../domain/question_list.dart';
 import '../domain/question_structure.dart';
+import '../domain/variant_parts.dart';
 import 'database.dart';
 import 'question_images.dart';
+import 'repositories/exam_set_repository.dart';
 import 'submission_images.dart';
 
 /// Entry names inside a backup zip.
@@ -310,6 +314,7 @@ class BackupService {
       summary = await _summaryOf(staged);
       await _checkExamSets(staged);
       await _checkQuestions(staged);
+      await _checkVariants(staged);
     } on BackupInvalidException {
       rethrow;
     } on QuestionStructureException catch (e) {
@@ -465,6 +470,42 @@ class BackupService {
             row.read('unfinished_answers'),
           ),
         );
+      }
+    }
+  }
+
+  /// Throws [BackupInvalidException] when a variant of a "3 phần" set does
+  /// not hold exactly the questions of each part with their answers, or a
+  /// "4 đáp án" variant has parts: sheets would be graded wrongly (US-59).
+  static Future<void> _checkVariants(AppDatabase db) async {
+    final examSets = {
+      for (final set in await db.select(db.examSets).get()) set.id: set,
+    };
+    final repository = ExamSetRepository(db);
+    final questions = <String, List<QuestionWithOptions>>{};
+    for (final v in await db.select(db.variants).get()) {
+      final set = examSets[v.examSetId]!;
+      if (set.kind != ExamSetKind.threeParts) {
+        if (v.trueFalse != null || v.shortAnswer != null) {
+          throw const BackupInvalidException('parts on a variant without them');
+        }
+        continue;
+      }
+      final written = questions[set.id] ??= await repository.getQuestions(
+        set.id,
+      );
+      final counts = set.partCounts;
+      if (set.status == ExamSetStatus.locked &&
+          counts != null &&
+          SheetPart.values.any(
+            (p) => questionsOfPart(written, p).length != counts.of(p),
+          )) {
+        throw const BackupInvalidException('questions do not fill the parts');
+      }
+      try {
+        checkThreePartVariant(v.asDraft, written);
+      } on ArgumentError catch (e) {
+        throw BackupInvalidException('${e.message}');
       }
     }
   }

@@ -6667,13 +6667,13 @@ abstract class AppLocalizations {
   /// Tab Mã đề và Kết quả của bộ đề 3 phần.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa dùng được với bộ đề 3 phần'**
+  /// **'Chưa chấm được bộ đề 3 phần'**
   String get threePartsNotYetTitle;
 
   /// Báo rõ những gì bộ đề 3 phần chưa làm được.
   ///
   /// In vi, this message translates to:
-  /// **'Phiên bản này mới soạn được bộ đề 3 phần. Trộn đề, xuất PDF và chấm bài sẽ có ở bản cập nhật sau.'**
+  /// **'Phiên bản này soạn và trộn được bộ đề 3 phần. Xuất PDF và chấm bài sẽ có ở bản cập nhật sau.'**
   String get threePartsNotYetMessage;
 
   /// Nhãn chọn loại bộ đề trong form.
@@ -6890,6 +6890,90 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Phần {numeral} chỉ còn {count} chỗ. Tăng số câu trong Sửa thông tin nếu cần thêm.'**
   String pickPartFull(String numeral, int count);
+
+  /// No description provided for @threePartsNotPrintedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xuất được PDF bộ đề 3 phần'**
+  String get threePartsNotPrintedTitle;
+
+  /// No description provided for @threePartsNotFixedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa sửa được đáp án bộ đề 3 phần'**
+  String get threePartsNotFixedTitle;
+
+  /// No description provided for @threePartsNotFixedMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa đáp án đúng của bộ đề 3 phần đã trộn sẽ có ở bản cập nhật sau. Muốn sửa ngay, hãy nhân bản bộ đề rồi trộn lại.'**
+  String get threePartsNotFixedMessage;
+
+  /// No description provided for @gradingThreePartsHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề 3 phần chưa chấm được ở phiên bản này nên không có trong danh sách.'**
+  String get gradingThreePartsHint;
+
+  /// No description provided for @examPartsMissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn thiếu: {parts}.'**
+  String examPartsMissing(String parts);
+
+  /// No description provided for @examPartQuestions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần {numeral} {count} câu'**
+  String examPartQuestions(String numeral, int count);
+
+  /// No description provided for @examPartsMissingAndIncomplete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn thiếu: {parts}. Ngoài ra còn {incomplete} câu chưa hoàn chỉnh.'**
+  String examPartsMissingAndIncomplete(String parts, int incomplete);
+
+  /// No description provided for @examPartName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần {numeral}'**
+  String examPartName(String numeral);
+
+  /// No description provided for @shuffleSheetShuffleStatements.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đảo thứ tự đáp án và các ý'**
+  String get shuffleSheetShuffleStatements;
+
+  /// No description provided for @statementTrueShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đ'**
+  String get statementTrueShort;
+
+  /// No description provided for @statementFalseShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'S'**
+  String get statementFalseShort;
+
+  /// No description provided for @answerTableVerdictsNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần II: Đ là Đúng, S là Sai, theo thứ tự ý a, b, c, d đã in ở từng mã.'**
+  String get answerTableVerdictsNote;
+
+  /// No description provided for @variantCardPartCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{numeral}: {count}'**
+  String variantCardPartCount(String numeral, int count);
+
+  /// No description provided for @variantCardPartsSemantics.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đề {code}, {count} câu. {parts}. Xem trước'**
+  String variantCardPartsSemantics(int code, int count, String parts);
 }
 
 class _AppLocalizationsDelegate
