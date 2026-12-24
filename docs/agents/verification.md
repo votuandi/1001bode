@@ -61,7 +61,7 @@ Bảng trên là mặc định đề xuất. AC của story quyết định cu�
 | --- | --- |
 | `android.py doctor` | Kiểm fvm/flutter, `adb`, máy ảo `BODE1001_SERIAL` (mặc định `emulator-5554`), app đã scaffold. Chạy trước build. |
 | `android.py build` | `flutter pub get`, `flutter build apk --debug --target-platform` theo ABI của thiết bị (`ro.product.cpu.abi`, máy ảo x86_64 là `android-x64`; ABI lạ thì build mọi ABI), cài lên máy ảo. APK đủ mọi ABI khoảng 240 MB, dễ làm đầy máy ảo. Bỏ qua khi dấu vân tay của `pubspec.yaml`, `pubspec.lock`, `.fvmrc`, `android/` và ABI không đổi, app đã cài. `--force` để build lại. |
-| `android.py integration` | Chọn test theo diff so với `origin/main` qua `integration_test/tests.json`, luôn kèm `smoke_test.dart`; chạy từng test bằng `flutter test integration_test/<tệp> -d <serial>`. Báo cáo ở `.agents/evidence/integration/report.json`. `--all` chạy bộ đầy đủ; truyền tên test để chạy riêng. |
+| `android.py integration` | Chọn test theo diff so với `origin/main` qua `integration_test/tests.json`, luôn kèm `smoke_test.dart`; chạy từng test bằng `flutter test integration_test/<tệp> -d <serial>`. Báo cáo ở `.agents/evidence/integration/report.json`. Chạy trước test đã hỏng ở lượt trước và test vừa sửa; dừng ở test hỏng đầu tiên và ghi các test chưa chạy vào `not_run`. `--keep-going` chạy hết dù có test hỏng. `--all` chạy bộ đầy đủ; truyền tên test để chạy riêng. |
 
 ```
 python3 scripts/agents/workflow.py run-check --id android-build --cmd "python3 scripts/agents/android.py build" --device emulator-5554 --build <head> --build-kind development --artifact .agents/evidence/android-build.json --dir $W

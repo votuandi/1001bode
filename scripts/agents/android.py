@@ -4,8 +4,9 @@
   doctor              check fvm/flutter, adb and the target emulator or device
   build [--force]     debug APK for the device's ABI only, installed on the device;
                       skipped when native inputs and the ABI are unchanged
-  integration [--base REF | --all | TEST...]
+  integration [--base REF | --all | TEST...] [--keep-going]
                       run the integration_test files affected by the diff (plus smoke) on the device,
+                      likeliest failures first, stop at the first failure unless --keep-going;
                       machine-readable report on disk, one summary line
 
 Run them through `workflow.py run-check` for evidence, e.g.
@@ -66,6 +67,34 @@ def select_tests(test_map, changed, run_all=False):
         if f"integration_test/{test}" in changed or any(matches(p, pat) for p in changed for pat in patterns):
             picked.add(test)
     return sorted(picked)
+
+
+def order_tests(tests, changed, failed_before=()):
+    """Likeliest failures first: failed in the last run, then edited in this diff, then the rest."""
+    def rank(test):
+        if test in failed_before:
+            return 0
+        return 1 if f"integration_test/{test}" in changed else 2
+    return sorted(tests, key=lambda t: (rank(t), t))
+
+
+def run_tests(tests, run_one, keep_going=False):
+    """Run in order; return (results, not_run). Without keep_going the first failure ends the run."""
+    results = []
+    for index, test in enumerate(tests):
+        result = run_one(test)
+        results.append(result)
+        if not result["passed"] and not keep_going:
+            return results, list(tests[index + 1:])
+    return results, []
+
+
+def previous_failures(report):
+    """Tests that failed in the last report; an unreadable report only loses the ordering hint."""
+    try:
+        return {r["test"] for r in json.loads(report.read_text(encoding="utf-8"))["results"] if not r["passed"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return set()
 
 
 def test_name(arg):
@@ -187,27 +216,34 @@ def build(args):
 
 def integration(args):
     test_map = load_map()
+    changed = changed_paths(args.base)
     if args.tests:
-        tests = sorted({test_name(t) for t in args.tests})
+        tests = {test_name(t) for t in args.tests}
     else:
-        tests = select_tests(test_map, changed_paths(args.base), args.all)
+        tests = select_tests(test_map, changed, args.all)
+    report = OUT / "report.json"
+    tests = order_tests(tests, changed, previous_failures(report))
     missing = [t for t in tests if not (ROOT / "integration_test" / t).exists()]
     if missing:
         print("FAIL: missing integration tests: " + ", ".join(missing))
         return 1
     OUT.mkdir(parents=True, exist_ok=True)
     LOGS.mkdir(parents=True, exist_ok=True)
-    results = []
-    for test in tests:
+
+    def run_one(test):
         log = LOGS / f"integration-{Path(test).stem}.log"
         with log.open("w", encoding="utf-8") as handle:
             code = subprocess.run([*flutter(), "test", f"integration_test/{test}", "-d", SERIAL, "--reporter", "expanded"],
                                   cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT).returncode
-        results.append({"test": test, "passed": code == 0, "log": str(log.relative_to(ROOT))})
-    (OUT / "report.json").write_text(json.dumps({"serial": SERIAL, "results": results}, indent=2) + "\n", encoding="utf-8")
+        return {"test": test, "passed": code == 0, "log": str(log.relative_to(ROOT))}
+
+    results, not_run = run_tests(tests, run_one, args.keep_going)
+    report.write_text(json.dumps({"serial": SERIAL, "results": results, "not_run": not_run}, indent=2) + "\n",
+                      encoding="utf-8")
     failed = [r for r in results if not r["passed"]]
     if failed:
-        print(f"FAIL: {len(failed)}/{len(results)} integration tests: " + ", ".join(f"{r['test']} ({r['log']})" for r in failed))
+        print(f"FAIL: {len(failed)}/{len(results)} integration tests: " + ", ".join(f"{r['test']} ({r['log']})" for r in failed)
+              + (f"; stopped early, {len(not_run)} not run" if not_run else ""))
         return 1
     print(f"OK: {len(results)} integration tests passed on {SERIAL}: " + ", ".join(r["test"] for r in results))
     return 0
@@ -223,6 +259,7 @@ def main(argv=None):
     i = sub.add_parser("integration")
     i.add_argument("--base", default="origin/main")
     i.add_argument("--all", action="store_true")
+    i.add_argument("--keep-going", action="store_true", help="run every selected test even after a failure")
     i.add_argument("tests", nargs="*")
     i.set_defaults(func=integration)
     args = parser.parse_args(argv)

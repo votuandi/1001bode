@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Integration-test selection for the Flutter Android helper; no device needed."""
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -46,6 +47,43 @@ class SelectionTests(unittest.TestCase):
             self.assertTrue((ROOT / "integration_test" / test).is_file(), test)
         for file in (ROOT / "integration_test").glob("*_test.dart"):
             self.assertIn(file.name, test_map, f"{file.name} needs an entry in tests.json")
+
+
+class RunOrderTests(unittest.TestCase):
+    def test_last_failures_then_edited_then_rest(self):
+        self.assertEqual(
+            android.order_tests(["a_test.dart", "b_test.dart", "c_test.dart", "d_test.dart"],
+                                ["integration_test/c_test.dart"], {"d_test.dart"}),
+            ["d_test.dart", "c_test.dart", "a_test.dart", "b_test.dart"])
+
+    def run_with_failure(self, **kw):
+        ran = []
+
+        def run_one(test):
+            ran.append(test)
+            return {"test": test, "passed": test != "b"}
+
+        results, not_run = android.run_tests(["a", "b", "c"], run_one, **kw)
+        return ran, results, not_run
+
+    def test_first_failure_stops_and_lists_what_did_not_run(self):
+        ran, results, not_run = self.run_with_failure()
+        self.assertEqual((ran, not_run), (["a", "b"], ["c"]))
+        self.assertFalse(results[-1]["passed"])
+
+    def test_keep_going_runs_everything(self):
+        ran, results, not_run = self.run_with_failure(keep_going=True)
+        self.assertEqual((ran, not_run, len(results)), (["a", "b", "c"], [], 3))
+
+    def test_previous_failures_reads_report_and_tolerates_bad_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = Path(tmp) / "report.json"
+            self.assertEqual(android.previous_failures(report), set())
+            report.write_text("{broken", encoding="utf-8")
+            self.assertEqual(android.previous_failures(report), set())
+            report.write_text(json.dumps({"results": [{"test": "a", "passed": True}, {"test": "b", "passed": False}]}),
+                              encoding="utf-8")
+            self.assertEqual(android.previous_failures(report), {"b"})
 
 
 class BuildTargetTests(unittest.TestCase):
