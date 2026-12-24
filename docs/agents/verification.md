@@ -68,6 +68,7 @@ python3 scripts/agents/workflow.py run-check --id android-build --cmd "python3 s
 python3 scripts/agents/workflow.py run-check --id android-integration --cmd "python3 scripts/agents/android.py integration" --device emulator-5554 --build <head> --build-kind development --runtime --artifact .agents/evidence/integration/report.json --dir $W
 ```
 
+- Máy ảo dùng chung với dự án khác trên cùng máy: `build` và `integration` tự giữ khoá `~/.local/state/android-device.lock` (`device_lock.py`, giống hệt ở `listening-studio` và `1001bode`) và chờ tối đa 20 phút (`ANDROID_DEVICE_LOCK_WAIT`, tính bằng giây). `WAIT:` là đang chờ, không phải treo; `FAIL: emulator busy` là chưa chạy gì, chạy lại sau. Lệnh khác có build hoặc thao tác máy ảo (`flutter run`, `adb install`, `adb shell input`) phải đi qua `flock -o ~/.local/state/android-device.lock <lệnh>`. Không `adb kill-server`, không tắt hay wipe máy ảo.
 - Mỗi test có `expect` cho AC. Không dùng ảnh chụp màn hình làm bằng chứng.
 - Khởi động app bằng helper chung `integration_test/common/app.dart` (US-01 tạo), dùng DB trong bộ nhớ.
 - Test ngắn, mỗi tệp một nhóm AC. Tệp mới phải có mục trong `tests.json` (`test_android.py` kiểm việc này). Các tệp chạy chung một tiến trình app: dùng DB trong bộ nhớ hoặc thư mục tạm, trả lại mọi trạng thái toàn cục khi xong.
