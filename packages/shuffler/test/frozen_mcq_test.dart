@@ -1,5 +1,4 @@
 import 'package:shuffler/shuffler.dart';
-import 'package:shuffler/src/prng.dart';
 import 'package:test/test.dart';
 
 /// The result of a "4 đáp án" shuffle is frozen (US-59-AC3): these values

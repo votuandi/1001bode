@@ -30,24 +30,43 @@ ShuffleResult generateVariants(
   int maxAttempts = defaultMaxAttempts,
 }) {
   _checkExamSet(examSet);
+  final (variants, warnings) = pickDistinctVariants(
+    count: count,
+    startCode: startCode,
+    baseSeed: baseSeed,
+    similarityThreshold: similarityThreshold,
+    maxAttempts: maxAttempts,
+    build: (code, seed) => buildQuestions(examSet.questions, code, seed),
+    similarity: similarity,
+  );
+  return ShuffleResult(variants, warnings);
+}
+
+/// The retry loop behind [generateVariants], for any kind of variant.
+/// Internal to the package.
+(List<V>, List<ShuffleWarning>) pickDistinctVariants<V>({
+  required int count,
+  required int startCode,
+  required int baseSeed,
+  required double similarityThreshold,
+  required int maxAttempts,
+  required V Function(int code, int seed) build,
+  required double Function(V a, V b) similarity,
+}) {
   if (count < 1) throw ArgumentError.value(count, 'count', 'must be ≥ 1');
   if (maxAttempts < 1) {
     throw ArgumentError.value(maxAttempts, 'maxAttempts', 'must be ≥ 1');
   }
 
-  final variants = <ShuffledVariant>[];
+  final variants = <V>[];
   final alikeCodes = <int>[];
   var worst = 0.0;
   for (var k = 0; k < count; k++) {
     final code = startCode + k;
-    ShuffledVariant? best;
+    late V best;
     var bestScore = double.infinity;
     for (var attempt = 0; attempt < maxAttempts; attempt++) {
-      final candidate = _build(
-        examSet,
-        code,
-        deriveSeed(baseSeed, code, attempt),
-      );
+      final candidate = build(code, deriveSeed(baseSeed, code, attempt));
       var score = 0.0;
       for (final earlier in variants) {
         final s = similarity(candidate, earlier);
@@ -59,21 +78,24 @@ ShuffleResult generateVariants(
       }
       if (score <= similarityThreshold) break;
     }
-    variants.add(best!);
+    variants.add(best);
     if (bestScore > similarityThreshold) {
       alikeCodes.add(code);
       if (bestScore > worst) worst = bestScore;
     }
   }
 
-  return ShuffleResult(List.unmodifiable(variants), [
-    if (alikeCodes.isNotEmpty)
-      ShuffleWarning(
-        code: ShuffleWarningCode.lowDiversity,
-        variantCodes: List.unmodifiable(alikeCodes),
-        maxSimilarity: worst,
-      ),
-  ]);
+  return (
+    List.unmodifiable(variants),
+    [
+      if (alikeCodes.isNotEmpty)
+        ShuffleWarning(
+          code: ShuffleWarningCode.lowDiversity,
+          variantCodes: List.unmodifiable(alikeCodes),
+          maxSimilarity: worst,
+        ),
+    ],
+  );
 }
 
 /// Builds variant [code] from [seed] alone. `generateVariants` stores the
@@ -81,7 +103,7 @@ ShuffleResult generateVariants(
 /// grading and printing read the stored variant).
 ShuffledVariant buildVariant(ShuffleExamSet examSet, int code, int seed) {
   _checkExamSet(examSet);
-  return _build(examSet, code, seed);
+  return buildQuestions(examSet.questions, code, seed);
 }
 
 /// Share of positions where [a] and [b] print the same question or have the
@@ -102,10 +124,15 @@ double similarity(ShuffledVariant a, ShuffledVariant b) {
 }
 
 void _checkExamSet(ShuffleExamSet examSet) {
-  final questions = examSet.questions;
-  if (questions.isEmpty) {
+  if (examSet.questions.isEmpty) {
     throw ArgumentError.value(examSet, 'examSet', 'has no questions');
   }
+  checkQuestions(examSet.questions);
+}
+
+/// Throws [ArgumentError] when [questions] cannot be shuffled. Internal to
+/// the package.
+void checkQuestions(List<ShuffleQuestion> questions) {
   final groups = <String>{};
   for (var i = 0; i < questions.length; i++) {
     final correct = questions[i].correctIndex;
@@ -125,8 +152,12 @@ void _checkExamSet(ShuffleExamSet examSet) {
   }
 }
 
-ShuffledVariant _build(ShuffleExamSet examSet, int code, int seed) {
-  final questions = examSet.questions;
+/// Shuffles checked [questions], possibly none. Internal to the package.
+ShuffledVariant buildQuestions(
+  List<ShuffleQuestion> questions,
+  int code,
+  int seed,
+) {
   final n = questions.length;
   final rng = Prng(seed);
 
@@ -173,9 +204,11 @@ ShuffledVariant _build(ShuffleExamSet examSet, int code, int seed) {
 
 List<int> _questionOrder(List<ShuffleQuestion> questions, Prng rng) {
   if (!questions.any((q) => q.groupId != null)) {
-    return _shuffleFree(questions, [
-      for (var i = 0; i < questions.length; i++) i,
-    ], rng);
+    return shuffleFree(
+      [for (var i = 0; i < questions.length; i++) i],
+      (q) => questions[q].keepPosition,
+      rng,
+    );
   }
   // A pinned member anchors the whole block. Shuffle variable-size blocks
   // between anchors so no block can straddle a fixed position.
@@ -196,7 +229,9 @@ List<int> _questionOrder(List<ShuffleQuestion> questions, Prng rng) {
       end++;
     }
     var block = [for (var i = start; i < end; i++) i];
-    if (first.shuffleWithinGroup) block = _shuffleFree(questions, block, rng);
+    if (first.shuffleWithinGroup) {
+      block = shuffleFree(block, (q) => questions[q].keepPosition, rng);
+    }
     if (block.any((i) => questions[i].keepPosition)) {
       flush();
       result.addAll(block);
@@ -209,14 +244,12 @@ List<int> _questionOrder(List<ShuffleQuestion> questions, Prng rng) {
   return result;
 }
 
-List<int> _shuffleFree(
-  List<ShuffleQuestion> questions,
-  List<int> order,
-  Prng rng,
-) {
+/// Shuffles the questions of [order] that are not [kept] among their places.
+/// Internal to the package.
+List<int> shuffleFree(List<int> order, bool Function(int) kept, Prng rng) {
   final slots = [
     for (final (i, q) in order.indexed)
-      if (!questions[q].keepPosition) i,
+      if (!kept(q)) i,
   ];
   final moved = [for (final i in slots) order[i]];
   rng.shuffle(moved);
