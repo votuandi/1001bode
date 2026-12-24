@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 995,
-  "active": null,
+  "generation": 996,
+  "active": {
+    "run_id": "c8e2a501-3944-4bff-8a69-ac4680945ddf",
+    "task": {
+      "id": "us-54-715707cca1",
+      "title": "[US-54](stories/US-54.md) Dữ liệu câu Đúng/Sai, trả lời ngắn và cấu trúc 3 phần (Must)",
+      "section": "Đề 3 phần (Đúng/Sai, trả lời ngắn)",
+      "release": "Phase 3",
+      "line": 161,
+      "done": false
+    },
+    "base_sha": "62b55ef68b21fecde26791a885d445bceb005c53",
+    "branch": "agent/us-54-715707cca1",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "af78fa97-40ce-43a5-890a-425cc608fce6",
+      "expires_at": 1798083049.786053
+    },
+    "updated_at": 1798081249.786053
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
@@ -43315,6 +43341,23 @@
       "us-41-b87f90d08a",
       "us-42-0fb7ed1165",
       "us-44-eda78a5802"
+    ],
+    "Phase 3": [
+      "us-54-715707cca1",
+      "us-55-379fb40a41",
+      "us-56-11bb9e25e0",
+      "us-57-27abf41593",
+      "us-58-eb7620fd7a",
+      "us-59-6566c276cb",
+      "us-60-59adc75b98",
+      "us-61-1c6410455b",
+      "us-62-a49fec1798",
+      "us-63-654296c77a",
+      "us-64-3a293ab837",
+      "us-65-4887d7d90d",
+      "us-66-d7402d8923",
+      "us-67-2013eb5cc3",
+      "us-43-ed7b6862e8"
     ]
   }
 }
