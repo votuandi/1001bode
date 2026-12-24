@@ -21,6 +21,8 @@ class SheetMarks {
     this.gray = 35,
     this.faint = const {},
     this.faintGray = 175,
+    this.named = const {},
+    this.radiusFraction = 0.92,
   });
 
   /// Câu → lựa chọn tô (0 = A … 3 = D).
@@ -41,6 +43,12 @@ class SheetMarks {
   /// Câu → lựa chọn tô mờ (tẩy chưa sạch) với mức xám [faintGray].
   final Map<int, int> faint;
   final int faintGray;
+
+  /// Tên ô ([Bubble.name]) → mức xám: vết tô ở phần II và III.
+  final Map<String, int> named;
+
+  /// Bán kính vết tô theo bán kính ô; trên 1 là tô tràn ra ngoài viền.
+  final double radiusFraction;
 }
 
 /// Vẽ phiếu phẳng từ [layout] ở [ppm] px/mm, ảnh xám.
@@ -135,7 +143,7 @@ cv.Mat renderSheet({
     cv.circle(
       page,
       center,
-      px(b.radius * 0.92),
+      px(b.radius * marks.radiusFraction),
       cv.Scalar.all(gray.toDouble()),
       thickness: -1,
       lineType: cv.LINE_AA,
@@ -153,6 +161,12 @@ cv.Mat renderSheet({
   }
   for (final MapEntry(key: q, value: choice) in marks.faint.entries) {
     mark(layout.bubblesForQuestion(q)[choice], marks.faintGray);
+  }
+  if (marks.named.isNotEmpty) {
+    final byName = {for (final b in layout.allBubbles) b.name: b};
+    for (final MapEntry(key: name, value: gray) in marks.named.entries) {
+      mark(byName[name]!, gray);
+    }
   }
   void markDigits(DigitGrid grid, String? digits) {
     if (digits == null) return;

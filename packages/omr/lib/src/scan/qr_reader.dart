@@ -19,6 +19,9 @@ String decodeQrText(cv.Mat gray, {bool zxing = true}) {
     points.dispose();
     straight.dispose();
     if (text.isNotEmpty) return text;
+  } on cv.CvException {
+    // Bộ dò của OpenCV thỉnh thoảng ném lỗi nội bộ (convexHull) trên trang
+    // không có QR: là không đọc được QR, không phải ảnh hỏng.
   } finally {
     detector.dispose();
   }

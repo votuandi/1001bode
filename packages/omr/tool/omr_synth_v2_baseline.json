@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "note": "Baseline bộ tổng hợp OMR (US-61, phiếu 3 phần). Không phải số đo gate: gate chỉ tính trên ảnh chụp thật. Cập nhật bằng --write-baseline khi PR cải thiện bộ chấm hoặc đổi bộ sinh.",
+  "synth": {
+    "generator": 1,
+    "count": 2000,
+    "seedStart": 1,
+    "sheetVersion": 2
+  },
+  "summary": {
+    "photos": 2000,
+    "realPhotos": 0,
+    "syntheticPhotos": 2000,
+    "unreadablePhotos": 15,
+    "bubbles": 622700,
+    "correctBubbles": 613700,
+    "uncertainBubbles": 4184,
+    "wrongBubbles": 0,
+    "bubbleRate": 0.9855468122691504,
+    "questions": 82272,
+    "correctQuestions": 78144,
+    "reviewQuestions": 3578,
+    "silentErrors": 0,
+    "fullyCorrectPhotos": 469,
+    "fullyCorrectRate": 0.2345,
+    "reviewPhotos": 1516,
+    "reviewPhotoRate": 0.758,
+    "realPhones": 0,
+    "realLights": 0
+  },
+  "parts": {
+    "multipleChoice": {
+      "items": 38100,
+      "correctItems": 36276,
+      "reviewItems": 1606,
+      "silentErrors": 0,
+      "bubbles": 152400,
+      "correctBubbles": 149630,
+      "uncertainBubbles": 1898,
+      "wrongBubbles": 0,
+      "bubbleRate": 0.9818241469816273
+    },
+    "trueFalse": {
+      "items": 34856,
+      "correctItems": 33397,
+      "reviewItems": 1207,
+      "silentErrors": 0,
+      "bubbles": 69712,
+      "correctBubbles": 67991,
+      "uncertainBubbles": 1217,
+      "wrongBubbles": 0,
+      "bubbleRate": 0.9753127151709892
+    },
+    "shortAnswer": {
+      "items": 9316,
+      "correctItems": 8471,
+      "reviewItems": 765,
+      "silentErrors": 0,
+      "bubbles": 400588,
+      "correctBubbles": 396079,
+      "uncertainBubbles": 1069,
+      "wrongBubbles": 0,
+      "bubbleRate": 0.9887440462520095
+    }
+  }
+}

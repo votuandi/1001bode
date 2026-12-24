@@ -51,6 +51,34 @@ void main() {
     debugPrint('US-05 scanImage trên máy ảo: ${r.elapsedMs} ms');
   });
 
+  testWidgets('US-61: PDF phiếu 3 phần → tô → xoay 180° → chấm trong isolate '
+      'đọc đúng cả ba phần, chỗ không chắc là cần xem lại', (tester) async {
+    final result = await scanImageInIsolate(await _filledThreePartPhoto());
+    expect(result, isA<ScanSuccess>(), reason: '$result');
+    final r = result as ScanSuccess;
+    expect(r.payload?.encode(), _threePartPayload.encode());
+    expect(r.studentId.value, '012345');
+    expect([for (final q in r.questions) q.choice], [0, 1, 2, 3]);
+    expect(
+      [for (final s in r.trueFalse.single.statements) (s.status, s.isTrue)],
+      [
+        (MarkStatus.marked, true),
+        (MarkStatus.marked, false),
+        (MarkStatus.blank, null),
+        (MarkStatus.multiple, null),
+      ],
+    );
+    expect(
+      [for (final q in r.shortAnswers) (q.status, q.value)],
+      [
+        (ShortAnswerStatus.complete, '-1,5'),
+        (ShortAnswerStatus.complete, '0,5'),
+        (ShortAnswerStatus.needsReview, null),
+        (ShortAnswerStatus.blank, null),
+      ],
+    );
+  });
+
   testWidgets('US-05: menu dev → Chấm ảnh tĩnh → chọn ảnh → hiện kết quả', (
     tester,
   ) async {
@@ -91,14 +119,62 @@ final _payload = SheetQrPayload(
   questionCount: 20,
 );
 
-/// Dựng PDF phiếu thật, raster bằng pdfium của máy, tô các ô theo [_answers]
-/// và SBD 012345, xoay 180° rồi nén JPEG như ảnh chụp.
-Future<Uint8List> _filledSheetPhoto() async {
+const _threePartCounts = SheetPartCounts(
+  multipleChoice: 4,
+  trueFalse: 1,
+  shortAnswer: 4,
+);
+
+final _threePartPayload = SheetQrPayload.threeParts(
+  shortId: 'ABC123',
+  variantCode: '101',
+  partCounts: _threePartCounts,
+);
+
+/// Phiếu 20 câu tô theo [_answers].
+Future<Uint8List> _filledSheetPhoto() {
   final layout = layoutFor(questionCount: 20);
+  return _photoOf(layout, _payload, [
+    for (final MapEntry(key: q, value: c) in _answers.entries)
+      layout.bubblesForQuestion(q)[c],
+  ]);
+}
+
+/// Phiếu 3 phần: phần II tô Đúng, Sai, trống, cả hai; phần III tô −1,5, 0,5
+/// lùi một cột, một cột hai ô, và một câu trống.
+Future<Uint8List> _filledThreePartPhoto() {
+  final layout = layoutForParts(_threePartCounts);
+  const statements = ['Đ', 'S', '', 'ĐS'];
+  const shortAnswers = [
+    ['-', '1', ',', '5'],
+    ['', '0', ',', '5'],
+    ['1', '23', '', ''],
+    ['', '', '', ''],
+  ];
+  return _photoOf(layout, _threePartPayload, [
+    for (var q = 1; q <= 4; q++) layout.bubblesForQuestion(q)[q - 1],
+    for (final b in layout.trueFalseBlocks.single.bubbles)
+      if (statements[b.statement].contains(b.isTrue ? 'Đ' : 'S')) b,
+    for (final block in layout.shortAnswerBlocks)
+      for (final b in block.bubbles)
+        if (shortAnswers[block.question - 1][b.column].contains(
+          ShortAnswerBubble.symbols[b.symbol],
+        ))
+          b,
+  ]);
+}
+
+/// Dựng PDF phiếu thật, raster bằng pdfium của máy, tô các ô [marks] và SBD
+/// 012345, xoay 180° rồi nén JPEG như ảnh chụp.
+Future<Uint8List> _photoOf(
+  SheetLayout layout,
+  SheetQrPayload payload,
+  List<Bubble> marks,
+) async {
   final l10n = lookupAppLocalizations(const Locale('vi'));
   final pdf = await buildAnswerSheetPdf(
     layout: layout,
-    payload: _payload,
+    payload: payload,
     texts: AnswerSheetTexts(
       title: l10n.sheetPdfTitle,
       name: l10n.sheetPdfName,
@@ -106,6 +182,14 @@ Future<Uint8List> _filledSheetPhoto() async {
       studentId: l10n.sheetPdfStudentId,
       variantCode: l10n.sheetPdfVariantCode,
       instructions: l10n.sheetPdfInstructions,
+      parts: SheetPartTexts(
+        multipleChoice: l10n.sheetPdfPartOne,
+        trueFalse: l10n.sheetPdfPartTwo,
+        shortAnswer: l10n.sheetPdfPartThree,
+        question: l10n.sheetPdfQuestion,
+        trueLabel: l10n.sheetPdfTrue,
+        falseLabel: l10n.sheetPdfFalse,
+      ),
     ),
     fonts: await AnswerSheetFonts.load(),
   );
@@ -123,9 +207,7 @@ Future<Uint8List> _filledSheetPhoto() async {
     );
   }
 
-  for (final MapEntry(key: q, value: c) in _answers.entries) {
-    fill(layout.bubblesForQuestion(q)[c]);
-  }
+  marks.forEach(fill);
   for (final (column, digit) in '012345'.split('').map(int.parse).indexed) {
     fill(
       layout.studentIdGrid.bubbles.firstWhere(

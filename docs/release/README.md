@@ -122,6 +122,9 @@ Mục nào chưa xong thì không phát hành. Người làm: chủ dự án, tr
 - [ ] Duyệt mô tả store, danh mục, xếp hạng nội dung.
 - [ ] Apple Developer, bản TestFlight đầu tiên (cần Mac).
 - [ ] Gate 1 và Gate 2 (`docs/gates.md`) vẫn chặn phát hành.
+- [ ] **US-61, `gate2-v2`:** phiếu 3 phần chỉ phát hành khi đạt ngưỡng Gate 2 đo riêng
+  trên ≥ 200 ảnh chụp thật của phiếu v2 (`docs/gates.md`). Trạng thái: chưa đo, chưa có
+  ảnh nào; ảnh phiếu "4 đáp án" và ảnh tổng hợp không tính.
 - [ ] **US-37-AC1:** chạy beta theo [beta.md](beta.md): ≥ 12 tester liên tục 14 ngày,
   ≥ 8 giáo viên dùng cho bài kiểm tra thật (đếm từ Google Form).
 - [ ] **US-37-AC2:** không còn issue `beta` + `S1` mở.

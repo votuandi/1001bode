@@ -6,8 +6,10 @@ import 'package:bode1001/domain/variant.dart';
 import 'package:bode1001/features/grading/scan_target.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:omr/omr.dart';
 
 import '../../support/test_database.dart';
+import '../../support/three_part_set.dart';
 
 const _options = [
   OptionDraft(content: 'A', isCorrect: true),
@@ -17,6 +19,25 @@ const _options = [
 ];
 
 void main() {
+  test('US-61: a "3 phần" set is scanned as a v2 sheet with the questions '
+      'of each part', () async {
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    final (set, _) = await addGradedThreePartSet(db);
+    final container = ProviderContainer(
+      overrides: [appDatabaseProvider.overrideWithValue(db)],
+    );
+    addTearDown(container.dispose);
+    final target = await container.read(scanTargetLoaderProvider)(set.id);
+    final variant = (await VariantRepository(
+      db,
+    ).watchVariants(set.id).first).single;
+    expect(target.shortId, set.shortId);
+    expect(target.sheetVersion, SheetV2.version);
+    expect(target.variantPartCounts, {variant.code: variant.partCounts});
+    expect(variant.partCounts!.total, variant.questionTotal);
+  });
+
   test(
     'US-24: the scan target is the set short_id and each variant count',
     () async {

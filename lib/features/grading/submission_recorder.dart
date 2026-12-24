@@ -41,11 +41,12 @@ class SubmissionRecorder {
   /// Saves [read] for exam set [examSetId]. Throws [StateError] when the set
   /// or the variant is gone: the camera reports a failed capture.
   ///
-  /// A "3 phần" set is refused before anything is stored: only Phần I could
-  /// be graded (US-62 grades all three).
+  /// A "3 phần" set or sheet is refused before anything is stored: only
+  /// Phần I could be graded (US-62 grades all three).
   Future<CaptureOutcome> record(String examSetId, ScanSuccess read) async {
     final examSet = await _examSets.getExamSet(examSetId);
-    if (examSet?.kind == ExamSetKind.threeParts) {
+    if (examSet?.kind == ExamSetKind.threeParts ||
+        read.layout.version != SheetV1.version) {
       return const CaptureUnsupported();
     }
     final answers = [for (final q in read.questions) _answer(q)];

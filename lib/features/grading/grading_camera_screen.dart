@@ -20,6 +20,7 @@ import '../../domain/student_code_conflicts.dart';
 import '../../domain/submission.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/confirm_dialog.dart';
+import '../scan/missing_corners.dart';
 import 'gallery_grading_screen.dart';
 import 'live_scan_session.dart';
 import 'scan_guide_overlay.dart';
@@ -224,18 +225,7 @@ String scanFailureMessage(
 }) {
   switch (failure.error) {
     case ScanErrorCode.markerNotFound:
-      final base = layoutFor(questionCount: SheetV1.maxQuestions);
-      final corners = [
-        for (final m in base.markers)
-          if (failure.missingMarkerIds.contains(m.id))
-            switch (m.corner) {
-              MarkerCorner.topLeft => l10n.staticScanCornerTopLeft,
-              MarkerCorner.topRight => l10n.staticScanCornerTopRight,
-              MarkerCorner.bottomRight => l10n.staticScanCornerBottomRight,
-              MarkerCorner.bottomLeft => l10n.staticScanCornerBottomLeft,
-            },
-      ];
-      return l10n.staticScanMarkerNotFound(corners.join(', '));
+      return missingCornersMessage(l10n, failure);
     case ScanErrorCode.qrInvalid:
       return l10n.staticScanQrInvalid;
     case ScanErrorCode.layoutUnknown:

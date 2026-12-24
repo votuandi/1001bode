@@ -117,7 +117,7 @@ jobs:
       # US-06, US-31: chấm bộ ảnh hồi quy (ảnh thật) cùng bộ tổng hợp 2.000
       # ca sinh lại từ seed cố định; thoát khác 0 khi có lỗi im lặng, tỉ lệ ô
       # đọc đúng dưới 98%, hoặc bộ tổng hợp xấu đi so với baseline đã commit
-      # (packages/omr/tool/omr_synth_baseline.json). Gate 1, Gate 2 không kết luận ở đây
+      # (packages/omr/tool/omr_synth_baseline.json và omr_synth_v2_baseline.json). Gate 1, Gate 2 không kết luận ở đây
       # (chỉ tính trên ảnh chụp thật).
       - name: OMR regression set and synthetic set
         if: steps.app.outputs.present == 'true'
@@ -126,6 +126,10 @@ jobs:
           dart run tool/omr_synth.dart --count 2000 --out ../../build/omr_synth
           dart run tool/regress.dart --fixtures ../../test/fixtures/omr --synth ../../build/omr_synth \
             --report ../../build/omr_eval/report.json --baseline tool/omr_synth_baseline.json
+          # US-61: phiếu 3 phần có bộ ca, báo cáo và baseline riêng.
+          dart run tool/omr_synth.dart --sheet v2 --count 2000 --out ../../build/omr_synth_v2
+          dart run tool/regress.dart --fixtures ../../test/fixtures/omr --synth ../../build/omr_synth_v2 \
+            --report ../../build/omr_eval_v2/report.json --baseline tool/omr_synth_v2_baseline.json
       # One ABI on CI: the dartcv4 hook compiles OpenCV once per ABI, so a
       # fat APK costs four builds of disk and time. Release builds stay fat.
       - name: Android debug build

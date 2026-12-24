@@ -97,6 +97,53 @@ ScanSuccess _success({
   );
 }
 
+/// Phiếu 3 phần đọc qua đúng hàm phân loại của bộ chấm.
+ScanSuccess _threePartSuccess() {
+  final base = _success();
+  final layout = layoutForParts(
+    const SheetPartCounts(multipleChoice: 1, trueFalse: 1, shortAnswer: 2),
+  );
+  final t = base.threshold;
+  List<List<(int, double)>> columns(List<String> marks) => [
+    for (final m in marks)
+      [
+        for (final (i, s) in ShortAnswerBubble.symbols.split('').indexed)
+          (i, m.contains(s) ? 0.8 : 0.06),
+      ],
+  ];
+  return ScanSuccess(
+    payload: null,
+    variantCode: '101',
+    variantCodeSource: VariantCodeSource.qr,
+    layout: layout,
+    questions: [base.questions.first],
+    trueFalse: [
+      TrueFalseReading(
+        question: 1,
+        statements: [
+          readStatement(0, [0.8, 0.06], t),
+          readStatement(1, [0.06, 0.8], t),
+          readStatement(2, [0.8, 0.8], t),
+          readStatement(3, [0.8, t.threshold], t),
+        ],
+      ),
+    ],
+    shortAnswers: [
+      readShortAnswer(1, columns(['-', '1', ',', '5']), t),
+      readShortAnswer(2, columns(['1', '23', '', '']), t),
+    ],
+    studentId: base.studentId,
+    variantCodeGrid: base.variantCodeGrid,
+    bubbles: const [],
+    threshold: t,
+    pxPerMm: 8,
+    warpedWidth: 1680,
+    warpedHeight: 2376,
+    warpedImage: null,
+    elapsedMs: 1,
+  );
+}
+
 ScanFailure _failure(ScanErrorCode code, [List<int> missing = const []]) =>
     ScanFailure(
       error: code,
@@ -217,6 +264,39 @@ void main() {
     );
     expect(find.text('Mã lỗi: MARKER_NOT_FOUND'), findsOneWidget);
     expect(find.byKey(const Key('staticScanResult')), findsNothing);
+  });
+
+  testWidgets('US-61: phiếu 3 phần thiếu marker báo đúng góc', (tester) async {
+    final markers = layoutForParts(
+      const SheetPartCounts(multipleChoice: 12, trueFalse: 4, shortAnswer: 6),
+    ).markers;
+    final id = markers
+        .firstWhere((m) => m.corner == MarkerCorner.bottomLeft)
+        .id;
+    await tester.pumpWidget(
+      _app(scanner: (_) async => _failure(ScanErrorCode.markerNotFound, [id])),
+    );
+    await _pick(tester);
+    expect(find.textContaining('(thiếu góc dưới trái)'), findsOneWidget);
+  });
+
+  testWidgets('US-61: phiếu 3 phần hiện từng ý phần II và đáp số phần III', (
+    tester,
+  ) async {
+    _tallView(tester);
+    await tester.pumpWidget(_app(scanner: (_) async => _threePartSuccess()));
+    await _pick(tester);
+    Finder tile(String key, String label) =>
+        find.descendant(of: find.byKey(Key(key)), matching: find.text(label));
+    expect(tile('staticScanStatement1a', 'Đúng'), findsOneWidget);
+    expect(tile('staticScanStatement1a', 'Phần II, câu 1 · a'), findsOneWidget);
+    expect(tile('staticScanStatement1b', 'Sai'), findsOneWidget);
+    expect(tile('staticScanStatement1c', 'Tô nhiều'), findsOneWidget);
+    expect(tile('staticScanStatement1d', 'Cần xem lại'), findsOneWidget);
+    expect(tile('staticScanShortAnswer1', '-1,5'), findsOneWidget);
+    expect(tile('staticScanShortAnswer1', 'Phần III, câu 1'), findsOneWidget);
+    expect(tile('staticScanShortAnswer2', 'Cần xem lại'), findsOneWidget);
+    expect(tile('staticScanShortAnswer2', '1 * _ _'), findsOneWidget);
   });
 
   for (final (code, message) in [

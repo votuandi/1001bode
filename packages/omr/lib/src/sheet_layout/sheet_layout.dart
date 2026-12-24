@@ -606,8 +606,12 @@ class SheetLayout {
   /// Phần III (v2).
   final List<ShortAnswerBlock> shortAnswerBlocks;
 
+  /// Số câu từng phần ở mọi phiên bản: phiếu v1 chỉ có phần I.
+  SheetPartCounts get counts =>
+      partCounts ?? SheetPartCounts(multipleChoice: questionCount);
+
   /// Số câu A–D trên phiếu.
-  int get multipleChoiceCount => partCounts?.multipleChoice ?? questionCount;
+  int get multipleChoiceCount => counts.multipleChoice;
 
   List<AnswerBubble> get answerBubbles => [
     for (final block in answerBlocks) ...block.bubbles,
@@ -739,6 +743,31 @@ SheetLayout layoutFor({required int questionCount, int version = 1}) {
 /// không có câu nào. Mỗi ô có vị trí cố định, không phụ thuộc số câu: bộ chấm
 /// đọc được lưới mã đề và từng ô cả khi chưa biết số câu.
 SheetLayout layoutForParts(SheetPartCounts counts) => buildLayoutV2(counts);
+
+/// Bố cục đủ câu nhất của mỗi phiên bản phiếu, theo thứ tự phiên bản. Vị trí
+/// marker và ô không phụ thuộc số câu, nên bộ chấm dùng nó khi chưa biết số
+/// câu.
+final List<SheetLayout> fullLayouts = List.unmodifiable([
+  layoutFor(questionCount: SheetV1.maxQuestions),
+  layoutForParts(
+    const SheetPartCounts(
+      multipleChoice: SheetV2.maxMultipleChoice,
+      trueFalse: SheetV2.maxTrueFalse,
+      shortAnswer: SheetV2.maxShortAnswer,
+    ),
+  ),
+]);
+
+/// Góc phiếu của marker [id] ở mọi phiên bản; null khi không phải marker của
+/// phiếu.
+MarkerCorner? markerCornerOf(int id) {
+  for (final layout in fullLayouts) {
+    for (final m in layout.markers) {
+      if (m.id == id) return m.corner;
+    }
+  }
+  return null;
+}
 
 MmRect _union(List<MmRect> rects) {
   var left = rects.first.left;

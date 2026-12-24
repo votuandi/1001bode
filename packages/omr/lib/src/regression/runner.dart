@@ -67,7 +67,8 @@ class RegressOptions {
   /// Thoát [RegressExit.regression] khi tỉ lệ giảm so với lần trước.
   final bool failOnDecrease;
 
-  /// `gate1` hoặc `gate2`: thoát khác 0 khi gate chưa đạt.
+  /// `gate1`, `gate2` hoặc `gate2-v2` (phiếu 3 phần): thoát khác 0 khi gate
+  /// chưa đạt.
   final String? requireGate;
 
   /// Ngưỡng hồi quy: dưới mức này thì thoát [RegressExit.regression].
@@ -108,7 +109,8 @@ Chấm toàn bộ bộ ảnh hồi quy OMR và in báo cáo.
                           build/omr_eval/report.json)
   --previous <tệp.json>   so với báo cáo này (mặc định: báo cáo cũ ở --report)
   --fail-on-decrease      thoát 1 khi tỉ lệ ô đọc đúng giảm so với lần trước
-  --require-gate <gate1|gate2>
+  --require-gate <gate1|gate2|gate2-v2>
+                          gate2-v2 là phiếu 3 phần, ngưỡng của gate2;
                           thoát 1 khi gate không đạt, 3 khi chưa đủ ảnh thật
   --min-rate <0..1>       ngưỡng hồi quy (mặc định 0.98)
   --write-stubs           tạo JSON cho ảnh đặt tên theo kịch bản chụp
@@ -381,11 +383,10 @@ RegressRun _finish(
 
   final s = report.summary;
   var exit = RegressExit.ok;
-  // Ngưỡng hồi quy áp riêng cho ảnh thật và ảnh tổng hợp.
-  final belowMin = [
-    report.realSummary,
-    report.syntheticSummary,
-  ].any((x) => x.bubbleRate != null && x.bubbleRate! < options.minBubbleRate);
+  // Ngưỡng hồi quy áp riêng cho ảnh thật và ảnh tổng hợp của từng loại phiếu.
+  final belowMin = report.sheets
+      .map((x) => x.summary.bubbleRate)
+      .any((rate) => rate != null && rate < options.minBubbleRate);
   if (s.silentErrors > 0 || belowMin) {
     exit = RegressExit.regression;
   }
@@ -415,9 +416,14 @@ RegressRun _finish(
       log('Lỗi bộ ảnh: $msg');
       return RegressRun(RegressExit.badFixtures, report, [msg]);
     }
-    final drops = baseline.compare(report.syntheticSummary, options.tolerance);
+    final now = report.sheet(manifest.sheetVersion, FixtureSource.synthetic);
+    final drops = baseline.compare(
+      now.summary,
+      options.tolerance,
+      parts: now.parts,
+    );
     log('So với baseline bộ tổng hợp ($path):');
-    for (final line in baseline.describe(report.syntheticSummary)) {
+    for (final line in baseline.describe(now.summary, parts: now.parts)) {
       log('  $line');
     }
     if (drops.isNotEmpty) {
@@ -436,8 +442,13 @@ RegressRun _finish(
       return RegressRun(RegressExit.badFixtures, report, ['thiếu manifest']);
     }
     final out = File(path)..parent.createSync(recursive: true);
+    final now = report.sheet(manifest.sheetVersion, FixtureSource.synthetic);
     out.writeAsStringSync(
-      SynthBaseline(synth: manifest, summary: report.syntheticSummary).encode(),
+      SynthBaseline(
+        synth: manifest,
+        summary: now.summary,
+        parts: now.parts,
+      ).encode(),
     );
     log('Đã ghi baseline: $path');
   }
