@@ -1,5 +1,7 @@
 import 'layout_v1.dart';
+import 'layout_v2.dart';
 import 'sheet_constants.dart';
+import 'sheet_constants_v2.dart';
 
 /// Điểm trên trang, đơn vị mm, gốc ở góc trên trái, trục y hướng xuống.
 class MmPoint {
@@ -88,6 +90,89 @@ class MmRect {
 
   @override
   String toString() => 'MmRect($left, $top, ${width}x$height)';
+}
+
+/// Ba phần của phiếu v2, theo thứ tự in.
+enum SheetPart {
+  /// Phần I: một đáp án A–D.
+  multipleChoice(SheetV2.maxMultipleChoice, 'I'),
+
+  /// Phần II: mỗi câu bốn ý a–d, mỗi ý Đúng hoặc Sai.
+  trueFalse(SheetV2.maxTrueFalse, 'II'),
+
+  /// Phần III: tô đáp số ngắn.
+  shortAnswer(SheetV2.maxShortAnswer, 'III');
+
+  const SheetPart(this.maxQuestions, this.numeral);
+
+  /// Số câu tối đa trên một phiếu.
+  final int maxQuestions;
+
+  /// Số La Mã của phần.
+  final String numeral;
+}
+
+/// Số câu từng phần của phiếu v2; phần 0 câu không có trên phiếu.
+class SheetPartCounts {
+  const SheetPartCounts({
+    this.multipleChoice = 0,
+    this.trueFalse = 0,
+    this.shortAnswer = 0,
+  });
+
+  final int multipleChoice;
+  final int trueFalse;
+  final int shortAnswer;
+
+  int get total => multipleChoice + trueFalse + shortAnswer;
+
+  int of(SheetPart part) => switch (part) {
+    SheetPart.multipleChoice => multipleChoice,
+    SheetPart.trueFalse => trueFalse,
+    SheetPart.shortAnswer => shortAnswer,
+  };
+
+  /// Ném [SheetLayoutException] khi một phần âm hoặc vượt giới hạn, hoặc cả
+  /// phiếu không có câu nào.
+  void check() {
+    for (final part in SheetPart.values) {
+      final count = of(part);
+      if (count < 0) {
+        throw SheetLayoutException(
+          SheetLayoutErrorKind.tooFewQuestions,
+          count,
+          part: part,
+        );
+      }
+      if (count > part.maxQuestions) {
+        throw SheetLayoutException(
+          SheetLayoutErrorKind.tooManyQuestions,
+          count,
+          part: part,
+        );
+      }
+    }
+    if (total < SheetV2.minQuestions) {
+      throw SheetLayoutException(SheetLayoutErrorKind.tooFewQuestions, total);
+    }
+  }
+
+  Map<String, Object> toJson() => {
+    for (final part in SheetPart.values) part.name: of(part),
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is SheetPartCounts &&
+      other.multipleChoice == multipleChoice &&
+      other.trueFalse == trueFalse &&
+      other.shortAnswer == shortAnswer;
+
+  @override
+  int get hashCode => Object.hash(multipleChoice, trueFalse, shortAnswer);
+
+  @override
+  String toString() => '$multipleChoice/$trueFalse/$shortAnswer';
 }
 
 /// Góc của marker ArUco trên phiếu.
@@ -181,6 +266,71 @@ final class DigitBubble extends Bubble {
   };
 }
 
+/// Ô tròn Đúng hoặc Sai của ý [statement] (0 = a … 3 = d) trong câu
+/// [question] (1-based) phần II.
+final class TrueFalseBubble extends Bubble {
+  const TrueFalseBubble({
+    required this.question,
+    required this.statement,
+    required this.isTrue,
+    required super.center,
+    required super.radius,
+  });
+
+  final int question;
+  final int statement;
+
+  /// `true` là ô Đúng, `false` là ô Sai.
+  final bool isTrue;
+
+  static const statementLetters = ['a', 'b', 'c', 'd'];
+
+  @override
+  String get name =>
+      'trueFalse.q$question.${statementLetters[statement]}.$isTrue';
+
+  @override
+  Map<String, Object> toJson() => {
+    'question': question,
+    'statement': statement,
+    'isTrue': isTrue,
+    'center': center.toJson(),
+    'radius': radius,
+  };
+}
+
+/// Ô tròn ký tự [symbol] ở cột [column] (0 = trái nhất) của câu [question]
+/// (1-based) phần III.
+final class ShortAnswerBubble extends Bubble {
+  const ShortAnswerBubble({
+    required this.question,
+    required this.column,
+    required this.symbol,
+    required super.center,
+    required super.radius,
+  });
+
+  final int question;
+  final int column;
+
+  /// Chỉ số trong [symbols]: 0–9 là chữ số, 10 là dấu trừ, 11 là dấu phẩy.
+  final int symbol;
+
+  static const symbols = '0123456789-,';
+
+  @override
+  String get name => 'shortAnswer.q$question.c$column.s$symbol';
+
+  @override
+  Map<String, Object> toJson() => {
+    'question': question,
+    'column': column,
+    'symbol': symbol,
+    'center': center.toJson(),
+    'radius': radius,
+  };
+}
+
 /// Lưới chữ số: mỗi cột một chữ số, 10 hàng 0–9, có ô ghi tay phía trên.
 class DigitGrid {
   const DigitGrid({
@@ -263,6 +413,91 @@ class AnswerBlock {
   };
 }
 
+/// Dòng tiêu đề của một phần trên phiếu v2.
+class PartTitle {
+  const PartTitle({required this.part, required this.rect});
+
+  final SheetPart part;
+  final MmRect rect;
+
+  Map<String, Object> toJson() => {'part': part.name, 'rect': rect.toJson()};
+}
+
+/// Một câu phần II: 4 hàng a–d, hai cột Đúng và Sai.
+class TrueFalseBlock {
+  const TrueFalseBlock({
+    required this.question,
+    required this.questionLabel,
+    required this.choiceLabels,
+    required this.statementLabels,
+    required this.bubbles,
+  });
+
+  /// Số câu trong phần II, từ 1.
+  final int question;
+  final MmRect questionLabel;
+
+  /// Nhãn phía trên cột Đúng, cột Sai.
+  final List<MmRect> choiceLabels;
+
+  /// Nhãn a–d bên trái mỗi hàng.
+  final List<MmRect> statementLabels;
+
+  /// Ô tròn, sắp theo ý rồi Đúng trước Sai.
+  final List<TrueFalseBubble> bubbles;
+
+  Map<String, Object> toJson() => {
+    'question': question,
+    'questionLabel': questionLabel.toJson(),
+    'choiceLabels': [for (final r in choiceLabels) r.toJson()],
+    'statementLabels': [for (final r in statementLabels) r.toJson()],
+    'bubbles': [for (final b in bubbles) b.toJson()],
+  };
+}
+
+/// Nhãn ký tự của một hàng phần III.
+class SymbolLabel {
+  const SymbolLabel({required this.symbol, required this.rect});
+
+  /// Chỉ số trong [ShortAnswerBubble.symbols].
+  final int symbol;
+  final MmRect rect;
+
+  Map<String, Object> toJson() => {'symbol': symbol, 'rect': rect.toJson()};
+}
+
+/// Một câu phần III: 4 cột ký tự, có ô ghi tay phía trên mỗi cột.
+class ShortAnswerBlock {
+  const ShortAnswerBlock({
+    required this.question,
+    required this.questionLabel,
+    required this.writeInBoxes,
+    required this.rowLabels,
+    required this.bubbles,
+  });
+
+  /// Số câu trong phần III, từ 1.
+  final int question;
+  final MmRect questionLabel;
+
+  /// Ô ghi tay mỗi cột, từ trái sang phải.
+  final List<MmRect> writeInBoxes;
+
+  /// Nhãn ký tự bên trái mỗi hàng, từ trên xuống.
+  final List<SymbolLabel> rowLabels;
+
+  /// Ô tròn, sắp theo cột rồi theo hàng từ trên xuống.
+  final List<ShortAnswerBubble> bubbles;
+
+  Map<String, Object> toJson() => {
+    'question': question,
+    'questionLabel': questionLabel.toJson(),
+    'writeInBoxes': [for (final r in writeInBoxes) r.toJson()],
+    'rowLabels': [for (final l in rowLabels) l.toJson()],
+    'bubbles': [for (final b in bubbles) b.toJson()],
+  };
+}
+
 /// Một thành phần lá trên phiếu, dùng để kiểm giao nhau và lề in.
 class LayoutComponent {
   const LayoutComponent(this.name, this.rect);
@@ -279,22 +514,32 @@ enum SheetLayoutErrorKind {
 
 /// Lỗi khi yêu cầu layout ngoài phạm vi hỗ trợ.
 class SheetLayoutException implements Exception {
-  const SheetLayoutException(this.kind, this.value);
+  const SheetLayoutException(this.kind, this.value, {this.part});
 
   final SheetLayoutErrorKind kind;
 
   /// Giá trị đầu vào bị từ chối (số câu hoặc phiên bản).
   final int value;
 
+  /// Phần có số câu sai trên phiếu v2; null khi lỗi thuộc về cả phiếu.
+  final SheetPart? part;
+
   @override
-  String toString() => switch (kind) {
-    SheetLayoutErrorKind.tooFewQuestions =>
-      'SheetLayoutException: cần ít nhất ${SheetV1.minQuestions} câu, nhận $value',
-    SheetLayoutErrorKind.tooManyQuestions =>
-      'SheetLayoutException: tối đa ${SheetV1.maxQuestions} câu mỗi phiếu, nhận $value',
-    SheetLayoutErrorKind.unsupportedVersion =>
-      'SheetLayoutException: không hỗ trợ phiên bản layout $value',
-  };
+  String toString() {
+    final where = part == null ? 'mỗi phiếu' : 'ở phần ${part!.numeral}';
+    return switch (kind) {
+      SheetLayoutErrorKind.tooFewQuestions =>
+        'SheetLayoutException: cần ít nhất '
+            '${part == null ? SheetV1.minQuestions : 0} câu $where, '
+            'nhận $value',
+      SheetLayoutErrorKind.tooManyQuestions =>
+        'SheetLayoutException: tối đa '
+            '${part?.maxQuestions ?? SheetV1.maxQuestions} câu $where, '
+            'nhận $value',
+      SheetLayoutErrorKind.unsupportedVersion =>
+        'SheetLayoutException: không hỗ trợ phiên bản layout $value',
+    };
+  }
 }
 
 /// Đặc tả toạ độ phiếu trả lời (mm, A4 dọc). Nguồn toạ độ duy nhất cho bộ vẽ
@@ -315,12 +560,21 @@ class SheetLayout {
     required this.studentIdGrid,
     required this.variantCodeGrid,
     required this.answerBlocks,
+    this.partCounts,
+    this.partTitles = const [],
+    this.trueFalseBlocks = const [],
+    this.shortAnswerBlocks = const [],
   });
 
-  static const supportedVersions = {1};
+  static const supportedVersions = {SheetV1.version, SheetV2.version};
 
   final int version;
+
+  /// Tổng số câu trên phiếu.
   final int questionCount;
+
+  /// Số câu từng phần; null ở phiếu v1 (chỉ có câu A–D).
+  final SheetPartCounts? partCounts;
   final double pageWidth;
   final double pageHeight;
 
@@ -338,16 +592,30 @@ class SheetLayout {
   final MmRect instructions;
   final DigitGrid studentIdGrid;
   final DigitGrid variantCodeGrid;
+
+  /// Câu A–D: cả phiếu v1, phần I của phiếu v2.
   final List<AnswerBlock> answerBlocks;
+
+  /// Tiêu đề các phần có câu (v2).
+  final List<PartTitle> partTitles;
+
+  /// Phần II (v2).
+  final List<TrueFalseBlock> trueFalseBlocks;
+
+  /// Phần III (v2).
+  final List<ShortAnswerBlock> shortAnswerBlocks;
+
+  /// Số câu A–D trên phiếu.
+  int get multipleChoiceCount => partCounts?.multipleChoice ?? questionCount;
 
   List<AnswerBubble> get answerBubbles => [
     for (final block in answerBlocks) ...block.bubbles,
   ];
 
-  /// Ô tròn của câu [question] (1-based), theo thứ tự A–D.
+  /// Ô tròn của câu A–D số [question] (1-based), theo thứ tự A–D.
   List<AnswerBubble> bubblesForQuestion(int question) {
-    if (question < 1 || question > questionCount) {
-      throw RangeError.range(question, 1, questionCount, 'question');
+    if (question < 1 || question > multipleChoiceCount) {
+      throw RangeError.range(question, 1, multipleChoiceCount, 'question');
     }
     final block = answerBlocks.firstWhere(
       (b) =>
@@ -359,6 +627,8 @@ class SheetLayout {
 
   List<Bubble> get allBubbles => [
     ...answerBubbles,
+    for (final block in trueFalseBlocks) ...block.bubbles,
+    for (final block in shortAnswerBlocks) ...block.bubbles,
     ...studentIdGrid.bubbles,
     ...variantCodeGrid.bubbles,
   ];
@@ -389,6 +659,37 @@ class SheetLayout {
         LayoutComponent('answer.q${block.firstQuestion + i}.label', r),
       for (final b in block.bubbles) LayoutComponent(b.name, b.bounds),
     ],
+    for (final title in partTitles)
+      LayoutComponent('${title.part.name}.title', title.rect),
+    for (final block in trueFalseBlocks) ...[
+      LayoutComponent(
+        'trueFalse.q${block.question}.label',
+        block.questionLabel,
+      ),
+      for (final (i, r) in block.choiceLabels.indexed)
+        LayoutComponent('trueFalse.q${block.question}.choice${i == 0}', r),
+      for (final (i, r) in block.statementLabels.indexed)
+        LayoutComponent(
+          'trueFalse.q${block.question}.'
+          '${TrueFalseBubble.statementLetters[i]}.label',
+          r,
+        ),
+      for (final b in block.bubbles) LayoutComponent(b.name, b.bounds),
+    ],
+    for (final block in shortAnswerBlocks) ...[
+      LayoutComponent(
+        'shortAnswer.q${block.question}.label',
+        block.questionLabel,
+      ),
+      for (final (c, r) in block.writeInBoxes.indexed)
+        LayoutComponent('shortAnswer.q${block.question}.writeIn$c', r),
+      for (final l in block.rowLabels)
+        LayoutComponent(
+          'shortAnswer.q${block.question}.rowLabel${l.symbol}',
+          l.rect,
+        ),
+      for (final b in block.bubbles) LayoutComponent(b.name, b.bounds),
+    ],
   ];
 
   /// Biểu diễn tất định, dùng để so sánh và lưu ảnh chụp kiểm thử.
@@ -407,10 +708,17 @@ class SheetLayout {
     'studentIdGrid': studentIdGrid.toJson(),
     'variantCodeGrid': variantCodeGrid.toJson(),
     'answerBlocks': [for (final b in answerBlocks) b.toJson()],
+    if (partCounts case final counts?) ...{
+      'partCounts': counts.toJson(),
+      'partTitles': [for (final t in partTitles) t.toJson()],
+      'trueFalseBlocks': [for (final b in trueFalseBlocks) b.toJson()],
+      'shortAnswerBlocks': [for (final b in shortAnswerBlocks) b.toJson()],
+    },
   };
 }
 
-/// Trả về layout phiếu cho [questionCount] câu (1–60) theo [version].
+/// Trả về layout phiếu "4 đáp án" cho [questionCount] câu (1–60) theo
+/// [version]. Phiếu 3 phần (v2) cần số câu từng phần: dùng [layoutForParts].
 ///
 /// Ném [SheetLayoutException] khi số câu ngoài 1–60 hoặc phiên bản không hỗ
 /// trợ. Cùng input luôn ra cùng output.
@@ -423,6 +731,13 @@ SheetLayout layoutFor({required int questionCount, int version = 1}) {
     ),
   };
 }
+
+/// Trả về layout phiếu 3 phần (v2) cho số câu từng phần [counts].
+///
+/// Ném [SheetLayoutException] khi một phần vượt giới hạn 40/8/6 hoặc phiếu
+/// không có câu nào. Mỗi ô có vị trí cố định, không phụ thuộc số câu: bộ chấm
+/// đọc được lưới mã đề và từng ô cả khi chưa biết số câu.
+SheetLayout layoutForParts(SheetPartCounts counts) => buildLayoutV2(counts);
 
 MmRect _union(List<MmRect> rects) {
   var left = rects.first.left;

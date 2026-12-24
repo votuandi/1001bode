@@ -269,6 +269,13 @@ ScanResult _scanGray(
       );
     }
   }
+  // Chưa chấm được phiếu 3 phần (US-61): từ chối rõ, không đọc theo bố cục v1.
+  if (payload != null && payload.version != SheetV1.version) {
+    return fail(
+      ScanErrorCode.layoutUnknown,
+      'cannot grade sheet version ${payload.version} yet',
+    );
+  }
   final layout = payload == null
       ? base
       : layoutFor(

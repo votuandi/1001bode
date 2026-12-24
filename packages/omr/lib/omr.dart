@@ -12,5 +12,6 @@ export 'src/scan/scan_pipeline.dart';
 export 'src/scan/scan_image.dart';
 export 'src/scan/scan_result.dart';
 export 'src/sheet_layout/sheet_constants.dart';
+export 'src/sheet_layout/sheet_constants_v2.dart';
 export 'src/sheet_layout/sheet_layout.dart';
 export 'src/sheet_qr_payload.dart';

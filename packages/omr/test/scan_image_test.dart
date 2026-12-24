@@ -223,10 +223,25 @@ void main() {
     });
 
     test('QR phiên bản bố cục lạ (checksum đúng) → LAYOUT_UNKNOWN', () {
-      const body = '1001|v2|ABC123|101|20';
+      const body = '1001|v9|ABC123|101|20';
       final r = scanImage(_photo(qrText: '$body|${sheetQrChecksum(body)}'));
       expect((r as ScanFailure).error, ScanErrorCode.layoutUnknown);
       expect(r.error.code, 'LAYOUT_UNKNOWN');
+    });
+
+    test('phiếu 3 phần (v2) chưa chấm được → LAYOUT_UNKNOWN, không đọc theo '
+        'bố cục v1', () {
+      final payload = SheetQrPayload.threeParts(
+        shortId: 'ABC123',
+        variantCode: '101',
+        partCounts: const SheetPartCounts(
+          multipleChoice: 12,
+          trueFalse: 4,
+          shortAnswer: 6,
+        ),
+      );
+      final r = scanImage(_photo(qrText: payload.encode()));
+      expect((r as ScanFailure).error, ScanErrorCode.layoutUnknown);
     });
 
     test('QR số câu ngoài 1–60 (checksum đúng) → LAYOUT_UNKNOWN', () {

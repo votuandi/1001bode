@@ -209,4 +209,98 @@ void main() {
       }
     });
   });
+
+  group('US-55-AC4: QR v2', () {
+    const parts = SheetPartCounts(
+      multipleChoice: 12,
+      trueFalse: 4,
+      shortAnswer: 6,
+    );
+    SheetQrPayload payload([SheetPartCounts counts = parts]) =>
+        SheetQrPayload.threeParts(
+          shortId: 'ABC123',
+          variantCode: '101',
+          partCounts: counts,
+        );
+    Matcher fails(SheetQrErrorKind kind) => throwsA(
+      isA<SheetQrPayloadException>().having((e) => e.kind, 'kind', kind),
+    );
+    String sign(String body) => '$body|${sheetQrChecksum(body)}';
+
+    test('mang phiên bản v2 và số câu từng phần, có checksum', () {
+      final text = payload().encode();
+      expect(text, sign('1001|v2|ABC123|101|12|4|6'));
+      expect(verifySheetQrChecksum(text), isTrue);
+    });
+
+    test('đọc ngược đúng short_id, mã đề, số câu từng phần', () {
+      for (final counts in const [
+        parts,
+        SheetPartCounts(multipleChoice: 40, trueFalse: 8, shortAnswer: 6),
+        SheetPartCounts(trueFalse: 1),
+        SheetPartCounts(multipleChoice: 18, shortAnswer: 6),
+      ]) {
+        for (final code in ['101', '7', '']) {
+          final original = SheetQrPayload.threeParts(
+            shortId: 'ZZ00ZZ',
+            variantCode: code,
+            partCounts: counts,
+          );
+          final decoded = SheetQrPayload.decode(original.encode());
+          expect(decoded, original);
+          expect(decoded.version, 2);
+          expect(decoded.shortId, 'ZZ00ZZ');
+          expect(decoded.variantCode, code);
+          expect(decoded.partCounts, counts);
+          expect(decoded.questionCount, counts.total);
+        }
+      }
+    });
+
+    test('QR v1 vẫn đọc được và không có số câu từng phần', () {
+      final v1 = SheetQrPayload.decode(sign('1001|v1|ABC123|101|40'));
+      expect(v1.version, 1);
+      expect(v1.questionCount, 40);
+      expect(v1.partCounts, isNull);
+      expect(v1, isNot(payload()));
+    });
+
+    test('mọi thay đổi một ký tự đều bị phát hiện', () {
+      final valid = payload().encode();
+      for (var i = 0; i < valid.length; i++) {
+        for (final ch in '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZv|'.split('')) {
+          if (ch == valid[i]) continue;
+          expect(
+            () => SheetQrPayload.decode(valid.replaceRange(i, i + 1, ch)),
+            throwsA(isA<SheetQrPayloadException>()),
+          );
+        }
+      }
+    });
+
+    test('số trường không khớp phiên bản bị từ chối dù checksum đúng', () {
+      expect(
+        () => SheetQrPayload.decode(sign('1001|v2|ABC123|101|40')),
+        fails(SheetQrErrorKind.malformed),
+      );
+      expect(
+        () => SheetQrPayload.decode(sign('1001|v1|ABC123|101|12|4|6')),
+        fails(SheetQrErrorKind.malformed),
+      );
+    });
+
+    test('số câu từng phần ngoài giới hạn bị từ chối', () {
+      for (final counts in ['41|8|6', '40|9|6', '40|8|7', '0|0|0', '012|4|6']) {
+        expect(
+          () => SheetQrPayload.decode(sign('1001|v2|ABC123|101|$counts')),
+          fails(SheetQrErrorKind.invalidQuestionCount),
+          reason: counts,
+        );
+      }
+      expect(
+        () => payload(const SheetPartCounts()),
+        fails(SheetQrErrorKind.invalidQuestionCount),
+      );
+    });
+  });
 }

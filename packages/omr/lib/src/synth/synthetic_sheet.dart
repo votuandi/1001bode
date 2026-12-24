@@ -110,6 +110,8 @@ cv.Mat renderSheet({
     final label = switch (b) {
       AnswerBubble(:final choiceLetter) => choiceLetter,
       DigitBubble(:final digit) => '$digit',
+      // Phiếu in không có chữ trong ô phần II và III.
+      TrueFalseBubble() || ShortAnswerBubble() => '',
     };
     final scale = b.radius * ppm / 22;
     cv.putText(
