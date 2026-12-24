@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../domain/exam_set.dart';
 import '../../domain/grading.dart';
 import '../../domain/scoring.dart';
 import '../../domain/results.dart';
@@ -29,6 +30,8 @@ class SubmissionRepository {
     required String? imagePath,
     required DateTime scannedAt,
     required bool blankCode,
+    SheetPartMarks? partMarks,
+    SheetPartAnswers? machinePartAnswers,
   }) async {
     await _db
         .into(_db.pendingSheets)
@@ -42,6 +45,8 @@ class SubmissionRepository {
             imagePath: imagePath,
             scannedAt: scannedAt,
             blankCode: blankCode,
+            partMarks: partMarks,
+            machinePartAnswers: machinePartAnswers,
           ),
         );
   }
@@ -58,6 +63,10 @@ class SubmissionRepository {
     final set = await (_db.select(
       _db.examSets,
     )..where((s) => s.id.equals(sheet.examSetId))).getSingle();
+    if (set.kind == ExamSetKind.threeParts) {
+      // Graded with its parts in US-62; never store a Phần I-only score.
+      throw StateError('Exam set ${set.id} has three parts');
+    }
     final variant =
         await (_db.select(_db.variants)
               ..where((v) => v.examSetId.equals(set.id) & v.code.equals(code)))
@@ -145,6 +154,8 @@ class SubmissionRepository {
           machineAnswers: draft.machineAnswers,
           machineStudentCode: draft.studentCode,
           machineStatus: draft.status,
+          partMarks: draft.partMarks,
+          machinePartAnswers: draft.machinePartAnswers,
         );
         await _db.into(_db.submissions).insert(companionOf(submission));
         return submission;
@@ -166,6 +177,9 @@ class SubmissionRepository {
         machineStudentCode: Value(s.machineStudentCode),
         machineStatus: Value(s.machineStatus),
         manualAnswers: Value(s.manualAnswers),
+        partMarks: Value(s.partMarks),
+        machinePartAnswers: Value(s.machinePartAnswers),
+        manualPartAnswers: Value(s.manualPartAnswers),
       );
 
   /// One sheet with its variant, for review (C05); null when it is gone.

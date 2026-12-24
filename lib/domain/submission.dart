@@ -3,6 +3,30 @@ import 'grading.dart';
 /// How a submission's result was reached.
 enum SubmissionStatus { auto, needsReview, edited }
 
+/// Fill darkness (0–1) of the bubbles of Phần II and III of a "3 phần" sheet.
+class SheetPartMarks {
+  const SheetPartMarks({required this.trueFalse, required this.shortAnswer});
+
+  /// Per printed question, per printed statement: the Đúng and Sai bubbles.
+  final List<List<List<double>>> trueFalse;
+
+  /// Per printed question, per column: the bubbles from top to bottom.
+  final List<List<List<double>>> shortAnswer;
+}
+
+/// What was read, or set by the teacher, in Phần II and III of a sheet.
+class SheetPartAnswers {
+  const SheetPartAnswers({required this.trueFalse, required this.shortAnswer});
+
+  /// Per printed question, per printed statement; [SheetAnswer.choice] is 0
+  /// for Đúng and 1 for Sai.
+  final List<List<SheetAnswer>> trueFalse;
+
+  /// Per printed question, per column from the left; [SheetAnswer.choice] is
+  /// an index into `shortAnswerSymbols`.
+  final List<List<SheetAnswer>> shortAnswer;
+}
+
 /// One graded answer sheet.
 ///
 /// The reader's result ([rawMarks], [machineAnswers], [machineStudentCode],
@@ -24,6 +48,9 @@ class Submission {
     this.machineStudentCode,
     this.machineStatus,
     this.manualAnswers,
+    this.partMarks,
+    this.machinePartAnswers,
+    this.manualPartAnswers,
   });
 
   final String id;
@@ -53,8 +80,18 @@ class Submission {
   /// The teacher's answers per question; null when none was changed.
   final List<SheetAnswer>? manualAnswers;
 
+  /// Phần II and III of a "3 phần" sheet, null on other sheets: the marks,
+  /// what the reader saw, and the teacher's answers (null when none was
+  /// changed). [rawMarks] and the answers above are then Phần I.
+  final SheetPartMarks? partMarks;
+  final SheetPartAnswers? machinePartAnswers;
+  final SheetPartAnswers? manualPartAnswers;
+
   /// Answers the score is based on.
   List<SheetAnswer> get answers => manualAnswers ?? machineAnswers ?? const [];
+
+  /// Phần II and III answers the score is based on; null on other sheets.
+  SheetPartAnswers? get partAnswers => manualPartAnswers ?? machinePartAnswers;
 }
 
 /// Input for a new submission.
@@ -69,6 +106,8 @@ class SubmissionDraft {
     this.imagePath,
     required this.scannedAt,
     this.machineAnswers,
+    this.partMarks,
+    this.machinePartAnswers,
   });
 
   final String variantId;
@@ -83,4 +122,8 @@ class SubmissionDraft {
   /// What the reader saw per question; stored with the student code and
   /// status as the machine result.
   final List<SheetAnswer>? machineAnswers;
+
+  /// Phần II and III of a "3 phần" sheet.
+  final SheetPartMarks? partMarks;
+  final SheetPartAnswers? machinePartAnswers;
 }

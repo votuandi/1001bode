@@ -9,6 +9,7 @@ import 'package:bode1001/data/database.dart';
 import 'package:bode1001/data/repositories/dev_data_repository.dart';
 import 'package:bode1001/data/repositories/settings_repository.dart';
 import 'package:bode1001/data/repositories/exam_set_repository.dart';
+import 'package:bode1001/data/repositories/question_bank_repository.dart';
 import 'package:bode1001/domain/backup.dart';
 import 'package:bode1001/domain/exam_header.dart';
 import 'package:bode1001/domain/grading_feedback_settings.dart';
@@ -18,6 +19,7 @@ import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' as sql;
 
+import '../support/three_part_set.dart';
 import 'migrations/generated/schema.dart';
 
 /// One phone: a database and its private support folder.
@@ -191,6 +193,54 @@ void main() {
       expect(target.files(), source.files());
       expect(Directory('${target.temp.path}/restore').existsSync(), isFalse);
     });
+
+    test('US-54-AC5 a "3 phần" set, its variant, sheet and bank copies '
+        'match', () async {
+      final (set, _) = await addGradedThreePartSet(source.db);
+      source.writeFile('question_images/tf_b.jpg', [4, 5, 6]);
+      final questions = await ExamSetRepository(source.db).getQuestions(set.id);
+      await QuestionBankRepository(source.db).saveFromExamSet(
+        set.id,
+        {for (final q in questions) q.question.id},
+        tagIds: const {},
+        includeDuplicates: true,
+      );
+      final backup = await source.backups.createBackup();
+      expect(backup.missingImages, 0);
+      await target.backups.restore(
+        await target.backups.prepareRestore(backup.path),
+      );
+      expect(await target.dump(), await source.dump());
+      expect(target.files(), source.files());
+    });
+
+    for (final (name, damage) in [
+      (
+        'a true/false question with three statements',
+        "DELETE FROM option WHERE id = (SELECT o.id FROM option o JOIN "
+            "question q ON q.id = o.question_id WHERE q.type = 'true_false' "
+            'LIMIT 1)',
+      ),
+      (
+        'an impossible short answer',
+        "UPDATE question SET short_answers = '[\"12345\"]' "
+            "WHERE type = 'short_answer'",
+      ),
+      (
+        'an unknown question type',
+        "UPDATE question SET type = 'essay' WHERE type = 'short_answer'",
+      ),
+    ]) {
+      test('US-54-AC2 a backup with $name is refused', () async {
+        await addThreePartSet(source.db);
+        await source.db.customStatement(damage);
+        final backup = await source.backups.createBackup();
+        await expectLater(
+          target.backups.prepareRestore(backup.path),
+          throwsA(isA<BackupInvalidException>()),
+        );
+      });
+    }
 
     test('screens watching the database see the restored sets', () async {
       await _fill(source);

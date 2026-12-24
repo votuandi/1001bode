@@ -19,6 +19,7 @@ class BankQuestion {
     required this.contentHash,
     required this.createdAt,
     required this.updatedAt,
+    this.shortAnswers = const [],
   });
 
   final String id;
@@ -33,6 +34,9 @@ class BankQuestion {
 
   /// Last time the content or answers were saved; [createdAt] until then.
   final DateTime updatedAt;
+
+  /// As [Question.shortAnswers].
+  final List<String> shortAnswers;
 }
 
 /// One answer choice of a [BankQuestion].
@@ -70,13 +74,27 @@ class BankQuestionWithOptions {
 ///
 /// Text is trimmed, inner whitespace collapsed and lower-cased; options are
 /// compared as a set (order does not matter) together with which one is
-/// correct. Images are not part of the hash.
-String questionContentHash(String content, List<OptionDraft> options) {
+/// correct. Images are not part of the hash. The other question types add
+/// their type and accepted answers, so they never equal a four-answer
+/// question and the hashes stored before US-54 still match.
+String questionContentHash(
+  String content,
+  List<OptionDraft> options, {
+  QuestionType type = QuestionType.mcq4,
+  List<String> shortAnswers = const [],
+}) {
   final answers = [
     for (final o in options)
       '${o.isCorrect ? '*' : '-'}${_normalize(o.content)}',
   ]..sort();
-  final payload = jsonEncode([_normalize(content), answers]);
+  final payload = jsonEncode([
+    _normalize(content),
+    answers,
+    if (type != QuestionType.mcq4) ...[
+      type.name,
+      [...shortAnswers]..sort(),
+    ],
+  ]);
   return sha256.convert(utf8.encode(payload)).toString();
 }
 
@@ -90,10 +108,15 @@ class ExamBankIndex {
     for (final row in rows) {
       if (row.question.sourceBankId case final id?) _ids.add(id);
       _hashes.add(
-        questionContentHash(row.question.content, [
-          for (final o in row.options)
-            OptionDraft(content: o.content, isCorrect: o.isCorrect),
-        ]),
+        questionContentHash(
+          row.question.content,
+          [
+            for (final o in row.options)
+              OptionDraft(content: o.content, isCorrect: o.isCorrect),
+          ],
+          type: row.question.type,
+          shortAnswers: row.question.shortAnswers,
+        ),
       );
     }
   }

@@ -5,6 +5,7 @@ import '../../domain/exam_set.dart';
 import '../../domain/question.dart';
 import '../../domain/question_draft.dart';
 import '../../domain/question_list.dart';
+import '../../domain/question_structure.dart';
 import '../../domain/scoring.dart';
 import '../../domain/submission.dart';
 import '../../domain/variant.dart';
@@ -157,6 +158,8 @@ class ExamSetRepository {
 
   Future<Roster> roster(String id) => RosterRepository(_db).roster(id);
 
+  /// Creates a draft set. [partPoints] is required for a "3 phần" set and
+  /// refused for a "4 đáp án" one ([ArgumentError]).
   Future<ExamSet> createExamSet({
     required String title,
     String? subject,
@@ -171,7 +174,13 @@ class ExamSetRepository {
     Set<String> classIds = const {},
     int? variantCount,
     double? pdfFontSize,
+    ExamSetKind kind = ExamSetKind.mcq4,
+    PartPoints? partPoints,
   }) => _db.transaction(() async {
+    if ((kind == ExamSetKind.threeParts) != (partPoints != null) ||
+        !(partPoints?.isValid ?? true)) {
+      throw ArgumentError.value(partPoints, 'partPoints', 'not for $kind');
+    }
     final shortId = await _unusedShortId();
     final now = _clock();
     final row = ExamSet(
@@ -191,6 +200,8 @@ class ExamSetRepository {
       isSample: isSample,
       variantCount: variantCount,
       pdfFontSize: pdfFontSize,
+      kind: kind,
+      partPoints: partPoints,
     );
     await _db.into(_db.examSets).insert(_examSetCompanion(row));
     if (classIds.isNotEmpty) await RosterRepository(_db).link(row.id, classIds);
@@ -209,7 +220,8 @@ class ExamSetRepository {
         .write(ExamSetsCompanion(publishedAt: Value(_clock())));
   }
 
-  /// Saves the editable fields of [examSet] (not id, short id or created-at).
+  /// Saves the editable fields of [examSet] (not id, short id, created-at,
+  /// kind or points per part).
   Future<void> updateExamSet(ExamSet examSet) => _db.transaction(() async {
     final updated =
         await (_db.update(
@@ -290,6 +302,11 @@ class ExamSetRepository {
   }
 
   Future<void> _rescore(ExamSet examSet) async {
+    final stored = await getExamSet(examSet.id);
+    if (stored?.kind == ExamSetKind.threeParts) {
+      // The formula below is for four-answer sets; never store a wrong score.
+      throw StateError('Exam set ${examSet.id} has three parts');
+    }
     final rounding = ScoreRounding.fromStep(examSet.roundingStep);
     final rows =
         await (_db.select(_db.submissions).join([
@@ -457,6 +474,8 @@ class ExamSetRepository {
           examPeriod: source.examPeriod,
           variantCount: source.variantCount,
           pdfFontSize: source.pdfFontSize,
+          kind: source.kind,
+          partPoints: source.partPoints,
         );
         await _db.into(_db.examSets).insert(_examSetCompanion(copy));
         final questions = _groupOptions(await _questionsQuery(id).get());
@@ -476,6 +495,7 @@ class ExamSetRepository {
             sourceBankId: q.sourceBankId,
             keepPosition: q.keepPosition,
             optionLockHintDone: q.optionLockHintDone,
+            shortAnswers: q.shortAnswers,
           );
           await _db
               .into(_db.questions)
@@ -537,8 +557,10 @@ class ExamSetRepository {
 
   /// Appends a question after the last one, with [options] as A, B, C, D.
   ///
-  /// Throws [StateError] when the set is locked or already has its planned
-  /// number of questions ("Số câu", US-13-AC2).
+  /// Throws [StateError] when the set is locked, already has its planned
+  /// number of questions ("Số câu", US-13-AC2) or does not take questions of
+  /// [type], and [QuestionStructureException] when [options] or
+  /// [shortAnswers] do not fit [type].
   Future<Question> addQuestion(
     String examSetId, {
     required String content,
@@ -552,8 +574,11 @@ class ExamSetRepository {
     bool shuffleWithinGroup = false,
     QuestionType type = QuestionType.mcq4,
     String? sourceBankId,
+    List<String> shortAnswers = const [],
   }) => _db.transaction(() async {
-    await _ensureRoom(await _editableSet(examSetId));
+    final examSet = await _editableSet(examSetId);
+    _checkQuestion(examSet, type, options, shortAnswers);
+    await _ensureRoom(examSet);
     final maxPosition = _db.questions.position.max();
     final last =
         await (_db.selectOnly(_db.questions)
@@ -575,6 +600,7 @@ class ExamSetRepository {
       sourceBankId: sourceBankId,
       keepPosition: keepPosition,
       optionLockHintDone: optionLockHintDone,
+      shortAnswers: shortAnswers,
     );
     await _db.into(_db.questions).insert(_questionCompanion(question));
     await _insertOptions(question.id, options);
@@ -684,7 +710,8 @@ class ExamSetRepository {
   ///
   /// Throws [StateError] when the question is gone or its set (as stored,
   /// whatever [Question.examSetId] says) is locked: a shuffled set keeps its
-  /// questions and answers (rule 5).
+  /// questions and answers (rule 5). Refuses data that does not fit the
+  /// question's type as [addQuestion] does.
   Future<void> updateQuestion(
     Question question,
     List<OptionDraft> options,
@@ -697,7 +724,12 @@ class ExamSetRepository {
       if (stored == null) {
         throw StateError('Question ${question.id} not found');
       }
-      await _editableSet(stored.examSetId);
+      _checkQuestion(
+        await _editableSet(stored.examSetId),
+        question.type,
+        options,
+        question.shortAnswers,
+      );
       final updated =
           await (_db.update(
             _db.questions,
@@ -707,7 +739,7 @@ class ExamSetRepository {
               content: Value(question.content),
               imagePath: Value(question.imagePath),
               lockOptionOrder: Value(question.lockOptionOrder),
-
+              shortAnswers: Value(question.shortAnswers),
               keepPosition: Value(question.keepPosition),
               optionLockHintDone: Value(question.optionLockHintDone),
             ),
@@ -825,6 +857,7 @@ class ExamSetRepository {
                 sourceBankId: q.sourceBankId,
                 keepPosition: q.keepPosition,
                 optionLockHintDone: q.optionLockHintDone,
+                shortAnswers: q.shortAnswers,
               ),
             ),
           );
@@ -881,6 +914,22 @@ class ExamSetRepository {
       throw StateError('Exam set $examSetId is locked');
     }
     return examSet;
+  }
+
+  void _checkQuestion(
+    ExamSet examSet,
+    QuestionType type,
+    List<OptionDraft> options,
+    List<String> shortAnswers,
+  ) {
+    if (examSet.kind == ExamSetKind.mcq4 && type != QuestionType.mcq4) {
+      throw StateError('Exam set ${examSet.id} only takes four-answer ones');
+    }
+    checkQuestionStructure(
+      type: type,
+      optionTotal: options.length,
+      shortAnswers: shortAnswers,
+    );
   }
 
   /// Number of questions of [examSet]; throws [StateError] when it already
@@ -993,6 +1042,8 @@ class ExamSetRepository {
         isSample: Value(e.isSample),
         variantCount: Value(e.variantCount),
         pdfFontSize: Value(e.pdfFontSize),
+        kind: Value(e.kind),
+        partPoints: Value(e.partPoints),
       );
 
   static QuestionsCompanion _questionCompanion(Question q) =>
@@ -1011,6 +1062,7 @@ class ExamSetRepository {
         keepPosition: Value(q.keepPosition),
         optionLockHintDone: Value(q.optionLockHintDone),
         scoreAll: Value(q.scoreAll),
+        shortAnswers: Value(q.shortAnswers),
       );
 
   static AnswerChangesCompanion _answerChangeCompanion(AnswerChange c) =>
@@ -1046,6 +1098,8 @@ class ExamSetRepository {
         optionOrders: v.optionOrders,
         answerKey: v.answerKey,
         contentHash: v.contentHash,
+        trueFalse: Value(v.trueFalse),
+        shortAnswer: Value(v.shortAnswer),
       );
 
   static SubmissionsCompanion _submissionCompanion(Submission s) =>

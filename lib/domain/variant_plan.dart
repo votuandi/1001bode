@@ -227,6 +227,9 @@ String examContentHash(List<QuestionWithOptions> questions) {
             q.question.passage,
             q.question.shuffleWithinGroup,
           ],
+        // Only the types of US-54, so older hashes still match.
+        if (q.question.type != QuestionType.mcq4)
+          [q.question.type.name, q.question.shortAnswers],
       ],
   ]);
   return sha256.convert(utf8.encode(payload)).toString();
