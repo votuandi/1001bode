@@ -4,9 +4,11 @@ import 'package:bode1001/data/database.dart';
 import 'package:bode1001/data/providers.dart';
 import 'package:bode1001/data/repositories/exam_set_repository.dart';
 import 'package:bode1001/data/repositories/question_bank_repository.dart';
+import 'package:bode1001/data/repositories/tag_repository.dart';
 import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/domain/question.dart';
 import 'package:bode1001/domain/question_draft.dart';
+import 'package:bode1001/domain/tag.dart';
 import 'package:bode1001/features/question_bank/bank_question_card.dart';
 import 'package:bode1001/features/question_bank/bank_question_editor_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -229,6 +231,116 @@ void main() {
     await _kill(tester);
   });
 
+  /// A stored true/false question of the bank with [tagIds].
+  Future<String> addStored(
+    WidgetTester tester,
+    AppDatabase db,
+    Set<String> tagIds,
+  ) => runDb(
+    tester,
+    () async => (await QuestionBankRepository(db).addBankQuestion(
+      type: QuestionType.trueFalse,
+      content: 'Câu kho',
+      options: [for (final s in statements) OptionDraft(content: s.content)],
+      tagIds: tagIds,
+    )).id,
+  );
+
+  /// Three tags of one group that allows several.
+  Future<List<Tag>> newTags(WidgetTester tester, AppDatabase db) =>
+      runDb(tester, () async {
+        final tags = TagRepository(db);
+        final group = await tags.createGroup(
+          name: 'Chuyên đề thử',
+          color: TagColor.values.first,
+          singleSelect: false,
+          forQuestions: true,
+          forExamSets: false,
+        );
+        return [
+          for (final name in ['Tag một', 'Tag hai', 'Tag ba'])
+            await tags.createTag(group.id, name),
+        ];
+      });
+
+  Future<Set<String>> tagsOf(WidgetTester tester, AppDatabase db, String id) =>
+      runDb(
+        tester,
+        () async =>
+            (await QuestionBankRepository(db).getBankQuestion(id))!.tagIds,
+      );
+
+  testWidgets('US-56-AC3 a tag deleted while the app was closed does not '
+      'stop the kept question from being saved', (tester) async {
+    setPhone(tester);
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    final [gone, kept, _] = await newTags(tester, db);
+    // A new question starts with the tags of the last saved one.
+    await addStored(tester, db, {gone.id, kept.id});
+    await _open(tester, db, AppRoutes.bankQuestionNew);
+    await _chooseTrueFalse(tester);
+    await _type(tester, 'questionContent', 'Câu mới');
+    for (var i = 0; i < 4; i++) {
+      await _type(tester, 'questionOptionText$i', 'Ý $i');
+      await _tap(tester, _key('statementTrue$i'));
+    }
+    await _kill(tester);
+    await runDb(tester, () => TagRepository(db).deleteTag(gone.id));
+
+    await _open(tester, db, AppRoutes.bankQuestionNew);
+    expect(_text(tester, 'questionContent'), 'Câu mới');
+    await _tap(tester, _key('bankEditorSave'));
+    expect(find.byType(BankQuestionEditorScreen), findsNothing);
+    final all = await runDb(
+      tester,
+      () => QuestionBankRepository(db).watchBankQuestions().first,
+    );
+    final saved = all.singleWhere((q) => q.content == 'Câu mới');
+    expect(await tagsOf(tester, db, saved.id), {kept.id});
+    await _kill(tester);
+  });
+
+  testWidgets('US-56-AC3 tags put on a stored question after its edit was '
+      'kept stay, together with the tag changes of that edit', (tester) async {
+    setPhone(tester);
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    final [first, second, third] = await newTags(tester, db);
+    final untouched = await addStored(tester, db, {first.id});
+    final changed = await addStored(tester, db, {first.id, second.id});
+    for (final id in [untouched, changed]) {
+      await _open(tester, db, AppRoutes.bankQuestionEdit(id));
+      await _type(tester, 'questionContent', 'Sửa $id');
+      if (id == changed) {
+        await _tap(
+          tester,
+          find.descendant(
+            of: find.byKey(ValueKey('bankEditorTag-${first.id}')),
+            matching: find.byIcon(Icons.close),
+          ),
+        );
+      }
+      await _kill(tester);
+    }
+    // "Gắn tag" for several questions in the bank list.
+    await runDb(
+      tester,
+      () => TagRepository(db).setTagsOfBankQuestions({
+        untouched: {first.id, third.id},
+        changed: {first.id, second.id, third.id},
+      }),
+    );
+    for (final id in [untouched, changed]) {
+      await _open(tester, db, AppRoutes.bankQuestionEdit(id));
+      expect(_text(tester, 'questionContent'), 'Sửa $id');
+      await _tap(tester, _key('bankEditorSave'));
+      await _kill(tester);
+    }
+    expect(await tagsOf(tester, db, untouched), {first.id, third.id});
+    expect(await tagsOf(tester, db, changed), {second.id, third.id});
+  });
+
   Future<ExamSet> threeParts(WidgetTester tester, AppDatabase db) => runDb(
     tester,
     () => ExamSetRepository(db).createExamSet(
@@ -280,6 +392,39 @@ void main() {
     await _open(tester, db, AppRoutes.examSetQuestions(set.id));
     expect(find.text('a Đúng, b Sai, c Sai, d Đúng'), findsOneWidget);
     await _kill(tester);
+  });
+
+  testWidgets('choosing only the type of a new question stores nothing; what '
+      'is typed next is stored with that type', (tester) async {
+    setPhone(tester);
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    final set = await threeParts(tester, db);
+    Future<List<QuestionWithOptions>> stored() =>
+        runDb(tester, () => ExamSetRepository(db).getQuestions(set.id));
+    await _open(tester, db, AppRoutes.questionEditor(set.id));
+    await _chooseTrueFalse(tester);
+    expect(find.text('Đang lưu…'), findsNothing);
+    await _kill(tester);
+    expect(await stored(), isEmpty);
+
+    await _open(tester, db, AppRoutes.questionEditor(set.id));
+    await _chooseTrueFalse(tester);
+    await _type(tester, 'questionContent', 'Cho hàm số');
+    await _kill(tester);
+    expect((await stored()).single.question.type, QuestionType.trueFalse);
+
+    // Once stored, changing the type alone is saved.
+    await _open(tester, db, AppRoutes.questionEditor(set.id));
+    await _tap(
+      tester,
+      find.descendant(
+        of: _key('questionType'),
+        matching: find.text('4 đáp án'),
+      ),
+    );
+    await _kill(tester);
+    expect((await stored()).single.question.type, QuestionType.mcq4);
   });
 
   testWidgets('US-56-AC2 a "4 đáp án" set offers no type and cannot pick a '

@@ -19,27 +19,33 @@ class TagRepository {
   final AppDatabase _db;
 
   /// Every group in display order, each with its tags in order.
-  Stream<List<TagGroupWithTags>> watchTagGroups() {
-    final query =
-        _db.select(_db.tagGroups).join([
-          leftOuterJoin(_db.tags, _db.tags.groupId.equalsExp(_db.tagGroups.id)),
-        ])..orderBy([
-          OrderingTerm.asc(_db.tagGroups.position),
-          OrderingTerm.asc(_db.tags.position),
-        ]);
-    return query.watch().map((rows) {
-      final byId = <String, TagGroupWithTags>{};
-      for (final row in rows) {
-        final group = row.readTable(_db.tagGroups);
-        final entry = byId.putIfAbsent(
-          group.id,
-          () => TagGroupWithTags(group, []),
-        );
-        final tag = row.readTableOrNull(_db.tags);
-        if (tag != null) entry.tags.add(tag);
-      }
-      return byId.values.toList();
-    });
+  Stream<List<TagGroupWithTags>> watchTagGroups() =>
+      _groupsQuery().watch().map(_groupTags);
+
+  /// The groups as they are now; see [watchTagGroups].
+  Future<List<TagGroupWithTags>> getTagGroups() =>
+      _groupsQuery().get().then(_groupTags);
+
+  JoinedSelectStatement<HasResultSet, dynamic> _groupsQuery() =>
+      _db.select(_db.tagGroups).join([
+        leftOuterJoin(_db.tags, _db.tags.groupId.equalsExp(_db.tagGroups.id)),
+      ])..orderBy([
+        OrderingTerm.asc(_db.tagGroups.position),
+        OrderingTerm.asc(_db.tags.position),
+      ]);
+
+  List<TagGroupWithTags> _groupTags(List<TypedResult> rows) {
+    final byId = <String, TagGroupWithTags>{};
+    for (final row in rows) {
+      final group = row.readTable(_db.tagGroups);
+      final entry = byId.putIfAbsent(
+        group.id,
+        () => TagGroupWithTags(group, []),
+      );
+      final tag = row.readTableOrNull(_db.tags);
+      if (tag != null) entry.tags.add(tag);
+    }
+    return byId.values.toList();
   }
 
   /// Appends a group after the last one.

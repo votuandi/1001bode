@@ -68,6 +68,9 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
   var _loadFailed = false;
   var _moving = false;
 
+  /// Something besides the type was edited since the question was opened.
+  var _touched = false;
+
   /// Answer (0 = A) whose text names other answers, while the hint to lock
   /// the answer order is on screen (US-14); null when it is not shown.
   int? _lockHintOption;
@@ -187,6 +190,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
         _showMissing = stored != null && !isQuestionComplete(stored);
         _status = stored == null ? _SaveStatus.idle : _SaveStatus.saved;
         _lockHintOption = null;
+        _touched = false;
         _loaded = true;
       });
     } catch (_) {
@@ -208,6 +212,12 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
 
   void _edit(QuestionDraft next) {
     if (_locked || next == _draft) return;
+    _touched = _touched || next != _draft.withType(next.type);
+    if (_stored == null && !_touched) {
+      // Choosing the type of a new question alone does not add a blank one.
+      setState(() => _draft = next);
+      return;
+    }
     // The hint shows once per question (US-14-AC2): the moment it appears
     // is saved, so neither "Bỏ qua" nor leaving brings it back.
     final (draft, hint) = withLockHint(next);

@@ -125,18 +125,40 @@ class _BankQuestionEditorScreenState
   Future<void> _persistDraft() => _dirty
       ? _repo.saveDraft(
           _stored?.id,
-          BankDraft(question: _draft, tagIds: {..._tags}),
+          BankDraft(
+            question: _draft,
+            tagIds: {..._tags},
+            baseTagIds: {..._savedTags},
+          ),
         )
       : _repo.deleteDraft(_stored?.id);
 
+  /// The edit kept for question [id] (null: a new one), with its tags.
+  Future<(QuestionDraft, Set<String>)?> _keptEdit(
+    String? id, {
+    Set<String>? storedTags,
+  }) async {
+    final tags = ref.read(tagRepositoryProvider);
+    final kept = await _repo.getDraft(id);
+    if (kept == null) return null;
+    final groups = await tags.getTagGroups();
+    return (kept.question, kept.tagsNow(stored: storedTags, groups: groups));
+  }
+
   /// Shows an edit the app was closed on.
-  void _restore(BankDraft? kept) {
+  void _restore((QuestionDraft, Set<String>)? kept) {
     if (kept == null) return;
-    _fill(kept.question);
+    final (question, tags) = kept;
+    _fill(question);
     setState(() {
-      _draft = kept.question;
-      _tags = {...kept.tagIds};
+      _draft = question;
+      _tags = tags;
     });
+    // Nothing of it is left to save (a tag change that no longer applies).
+    if (!_dirty) {
+      _saver.schedule();
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         showInfoSnackBar(
@@ -152,7 +174,7 @@ class _BankQuestionEditorScreenState
       final id = widget.bankQuestionId;
       if (id == null) {
         final tags = await _repo.lastSavedTagIds();
-        final kept = await _repo.getDraft(null);
+        final kept = await _keptEdit(null);
         if (!mounted) return;
         setState(() {
           _tags = {...tags};
@@ -163,7 +185,9 @@ class _BankQuestionEditorScreenState
         return;
       }
       final stored = await _repo.getBankQuestion(id);
-      final kept = await _repo.getDraft(id);
+      final kept = stored == null
+          ? null
+          : await _keptEdit(id, storedTags: stored.tagIds);
       final usedIn = stored == null ? 0 : await _repo.countExamSetsUsing(id);
       if (!mounted) return;
       if (stored == null) {
@@ -306,7 +330,7 @@ class _BankQuestionEditorScreenState
       _savedTags = tags;
       await _dropKeptDraft();
       await deleteDroppedImages(dropped, keep: draft.imagePaths);
-      final kept = next ? await _repo.getDraft(null) : null;
+      final kept = next ? await _keptEdit(null) : null;
       if (!mounted) return;
       showInfoSnackBar(context, l10n.bankEditorSaved);
       if (next) {

@@ -157,6 +157,7 @@ void main() {
           .withOptionImage(3, 'question_images/d.jpg')
           .withLockOptionOrder(true),
       tagIds: const {'t1', 't2'},
+      baseTagIds: const {'t1', 't3'},
     );
 
     test('are kept whole, one per question, outside the bank list', () async {
@@ -175,6 +176,7 @@ void main() {
       final kept = (await bank.getDraft(null))!;
       expect(kept.question, draft.question);
       expect(kept.tagIds, draft.tagIds);
+      expect(kept.baseTagIds, draft.baseTagIds);
       expect((await bank.getDraft(stored.id))!.question, edit.question);
       expect(await bank.watchBankQuestions().first, hasLength(1));
 
