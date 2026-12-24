@@ -8,6 +8,7 @@ import 'package:bode1001/domain/question.dart';
 import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/domain/variant.dart';
 import 'package:bode1001/domain/variant_parts.dart';
+import 'package:bode1001/domain/variant_plan.dart';
 
 const threePartPoints = PartPoints(part1: 0.25, part2: 1, part3: 0.5);
 
@@ -104,13 +105,16 @@ const threePartAnswers = SheetPartAnswers(
 );
 
 /// A draft "3 phần" set with two questions of each type.
-Future<ExamSet> addThreePartSet(AppDatabase db) async {
+Future<ExamSet> addThreePartSet(
+  AppDatabase db, {
+  SheetPartCounts counts = threePartCounts,
+}) async {
   final repo = ExamSetRepository(db);
   final set = await repo.createExamSet(
     title: 'Đề 3 phần',
     kind: ExamSetKind.threeParts,
     partPoints: threePartPoints,
-    partCounts: threePartCounts,
+    partCounts: counts,
   );
   for (final i in [1, 2]) {
     await repo.addQuestion(set.id, content: 'Câu I.$i', options: mcqOptions);
@@ -137,6 +141,31 @@ Future<ExamSet> addThreePartSet(AppDatabase db) async {
     );
   }
   return set;
+}
+
+/// [addThreePartSet] with nothing missing, shuffled into 101, 102… and so
+/// locked.
+Future<ExamSet> addShuffledThreePartSet(
+  AppDatabase db, {
+  int variants = 2,
+}) async {
+  final set = await addThreePartSet(
+    db,
+    counts: const SheetPartCounts(
+      multipleChoice: 2,
+      trueFalse: 2,
+      shortAnswer: 2,
+    ),
+  );
+  final repo = VariantRepository(db, newSeed: () => 59);
+  await repo.saveVariants(
+    set.id,
+    await repo.planVariants(
+      set.id,
+      ShuffleSettings(count: variants, startCode: 101),
+    ),
+  );
+  return (await ExamSetRepository(db).getExamSet(set.id))!;
 }
 
 /// [addThreePartSet] with variant 101 and one read sheet, written past the

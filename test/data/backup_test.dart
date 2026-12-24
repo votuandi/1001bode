@@ -230,6 +230,67 @@ void main() {
       expect(target.files(), source.files());
     });
 
+    test('US-59 a shuffled "3 phần" set matches, every part of every '
+        'variant', () async {
+      await addShuffledThreePartSet(source.db, variants: 4);
+      final backup = await source.backups.createBackup();
+      await target.backups.restore(
+        await target.backups.prepareRestore(backup.path),
+      );
+      expect(await target.dump(), await source.dump());
+    });
+
+    for (final (name, damage) in [
+      ('no Phần II', 'UPDATE variant SET true_false = NULL'),
+      ('no Phần III', 'UPDATE variant SET short_answer = NULL'),
+      (
+        'the questions of Phần II and III swapped',
+        "UPDATE question SET position = 9 - position WHERE position > 1",
+      ),
+      (
+        'a missing Phần III question',
+        "DELETE FROM question WHERE id = (SELECT id FROM question WHERE "
+            "type = 'short_answer' LIMIT 1)",
+      ),
+      (
+        'a Phần II answer that is not the one written',
+        'UPDATE option SET is_correct = 1 - is_correct WHERE question_id IN '
+            "(SELECT id FROM question WHERE type = 'true_false')",
+      ),
+      (
+        'a Phần III answer that is not the one written',
+        "UPDATE question SET short_answers = '[\"7\"]' "
+            "WHERE type = 'short_answer'",
+      ),
+      (
+        'fewer questions than the locked structure says',
+        "UPDATE exam_set SET part_counts = '[2,2,3]', question_count = 7, "
+            'max_score = 4',
+      ),
+    ]) {
+      test('US-59 a backup whose variants have $name is refused', () async {
+        await addShuffledThreePartSet(source.db);
+        await source.db.customStatement(damage);
+        final backup = await source.backups.createBackup();
+        await expectLater(
+          target.backups.prepareRestore(backup.path),
+          throwsA(isA<BackupInvalidException>()),
+        );
+      });
+    }
+
+    test('US-59 a "4 đáp án" variant with parts is refused', () async {
+      await _fill(source);
+      await source.db.customStatement(
+        "UPDATE variant SET short_answer = '[[],[]]'",
+      );
+      final backup = await source.backups.createBackup();
+      await expectLater(
+        target.backups.prepareRestore(backup.path),
+        throwsA(isA<BackupInvalidException>()),
+      );
+    });
+
     for (final (name, damage) in [
       (
         'a true/false question with three statements',

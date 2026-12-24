@@ -219,6 +219,15 @@ class _LockedBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final tokens = BodeColorTokens.of(context);
     final spacing = BodeSpacing.of(context);
+    final duplicate = onDuplicate == null
+        ? null
+        : TextButton(
+            key: const Key('variantListDuplicate'),
+            onPressed: onDuplicate,
+            child: Text(l10n.questionListDuplicateToEdit),
+          );
+    // Large text leaves no room for the button beside the message.
+    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: tokens.primaryTint,
@@ -238,18 +247,19 @@ class _LockedBanner extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: spacing.xs),
-                child: Text(
-                  l10n.variantLockedBanner,
-                  style: theme.textTheme.bodyMedium,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.variantLockedBanner,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    if (stacked) ?duplicate,
+                  ],
                 ),
               ),
             ),
-            if (onDuplicate case final onDuplicate?)
-              TextButton(
-                key: const Key('variantListDuplicate'),
-                onPressed: onDuplicate,
-                child: Text(l10n.questionListDuplicateToEdit),
-              ),
+            if (!stacked) ?duplicate,
           ],
         ),
       ),

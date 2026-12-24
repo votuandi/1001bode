@@ -1,4 +1,5 @@
 import 'package:bode1001/domain/variant.dart';
+import 'package:bode1001/domain/variant_parts.dart';
 import 'package:bode1001/domain/variant_preview.dart';
 import 'package:bode1001/features/variant/answer_table_image.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -118,5 +119,66 @@ void main() {
     expect(pngs, hasLength(1));
     final image = img.decodePng(pngs.single)!;
     expect(image.width, lessThan(image.height));
+  });
+
+  group('a "3 phần" table (US-59)', () {
+    final marks = <String>[];
+    AnswerTable table(int codes) => AnswerTable.of([
+      for (var c = 0; c < codes; c++)
+        Variant(
+          id: 'v$c',
+          examSetId: 'set',
+          code: 101 + c,
+          seed: c,
+          questionOrder: [for (var i = 0; i < 12; i++) i],
+          optionOrders: [
+            for (var i = 0; i < 12; i++) [0, 1, 2, 3],
+          ],
+          answerKey: [for (var i = 0; i < 12; i++) (i + c) % 4],
+          contentHash: 'hash',
+          trueFalse: TrueFalsePart(
+            questionOrder: const [12, 13, 14, 15],
+            statementOrders: List.filled(4, const [0, 1, 2, 3]),
+            answerKey: List.filled(4, const [true, true, true, true]),
+          ),
+          shortAnswer: ShortAnswerPart(
+            questionOrder: const [16, 17],
+            answerKey: [
+              const ['0,5', '0,50', ',5'],
+              ['${10 + c}'],
+            ],
+          ),
+        ),
+    ]);
+    final labels = AnswerTableImageLabels(
+      title: 'Bảng đáp án',
+      subtitle: 'Toán',
+      questionHeader: 'Câu',
+      page: _page,
+      part: (part) => 'Phần ${part.numeral}',
+      cell: (cell) {
+        final text = switch (cell) {
+          LetterCell(:final letter) => letter,
+          VerdictsCell(:final verdicts) =>
+            verdicts.map((v) => v ? 'Đ' : 'S').join(' '),
+          ShortAnswerCell(:final answers) => answers.join(' / '),
+        };
+        marks.add(text);
+        return text;
+      },
+    );
+
+    test('draws every answer of every code, few codes to a page', () async {
+      for (final (codes, pages) in [(4, 1), (8, 1), (9, 2), (24, 3)]) {
+        marks.clear();
+        final pngs = await renderAnswerTablePngs(table(codes), labels);
+        expect(pngs, hasLength(pages), reason: '$codes codes');
+        expect(marks, hasLength(codes * 18));
+        expect(marks.where((m) => m == 'Đ Đ Đ Đ'), hasLength(codes * 4));
+        expect(marks, contains('${10 + codes - 1}'));
+        final image = img.decodePng(pngs.first)!;
+        expect(image.width, lessThan(image.height));
+      }
+    });
   });
 }
