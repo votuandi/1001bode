@@ -3906,4 +3906,82 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get statsShareError =>
       'Không chia sẻ được ảnh thống kê. Vui lòng thử lại.';
+
+  @override
+  String get questionTypeLabel => 'Loại câu hỏi';
+
+  @override
+  String get questionTypeMcq4 => '4 đáp án';
+
+  @override
+  String get questionTypeTrueFalse => 'Đúng/Sai';
+
+  @override
+  String get statementTrue => 'Đúng';
+
+  @override
+  String get statementFalse => 'Sai';
+
+  @override
+  String get statementsLabel => 'Các ý';
+
+  @override
+  String get statementsHelp => 'chọn Đúng hoặc Sai cho từng ý';
+
+  @override
+  String statementLabel(String letter) {
+    return 'Ý $letter';
+  }
+
+  @override
+  String statementHint(String letter) {
+    return 'Nhập ý $letter';
+  }
+
+  @override
+  String statementVerdictLabel(String letter) {
+    return 'Ý $letter đúng hay sai';
+  }
+
+  @override
+  String get statementMissingVerdict => 'Chưa chọn Đúng hoặc Sai';
+
+  @override
+  String statementDuplicate(String letter, String other) {
+    return 'Ý $letter trùng với ý $other';
+  }
+
+  @override
+  String statementAddImage(String letter) {
+    return 'Thêm ảnh cho ý $letter';
+  }
+
+  @override
+  String statementImage(String letter) {
+    return 'Ảnh minh hoạ ý $letter';
+  }
+
+  @override
+  String statementFormulaError(String letter) {
+    return 'Sai công thức ở ý $letter';
+  }
+
+  @override
+  String get statementLockOrder => 'Giữ thứ tự các ý';
+
+  @override
+  String statementsMissing(String letters) {
+    return 'Thiếu ý $letters';
+  }
+
+  @override
+  String statementsUndecided(String letters) {
+    return 'Chưa chọn Đúng/Sai ở ý $letters';
+  }
+
+  @override
+  String get bankDraftRestored => 'Đã mở lại câu đang soạn dở';
+
+  @override
+  String get pickWrongType => 'Bộ đề 4 đáp án không dùng được loại câu này';
 }

@@ -137,6 +137,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
     if (stored == null) {
       _stored = await _repo.addQuestion(
         widget.examSetId,
+        type: draft.type,
         content: draft.content,
         imagePath: draft.imagePath,
         options: draft.toOptionDrafts(),
@@ -146,6 +147,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
       );
     } else {
       final next = stored.copyWith(
+        type: draft.type,
         content: draft.content,
         imagePath: () => draft.imagePath,
         keepPosition: draft.keepPosition,
@@ -171,7 +173,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
       final i = index.clamp(0, questions.length);
       final stored = i < questions.length ? questions[i] : null;
       final draft = stored == null
-          ? const QuestionDraft()
+          ? QuestionDraft(type: _typeOfNext(set, questions))
           : QuestionDraft.fromQuestion(stored);
       _content.text = draft.content;
       for (final (o, controller) in _options.indexed) {
@@ -190,6 +192,18 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
     } catch (_) {
       if (mounted) setState(() => _loadFailed = true);
     }
+  }
+
+  /// A new question of a "3 phần" set starts with the type of the last one:
+  /// questions of a part are written in a row.
+  static QuestionType _typeOfNext(
+    ExamSet set,
+    List<QuestionWithOptions> questions,
+  ) {
+    final last = questions.lastOrNull?.question.type;
+    return last == QuestionType.trueFalse && set.accepts(last!)
+        ? last
+        : QuestionType.mcq4;
   }
 
   void _edit(QuestionDraft next) {
@@ -343,6 +357,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
             contentFocus: _contentFocus,
             optionFocus: _optionFocus,
             readOnly: _locked,
+            showType: _set!.kind == ExamSetKind.threeParts,
             showMissing: _showMissing,
             imageBusy: imageBusy,
             onChanged: _edit,

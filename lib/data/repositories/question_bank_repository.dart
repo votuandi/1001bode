@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../domain/bank_draft.dart';
 import '../../domain/bank_list.dart';
 import '../../domain/question.dart';
 import '../../domain/question_bank.dart';
@@ -122,6 +123,7 @@ class QuestionBankRepository {
                 content: o.content,
                 imagePath: o.imagePath,
                 isCorrect: o.isCorrect,
+                undecided: o.undecided,
               ),
           ],
         );
@@ -238,6 +240,7 @@ class QuestionBankRepository {
   Future<void> deleteBankQuestions(Set<String> ids) => _db.transaction(
     () async {
       await (_db.delete(_db.bankQuestions)..where((t) => t.id.isIn(ids))).go();
+      await (_db.delete(_db.bankDrafts)..where((t) => t.id.isIn(ids))).go();
     },
   );
 
@@ -252,6 +255,10 @@ class QuestionBankRepository {
         '(SELECT MIN(o.original_index) FROM bank_option o '
         'WHERE o.bank_question_id = b.id AND o.is_correct = 1) '
         'AS correct_index, '
+        '(SELECT group_concat(o.original_index || CASE WHEN o.undecided '
+        "THEN '?' WHEN o.is_correct THEN '+' ELSE '-' END) "
+        'FROM bank_option o WHERE o.bank_question_id = b.id '
+        "AND b.type = 'true_false') AS verdicts, "
         '(SELECT COUNT(DISTINCT q.exam_set_id) FROM question q '
         'WHERE q.source_bank_id = b.id) AS exam_set_count '
         'FROM bank_question b',
@@ -270,10 +277,46 @@ class QuestionBankRepository {
               question: _db.bankQuestions.map(row.data),
               tagIds: {...?row.readNullable<String>('tag_ids')?.split(',')},
               correctIndex: row.readNullable<int>('correct_index'),
+              verdicts: _verdicts(row.readNullable<String>('verdicts')),
               examSetCount: row.read<int>('exam_set_count'),
             ),
         ],
       );
+
+  /// Đúng/Sai of statements a–d from the unordered `0+,1-,2?,3+` of
+  /// [watchBankQuestionSummaries]; null = not chosen.
+  static List<bool?> _verdicts(String? joined) {
+    if (joined == null) return const [];
+    final items = joined.split(',')..sort();
+    return [
+      for (final item in items)
+        switch (item[item.length - 1]) {
+          '+' => true,
+          '-' => false,
+          _ => null,
+        },
+    ];
+  }
+
+  /// The unfinished edit of bank question [id] (null: of a new question)
+  /// kept by [saveDraft], or null when there is none (US-56-AC3).
+  Future<BankDraft?> getDraft(String? id) async => (await (_db.select(
+    _db.bankDrafts,
+  )..where((t) => t.id.equals(id ?? _newDraftId))).getSingleOrNull())?.draft;
+
+  /// Keeps what is typed in the bank editor until it is saved or dropped, so
+  /// closing the app loses nothing. It is not a question of the bank.
+  Future<void> saveDraft(String? id, BankDraft draft) => _db
+      .into(_db.bankDrafts)
+      .insertOnConflictUpdate(
+        BankDraftsCompanion.insert(id: id ?? _newDraftId, draft: draft),
+      );
+
+  Future<void> deleteDraft(String? id) => (_db.delete(
+    _db.bankDrafts,
+  )..where((t) => t.id.equals(id ?? _newDraftId))).go();
+
+  static const _newDraftId = 'new';
 
   /// Re-read both sides inside the write transaction. Only provenance
   /// changes on the exam side, even for an already shuffled exam.
@@ -314,6 +357,7 @@ class QuestionBankRepository {
         content: o.content,
         imagePath: o.imagePath,
         isCorrect: o.isCorrect,
+        undecided: o.undecided,
       ),
   ];
 
@@ -402,6 +446,7 @@ class QuestionBankRepository {
             content: o.content,
             imagePath: o.imagePath,
             isCorrect: o.isCorrect,
+            undecided: o.undecided,
           ),
       ],
     );
@@ -452,6 +497,7 @@ class QuestionBankRepository {
               content: option.content,
               imagePath: Value(option.imagePath),
               isCorrect: Value(option.isCorrect),
+              undecided: Value(option.undecided),
             ),
           );
     }

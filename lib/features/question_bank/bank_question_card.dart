@@ -2,8 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../domain/bank_list.dart';
+import '../../domain/question.dart';
+import '../../domain/question_draft.dart';
 import '../../domain/tag.dart';
 import '../../l10n/app_localizations.dart';
+import '../question_editor/verdicts_text.dart';
 import '../tags/tag_widgets.dart';
 
 /// A tag with its group colour, to show on cards.
@@ -20,6 +23,7 @@ class BankQuestionCard extends StatelessWidget {
     required this.onTap,
     this.onLongPress,
     this.alreadyAdded = false,
+    this.wrongType = false,
     this.picking = false,
   });
 
@@ -31,6 +35,9 @@ class BankQuestionCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final bool alreadyAdded;
+
+  /// The exam set does not take questions of this type (US-56-AC2).
+  final bool wrongType;
   final bool picking;
 
   @override
@@ -39,9 +46,22 @@ class BankQuestionCard extends StatelessWidget {
     final theme = Theme.of(context);
     final tokens = BodeColorTokens.of(context);
     final spacing = BodeSpacing.of(context);
-    final answer = switch (summary.correctIndex) {
-      final i? => l10n.bankAnswer(String.fromCharCode(0x41 + i)),
-      null => l10n.bankNoAnswer,
+    final verdicts = summary.verdicts;
+    final answer = switch (summary.question.type) {
+      QuestionType.mcq4 => switch (summary.correctIndex) {
+        final i? => l10n.bankAnswer(optionLetter(i)),
+        null => l10n.bankNoAnswer,
+      },
+      QuestionType.trueFalse =>
+        verdicts.contains(null)
+            ? l10n.statementsUndecided(
+                [
+                  for (final (i, v) in verdicts.indexed)
+                    if (v == null) statementLetter(i),
+                ].join(', '),
+              )
+            : verdictsText(l10n, verdicts.nonNulls.toList()),
+      QuestionType.shortAnswer => summary.question.shortAnswers.join(', '),
     };
     final used = summary.examSetCount == 0
         ? l10n.bankUnused
@@ -87,7 +107,9 @@ class BankQuestionCard extends StatelessWidget {
                       ],
                       SizedBox(height: spacing.xs),
                       Text(
-                        alreadyAdded
+                        wrongType
+                            ? l10n.pickWrongType
+                            : alreadyAdded
                             ? l10n.pickAlreadyAdded
                             : '$answer · $used',
                         style: theme.textTheme.bodySmall!.copyWith(
@@ -97,7 +119,7 @@ class BankQuestionCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (picking && !selected && !alreadyAdded)
+                if (picking && !selected && !alreadyAdded && !wrongType)
                   Icon(Icons.radio_button_unchecked, color: tokens.textMuted),
                 if (selected) ...[
                   SizedBox(width: spacing.xs),

@@ -13,6 +13,12 @@ import 'ids.dart';
 /// (`question_images/<id>.jpg`) so they survive a moved app container.
 const questionImagesFolder = 'question_images';
 
+/// Pictures of unfinished edits in the bank editor (US-56).
+Future<Set<String>> bankDraftImages(AppDatabase db) async => {
+  for (final row in await db.select(db.bankDrafts).get())
+    ...row.draft.question.imagePaths,
+};
+
 /// Illustration files of questions and answers (US-12).
 ///
 /// The database stores only the relative path. A file is deleted only when
@@ -127,6 +133,7 @@ class QuestionImageStore {
           .get();
       used.addAll(rows.map((r) => r.read<String>('p')));
     }
+    used.addAll(paths.intersection(await bankDraftImages(_db)));
     return used;
   }
 

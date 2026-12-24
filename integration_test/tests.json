@@ -148,6 +148,16 @@
     "lib/features/question_editor/",
     "lib/ui/"
   ],
+  "true_false_editor_test.dart": [
+    "lib/data/",
+    "lib/domain/question.dart",
+    "lib/domain/question_bank.dart",
+    "lib/domain/question_draft.dart",
+    "lib/domain/bank_draft.dart",
+    "lib/features/question_bank/",
+    "lib/features/question_editor/",
+    "lib/ui/"
+  ],
   "word_import_test.dart": [
     "lib/domain/docx_parser.dart",
     "lib/features/word_import/",

@@ -48,6 +48,7 @@ class BankOption {
     required this.content,
     this.imagePath,
     required this.isCorrect,
+    this.undecided = false,
   });
 
   final String id;
@@ -58,6 +59,9 @@ class BankOption {
   final String content;
   final String? imagePath;
   final bool isCorrect;
+
+  /// As [AnswerOption.undecided].
+  final bool undecided;
 }
 
 /// A bank question with its options ordered A–D and its tag ids.
@@ -85,7 +89,11 @@ String questionContentHash(
 }) {
   final answers = [
     for (final o in options)
-      '${o.isCorrect ? '*' : '-'}${_normalize(o.content)}',
+      '${o.undecided
+          ? '?'
+          : o.isCorrect
+          ? '*'
+          : '-'}${_normalize(o.content)}',
   ]..sort();
   final payload = jsonEncode([
     _normalize(content),
@@ -112,7 +120,11 @@ class ExamBankIndex {
           row.question.content,
           [
             for (final o in row.options)
-              OptionDraft(content: o.content, isCorrect: o.isCorrect),
+              OptionDraft(
+                content: o.content,
+                isCorrect: o.isCorrect,
+                undecided: o.undecided,
+              ),
           ],
           type: row.question.type,
           shortAnswers: row.question.shortAnswers,

@@ -5843,5 +5843,133 @@
         "type": "int"
       }
     }
+  },
+  "questionTypeLabel": "Loại câu hỏi",
+  "@questionTypeLabel": {
+    "description": "Nhãn ô chọn loại câu ở màn soạn (US-56)."
+  },
+  "questionTypeMcq4": "4 đáp án",
+  "@questionTypeMcq4": {
+    "description": "Loại câu có 4 đáp án A–D."
+  },
+  "questionTypeTrueFalse": "Đúng/Sai",
+  "@questionTypeTrueFalse": {
+    "description": "Loại câu gồm 4 ý, mỗi ý Đúng hoặc Sai."
+  },
+  "statementTrue": "Đúng",
+  "@statementTrue": {
+    "description": "Lựa chọn Đúng của một ý."
+  },
+  "statementFalse": "Sai",
+  "@statementFalse": {
+    "description": "Lựa chọn Sai của một ý."
+  },
+  "statementsLabel": "Các ý",
+  "@statementsLabel": {
+    "description": "Tiêu đề phần 4 ý của câu Đúng/Sai."
+  },
+  "statementsHelp": "chọn Đúng hoặc Sai cho từng ý",
+  "@statementsHelp": {
+    "description": "Hướng dẫn cạnh tiêu đề Các ý."
+  },
+  "statementLabel": "Ý {letter}",
+  "@statementLabel": {
+    "description": "Nhãn ô nội dung của một ý.",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "statementHint": "Nhập ý {letter}",
+  "@statementHint": {
+    "description": "Gợi ý trong ô nội dung của một ý.",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "statementVerdictLabel": "Ý {letter} đúng hay sai",
+  "@statementVerdictLabel": {
+    "description": "Nhãn cho trình đọc màn hình của cặp nút Đúng, Sai.",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "statementMissingVerdict": "Chưa chọn Đúng hoặc Sai",
+  "@statementMissingVerdict": {
+    "description": "Cảnh báo ngay dưới ý chưa chọn."
+  },
+  "statementDuplicate": "Ý {letter} trùng với ý {other}",
+  "@statementDuplicate": {
+    "description": "Cảnh báo hai ý giống nhau.",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "statementAddImage": "Thêm ảnh cho ý {letter}",
+  "@statementAddImage": {
+    "description": "Nút thêm ảnh của một ý.",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "statementImage": "Ảnh minh hoạ ý {letter}",
+  "@statementImage": {
+    "description": "Tên ảnh của một ý.",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "statementFormulaError": "Sai công thức ở ý {letter}",
+  "@statementFormulaError": {
+    "description": "Cảnh báo công thức trong danh sách câu.",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "statementLockOrder": "Giữ thứ tự các ý",
+  "@statementLockOrder": {
+    "description": "Công tắc và nhãn: không đảo 4 ý khi trộn."
+  },
+  "statementsMissing": "Thiếu ý {letters}",
+  "@statementsMissing": {
+    "description": "Các ý chưa có nội dung, trong danh sách câu.",
+    "placeholders": {
+      "letters": {
+        "type": "String"
+      }
+    }
+  },
+  "statementsUndecided": "Chưa chọn Đúng/Sai ở ý {letters}",
+  "@statementsUndecided": {
+    "description": "Các ý chưa chọn, trong danh sách câu.",
+    "placeholders": {
+      "letters": {
+        "type": "String"
+      }
+    }
+  },
+  "bankDraftRestored": "Đã mở lại câu đang soạn dở",
+  "@bankDraftRestored": {
+    "description": "Thông báo khi mở lại nội dung chưa lưu trong kho."
+  },
+  "pickWrongType": "Bộ đề 4 đáp án không dùng được loại câu này",
+  "@pickWrongType": {
+    "description": "Trên thẻ câu ở màn thêm từ kho."
   }
 }

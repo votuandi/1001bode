@@ -10,9 +10,10 @@ import '../../app/theme.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/question_bank_repository.dart';
 import '../../data/repositories/tag_repository.dart';
+import '../../domain/bank_draft.dart';
+import '../../domain/question.dart';
 import '../../domain/question_bank.dart';
 import '../../domain/question_draft.dart';
-
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
 import '../../ui/confirm_dialog.dart';
@@ -20,16 +21,17 @@ import '../../ui/empty_state.dart';
 import '../../ui/labeled_text_field.dart';
 import '../../ui/tag_picker.dart';
 import '../../ui/undo_snack_bar.dart';
+import '../question_editor/autosaver.dart';
 import '../question_editor/question_form.dart';
-import 'bank_tags.dart';
 import '../question_editor/question_image_editing.dart';
+import 'bank_tags.dart';
 
 /// "Câu hỏi mới" / "Sửa câu hỏi" in the question bank (K03, US-49).
 ///
 /// The fields are the exam set editor's ([QuestionForm]) with the tags on
-/// top. Unlike the exam set editor nothing is saved while typing: a bank
-/// question is stored only when complete, on "Lưu vào kho" or "Lưu, soạn
-/// tiếp". A new question starts with the tags of the question saved last.
+/// top. A bank question is stored only when complete, on "Lưu vào kho" or
+/// "Lưu, soạn tiếp"; until then what is typed is kept apart as a
+/// [BankDraft], so closing the app loses nothing (US-56-AC3). A new question starts with the tags of the question saved last.
 class BankQuestionEditorScreen extends ConsumerStatefulWidget {
   const BankQuestionEditorScreen({super.key, this.bankQuestionId});
 
@@ -52,6 +54,8 @@ class _BankQuestionEditorScreenState
   final _optionFocus = List.generate(optionCount, (_) => FocusNode());
   final _scroll = ScrollController();
   late final QuestionBankRepository _repo;
+  late final Autosaver _saver;
+  late final AppLifecycleListener _lifecycle;
 
   /// The stored question being edited; null for a new one.
   BankQuestion? _stored;
@@ -73,7 +77,11 @@ class _BankQuestionEditorScreenState
   var _leaving = false;
   int? _lockHintOption;
 
-  bool get _dirty => _draft != _savedDraft || !setEquals(_tags, _savedTags);
+  /// Choosing the type of a new question is not yet something to lose.
+  bool get _dirty =>
+      _draft !=
+          (_stored == null ? _savedDraft.withType(_draft.type) : _savedDraft) ||
+      !setEquals(_tags, _savedTags);
 
   @override
   QuestionDraft get imageDraft => _draft;
@@ -85,11 +93,22 @@ class _BankQuestionEditorScreenState
   void initState() {
     super.initState();
     _repo = ref.read(questionBankRepositoryProvider);
+    _saver = Autosaver(save: _persistDraft);
+    void flush() => unawaited(_saver.flush());
+    _lifecycle = AppLifecycleListener(
+      onInactive: flush,
+      onHide: flush,
+      onPause: flush,
+      onDetach: flush,
+    );
     unawaited(_load());
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    unawaited(_saver.flush());
+    _saver.dispose();
     _content.dispose();
     _contentFocus.dispose();
     for (final c in _options) {
@@ -102,20 +121,49 @@ class _BankQuestionEditorScreenState
     super.dispose();
   }
 
+  /// Keeps the unsaved edit, or drops the kept one when nothing is unsaved.
+  Future<void> _persistDraft() => _dirty
+      ? _repo.saveDraft(
+          _stored?.id,
+          BankDraft(question: _draft, tagIds: {..._tags}),
+        )
+      : _repo.deleteDraft(_stored?.id);
+
+  /// Shows an edit the app was closed on.
+  void _restore(BankDraft? kept) {
+    if (kept == null) return;
+    _fill(kept.question);
+    setState(() {
+      _draft = kept.question;
+      _tags = {...kept.tagIds};
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        showInfoSnackBar(
+          context,
+          AppLocalizations.of(context)!.bankDraftRestored,
+        );
+      }
+    });
+  }
+
   Future<void> _load() async {
     try {
       final id = widget.bankQuestionId;
       if (id == null) {
         final tags = await _repo.lastSavedTagIds();
+        final kept = await _repo.getDraft(null);
         if (!mounted) return;
         setState(() {
           _tags = {...tags};
           _savedTags = {...tags};
           _loaded = true;
         });
+        _restore(kept);
         return;
       }
       final stored = await _repo.getBankQuestion(id);
+      final kept = await _repo.getDraft(id);
       final usedIn = stored == null ? 0 : await _repo.countExamSetsUsing(id);
       if (!mounted) return;
       if (stored == null) {
@@ -133,6 +181,7 @@ class _BankQuestionEditorScreenState
         _usedIn = usedIn;
         _loaded = true;
       });
+      _restore(kept);
     } catch (_) {
       if (mounted) setState(() => _loadFailed = true);
     }
@@ -152,6 +201,7 @@ class _BankQuestionEditorScreenState
       _draft = draft;
       if (hint != null) _lockHintOption = hint;
     });
+    _saver.schedule();
   }
 
   void _acceptLockHint() {
@@ -170,9 +220,13 @@ class _BankQuestionEditorScreenState
     );
     if (result == null || !mounted) return;
     setState(() => _tags = result.applyTo(_tags));
+    _saver.schedule();
   }
 
-  void _removeTag(String id) => setState(() => _tags = {..._tags}..remove(id));
+  void _removeTag(String id) {
+    setState(() => _tags = {..._tags}..remove(id));
+    _saver.schedule();
+  }
 
   /// Saves when the question is complete and, if the bank already holds the
   /// same question (US-49-AC2), the teacher chooses "Vẫn lưu". With [next]
@@ -186,9 +240,8 @@ class _BankQuestionEditorScreenState
       setState(() => _showMissing = true);
       if (draft.missingContent) {
         _contentFocus.requestFocus();
-      } else if (draft.missingOptions.isNotEmpty) {
-        _optionFocus[draft.missingOptions.reduce((a, b) => a < b ? a : b)]
-            .requestFocus();
+      } else if (draft.firstMissingPart case final part?) {
+        _optionFocus[part].requestFocus();
       }
       showInfoSnackBar(context, l10n.bankEditorIncomplete);
       return;
@@ -201,6 +254,8 @@ class _BankQuestionEditorScreenState
         draft.content,
         options,
         excludeId: stored?.id,
+        type: draft.type,
+        shortAnswers: stored?.shortAnswers ?? const [],
       );
       if (!mounted) return;
       if (duplicates.isNotEmpty) {
@@ -222,6 +277,7 @@ class _BankQuestionEditorScreenState
       final dropped = {...droppedImages};
       if (stored == null) {
         await _repo.addBankQuestion(
+          type: draft.type,
           content: draft.content,
           imagePath: draft.imagePath,
           lockOptionOrder: draft.lockOptionOrder,
@@ -232,23 +288,30 @@ class _BankQuestionEditorScreenState
         await _repo.updateBankQuestion(
           BankQuestion(
             id: stored.id,
-            type: stored.type,
+            type: draft.type,
             content: draft.content,
             imagePath: draft.imagePath,
             lockOptionOrder: draft.lockOptionOrder,
             contentHash: stored.contentHash,
             createdAt: stored.createdAt,
             updatedAt: stored.updatedAt,
+            shortAnswers: stored.shortAnswers,
           ),
           options,
           tagIds: tags,
         );
       }
+      // Stored: the kept edit goes, before its pictures are looked at.
+      _savedDraft = draft;
+      _savedTags = tags;
+      await _dropKeptDraft();
       await deleteDroppedImages(dropped, keep: draft.imagePaths);
+      final kept = next ? await _repo.getDraft(null) : null;
       if (!mounted) return;
       showInfoSnackBar(context, l10n.bankEditorSaved);
       if (next) {
-        _startNext(tags);
+        _startNext(tags, draft.type);
+        _restore(kept);
       } else {
         _leave();
       }
@@ -259,12 +322,18 @@ class _BankQuestionEditorScreenState
     }
   }
 
-  /// Empties the form for a new question, keeping [tags].
-  void _startNext(Set<String> tags) {
+  /// Writes "nothing unsaved" now: removes the kept edit.
+  Future<void> _dropKeptDraft() {
+    _saver.schedule();
+    return _saver.flush();
+  }
+
+  /// Empties the form for a new question, keeping [tags] and the [type].
+  void _startNext(Set<String> tags, QuestionType type) {
     _fill(const QuestionDraft());
     setState(() {
       _stored = null;
-      _draft = const QuestionDraft();
+      _draft = QuestionDraft(type: type);
       _savedDraft = const QuestionDraft();
       _savedTags = {...tags};
       _tags = {...tags};
@@ -349,12 +418,12 @@ class _BankQuestionEditorScreenState
       destructive: true,
     );
     if (!leave || !mounted) return;
-    unawaited(
-      deleteDroppedImages({
-        ...droppedImages,
-        ..._draft.imagePaths,
-      }, keep: _savedDraft.imagePaths),
-    );
+    final pictures = {...droppedImages, ..._draft.imagePaths};
+    _draft = _savedDraft;
+    _tags = {..._savedTags};
+    await _dropKeptDraft();
+    if (!mounted) return;
+    unawaited(deleteDroppedImages(pictures, keep: _savedDraft.imagePaths));
     _leave();
   }
 
@@ -471,6 +540,7 @@ class _BankQuestionEditorScreenState
             onAcceptLockHint: _acceptLockHint,
             onDismissLockHint: _dismissLockHint,
             showKeepPosition: false,
+            showType: true,
           ),
         ],
       ),

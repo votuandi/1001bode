@@ -102,7 +102,8 @@ class _BankPickerState extends ConsumerState<BankPickerScreen> {
       final index = ExamBankIndex(written);
       final available = {
         for (final row in all)
-          if (!index.contains(row.question)) row.question.id: row.question,
+          if (exam.accepts(row.question.type) && !index.contains(row.question))
+            row.question.id: row.question,
       };
       final selectedHashes = <String>{};
       _selected.retainWhere((id) {
@@ -317,6 +318,7 @@ class _BankPickerState extends ConsumerState<BankPickerScreen> {
                       ],
                       selected: selected,
                       alreadyAdded: added,
+                      wrongType: !exam.accepts(q.type),
                       picking: true,
                       onTap: disabled ? null : () => _toggle(q.id, capacity),
                     ),

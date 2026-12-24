@@ -63,6 +63,7 @@ class BankQuestionSummary {
     required this.question,
     required this.tagIds,
     required this.correctIndex,
+    this.verdicts = const [],
     required this.examSetCount,
   }) : searchKey = bankSearchKey(question.content);
 
@@ -71,6 +72,10 @@ class BankQuestionSummary {
 
   /// 0–3 for A–D; null when no answer is marked correct.
   final int? correctIndex;
+
+  /// Đúng (true) or Sai of statements a–d of a true/false question, null
+  /// where not chosen; empty for the other types.
+  final List<bool?> verdicts;
 
   /// Exam sets holding a copy of this question.
   final int examSetCount;

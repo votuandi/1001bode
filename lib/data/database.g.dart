@@ -1440,6 +1440,21 @@ class $AnswerOptionsTable extends AnswerOptions
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _undecidedMeta = const VerificationMeta(
+    'undecided',
+  );
+  @override
+  late final GeneratedColumn<bool> undecided = GeneratedColumn<bool>(
+    'undecided',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("undecided" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1448,6 +1463,7 @@ class $AnswerOptionsTable extends AnswerOptions
     content,
     imagePath,
     isCorrect,
+    undecided,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1505,6 +1521,12 @@ class $AnswerOptionsTable extends AnswerOptions
         isCorrect.isAcceptableOrUnknown(data['is_correct']!, _isCorrectMeta),
       );
     }
+    if (data.containsKey('undecided')) {
+      context.handle(
+        _undecidedMeta,
+        undecided.isAcceptableOrUnknown(data['undecided']!, _undecidedMeta),
+      );
+    }
     return context;
   }
 
@@ -1542,6 +1564,10 @@ class $AnswerOptionsTable extends AnswerOptions
         DriftSqlType.bool,
         data['${effectivePrefix}is_correct'],
       )!,
+      undecided: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}undecided'],
+      )!,
     );
   }
 
@@ -1558,6 +1584,7 @@ class AnswerOptionsCompanion extends UpdateCompanion<AnswerOption> {
   final Value<String> content;
   final Value<String?> imagePath;
   final Value<bool> isCorrect;
+  final Value<bool> undecided;
   final Value<int> rowid;
   const AnswerOptionsCompanion({
     this.id = const Value.absent(),
@@ -1566,6 +1593,7 @@ class AnswerOptionsCompanion extends UpdateCompanion<AnswerOption> {
     this.content = const Value.absent(),
     this.imagePath = const Value.absent(),
     this.isCorrect = const Value.absent(),
+    this.undecided = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AnswerOptionsCompanion.insert({
@@ -1575,6 +1603,7 @@ class AnswerOptionsCompanion extends UpdateCompanion<AnswerOption> {
     required String content,
     this.imagePath = const Value.absent(),
     this.isCorrect = const Value.absent(),
+    this.undecided = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        questionId = Value(questionId),
@@ -1587,6 +1616,7 @@ class AnswerOptionsCompanion extends UpdateCompanion<AnswerOption> {
     Expression<String>? content,
     Expression<String>? imagePath,
     Expression<bool>? isCorrect,
+    Expression<bool>? undecided,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1596,6 +1626,7 @@ class AnswerOptionsCompanion extends UpdateCompanion<AnswerOption> {
       if (content != null) 'content': content,
       if (imagePath != null) 'image_path': imagePath,
       if (isCorrect != null) 'is_correct': isCorrect,
+      if (undecided != null) 'undecided': undecided,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1607,6 +1638,7 @@ class AnswerOptionsCompanion extends UpdateCompanion<AnswerOption> {
     Value<String>? content,
     Value<String?>? imagePath,
     Value<bool>? isCorrect,
+    Value<bool>? undecided,
     Value<int>? rowid,
   }) {
     return AnswerOptionsCompanion(
@@ -1616,6 +1648,7 @@ class AnswerOptionsCompanion extends UpdateCompanion<AnswerOption> {
       content: content ?? this.content,
       imagePath: imagePath ?? this.imagePath,
       isCorrect: isCorrect ?? this.isCorrect,
+      undecided: undecided ?? this.undecided,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1641,6 +1674,9 @@ class AnswerOptionsCompanion extends UpdateCompanion<AnswerOption> {
     if (isCorrect.present) {
       map['is_correct'] = Variable<bool>(isCorrect.value);
     }
+    if (undecided.present) {
+      map['undecided'] = Variable<bool>(undecided.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1656,6 +1692,7 @@ class AnswerOptionsCompanion extends UpdateCompanion<AnswerOption> {
           ..write('content: $content, ')
           ..write('imagePath: $imagePath, ')
           ..write('isCorrect: $isCorrect, ')
+          ..write('undecided: $undecided, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3868,6 +3905,21 @@ class $BankOptionsTable extends BankOptions
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _undecidedMeta = const VerificationMeta(
+    'undecided',
+  );
+  @override
+  late final GeneratedColumn<bool> undecided = GeneratedColumn<bool>(
+    'undecided',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("undecided" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3876,6 +3928,7 @@ class $BankOptionsTable extends BankOptions
     content,
     imagePath,
     isCorrect,
+    undecided,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3936,6 +3989,12 @@ class $BankOptionsTable extends BankOptions
         isCorrect.isAcceptableOrUnknown(data['is_correct']!, _isCorrectMeta),
       );
     }
+    if (data.containsKey('undecided')) {
+      context.handle(
+        _undecidedMeta,
+        undecided.isAcceptableOrUnknown(data['undecided']!, _undecidedMeta),
+      );
+    }
     return context;
   }
 
@@ -3973,6 +4032,10 @@ class $BankOptionsTable extends BankOptions
         DriftSqlType.bool,
         data['${effectivePrefix}is_correct'],
       )!,
+      undecided: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}undecided'],
+      )!,
     );
   }
 
@@ -3989,6 +4052,7 @@ class BankOptionsCompanion extends UpdateCompanion<BankOption> {
   final Value<String> content;
   final Value<String?> imagePath;
   final Value<bool> isCorrect;
+  final Value<bool> undecided;
   final Value<int> rowid;
   const BankOptionsCompanion({
     this.id = const Value.absent(),
@@ -3997,6 +4061,7 @@ class BankOptionsCompanion extends UpdateCompanion<BankOption> {
     this.content = const Value.absent(),
     this.imagePath = const Value.absent(),
     this.isCorrect = const Value.absent(),
+    this.undecided = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BankOptionsCompanion.insert({
@@ -4006,6 +4071,7 @@ class BankOptionsCompanion extends UpdateCompanion<BankOption> {
     required String content,
     this.imagePath = const Value.absent(),
     this.isCorrect = const Value.absent(),
+    this.undecided = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        bankQuestionId = Value(bankQuestionId),
@@ -4018,6 +4084,7 @@ class BankOptionsCompanion extends UpdateCompanion<BankOption> {
     Expression<String>? content,
     Expression<String>? imagePath,
     Expression<bool>? isCorrect,
+    Expression<bool>? undecided,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4027,6 +4094,7 @@ class BankOptionsCompanion extends UpdateCompanion<BankOption> {
       if (content != null) 'content': content,
       if (imagePath != null) 'image_path': imagePath,
       if (isCorrect != null) 'is_correct': isCorrect,
+      if (undecided != null) 'undecided': undecided,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4038,6 +4106,7 @@ class BankOptionsCompanion extends UpdateCompanion<BankOption> {
     Value<String>? content,
     Value<String?>? imagePath,
     Value<bool>? isCorrect,
+    Value<bool>? undecided,
     Value<int>? rowid,
   }) {
     return BankOptionsCompanion(
@@ -4047,6 +4116,7 @@ class BankOptionsCompanion extends UpdateCompanion<BankOption> {
       content: content ?? this.content,
       imagePath: imagePath ?? this.imagePath,
       isCorrect: isCorrect ?? this.isCorrect,
+      undecided: undecided ?? this.undecided,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4072,6 +4142,9 @@ class BankOptionsCompanion extends UpdateCompanion<BankOption> {
     if (isCorrect.present) {
       map['is_correct'] = Variable<bool>(isCorrect.value);
     }
+    if (undecided.present) {
+      map['undecided'] = Variable<bool>(undecided.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4087,6 +4160,215 @@ class BankOptionsCompanion extends UpdateCompanion<BankOption> {
           ..write('content: $content, ')
           ..write('imagePath: $imagePath, ')
           ..write('isCorrect: $isCorrect, ')
+          ..write('undecided: $undecided, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BankDraftsTable extends BankDrafts
+    with TableInfo<$BankDraftsTable, BankDraftRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BankDraftsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<BankDraft, String> draft =
+      GeneratedColumn<String>(
+        'draft',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<BankDraft>($BankDraftsTable.$converterdraft);
+  @override
+  List<GeneratedColumn> get $columns => [id, draft];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'bank_draft';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BankDraftRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BankDraftRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BankDraftRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      draft: $BankDraftsTable.$converterdraft.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}draft'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $BankDraftsTable createAlias(String alias) {
+    return $BankDraftsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<BankDraft, String> $converterdraft =
+      const BankDraftConverter();
+}
+
+class BankDraftRow extends DataClass implements Insertable<BankDraftRow> {
+  final String id;
+  final BankDraft draft;
+  const BankDraftRow({required this.id, required this.draft});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    {
+      map['draft'] = Variable<String>(
+        $BankDraftsTable.$converterdraft.toSql(draft),
+      );
+    }
+    return map;
+  }
+
+  BankDraftsCompanion toCompanion(bool nullToAbsent) {
+    return BankDraftsCompanion(id: Value(id), draft: Value(draft));
+  }
+
+  factory BankDraftRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BankDraftRow(
+      id: serializer.fromJson<String>(json['id']),
+      draft: serializer.fromJson<BankDraft>(json['draft']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'draft': serializer.toJson<BankDraft>(draft),
+    };
+  }
+
+  BankDraftRow copyWith({String? id, BankDraft? draft}) =>
+      BankDraftRow(id: id ?? this.id, draft: draft ?? this.draft);
+  BankDraftRow copyWithCompanion(BankDraftsCompanion data) {
+    return BankDraftRow(
+      id: data.id.present ? data.id.value : this.id,
+      draft: data.draft.present ? data.draft.value : this.draft,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BankDraftRow(')
+          ..write('id: $id, ')
+          ..write('draft: $draft')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, draft);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BankDraftRow &&
+          other.id == this.id &&
+          other.draft == this.draft);
+}
+
+class BankDraftsCompanion extends UpdateCompanion<BankDraftRow> {
+  final Value<String> id;
+  final Value<BankDraft> draft;
+  final Value<int> rowid;
+  const BankDraftsCompanion({
+    this.id = const Value.absent(),
+    this.draft = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BankDraftsCompanion.insert({
+    required String id,
+    required BankDraft draft,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       draft = Value(draft);
+  static Insertable<BankDraftRow> custom({
+    Expression<String>? id,
+    Expression<String>? draft,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (draft != null) 'draft': draft,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BankDraftsCompanion copyWith({
+    Value<String>? id,
+    Value<BankDraft>? draft,
+    Value<int>? rowid,
+  }) {
+    return BankDraftsCompanion(
+      id: id ?? this.id,
+      draft: draft ?? this.draft,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (draft.present) {
+      map['draft'] = Variable<String>(
+        $BankDraftsTable.$converterdraft.toSql(draft.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BankDraftsCompanion(')
+          ..write('id: $id, ')
+          ..write('draft: $draft, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7552,6 +7834,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PendingSheetsTable pendingSheets = $PendingSheetsTable(this);
   late final $BankQuestionsTable bankQuestions = $BankQuestionsTable(this);
   late final $BankOptionsTable bankOptions = $BankOptionsTable(this);
+  late final $BankDraftsTable bankDrafts = $BankDraftsTable(this);
   late final $TagGroupsTable tagGroups = $TagGroupsTable(this);
   late final $TagsTable tags = $TagsTable(this);
   late final $BankQuestionTagsTable bankQuestionTags = $BankQuestionTagsTable(
@@ -7617,6 +7900,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     pendingSheets,
     bankQuestions,
     bankOptions,
+    bankDrafts,
     tagGroups,
     tags,
     bankQuestionTags,
@@ -9530,6 +9814,7 @@ typedef $$AnswerOptionsTableCreateCompanionBuilder =
       required String content,
       Value<String?> imagePath,
       Value<bool> isCorrect,
+      Value<bool> undecided,
       Value<int> rowid,
     });
 typedef $$AnswerOptionsTableUpdateCompanionBuilder =
@@ -9540,6 +9825,7 @@ typedef $$AnswerOptionsTableUpdateCompanionBuilder =
       Value<String> content,
       Value<String?> imagePath,
       Value<bool> isCorrect,
+      Value<bool> undecided,
       Value<int> rowid,
     });
 
@@ -9603,6 +9889,11 @@ class $$AnswerOptionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get undecided => $composableBuilder(
+    column: $table.undecided,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$QuestionsTableFilterComposer get questionId {
     final $$QuestionsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -9661,6 +9952,11 @@ class $$AnswerOptionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get undecided => $composableBuilder(
+    column: $table.undecided,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$QuestionsTableOrderingComposer get questionId {
     final $$QuestionsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -9710,6 +10006,9 @@ class $$AnswerOptionsTableAnnotationComposer
 
   GeneratedColumn<bool> get isCorrect =>
       $composableBuilder(column: $table.isCorrect, builder: (column) => column);
+
+  GeneratedColumn<bool> get undecided =>
+      $composableBuilder(column: $table.undecided, builder: (column) => column);
 
   $$QuestionsTableAnnotationComposer get questionId {
     final $$QuestionsTableAnnotationComposer composer = $composerBuilder(
@@ -9769,6 +10068,7 @@ class $$AnswerOptionsTableTableManager
                 Value<String> content = const Value.absent(),
                 Value<String?> imagePath = const Value.absent(),
                 Value<bool> isCorrect = const Value.absent(),
+                Value<bool> undecided = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AnswerOptionsCompanion(
                 id: id,
@@ -9777,6 +10077,7 @@ class $$AnswerOptionsTableTableManager
                 content: content,
                 imagePath: imagePath,
                 isCorrect: isCorrect,
+                undecided: undecided,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9787,6 +10088,7 @@ class $$AnswerOptionsTableTableManager
                 required String content,
                 Value<String?> imagePath = const Value.absent(),
                 Value<bool> isCorrect = const Value.absent(),
+                Value<bool> undecided = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AnswerOptionsCompanion.insert(
                 id: id,
@@ -9795,6 +10097,7 @@ class $$AnswerOptionsTableTableManager
                 content: content,
                 imagePath: imagePath,
                 isCorrect: isCorrect,
+                undecided: undecided,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -11859,6 +12162,7 @@ typedef $$BankOptionsTableCreateCompanionBuilder =
       required String content,
       Value<String?> imagePath,
       Value<bool> isCorrect,
+      Value<bool> undecided,
       Value<int> rowid,
     });
 typedef $$BankOptionsTableUpdateCompanionBuilder =
@@ -11869,6 +12173,7 @@ typedef $$BankOptionsTableUpdateCompanionBuilder =
       Value<String> content,
       Value<String?> imagePath,
       Value<bool> isCorrect,
+      Value<bool> undecided,
       Value<int> rowid,
     });
 
@@ -11926,6 +12231,11 @@ class $$BankOptionsTableFilterComposer
 
   ColumnFilters<bool> get isCorrect => $composableBuilder(
     column: $table.isCorrect,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get undecided => $composableBuilder(
+    column: $table.undecided,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11987,6 +12297,11 @@ class $$BankOptionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get undecided => $composableBuilder(
+    column: $table.undecided,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$BankQuestionsTableOrderingComposer get bankQuestionId {
     final $$BankQuestionsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -12036,6 +12351,9 @@ class $$BankOptionsTableAnnotationComposer
 
   GeneratedColumn<bool> get isCorrect =>
       $composableBuilder(column: $table.isCorrect, builder: (column) => column);
+
+  GeneratedColumn<bool> get undecided =>
+      $composableBuilder(column: $table.undecided, builder: (column) => column);
 
   $$BankQuestionsTableAnnotationComposer get bankQuestionId {
     final $$BankQuestionsTableAnnotationComposer composer = $composerBuilder(
@@ -12095,6 +12413,7 @@ class $$BankOptionsTableTableManager
                 Value<String> content = const Value.absent(),
                 Value<String?> imagePath = const Value.absent(),
                 Value<bool> isCorrect = const Value.absent(),
+                Value<bool> undecided = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BankOptionsCompanion(
                 id: id,
@@ -12103,6 +12422,7 @@ class $$BankOptionsTableTableManager
                 content: content,
                 imagePath: imagePath,
                 isCorrect: isCorrect,
+                undecided: undecided,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -12113,6 +12433,7 @@ class $$BankOptionsTableTableManager
                 required String content,
                 Value<String?> imagePath = const Value.absent(),
                 Value<bool> isCorrect = const Value.absent(),
+                Value<bool> undecided = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BankOptionsCompanion.insert(
                 id: id,
@@ -12121,6 +12442,7 @@ class $$BankOptionsTableTableManager
                 content: content,
                 imagePath: imagePath,
                 isCorrect: isCorrect,
+                undecided: undecided,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -12187,6 +12509,147 @@ typedef $$BankOptionsTableProcessedTableManager =
       (BankOption, $$BankOptionsTableReferences),
       BankOption,
       PrefetchHooks Function({bool bankQuestionId})
+    >;
+typedef $$BankDraftsTableCreateCompanionBuilder = BankDraftsCompanion Function({
+  required String id,
+  required BankDraft draft,
+  Value<int> rowid,
+});
+typedef $$BankDraftsTableUpdateCompanionBuilder = BankDraftsCompanion Function({
+  Value<String> id,
+  Value<BankDraft> draft,
+  Value<int> rowid,
+});
+
+class $$BankDraftsTableFilterComposer
+    extends Composer<_$AppDatabase, $BankDraftsTable> {
+  $$BankDraftsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<BankDraft, BankDraft, String> get draft =>
+      $composableBuilder(
+        column: $table.draft,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+}
+
+class $$BankDraftsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BankDraftsTable> {
+  $$BankDraftsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get draft => $composableBuilder(
+    column: $table.draft,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BankDraftsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BankDraftsTable> {
+  $$BankDraftsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<BankDraft, String> get draft =>
+      $composableBuilder(column: $table.draft, builder: (column) => column);
+}
+
+class $$BankDraftsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BankDraftsTable,
+          BankDraftRow,
+          $$BankDraftsTableFilterComposer,
+          $$BankDraftsTableOrderingComposer,
+          $$BankDraftsTableAnnotationComposer,
+          $$BankDraftsTableCreateCompanionBuilder,
+          $$BankDraftsTableUpdateCompanionBuilder,
+          (
+            BankDraftRow,
+            BaseReferences<_$AppDatabase, $BankDraftsTable, BankDraftRow>,
+          ),
+          BankDraftRow,
+          PrefetchHooks Function()
+        > {
+  $$BankDraftsTableTableManager(_$AppDatabase db, $BankDraftsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BankDraftsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BankDraftsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BankDraftsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<BankDraft> draft = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => BankDraftsCompanion(id: id, draft: draft, rowid: rowid),
+          createCompanionCallback: ({
+            required String id,
+            required BankDraft draft,
+            Value<int> rowid = const Value.absent(),
+          }) => BankDraftsCompanion.insert(id: id, draft: draft, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BankDraftsTable, BankDraftRow>(table),
+                  BaseReferences<_$AppDatabase, $BankDraftsTable, BankDraftRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BankDraftsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BankDraftsTable,
+      BankDraftRow,
+      $$BankDraftsTableFilterComposer,
+      $$BankDraftsTableOrderingComposer,
+      $$BankDraftsTableAnnotationComposer,
+      $$BankDraftsTableCreateCompanionBuilder,
+      $$BankDraftsTableUpdateCompanionBuilder,
+      (
+        BankDraftRow,
+        BaseReferences<_$AppDatabase, $BankDraftsTable, BankDraftRow>,
+      ),
+      BankDraftRow,
+      PrefetchHooks Function()
     >;
 typedef $$TagGroupsTableCreateCompanionBuilder = TagGroupsCompanion Function({
   required String id,
@@ -15812,6 +16275,8 @@ class $AppDatabaseManager {
       $$BankQuestionsTableTableManager(_db, _db.bankQuestions);
   $$BankOptionsTableTableManager get bankOptions =>
       $$BankOptionsTableTableManager(_db, _db.bankOptions);
+  $$BankDraftsTableTableManager get bankDrafts =>
+      $$BankDraftsTableTableManager(_db, _db.bankDrafts);
   $$TagGroupsTableTableManager get tagGroups =>
       $$TagGroupsTableTableManager(_db, _db.tagGroups);
   $$TagsTableTableManager get tags => $$TagsTableTableManager(_db, _db.tags);
