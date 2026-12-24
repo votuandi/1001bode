@@ -40,8 +40,9 @@ final imageSharerProvider = Provider<ImageSharerFn>(
 const answerTableVisibleCodes = 6;
 
 /// Answers of every code (S11): a row per question, a column per code, and a
-/// heading row above each part of a "3 phần" set (US-59). More than [answerTableVisibleCodes] codes scroll sideways while the
-/// question column stays pinned on the left (US-18-AC2).
+/// heading row above each part of a "3 phần" set (US-59). More than
+/// [answerTableVisibleCodes] codes scroll sideways while the question column
+/// stays pinned on the left (US-18-AC2).
 class AnswerTableView extends StatelessWidget {
   const AnswerTableView({super.key, required this.table});
 

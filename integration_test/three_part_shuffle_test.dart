@@ -46,8 +46,8 @@ void main() {
       title: 'Thi thử',
       subject: 'Toán',
       grade: 12,
-      questionCount: counts.total,
       kind: ExamSetKind.threeParts,
+      partPoints: const PartPoints(part1: 0.25, part2: 1, part3: 0.5),
       partCounts: counts,
     );
     for (var i = 1; i <= 4; i++) {
@@ -76,6 +76,7 @@ void main() {
         set.id,
         type: QuestionType.shortAnswer,
         content: 'Câu III.$i',
+        options: const [],
         shortAnswers: ['$i,5'],
       );
     }
@@ -90,6 +91,7 @@ void main() {
       set.id,
       type: QuestionType.shortAnswer,
       content: 'Câu III.3',
+      options: const [],
       shortAnswers: ['3,5', '3,50'],
     );
     await tester.pumpAndSettle();
