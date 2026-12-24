@@ -41,3 +41,31 @@ Bộ sinh ca test khép vòng của US-31 (`tool/omr_synth.dart`, 2.000 ca từ 
 | 98,63% (278505/282348) | 2923 | 0 | 37,00% | 62,60% | 8 (QR không đọc được khi mờ ~1 px trên ảnh 1200×1600) | 0 |
 
 Đọc số này: bộ sinh cố ý dồn ca khó (tô nửa ô 2% vết, vết tẩy dở 2,5% câu, bóng đổ 35% ảnh, bút rất nhạt 10% phiếu), nên tỉ lệ phiếu cần xem lại không đại diện cho lớp thật và không dùng để kết luận US-31-AC3. Phân tích lần đầu: phần lớn câu cần xem lại là tô nửa ô (≈1.250 câu) và vết tẩy dở (≈700 câu), bộ chấm báo xem lại đúng thiết kế vì độ tô đo được không phân biệt được tô nửa ô với vết tẩy; câu tô kín bị báo xem lại (≈540) tập trung ở ảnh có bóng đổ mép sắc (18% phiếu có bóng so với 4% phiếu không bóng) và bút rất nhạt. Hiệu chỉnh ngưỡng, vùng đo và điều kiện "cần xem lại" cần ảnh thật để không khớp quá mức với mô hình tổng hợp; làm cùng lần đo Gate 2.
+
+Từ US-61, bộ chấm có thêm một luật cho cả hai loại phiếu: ô chỉ được đọc là đã tô khi tối hơn hẳn giấy sát quanh ô, nếu không thì cần xem lại (`fillAgainstPaper`). Luật này không đổi kết quả nào của 2.000 ca v1 ở trên; nó sửa lỗi im lặng do bóng đậm trên phiếu tô rất nhạt, thấy ở seed v1 13289 (ngoài bộ CI) và seed v2 742, 749. Baseline v1 giữ nguyên.
+
+## Phiếu 3 phần, v2 (US-61): điều kiện phát hành
+
+Phiếu 3 phần chỉ được phát hành khi đạt **đúng ngưỡng Gate 2, đo riêng trên ảnh chụp thật của phiếu v2**: ≥ 200 ảnh chụp thật từ ≥ 3 điện thoại (có ít nhất một máy Android giá rẻ) dưới ≥ 3 kiểu ánh sáng, ≥ 99,5% ô đọc đúng, 0 lỗi im lặng trên cả ảnh thật lẫn bộ tổng hợp; mục tiêu ≤ 5% phiếu cần xem lại. Ảnh của phiếu "4 đáp án" không tính cho phiếu v2 và ngược lại. `GateSpec.gate2V2` (`gate2-v2`) lấy ngưỡng thẳng từ `GateSpec.gate2`.
+
+Trạng thái: **chưa đo**. Chưa có ảnh chụp thật nào của phiếu v2; chủ dự án sẽ cung cấp. Phần của US-61-AC5 đo trên ảnh thật vì vậy chưa có số liệu.
+
+Mỗi lần đo ghi một dòng; cột từng phần ghi `ô đọc đúng / lỗi im lặng`:
+
+| Ngày | Commit | Số ảnh thật v2 | Số máy / kiểu sáng | Ô đọc đúng | Phần I | Phần II | Phần III | Phiếu cần xem lại | Lỗi im lặng (thật / tổng hợp) | Kết luận |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+
+Lệnh: `fvm dart run tool/omr_eval.dart --require-gate gate2-v2` (số liệu ở `bySheet.v2.real` trong `build/omr_eval/report.json`, từng phần ở `parts`).
+
+### Bộ tổng hợp v2 (không phải số đo gate)
+
+2.000 ca phiếu 3 phần từ seed 1 (`tool/omr_synth.dart --sheet v2`) chỉ dùng để chặn hồi quy trong CI; baseline ở `packages/omr/tool/omr_synth_v2_baseline.json`. Số đo lần đầu (2026-12-24, máy dev Linux x86_64), toàn bộ là ảnh tổng hợp:
+
+| | Ô đọc đúng | Ô sát ngưỡng | Ô đọc sai | Câu hoặc ý cần xem lại | Lỗi im lặng |
+| --- | --- | --- | --- | --- | --- |
+| Cả phiếu | 98,55% (613700/622700) | 4184 | 0 | 3578 | 0 |
+| Phần I | 98,18% (149630/152400) | 1898 | 0 | 1606/38100 câu | 0 |
+| Phần II | 97,53% (67991/69712) | 1217 | 0 | 1207/34856 ý | 0 |
+| Phần III | 98,87% (396079/400588) | 1069 | 0 | 765/9316 câu | 0 |
+
+Phiếu đúng hoàn toàn 23,45%, cần xem lại 75,80%, không chấm được 15 ảnh (14 QR không đọc được, 1 thiếu marker; mọi ô của chúng tính là không đọc đúng). Như bộ v1, bộ này dồn ca khó nên không đại diện cho lớp thật.

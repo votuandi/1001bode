@@ -173,6 +173,7 @@ Chủ dự án mở Phase 3 ngày 2026-12-24 và chốt: đồng bộ qua Google
 - [ ] [US-60](stories/US-60.md) PDF đề, phiếu và đáp án cho đề 3 phần (Must)
   - Ghi chú (agent/us-60): đề, phiếu v2 và đáp án của bộ 3 phần dựng từ mã đề đã lưu; tiêu đề phần luôn đi cùng câu đầu của phần. PDF của bộ 4 đáp án không đổi. Bộ dựng PDF in được đoạn dẫn ở cả ba phần, nhưng app hiện chỉ tạo được nhóm câu ở phần I (US-40) và trộn phần II, III chưa giữ nhóm liền nhau; nhóm bị tách thì từ chối in. Chấm, nhập tay, sửa đáp án và xuất kết quả vẫn bị từ chối, chờ US-61 và US-62. Chưa in thử trên giấy.
 - [ ] [US-61](stories/US-61.md) Chấm ảnh phiếu 3 phần (Must)
+  - Ghi chú (agent/us-61): bộ chấm đọc cả ba phần của phiếu v2; phiên bản lấy từ QR, khi QR hỏng thì theo bộ đề đang chấm. Bộ tổng hợp v2 2.000 ca: 0 lỗi im lặng, CI so baseline riêng từng phần; 2.000 ca v1 cho kết quả không đổi. Ô chỉ được đọc là đã tô khi tối hơn hẳn giấy quanh nó (sửa lỗi im lặng do bóng đậm trên phiếu tô rất nhạt). Bộ đề 3 phần vẫn chưa lưu bài chấm, chờ US-62. Chưa có ảnh chụp thật của phiếu v2 nên điều kiện phát hành (ngưỡng Gate 2, `docs/gates.md`) chưa đo.
 - [ ] [US-62](stories/US-62.md) Tính điểm, xem lại và xuất kết quả đề 3 phần (Must)
 
 ### Rút đề theo ma trận

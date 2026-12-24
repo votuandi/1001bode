@@ -5,7 +5,9 @@ library;
 
 import 'dart:convert';
 
+import '../sheet_layout/sheet_layout.dart';
 import 'evaluate.dart';
+import 'fixture.dart';
 import 'report.dart';
 
 String renderHtmlReport(
@@ -74,6 +76,29 @@ String renderHtmlReport(
         '<tr><th>$label (${x.photos})</th><td>${rate(x.bubbleRate)}</td>'
         '<td>${rate(x.fullyCorrectRate)}</td>'
         '<td>${rate(x.reviewPhotoRate)}</td>'
+        '<td class="${x.silentErrors > 0 ? 'bad' : ''}">${x.silentErrors}'
+        '</td></tr>',
+      );
+    }
+    b.writeln('</table>');
+  }
+
+  for (final sheet in report.sheets) {
+    if (sheet.parts.isEmpty || sheet.summary.photos == 0) continue;
+    final source = sheet.source == FixtureSource.real
+        ? 'ảnh chụp thật'
+        : 'ảnh tổng hợp';
+    b.writeln(
+      '<h2>Phiếu 3 phần, $source (${sheet.summary.photos})</h2>'
+      '<table><tr><th></th><th>Ô đọc đúng</th><th>Câu hoặc ý đúng</th>'
+      '<th>Cần xem lại</th><th>Lỗi im lặng</th></tr>',
+    );
+    for (final part in SheetPart.values) {
+      final x = sheet.parts[part]!;
+      b.writeln(
+        '<tr><th>Phần ${part.numeral}</th>'
+        '<td>${rate(x.bubbleRate)} (${x.correctBubbles}/${x.bubbles})</td>'
+        '<td>${x.correctItems}/${x.items}</td><td>${x.reviewItems}</td>'
         '<td class="${x.silentErrors > 0 ? 'bad' : ''}">${x.silentErrors}'
         '</td></tr>',
       );
@@ -168,11 +193,11 @@ String renderHtmlReport(
       if (q.outcome == QuestionOutcome.correct) continue;
       final cls = q.outcome == QuestionOutcome.silentError ? 'bad' : '';
       b.writeln(
-        '<tr class="$cls"><td>${q.question}</td>'
-        '<td>${e.convert(q.expected.code.isEmpty ? '(trống)' : q.expected.code)}</td>'
+        '<tr class="$cls"><td>${q.label}</td>'
+        '<td>${e.convert(q.expected.isEmpty ? '(trống)' : q.expected)}</td>'
         '<td>${e.convert(q.read.isEmpty ? '(trống)' : q.read)}</td>'
         '<td>${q.outcome.name}</td>'
-        '<td>${e.convert(f.sheet.notes[q.question] ?? '')}</td></tr>',
+        '<td>${e.convert(f.sheet.notes[q.label] ?? '')}</td></tr>',
       );
     }
     b.writeln('</table>');

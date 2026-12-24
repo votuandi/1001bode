@@ -4,6 +4,9 @@ library;
 
 import 'dart:convert';
 
+import '../sheet_layout/sheet_constants.dart';
+import '../sheet_layout/sheet_constants_v2.dart';
+import '../sheet_layout/sheet_layout.dart';
 import 'evaluate.dart';
 import 'fixture.dart';
 
@@ -16,6 +19,7 @@ class GateSpec {
     required this.requireZeroSilentErrors,
     this.minPhones = 0,
     this.minLights = 0,
+    this.sheetVersion = SheetV1.version,
   });
 
   final String id;
@@ -28,6 +32,9 @@ class GateSpec {
 
   /// Số kiểu ánh sáng khác nhau tối thiểu (`conditions.light` của ảnh thật).
   final int minLights;
+
+  /// Phiên bản phiếu được đo: ảnh của loại phiếu khác không tính vào gate.
+  final int sheetVersion;
 
   /// Gate 1 (US-06): ≥ 98% ô đọc đúng trên ≥ 30 phiếu thật và 0 lỗi im lặng
   /// (quy tắc "không có lỗi im lặng" áp cho mọi gate).
@@ -50,7 +57,19 @@ class GateSpec {
     minLights: 3,
   );
 
-  static const all = [gate1, gate2];
+  /// Điều kiện phát hành của phiếu 3 phần (US-61): đúng ngưỡng của [gate2],
+  /// đo riêng trên ảnh chụp thật của phiếu v2.
+  static final gate2V2 = GateSpec(
+    id: 'gate2-v2',
+    minBubbleRate: gate2.minBubbleRate,
+    minRealPhotos: gate2.minRealPhotos,
+    requireZeroSilentErrors: gate2.requireZeroSilentErrors,
+    minPhones: gate2.minPhones,
+    minLights: gate2.minLights,
+    sheetVersion: SheetV2.version,
+  );
+
+  static final all = [gate1, gate2, gate2V2];
 }
 
 enum GateStatus {
@@ -70,6 +89,7 @@ class GateVerdict {
 
   Map<String, Object?> toJson() => {
     'gate': spec.id,
+    'sheetVersion': spec.sheetVersion,
     'status': status.name,
     'reason': reason,
     'minBubbleRate': spec.minBubbleRate,
@@ -154,11 +174,13 @@ class RegressionSummary {
   final int syntheticPhotos;
   final int unreadablePhotos;
 
-  /// Ô đáp án được tính (trừ câu cố ý mơ hồ).
+  /// Ô đáp án được tính (trừ nhóm ô cố ý mơ hồ).
   final int bubbles;
   final int correctBubbles;
   final int uncertainBubbles;
   final int wrongBubbles;
+
+  /// Số câu; ở phần II của phiếu v2 mỗi ý tính là một câu.
   final int questions;
   final int correctQuestions;
 
@@ -208,6 +230,107 @@ class RegressionSummary {
     'reviewPhotoRate': reviewPhotoRate,
     'realPhones': realPhones,
     'realLights': realLights,
+  };
+}
+
+/// Số liệu riêng của một phần trên phiếu 3 phần (US-61). Phần II tính từng ý.
+class PartSummary {
+  const PartSummary({
+    required this.items,
+    required this.correctItems,
+    required this.reviewItems,
+    required this.silentErrors,
+    required this.bubbles,
+    required this.correctBubbles,
+    required this.uncertainBubbles,
+    required this.wrongBubbles,
+  });
+
+  factory PartSummary.of(SheetPart part, List<PhotoEvaluation> photos) {
+    final items = <QuestionOutcome, int>{};
+    final bubbles = <BubbleOutcome, int>{};
+    for (final p in photos) {
+      for (final q in p.questions) {
+        if (q.part == part) items[q.outcome] = (items[q.outcome] ?? 0) + 1;
+      }
+      for (final b in p.bubbles) {
+        if (b.part == part) {
+          bubbles[b.outcome] = (bubbles[b.outcome] ?? 0) + 1;
+        }
+      }
+    }
+    int total(Map<Object, int> counts) =>
+        counts.values.fold(0, (a, b) => a + b);
+    return PartSummary(
+      items: total(items),
+      correctItems: items[QuestionOutcome.correct] ?? 0,
+      reviewItems: items[QuestionOutcome.review] ?? 0,
+      silentErrors: items[QuestionOutcome.silentError] ?? 0,
+      bubbles: total(bubbles),
+      correctBubbles: bubbles[BubbleOutcome.correct] ?? 0,
+      uncertainBubbles: bubbles[BubbleOutcome.uncertain] ?? 0,
+      wrongBubbles: bubbles[BubbleOutcome.wrong] ?? 0,
+    );
+  }
+
+  factory PartSummary.fromJson(Map<String, Object?> j) => PartSummary(
+    items: j['items']! as int,
+    correctItems: j['correctItems']! as int,
+    reviewItems: j['reviewItems']! as int,
+    silentErrors: j['silentErrors']! as int,
+    bubbles: j['bubbles']! as int,
+    correctBubbles: j['correctBubbles']! as int,
+    uncertainBubbles: j['uncertainBubbles']! as int,
+    wrongBubbles: j['wrongBubbles']! as int,
+  );
+
+  final int items;
+  final int correctItems;
+  final int reviewItems;
+  final int silentErrors;
+  final int bubbles;
+  final int correctBubbles;
+  final int uncertainBubbles;
+  final int wrongBubbles;
+
+  double? get bubbleRate => bubbles == 0 ? null : correctBubbles / bubbles;
+  double? get itemRate => items == 0 ? null : correctItems / items;
+
+  Map<String, Object?> toJson() => {
+    'items': items,
+    'correctItems': correctItems,
+    'reviewItems': reviewItems,
+    'silentErrors': silentErrors,
+    'bubbles': bubbles,
+    'correctBubbles': correctBubbles,
+    'uncertainBubbles': uncertainBubbles,
+    'wrongBubbles': wrongBubbles,
+    'bubbleRate': bubbleRate,
+  };
+}
+
+/// Số liệu của một loại phiếu từ một nguồn ảnh.
+class SheetSummary {
+  SheetSummary._(this.version, this.source, List<PhotoEvaluation> photos)
+    : summary = RegressionSummary.of(photos),
+      parts = version == SheetV2.version
+          ? {
+              for (final part in SheetPart.values)
+                part: PartSummary.of(part, photos),
+            }
+          : const {};
+
+  final int version;
+  final FixtureSource source;
+  final RegressionSummary summary;
+
+  /// Từng phần của phiếu v2; rỗng ở phiếu v1.
+  final Map<SheetPart, PartSummary> parts;
+
+  Map<String, Object?> toJson() => {
+    ...summary.toJson(),
+    if (parts.isNotEmpty)
+      'parts': {for (final e in parts.entries) e.key.name: e.value.toJson()},
   };
 }
 
@@ -315,21 +438,41 @@ class RegressionReport {
       syntheticSummary = RegressionSummary.of([
         for (final p in photos)
           if (p.fixture.source == FixtureSource.synthetic) p,
-      ]) {
+      ]),
+      sheets = [
+        for (final version in SheetLayout.supportedVersions)
+          for (final source in FixtureSource.values)
+            SheetSummary._(version, source, [
+              for (final p in photos)
+                if (p.fixture.source == source &&
+                    p.fixture.sheet.sheetVersion == version)
+                  p,
+            ]),
+      ] {
     // Gate chỉ tính trên ảnh chụp thật (US-31: `--all` chấm chung với bộ
-    // tổng hợp, ảnh tổng hợp không bao giờ được tính).
-    gates = [for (final g in GateSpec.all) judgeGate(g, realSummary)];
+    // tổng hợp, ảnh tổng hợp không bao giờ được tính), riêng từng loại phiếu
+    // (US-61: ảnh phiếu 3 phần không bù cho phiếu "4 đáp án" và ngược lại).
+    gates = [
+      for (final g in GateSpec.all)
+        judgeGate(g, sheet(g.sheetVersion, FixtureSource.real).summary),
+    ];
     comparison = previousJson == null ? null : _compare(previousJson!);
   }
 
   final List<PhotoEvaluation> photos;
   final RegressionSummary summary;
 
-  /// Số liệu riêng của ảnh chụp thật: nguồn duy nhất của gate.
+  /// Số liệu riêng của ảnh chụp thật, mọi loại phiếu. Gate lấy từ [sheet].
   final RegressionSummary realSummary;
 
   /// Số liệu riêng của ảnh tổng hợp (bộ sinh ca test, US-31).
   final RegressionSummary syntheticSummary;
+
+  /// Số liệu riêng của từng loại phiếu và nguồn ảnh.
+  final List<SheetSummary> sheets;
+
+  SheetSummary sheet(int version, FixtureSource source) =>
+      sheets.firstWhere((s) => s.version == version && s.source == source);
 
   /// JSON báo cáo lần trước, nếu có.
   final Map<String, Object?>? previousJson;
@@ -364,6 +507,13 @@ class RegressionReport {
       'real': realSummary.toJson(),
       'synthetic': syntheticSummary.toJson(),
     },
+    'bySheet': {
+      for (final version in SheetLayout.supportedVersions)
+        'v$version': {
+          for (final source in FixtureSource.values)
+            source.name: sheet(version, source).toJson(),
+        },
+    },
     'gates': [for (final g in gates) g.toJson()],
     'comparison': ?comparison?.toJson(),
     'photos': [
@@ -372,6 +522,7 @@ class RegressionReport {
           'name': p.fixture.name,
           'source': p.fixture.source.name,
           'sheet': p.fixture.sheet.id,
+          'sheetVersion': p.fixture.sheet.sheetVersion,
           'conditions': p.fixture.conditions,
           'scanError': p.scanError?.code,
           'elapsedMs': p.elapsedMs,
@@ -389,11 +540,11 @@ class RegressionReport {
             for (final q in p.questions)
               if (q.outcome != QuestionOutcome.correct)
                 {
-                  'question': q.question,
-                  'expected': q.expected.code,
+                  'question': q.label,
+                  'expected': q.expected,
                   'read': q.read,
                   'outcome': q.outcome.name,
-                  'note': ?p.fixture.sheet.notes[q.question],
+                  'note': ?p.fixture.sheet.notes[q.label],
                 },
           ],
         },
@@ -437,6 +588,32 @@ class RegressionReport {
       block(realSummary, '   ');
       b.writeln('  Ảnh tổng hợp (${s.syntheticPhotos}):');
       block(syntheticSummary, '   ');
+    }
+    for (final sheet in sheets) {
+      if (sheet.version != SheetV2.version) continue;
+      final x = sheet.summary;
+      final name = sheet.source == FixtureSource.real
+          ? 'ảnh chụp thật'
+          : 'ảnh tổng hợp';
+      if (x.photos == 0) {
+        // Luôn nói rõ phiếu 3 phần chưa đo trên ảnh thật.
+        if (sheet.source == FixtureSource.real) {
+          b.writeln('  Phiếu 3 phần (v2), $name: chưa có ảnh, chưa đo');
+        }
+        continue;
+      }
+      b.writeln('  Phiếu 3 phần (v2), $name (${x.photos}):');
+      block(x, '   ');
+      for (final MapEntry(key: part, value: p) in sheet.parts.entries) {
+        b.writeln(
+          '    Phần ${part.numeral}: ô đọc đúng ${rate(p.bubbleRate)} '
+          '(${p.correctBubbles}/${p.bubbles}; sát ngưỡng '
+          '${p.uncertainBubbles}, sai ${p.wrongBubbles}); '
+          '${part == SheetPart.trueFalse ? 'ý' : 'câu'} đúng '
+          '${p.correctItems}/${p.items}, xem lại ${p.reviewItems}, '
+          'lỗi im lặng ${p.silentErrors}',
+        );
+      }
     }
     for (final g in gates) {
       b.writeln('  ${g.spec.id}: ${g.status.name} — ${g.reason}');

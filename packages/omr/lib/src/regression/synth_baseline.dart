@@ -6,6 +6,8 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import '../sheet_layout/sheet_constants.dart';
+import '../sheet_layout/sheet_layout.dart';
 import 'report.dart';
 
 /// Tên tệp mô tả bộ tổng hợp trong thư mục sinh ra (không phải `.json` để
@@ -18,12 +20,14 @@ class SynthManifest {
     required this.generator,
     required this.count,
     required this.seedStart,
+    this.sheetVersion = SheetV1.version,
   });
 
   factory SynthManifest.fromJson(Map<String, Object?> j) => SynthManifest(
     generator: j['generator']! as int,
     count: j['count']! as int,
     seedStart: j['seedStart']! as int,
+    sheetVersion: j['sheetVersion'] as int? ?? SheetV1.version,
   );
 
   /// Đọc manifest trong [dir]; `null` khi thiếu hoặc hỏng.
@@ -43,6 +47,9 @@ class SynthManifest {
   final int count;
   final int seedStart;
 
+  /// Loại phiếu của bộ ca; không ghi trong JSON khi là phiếu v1.
+  final int sheetVersion;
+
   void write(String dir) =>
       File('$dir/$synthManifestFile')
           .writeAsStringSync('${jsonEncode(toJson())}\n');
@@ -51,6 +58,7 @@ class SynthManifest {
     'generator': generator,
     'count': count,
     'seedStart': seedStart,
+    if (sheetVersion != SheetV1.version) 'sheetVersion': sheetVersion,
   };
 
   @override
@@ -58,13 +66,16 @@ class SynthManifest {
       other is SynthManifest &&
       other.generator == generator &&
       other.count == count &&
-      other.seedStart == seedStart;
+      other.seedStart == seedStart &&
+      other.sheetVersion == sheetVersion;
 
   @override
-  int get hashCode => Object.hash(generator, count, seedStart);
+  int get hashCode => Object.hash(generator, count, seedStart, sheetVersion);
 
   @override
-  String toString() => 'bộ sinh v$generator, $count ca từ seed $seedStart';
+  String toString() =>
+      'bộ sinh v$generator${sheetVersion == SheetV1.version ? '' : ' của phiếu v$sheetVersion'}, '
+      '$count ca từ seed $seedStart';
 }
 
 /// Mức giảm cho phép so với baseline. Bộ ca sinh lại giống hệt từng bit trên
@@ -85,13 +96,24 @@ class SynthTolerance {
 }
 
 class SynthBaseline {
-  const SynthBaseline({required this.synth, required this.summary});
+  const SynthBaseline({
+    required this.synth,
+    required this.summary,
+    this.parts = const {},
+  });
 
   factory SynthBaseline.fromJson(Map<String, Object?> j) => SynthBaseline(
     synth: SynthManifest.fromJson((j['synth']! as Map).cast<String, Object?>()),
     summary: RegressionSummary.fromJson(
       (j['summary']! as Map).cast<String, Object?>(),
     ),
+    parts: {
+      if (j['parts'] case final Map<String, Object?> parts)
+        for (final part in SheetPart.values)
+          part: PartSummary.fromJson(
+            (parts[part.name]! as Map).cast<String, Object?>(),
+          ),
+    },
   );
 
   static const defaultTolerance = SynthTolerance(
@@ -102,10 +124,19 @@ class SynthBaseline {
   final SynthManifest synth;
   final RegressionSummary summary;
 
+  /// Số liệu từng phần của phiếu 3 phần; rỗng ở phiếu v1.
+  final Map<SheetPart, PartSummary> parts;
+
   bool matches(SynthManifest m) => m == synth;
 
-  /// Các chỉ số xấu đi quá [tol] so với baseline; rỗng là đạt.
-  List<String> compare(RegressionSummary now, SynthTolerance tol) {
+  /// Các chỉ số xấu đi quá [tol] so với baseline; rỗng là đạt. Từng phần
+  /// trong [parts] cũng phải giữ tỉ lệ của mình: phần II chỉ có ít ô, xấu đi
+  /// sẽ chìm trong số liệu cả phiếu.
+  List<String> compare(
+    RegressionSummary now,
+    SynthTolerance tol, {
+    Map<SheetPart, PartSummary> parts = const {},
+  }) {
     final b = summary;
     double rate(int n, int d) => d == 0 ? 0 : n / d;
     final out = <String>[];
@@ -143,11 +174,33 @@ class SynthBaseline {
         '${now.unreadablePhotos}',
       );
     }
+    for (final MapEntry(key: part, value: was) in this.parts.entries) {
+      final name = 'phần ${part.numeral}';
+      final got = parts[part];
+      if (got == null) {
+        out.add('$name: không có số liệu');
+        continue;
+      }
+      for (final (what, before, after, allowed) in [
+        ('ô đọc đúng', was.bubbleRate, got.bubbleRate, tol.bubbleRate),
+        ('câu đọc đúng', was.itemRate, got.itemRate, tol.photoRate),
+      ]) {
+        if ((after ?? 0) < (before ?? 0) - allowed) {
+          out.add(
+            '$name: $what giảm ${formatPercent(before ?? 0)} → '
+            '${formatPercent(after ?? 0)}',
+          );
+        }
+      }
+    }
     return out;
   }
 
   /// Dòng so sánh in ra màn hình.
-  List<String> describe(RegressionSummary now) {
+  List<String> describe(
+    RegressionSummary now, {
+    Map<SheetPart, PartSummary> parts = const {},
+  }) {
     String r(double? v) => v == null ? '—' : formatPercent(v);
     final b = summary;
     return [
@@ -158,11 +211,24 @@ class SynthBaseline {
           '${r(now.reviewPhotoRate)}',
       'Không chấm được:      ${b.unreadablePhotos} → ${now.unreadablePhotos}',
       'Lỗi im lặng:          ${b.silentErrors} → ${now.silentErrors}',
+      for (final MapEntry(key: part, value: was) in this.parts.entries)
+        'Phần ${part.numeral}, ô đọc đúng: ${r(was.bubbleRate)} → '
+            '${r(parts[part]?.bubbleRate)}',
     ];
   }
 
-  String encode() =>
-      '${const JsonEncoder.withIndent('  ').convert({'schema': 1, 'note': 'Baseline bộ tổng hợp OMR (US-31). Không phải số đo gate: gate chỉ '
-          'tính trên ảnh chụp thật. Cập nhật bằng --write-baseline khi PR cải '
-          'thiện bộ chấm hoặc đổi bộ sinh.', 'synth': synth.toJson(), 'summary': summary.toJson()})}\n';
+  String encode() {
+    final json = {
+      'schema': 1,
+      'note':
+          'Baseline bộ tổng hợp OMR (${parts.isEmpty ? 'US-31' : 'US-61, phiếu 3 phần'}). '
+          'Không phải số đo gate: gate chỉ tính trên ảnh chụp thật. Cập nhật '
+          'bằng --write-baseline khi PR cải thiện bộ chấm hoặc đổi bộ sinh.',
+      'synth': synth.toJson(),
+      'summary': summary.toJson(),
+      if (parts.isNotEmpty)
+        'parts': {for (final e in parts.entries) e.key.name: e.value.toJson()},
+    };
+    return '${const JsonEncoder.withIndent('  ').convert(json)}\n';
+  }
 }

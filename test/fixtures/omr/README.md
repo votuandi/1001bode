@@ -2,7 +2,7 @@
 
 Thư mục này chứa ảnh phiếu trả lời chụp thật và tệp kết quả mong đợi dùng cho kiểm chứng hồi quy OMR (`packages/omr`), Gate 1 (US-06) và Gate 2 (US-31).
 
-Trạng thái: **chưa có ảnh**. Chủ dự án chụp 30 ảnh theo [kịch bản chụp](#kịch-bản-chụp) bên dưới. Gate 1 chưa đo, hoãn đến trước phát hành theo quyết định của chủ dự án (xem `docs/gates.md`).
+Trạng thái: **chưa có ảnh**, cả phiếu "4 đáp án" (v1) lẫn phiếu 3 phần (v2). Chủ dự án chụp 30 ảnh theo [kịch bản chụp](#kịch-bản-chụp) bên dưới. Gate 1 chưa đo, hoãn đến trước phát hành theo quyết định của chủ dự án (xem `docs/gates.md`).
 
 ## Quy tắc
 
@@ -10,6 +10,7 @@ Trạng thái: **chưa có ảnh**. Chủ dự án chụp 30 ảnh theo [kịch 
 - Không dùng ảnh tổng hợp để tuyên bố đạt Gate 1 hoặc Gate 2. Ảnh tổng hợp không được đặt ở thư mục này; test của script tự sinh ảnh tổng hợp trong thư mục tạm.
 - Ngưỡng Gate 1 (US-06): ≥ 98% ô đọc đúng trên ≥ 30 phiếu thật và 0 lỗi im lặng.
 - Ngưỡng Gate 2 (US-31): ≥ 99,5% ô đọc đúng và 0 lỗi im lặng trên ≥ 200 ảnh thật, chụp bằng ≥ 3 điện thoại dưới ≥ 3 kiểu ánh sáng (`conditions.phone`, `conditions.light`). Kịch bản: [Gate 2](#gate-2-us-31).
+- Ngưỡng của phiếu 3 phần (v2, US-61): đúng ngưỡng Gate 2, đo riêng trên ảnh thật của phiếu v2 (`--require-gate gate2-v2`). Gate 1 và Gate 2 chỉ tính ảnh phiếu v1.
 - Thêm ảnh là thay đổi có review. Không xoá ảnh khó để tăng tỉ lệ. Ảnh không chấm được vẫn giữ và tính mọi ô của nó là đọc sai.
 
 ## Chạy
@@ -27,7 +28,7 @@ Script in bảng tóm tắt và ghi `report.json` cùng `report.html` (mặc đ�
 | `--report <tệp.json>` | Báo cáo JSON; HTML ghi cạnh |
 | `--previous <tệp.json>` | So với báo cáo này (mặc định báo cáo cũ ở `--report`) |
 | `--fail-on-decrease` | Thoát 1 khi tỉ lệ ô đọc đúng giảm hoặc lỗi im lặng tăng so với lần trước |
-| `--require-gate gate1\|gate2` | Thoát 1 khi gate không đạt, 3 khi chưa kết luận được |
+| `--require-gate gate1\|gate2\|gate2-v2` | Thoát 1 khi gate không đạt, 3 khi chưa kết luận được |
 | `--min-rate 0.98` | Ngưỡng hồi quy |
 | `--write-stubs` | Tạo JSON cho ảnh đặt tên theo kịch bản chụp |
 | `--synth <dir>` | Chấm thêm bộ tổng hợp ở thư mục này; mọi ảnh trong đó phải ghi `"source": "synthetic"` |
@@ -48,6 +49,14 @@ fvm dart run tool/omr_synth.dart --count 2000      # ghi vào test_assets/omr_sy
 fvm dart run tool/omr_eval.dart --all              # chấm ảnh thật + tổng hợp, báo cáo theo nguồn
 ```
 
+- Phiếu 3 phần (US-61) có bộ ca và baseline riêng, cùng phân phối bút, vết tô và điều kiện chụp, thêm các ca của phần II, III (tô cả Đúng và Sai, đáp số lùi cột, cột trống ở giữa, hai ô một cột, chuỗi không viết được, tẩy dở):
+
+  ```bash
+  fvm dart run tool/omr_synth.dart --sheet v2 --count 2000   # ghi vào test_assets/omr_synth_v2/
+  fvm dart run tool/omr_eval.dart --synth test_assets/omr_synth_v2 --baseline packages/omr/tool/omr_synth_v2_baseline.json
+  ```
+
+  Báo cáo ghi số riêng từng phần; baseline so cả từng phần. Đổi bộ sinh v2 thì tăng `synthThreePartGeneratorVersion`.
 - Ảnh tổng hợp không bao giờ được tính cho gate: gate chỉ tính trên ảnh `"source": "real"`, kể cả khi chấm chung bằng `--all`.
 - CI (`.github/workflows/app-checks.yml`) sinh lại 2.000 ca từ seed 1 rồi chấm với `--baseline packages/omr/tool/omr_synth_baseline.json`: đỏ khi có lỗi im lặng, tỉ lệ ô đọc đúng dưới 98%, hoặc xấu đi so với baseline (ô đọc đúng giảm quá 0,05 điểm; phiếu đúng hoàn toàn, phiếu cần xem lại, ảnh không chấm được xấu đi quá 0,5 điểm). Dung sai chỉ để chịu khác biệt dấu phẩy động giữa các CPU.
 - PR cải thiện bộ chấm hoặc đổi bộ sinh (tăng `synthGeneratorVersion`): chạy `fvm dart run tool/omr_eval.dart --synth test_assets/omr_synth --write-baseline packages/omr/tool/omr_synth_baseline.json` và commit baseline mới trong cùng PR, nêu lý do.
@@ -56,6 +65,7 @@ fvm dart run tool/omr_eval.dart --all              # chấm ảnh thật + tổn
 ## Số đo
 
 - **Ô đọc đúng**: mỗi câu có 4 ô. Ô mong đợi tô phải được đọc là tô rõ, ô mong đợi trống phải được đọc là trống rõ. Ô sát ngưỡng ("cần xem lại") không tính là đúng. Ảnh không chấm được (mã lỗi) tính mọi ô là không đúng. Câu cố ý mơ hồ (`?`) không tính ô.
+- **Phiếu 3 phần**: Phần II tính theo ý (2 ô), Phần III tính theo câu (43 ô). Báo cáo in ô đọc đúng và lỗi im lặng của từng phần, tách ảnh thật và ảnh tổng hợp; chưa có ảnh thật thì ghi "chưa có ảnh, chưa đo".
 - **Phiếu đúng hoàn toàn**: mọi câu, SBD và mã đề đọc đúng, không có gì cần xem lại.
 - **Câu cần xem lại**: câu rõ ràng mà bộ chấm báo "cần xem lại". Không phải lỗi im lặng.
 - **Phiếu cần xem lại** (US-31-AC3, mục tiêu ≤ 5% trên ảnh thật): phiếu chấm được mà bộ chấm báo "cần xem lại" cho ít nhất một câu rõ ràng, SBD hoặc mã đề. Câu cố ý mơ hồ được báo xem lại là đúng, không tính. Ảnh không chấm được đếm riêng.
@@ -87,6 +97,25 @@ Nội dung phiếu (`sheets/S01.json`…):
 - `questionCount` 1–60, `variantCode` (mã đề in trong QR), `studentId` (chuỗi chữ số đã tô, `null` khi để trống).
 - `answers`: đủ mọi câu. `""` bỏ trống, `"A"`…`"D"` tô một ô, `"AC"` tô nhiều ô, `"?"` cố ý mơ hồ (chỉ "cần xem lại" là đúng).
 - `notes`: cách tô từng câu (bút, độ nhạt, tẩy); in trong báo cáo cạnh câu sai.
+
+Phiếu 3 phần (v2) thêm `partCounts`, `trueFalse` và `shortAnswers`; `questionCount` là tổng số câu, `answers` là các câu Phần I:
+
+```json
+{
+  "questionCount": 3,
+  "partCounts": {"multipleChoice": 1, "trueFalse": 1, "shortAnswer": 1},
+  "variantCode": "101",
+  "studentId": "000201",
+  "answers": {"1": "B"},
+  "trueFalse": {"1": ["Đ", "S", "", "ĐS"]},
+  "shortAnswers": {"1": ["-", "1", ",", "5"]},
+  "notes": {"II.1d": "tô cả hai", "III.1": "chì nhạt"}
+}
+```
+
+- `trueFalse`: mỗi câu 4 ý a–d; `"Đ"`, `"S"`, `""` bỏ trống, `"ĐS"` tô cả hai, `"?"` cố ý mơ hồ.
+- `shortAnswers`: mỗi câu 4 cột từ trái sang phải, ghi các ký tự **đã tô** (không phải đáp số): `""` cột trống, `"12"` tô hai ô, `"?"` cố ý mơ hồ. Dấu trừ chỉ có ở cột đầu, dấu phẩy ở hai cột giữa. Script tự suy ra kết quả đúng: đáp số, bỏ trống, hoặc "cần xem lại" khi có cột trống ở giữa, cột tô nhiều ô hay chuỗi không viết được.
+- `notes` dùng tên `I.12`, `II.3b`, `III.6`. Ảnh lệch kế hoạch dùng thêm `trueFalseOverride`, `shortAnswersOverride`, ghi lại cả câu.
 
 ## Kịch bản chụp
 
