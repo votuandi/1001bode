@@ -36,7 +36,8 @@ class AnswerFixRepository {
   /// a log entry. Returns null when [answer] is already the question's.
   ///
   /// Throws [StateError] when the set or question is gone or the set is not
-  /// locked, and [ArgumentError] for an answer out of range.
+  /// locked or has three parts (regraded in US-62), and [ArgumentError] for
+  /// an answer out of range.
   Future<RegradeSummary?> changeAnswer(
     String examSetId,
     String questionId,
@@ -50,6 +51,9 @@ class AnswerFixRepository {
       if (examSet == null) throw StateError('Exam set $examSetId not found');
       if (examSet.status != ExamSetStatus.locked) {
         throw StateError('Exam set $examSetId is not locked');
+      }
+      if (examSet.kind == ExamSetKind.threeParts) {
+        throw StateError('Exam set $examSetId has three parts');
       }
       final questions = await _examSets.getQuestions(examSetId);
       final target = questions

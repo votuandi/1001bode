@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../domain/bank_list.dart';
 import '../../domain/question.dart';
 import '../../domain/question_bank.dart';
+import '../../domain/question_structure.dart';
 import '../database.dart';
 import '../ids.dart';
 import 'exam_set_repository.dart';
@@ -57,8 +58,15 @@ class QuestionBankRepository {
     String content,
     List<OptionDraft> options, {
     String? excludeId,
+    QuestionType type = QuestionType.mcq4,
+    List<String> shortAnswers = const [],
   }) {
-    final hash = questionContentHash(content, options);
+    final hash = questionContentHash(
+      content,
+      options,
+      type: type,
+      shortAnswers: shortAnswers,
+    );
     final query = _db.select(_db.bankQuestions)
       ..where((t) => t.contentHash.equals(hash));
     if (excludeId != null) query.where((t) => t.id.equals(excludeId).not());
@@ -106,6 +114,7 @@ class QuestionBankRepository {
           imagePath: q.imagePath,
           lockOptionOrder: q.lockOptionOrder,
           type: q.type,
+          shortAnswers: q.shortAnswers,
           tagIds: source.tagIds,
           options: [
             for (final o in source.options)
@@ -120,6 +129,8 @@ class QuestionBankRepository {
 
   /// Adds a bank question with [options] as A–D and [tagIds] (tag rules are
   /// checked; a violation throws [TagRuleException] and nothing is stored).
+  /// Throws [QuestionStructureException] when [options] or [shortAnswers] do
+  /// not fit [type].
   Future<BankQuestion> addBankQuestion({
     required String content,
     required List<OptionDraft> options,
@@ -127,7 +138,13 @@ class QuestionBankRepository {
     bool lockOptionOrder = false,
     QuestionType type = QuestionType.mcq4,
     Set<String> tagIds = const {},
+    List<String> shortAnswers = const [],
   }) => _db.transaction(() async {
+    checkQuestionStructure(
+      type: type,
+      optionTotal: options.length,
+      shortAnswers: shortAnswers,
+    );
     final now = _clock();
     final question = BankQuestion(
       id: newId(),
@@ -135,9 +152,15 @@ class QuestionBankRepository {
       content: content,
       imagePath: imagePath,
       lockOptionOrder: lockOptionOrder,
-      contentHash: questionContentHash(content, options),
+      contentHash: questionContentHash(
+        content,
+        options,
+        type: type,
+        shortAnswers: shortAnswers,
+      ),
       createdAt: now,
       updatedAt: now,
+      shortAnswers: shortAnswers,
     );
     await _db
         .into(_db.bankQuestions)
@@ -151,6 +174,7 @@ class QuestionBankRepository {
             contentHash: question.contentHash,
             createdAt: question.createdAt,
             updatedAt: question.updatedAt,
+            shortAnswers: Value(question.shortAnswers),
           ),
         );
     await _insertOptions(question.id, options);
@@ -168,6 +192,11 @@ class QuestionBankRepository {
     List<OptionDraft> options, {
     Set<String>? tagIds,
   }) => _db.transaction(() async {
+    checkQuestionStructure(
+      type: question.type,
+      optionTotal: options.length,
+      shortAnswers: question.shortAnswers,
+    );
     final updated =
         await (_db.update(
           _db.bankQuestions,
@@ -177,7 +206,15 @@ class QuestionBankRepository {
             content: Value(question.content),
             imagePath: Value(question.imagePath),
             lockOptionOrder: Value(question.lockOptionOrder),
-            contentHash: Value(questionContentHash(question.content, options)),
+            contentHash: Value(
+              questionContentHash(
+                question.content,
+                options,
+                type: question.type,
+                shortAnswers: question.shortAnswers,
+              ),
+            ),
+            shortAnswers: Value(question.shortAnswers),
             updatedAt: Value(_clock()),
           ),
         );
@@ -257,6 +294,7 @@ class QuestionBankRepository {
         imagePath: q.imagePath,
         lockOptionOrder: q.lockOptionOrder,
         options: _drafts(row),
+        shortAnswers: q.shortAnswers,
         tagIds: tagIds,
       );
       await (_db.update(_db.questions)..where((t) => t.id.equals(q.id))).write(
@@ -291,7 +329,12 @@ class QuestionBankRepository {
     }
     final hashes = {
       for (final r in rows)
-        r.question.id: questionContentHash(r.question.content, _drafts(r)),
+        r.question.id: questionContentHash(
+          r.question.content,
+          _drafts(r),
+          type: r.question.type,
+          shortAnswers: r.question.shortAnswers,
+        ),
     };
     final sources = rows
         .map((r) => r.question.sourceBankId)
@@ -352,6 +395,7 @@ class QuestionBankRepository {
       lockOptionOrder: q.lockOptionOrder,
       type: q.type,
       sourceBankId: q.id,
+      shortAnswers: q.shortAnswers,
       options: [
         for (final o in source.options)
           OptionDraft(

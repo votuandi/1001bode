@@ -14,6 +14,7 @@ import '../domain/question_bank.dart';
 import '../domain/submission.dart';
 import '../domain/tag.dart';
 import '../domain/variant.dart';
+import '../domain/variant_parts.dart';
 import 'default_tag_groups.dart';
 import 'machine_results_backfill.dart';
 
@@ -66,6 +67,14 @@ class ExamSets extends Table {
   /// when the set is made; null for older sets (12 pt).
   RealColumn get pdfFontSize => real().nullable()();
 
+  /// v18 (US-54): "4 đáp án" or "3 phần"; older sets are "4 đáp án".
+  TextColumn get kind =>
+      textEnum<ExamSetKind>().withDefault(Constant(ExamSetKind.mcq4.name))();
+
+  /// v18 (US-54): points per question of each part; null unless "3 phần".
+  TextColumn get partPoints =>
+      text().nullable().map(const PartPointsConverter())();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -81,7 +90,7 @@ class Questions extends Table {
   TextColumn get examSetId =>
       text().references(ExamSets, #id, onDelete: KeyAction.cascade)();
   IntColumn get position => integer()();
-  TextColumn get type => textEnum<QuestionType>()();
+  TextColumn get type => text().map(const QuestionTypeConverter())();
   TextColumn get content => text()();
   TextColumn get imagePath => text().nullable()();
   BoolColumn get lockOptionOrder =>
@@ -105,6 +114,11 @@ class Questions extends Table {
 
   /// v9 (US-28): "Cho điểm câu này với mọi bài".
   BoolColumn get scoreAll => boolean().withDefault(const Constant(false))();
+
+  /// v18 (US-54): accepted answers of a short-answer question, JSON array.
+  TextColumn get shortAnswers => text()
+      .map(const StringListConverter())
+      .withDefault(const Constant('[]'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -149,6 +163,13 @@ class Variants extends Table {
   TextColumn get answerKey => text().map(const IntListConverter())();
   TextColumn get contentHash => text()();
 
+  /// v18 (US-54): Phần II and III as shuffled, with their answers; the
+  /// columns above are then Phần I. Null for a "4 đáp án" set.
+  TextColumn get trueFalse =>
+      text().nullable().map(const TrueFalsePartConverter())();
+  TextColumn get shortAnswer =>
+      text().nullable().map(const ShortAnswerPartConverter())();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 
@@ -169,6 +190,12 @@ class PendingSheets extends Table {
   TextColumn get imagePath => text().nullable()();
   DateTimeColumn get scannedAt => dateTime()();
   BoolColumn get blankCode => boolean()();
+
+  /// v18 (US-54): Phần II and III, as in [Submissions].
+  TextColumn get partMarks =>
+      text().nullable().map(const SheetPartMarksConverter())();
+  TextColumn get machinePartAnswers =>
+      text().nullable().map(const SheetPartAnswersConverter())();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -201,6 +228,14 @@ class Submissions extends Table {
   /// v8 (US-27): the teacher's answers; null while none was changed.
   TextColumn get manualAnswers =>
       text().nullable().map(const SheetAnswersConverter())();
+
+  /// v18 (US-54): Phần II and III of a "3 phần" sheet, null on others.
+  TextColumn get partMarks =>
+      text().nullable().map(const SheetPartMarksConverter())();
+  TextColumn get machinePartAnswers =>
+      text().nullable().map(const SheetPartAnswersConverter())();
+  TextColumn get manualPartAnswers =>
+      text().nullable().map(const SheetPartAnswersConverter())();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -240,7 +275,7 @@ class BankQuestions extends Table {
   String get tableName => 'bank_question';
 
   TextColumn get id => text()();
-  TextColumn get type => textEnum<QuestionType>()();
+  TextColumn get type => text().map(const QuestionTypeConverter())();
   TextColumn get content => text()();
   TextColumn get imagePath => text().nullable()();
   BoolColumn get lockOptionOrder =>
@@ -250,6 +285,11 @@ class BankQuestions extends Table {
 
   /// v13 (US-48): last save of the content or answers, for "Mới sửa".
   DateTimeColumn get updatedAt => dateTime()();
+
+  /// v18 (US-54): as [Questions.shortAnswers].
+  TextColumn get shortAnswers => text()
+      .map(const StringListConverter())
+      .withDefault(const Constant('[]'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -484,8 +524,14 @@ class SheetAnswersConverter extends TypeConverter<List<SheetAnswer>, String> {
   static const _review = -2;
 
   @override
-  List<SheetAnswer> fromSql(String fromDb) => [
-    for (final v in jsonDecode(fromDb) as List<dynamic>)
+  List<SheetAnswer> fromSql(String fromDb) =>
+      decode(jsonDecode(fromDb) as List<dynamic>);
+
+  @override
+  String toSql(List<SheetAnswer> value) => jsonEncode(encode(value));
+
+  static List<SheetAnswer> decode(List<dynamic> json) => [
+    for (final v in json)
       switch (v as int?) {
         null => const SheetAnswer(),
         _multiple => const SheetAnswer(multiple: true),
@@ -494,15 +540,173 @@ class SheetAnswersConverter extends TypeConverter<List<SheetAnswer>, String> {
       },
   ];
 
-  @override
-  String toSql(List<SheetAnswer> value) => jsonEncode([
+  static List<int?> encode(List<SheetAnswer> value) => [
     for (final a in value)
       a.needsReview
           ? _review
           : a.multiple
           ? _multiple
           : a.choice,
-  ]);
+  ];
+}
+
+/// Question types under the names of the product plan: `mcq4`, `true_false`,
+/// `short_answer`.
+class QuestionTypeConverter extends TypeConverter<QuestionType, String> {
+  const QuestionTypeConverter();
+
+  @override
+  QuestionType fromSql(String fromDb) => switch (fromDb) {
+    'mcq4' => QuestionType.mcq4,
+    'true_false' => QuestionType.trueFalse,
+    'short_answer' => QuestionType.shortAnswer,
+    _ => throw FormatException('Unknown question type', fromDb),
+  };
+
+  @override
+  String toSql(QuestionType value) => switch (value) {
+    QuestionType.mcq4 => 'mcq4',
+    QuestionType.trueFalse => 'true_false',
+    QuestionType.shortAnswer => 'short_answer',
+  };
+}
+
+/// JSON array of strings, e.g. accepted short answers `["0,5","0,50"]`.
+class StringListConverter extends TypeConverter<List<String>, String> {
+  const StringListConverter();
+
+  @override
+  List<String> fromSql(String fromDb) =>
+      (jsonDecode(fromDb) as List<dynamic>).cast<String>().toList();
+
+  @override
+  String toSql(List<String> value) => jsonEncode(value);
+}
+
+/// Points per question of Phần I, II, III: `[0.25,1.0,0.5]`.
+class PartPointsConverter extends TypeConverter<PartPoints, String> {
+  const PartPointsConverter();
+
+  @override
+  PartPoints fromSql(String fromDb) {
+    final [part1, part2, part3] = (jsonDecode(fromDb) as List<dynamic>)
+        .cast<num>();
+    return PartPoints(
+      part1: part1.toDouble(),
+      part2: part2.toDouble(),
+      part3: part3.toDouble(),
+    );
+  }
+
+  @override
+  String toSql(PartPoints value) =>
+      jsonEncode([value.part1, value.part2, value.part3]);
+}
+
+List<List<T>> _matrix<T>(Object? json) => [
+  for (final row in json! as List<dynamic>)
+    (row as List<dynamic>).cast<T>().toList(),
+];
+
+/// JSON object: question order, statement orders and answers of Phần II.
+class TrueFalsePartConverter extends TypeConverter<TrueFalsePart, String> {
+  const TrueFalsePartConverter();
+
+  @override
+  TrueFalsePart fromSql(String fromDb) {
+    final json = jsonDecode(fromDb) as Map<String, dynamic>;
+    return TrueFalsePart(
+      questionOrder: (json['question_order'] as List<dynamic>)
+          .cast<int>()
+          .toList(),
+      statementOrders: _matrix<int>(json['statement_orders']),
+      answerKey: _matrix<bool>(json['answer_key']),
+    );
+  }
+
+  @override
+  String toSql(TrueFalsePart value) => jsonEncode({
+    'question_order': value.questionOrder,
+    'statement_orders': value.statementOrders,
+    'answer_key': value.answerKey,
+  });
+}
+
+/// JSON object: question order and accepted answers of Phần III.
+class ShortAnswerPartConverter extends TypeConverter<ShortAnswerPart, String> {
+  const ShortAnswerPartConverter();
+
+  @override
+  ShortAnswerPart fromSql(String fromDb) {
+    final json = jsonDecode(fromDb) as Map<String, dynamic>;
+    return ShortAnswerPart(
+      questionOrder: (json['question_order'] as List<dynamic>)
+          .cast<int>()
+          .toList(),
+      answerKey: _matrix<String>(json['answer_key']),
+    );
+  }
+
+  @override
+  String toSql(ShortAnswerPart value) => jsonEncode({
+    'question_order': value.questionOrder,
+    'answer_key': value.answerKey,
+  });
+}
+
+/// JSON object with the bubble darkness of Phần II and III.
+class SheetPartMarksConverter extends TypeConverter<SheetPartMarks, String> {
+  const SheetPartMarksConverter();
+
+  @override
+  SheetPartMarks fromSql(String fromDb) {
+    final json = jsonDecode(fromDb) as Map<String, dynamic>;
+    List<List<List<double>>> part(String key) => [
+      for (final question in json[key] as List<dynamic>)
+        [
+          for (final group in _matrix<num>(question))
+            [for (final v in group) v.toDouble()],
+        ],
+    ];
+    return SheetPartMarks(
+      trueFalse: part('true_false'),
+      shortAnswer: part('short_answer'),
+    );
+  }
+
+  @override
+  String toSql(SheetPartMarks value) => jsonEncode({
+    'true_false': value.trueFalse,
+    'short_answer': value.shortAnswer,
+  });
+}
+
+/// JSON object with the answers of Phần II and III, each coded as in
+/// [SheetAnswersConverter].
+class SheetPartAnswersConverter
+    extends TypeConverter<SheetPartAnswers, String> {
+  const SheetPartAnswersConverter();
+
+  @override
+  SheetPartAnswers fromSql(String fromDb) {
+    final json = jsonDecode(fromDb) as Map<String, dynamic>;
+    List<List<SheetAnswer>> part(String key) => [
+      for (final question in json[key] as List<dynamic>)
+        SheetAnswersConverter.decode(question as List<dynamic>),
+    ];
+    return SheetPartAnswers(
+      trueFalse: part('true_false'),
+      shortAnswer: part('short_answer'),
+    );
+  }
+
+  @override
+  String toSql(SheetPartAnswers value) => jsonEncode({
+    'true_false': value.trueFalse.map(SheetAnswersConverter.encode).toList(),
+    'short_answer': value.shortAnswer
+        .map(SheetAnswersConverter.encode)
+        .toList(),
+  });
 }
 
 @DriftDatabase(
@@ -534,7 +738,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -577,8 +781,8 @@ class AppDatabase extends _$AppDatabase {
             examSets,
             // The rebuild uses today's table, so it also brings the v5
             // exam_period, v6 published_at, v10 is_sample and v11
-            // variant_count, pdf_font_size columns (empty); the later steps
-            // then skip them.
+            // variant_count, pdf_font_size and v18 kind, part_points columns
+            // (empty); the later steps then skip them.
             newColumns: [
               examSets.questionCount,
               examSets.updatedAt,
@@ -587,6 +791,8 @@ class AppDatabase extends _$AppDatabase {
               examSets.isSample,
               examSets.variantCount,
               examSets.pdfFontSize,
+              examSets.kind,
+              examSets.partPoints,
             ],
             columnTransformer: {examSets.updatedAt: examSets.createdAt},
           ),
@@ -673,7 +879,8 @@ class AppDatabase extends _$AppDatabase {
           await m.alterTable(
             TableMigration(
               bankQuestions,
-              newColumns: [bankQuestions.updatedAt],
+              // Today's table also brings the v18 short_answers.
+              newColumns: [bankQuestions.updatedAt, bankQuestions.shortAnswers],
               columnTransformer: {
                 bankQuestions.updatedAt: bankQuestions.createdAt,
               },
@@ -701,6 +908,29 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(appSettings, appSettings.examFilterTagIds);
         await m.addColumn(appSettings, appSettings.examSort);
         await m.addColumn(appSettings, appSettings.examGroupBy);
+      }
+      if (from < 18) {
+        // US-54: true/false and short-answer questions, "3 phần" sets. Only
+        // new columns: old sets become "4 đáp án" and no stored answer key,
+        // order or score is rewritten. Tables made or rebuilt by a step
+        // above already have today's columns.
+        await m.addColumn(questions, questions.shortAnswers);
+        if (from >= 3) {
+          await m.addColumn(examSets, examSets.kind);
+          await m.addColumn(examSets, examSets.partPoints);
+        }
+        if (from >= 13) {
+          await m.addColumn(bankQuestions, bankQuestions.shortAnswers);
+        }
+        await m.addColumn(variants, variants.trueFalse);
+        await m.addColumn(variants, variants.shortAnswer);
+        await m.addColumn(submissions, submissions.partMarks);
+        await m.addColumn(submissions, submissions.machinePartAnswers);
+        await m.addColumn(submissions, submissions.manualPartAnswers);
+        if (from >= 17) {
+          await m.addColumn(pendingSheets, pendingSheets.partMarks);
+          await m.addColumn(pendingSheets, pendingSheets.machinePartAnswers);
+        }
       }
     },
     beforeOpen: (details) async {

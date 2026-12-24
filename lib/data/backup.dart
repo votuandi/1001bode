@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart' as sql;
 
 import '../domain/backup.dart';
+import '../domain/question_structure.dart';
 import 'database.dart';
 import 'question_images.dart';
 import 'submission_images.dart';
@@ -305,6 +306,9 @@ class BackupService {
     try {
       // The first query runs the migrations up to this app's schema.
       summary = await _summaryOf(staged);
+      await _checkQuestions(staged);
+    } on QuestionStructureException catch (e) {
+      throw BackupInvalidException('$e');
     } catch (e) {
       throw BackupInvalidException('migration failed: $e');
     } finally {
@@ -388,6 +392,33 @@ class BackupService {
       }
     } finally {
       raw.close();
+    }
+  }
+
+  /// Throws [QuestionStructureException] when a true/false or short-answer
+  /// question lacks its statements or has an impossible answer: such a
+  /// question could only be graded wrongly.
+  static Future<void> _checkQuestions(AppDatabase db) async {
+    for (final (questions, options, link) in [
+      ('question', 'option', 'question_id'),
+      ('bank_question', 'bank_option', 'bank_question_id'),
+    ]) {
+      final rows = await db
+          .customSelect(
+            'SELECT q.type, q.short_answers, '
+            '(SELECT COUNT(*) FROM "$options" o WHERE o.$link = q.id) AS n '
+            "FROM $questions q WHERE q.type <> 'mcq4'",
+          )
+          .get();
+      for (final row in rows) {
+        checkQuestionStructure(
+          type: const QuestionTypeConverter().fromSql(row.read('type')),
+          optionTotal: row.read('n'),
+          shortAnswers: const StringListConverter().fromSql(
+            row.read('short_answers'),
+          ),
+        );
+      }
     }
   }
 

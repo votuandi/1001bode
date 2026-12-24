@@ -1,5 +1,19 @@
-/// Question kinds. `type` exists from v1 so later kinds need no migration.
-enum QuestionType { mcq4 }
+/// Question kinds.
+enum QuestionType {
+  /// Four answers A–D, one correct (Phần I).
+  mcq4,
+
+  /// Four statements a–d, each Đúng or Sai (Phần II). The statements are the
+  /// question's [AnswerOption]s; [AnswerOption.isCorrect] means Đúng.
+  trueFalse,
+
+  /// The pupil fills in the answer (Phần III); see [Question.shortAnswers].
+  shortAnswer,
+}
+
+/// Number of options of a [QuestionType.mcq4] question (A–D) and of
+/// statements of a [QuestionType.trueFalse] one (a–d).
+const optionCount = 4;
 
 /// One question of an exam set, in authoring order ([position]).
 class Question {
@@ -18,6 +32,7 @@ class Question {
     this.keepPosition = false,
     this.optionLockHintDone = false,
     this.scoreAll = false,
+    this.shortAnswers = const [],
   });
 
   final String id;
@@ -50,6 +65,11 @@ class Question {
   /// the last correct answer.
   final bool scoreAll;
 
+  /// Every accepted way to write the answer of a
+  /// [QuestionType.shortAnswer] question, e.g. `0,5` and `0,50`; empty for
+  /// the other types.
+  final List<String> shortAnswers;
+
   /// A copy with the given fields; when [imagePath] is given, the picture it
   /// returns (null removes the picture).
   Question copyWith({
@@ -73,10 +93,11 @@ class Question {
     keepPosition: keepPosition ?? this.keepPosition,
     optionLockHintDone: optionLockHintDone ?? this.optionLockHintDone,
     scoreAll: scoreAll,
+    shortAnswers: shortAnswers,
   );
 }
 
-/// One answer choice of a [Question].
+/// One answer choice of a [Question], or one statement of a true/false one.
 class AnswerOption {
   const AnswerOption({
     required this.id,
@@ -90,10 +111,12 @@ class AnswerOption {
   final String id;
   final String questionId;
 
-  /// 0–3: A–D as authored.
+  /// 0–3: A–D (statements a–d) as authored.
   final int originalIndex;
   final String content;
   final String? imagePath;
+
+  /// The correct answer; for a true/false statement, that it is Đúng.
   final bool isCorrect;
 }
 

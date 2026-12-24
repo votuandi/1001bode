@@ -1,4 +1,5 @@
 import 'question.dart';
+import 'variant_parts.dart';
 
 /// Answer-key value of a question every sheet scores on, whatever was marked
 /// ("Cho điểm câu này với mọi bài", US-28).
@@ -19,6 +20,8 @@ class Variant {
     required this.optionOrders,
     required this.answerKey,
     required this.contentHash,
+    this.trueFalse,
+    this.shortAnswer,
   });
 
   final String id;
@@ -28,7 +31,8 @@ class Variant {
   final int code;
   final int seed;
 
-  /// Original [Question.position]s, in printed order.
+  /// Original [Question.position]s, in printed order. In a "3 phần" set this
+  /// and the next two fields are Phần I only.
   final List<int> questionOrder;
 
   /// Per printed question: original option indexes in printed order.
@@ -38,6 +42,10 @@ class Variant {
   /// [scoreAllAnswer].
   final List<int> answerKey;
   final String contentHash;
+
+  /// Phần II and III of a "3 phần" set; null in a "4 đáp án" set.
+  final TrueFalsePart? trueFalse;
+  final ShortAnswerPart? shortAnswer;
 }
 
 /// Input for a variant to store.
@@ -49,6 +57,8 @@ class VariantDraft {
     required this.optionOrders,
     required this.answerKey,
     required this.contentHash,
+    this.trueFalse,
+    this.shortAnswer,
   });
 
   final int code;
@@ -57,4 +67,6 @@ class VariantDraft {
   final List<List<int>> optionOrders;
   final List<int> answerKey;
   final String contentHash;
+  final TrueFalsePart? trueFalse;
+  final ShortAnswerPart? shortAnswer;
 }

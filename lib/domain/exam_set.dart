@@ -5,6 +5,45 @@ import 'variant_plan.dart';
 /// set is `locked` (see docs/01-ke-hoach-san-pham.md, "Mô hình dữ liệu").
 enum ExamSetStatus { draft, locked }
 
+/// The structure of an exam set, chosen when it is made.
+enum ExamSetKind {
+  /// "4 đáp án": every question has answers A–D.
+  mcq4,
+
+  /// "3 phần": Phần I four answers, II true/false, III short answers. A
+  /// question belongs to the part of its type.
+  threeParts,
+}
+
+/// Points of one question in each part of a "3 phần" set; for Phần II, of a
+/// question with all four statements right.
+class PartPoints {
+  const PartPoints({
+    required this.part1,
+    required this.part2,
+    required this.part3,
+  });
+
+  final double part1;
+  final double part2;
+  final double part3;
+
+  bool get isValid => [part1, part2, part3].every((p) => p.isFinite && p >= 0);
+
+  @override
+  bool operator ==(Object other) =>
+      other is PartPoints &&
+      other.part1 == part1 &&
+      other.part2 == part2 &&
+      other.part3 == part3;
+
+  @override
+  int get hashCode => Object.hash(part1, part2, part3);
+
+  @override
+  String toString() => 'PartPoints($part1, $part2, $part3)';
+}
+
 /// A test ("bộ đề"): the shared settings of every variant shuffled from it.
 class ExamSet {
   const ExamSet({
@@ -25,6 +64,8 @@ class ExamSet {
     this.isSample = false,
     this.variantCount,
     this.pdfFontSize,
+    this.kind = ExamSetKind.mcq4,
+    this.partPoints,
   });
 
   /// UUID.
@@ -68,6 +109,11 @@ class ExamSet {
   /// (US-34); null for sets made before.
   final double? pdfFontSize;
 
+  final ExamSetKind kind;
+
+  /// Set for a [ExamSetKind.threeParts] set only.
+  final PartPoints? partPoints;
+
   /// How many variants "Trộn đề" offers first.
   int get firstVariantCount => variantCount ?? defaultVariantCount;
 
@@ -103,6 +149,8 @@ class ExamSet {
     isSample: isSample,
     variantCount: variantCount,
     pdfFontSize: pdfFontSize,
+    kind: kind,
+    partPoints: partPoints,
   );
 }
 

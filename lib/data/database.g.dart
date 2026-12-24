@@ -199,6 +199,25 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
     requiredDuringInsert: false,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<ExamSetKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(ExamSetKind.mcq4.name),
+      ).withConverter<ExamSetKind>($ExamSetsTable.$converterkind);
+  @override
+  late final GeneratedColumnWithTypeConverter<PartPoints?, String> partPoints =
+      GeneratedColumn<String>(
+        'part_points',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<PartPoints?>($ExamSetsTable.$converterpartPointsn);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     shortId,
@@ -217,6 +236,8 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
     isSample,
     variantCount,
     pdfFontSize,
+    kind,
+    partPoints,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -430,6 +451,18 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
         DriftSqlType.double,
         data['${effectivePrefix}pdf_font_size'],
       ),
+      kind: $ExamSetsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      partPoints: $ExamSetsTable.$converterpartPointsn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}part_points'],
+        ),
+      ),
     );
   }
 
@@ -440,6 +473,12 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
 
   static JsonTypeConverter2<ExamSetStatus, String, String> $converterstatus =
       const EnumNameConverter<ExamSetStatus>(ExamSetStatus.values);
+  static JsonTypeConverter2<ExamSetKind, String, String> $converterkind =
+      const EnumNameConverter<ExamSetKind>(ExamSetKind.values);
+  static TypeConverter<PartPoints, String> $converterpartPoints =
+      const PartPointsConverter();
+  static TypeConverter<PartPoints?, String?> $converterpartPointsn =
+      NullAwareTypeConverter.wrap($converterpartPoints);
 }
 
 class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
@@ -460,6 +499,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
   final Value<bool> isSample;
   final Value<int?> variantCount;
   final Value<double?> pdfFontSize;
+  final Value<ExamSetKind> kind;
+  final Value<PartPoints?> partPoints;
   final Value<int> rowid;
   const ExamSetsCompanion({
     this.id = const Value.absent(),
@@ -479,6 +520,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     this.isSample = const Value.absent(),
     this.variantCount = const Value.absent(),
     this.pdfFontSize = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.partPoints = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExamSetsCompanion.insert({
@@ -499,6 +542,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     this.isSample = const Value.absent(),
     this.variantCount = const Value.absent(),
     this.pdfFontSize = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.partPoints = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        shortId = Value(shortId),
@@ -524,6 +569,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     Expression<bool>? isSample,
     Expression<int>? variantCount,
     Expression<double>? pdfFontSize,
+    Expression<String>? kind,
+    Expression<String>? partPoints,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -544,6 +591,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
       if (isSample != null) 'is_sample': isSample,
       if (variantCount != null) 'variant_count': variantCount,
       if (pdfFontSize != null) 'pdf_font_size': pdfFontSize,
+      if (kind != null) 'kind': kind,
+      if (partPoints != null) 'part_points': partPoints,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -566,6 +615,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     Value<bool>? isSample,
     Value<int?>? variantCount,
     Value<double?>? pdfFontSize,
+    Value<ExamSetKind>? kind,
+    Value<PartPoints?>? partPoints,
     Value<int>? rowid,
   }) {
     return ExamSetsCompanion(
@@ -586,6 +637,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
       isSample: isSample ?? this.isSample,
       variantCount: variantCount ?? this.variantCount,
       pdfFontSize: pdfFontSize ?? this.pdfFontSize,
+      kind: kind ?? this.kind,
+      partPoints: partPoints ?? this.partPoints,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -646,6 +699,16 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     if (pdfFontSize.present) {
       map['pdf_font_size'] = Variable<double>(pdfFontSize.value);
     }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $ExamSetsTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (partPoints.present) {
+      map['part_points'] = Variable<String>(
+        $ExamSetsTable.$converterpartPointsn.toSql(partPoints.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -672,6 +735,8 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
           ..write('isSample: $isSample, ')
           ..write('variantCount: $variantCount, ')
           ..write('pdfFontSize: $pdfFontSize, ')
+          ..write('kind: $kind, ')
+          ..write('partPoints: $partPoints, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -856,6 +921,16 @@ class $QuestionsTable extends Questions
     defaultValue: const Constant(false),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String>
+  shortAnswers = GeneratedColumn<String>(
+    'short_answers',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  ).withConverter<List<String>>($QuestionsTable.$convertershortAnswers);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     examSetId,
@@ -871,6 +946,7 @@ class $QuestionsTable extends Questions
     keepPosition,
     optionLockHintDone,
     scoreAll,
+    shortAnswers,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1049,6 +1125,12 @@ class $QuestionsTable extends Questions
         DriftSqlType.bool,
         data['${effectivePrefix}score_all'],
       )!,
+      shortAnswers: $QuestionsTable.$convertershortAnswers.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}short_answers'],
+        )!,
+      ),
     );
   }
 
@@ -1057,8 +1139,10 @@ class $QuestionsTable extends Questions
     return $QuestionsTable(attachedDatabase, alias);
   }
 
-  static JsonTypeConverter2<QuestionType, String, String> $convertertype =
-      const EnumNameConverter<QuestionType>(QuestionType.values);
+  static TypeConverter<QuestionType, String> $convertertype =
+      const QuestionTypeConverter();
+  static TypeConverter<List<String>, String> $convertershortAnswers =
+      const StringListConverter();
 }
 
 class QuestionsCompanion extends UpdateCompanion<Question> {
@@ -1076,6 +1160,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
   final Value<bool> keepPosition;
   final Value<bool> optionLockHintDone;
   final Value<bool> scoreAll;
+  final Value<List<String>> shortAnswers;
   final Value<int> rowid;
   const QuestionsCompanion({
     this.id = const Value.absent(),
@@ -1092,6 +1177,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.keepPosition = const Value.absent(),
     this.optionLockHintDone = const Value.absent(),
     this.scoreAll = const Value.absent(),
+    this.shortAnswers = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   QuestionsCompanion.insert({
@@ -1109,6 +1195,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.keepPosition = const Value.absent(),
     this.optionLockHintDone = const Value.absent(),
     this.scoreAll = const Value.absent(),
+    this.shortAnswers = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        examSetId = Value(examSetId),
@@ -1130,6 +1217,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Expression<bool>? keepPosition,
     Expression<bool>? optionLockHintDone,
     Expression<bool>? scoreAll,
+    Expression<String>? shortAnswers,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1149,6 +1237,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       if (optionLockHintDone != null)
         'option_lock_hint_done': optionLockHintDone,
       if (scoreAll != null) 'score_all': scoreAll,
+      if (shortAnswers != null) 'short_answers': shortAnswers,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1168,6 +1257,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Value<bool>? keepPosition,
     Value<bool>? optionLockHintDone,
     Value<bool>? scoreAll,
+    Value<List<String>>? shortAnswers,
     Value<int>? rowid,
   }) {
     return QuestionsCompanion(
@@ -1185,6 +1275,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       keepPosition: keepPosition ?? this.keepPosition,
       optionLockHintDone: optionLockHintDone ?? this.optionLockHintDone,
       scoreAll: scoreAll ?? this.scoreAll,
+      shortAnswers: shortAnswers ?? this.shortAnswers,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1236,6 +1327,11 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     if (scoreAll.present) {
       map['score_all'] = Variable<bool>(scoreAll.value);
     }
+    if (shortAnswers.present) {
+      map['short_answers'] = Variable<String>(
+        $QuestionsTable.$convertershortAnswers.toSql(shortAnswers.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1259,6 +1355,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
           ..write('keepPosition: $keepPosition, ')
           ..write('optionLockHintDone: $optionLockHintDone, ')
           ..write('scoreAll: $scoreAll, ')
+          ..write('shortAnswers: $shortAnswers, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1650,6 +1747,24 @@ class $VariantsTable extends Variants with TableInfo<$VariantsTable, Variant> {
     requiredDuringInsert: true,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<TrueFalsePart?, String>
+  trueFalse = GeneratedColumn<String>(
+    'true_false',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<TrueFalsePart?>($VariantsTable.$convertertrueFalsen);
+  @override
+  late final GeneratedColumnWithTypeConverter<ShortAnswerPart?, String>
+  shortAnswer = GeneratedColumn<String>(
+    'short_answer',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<ShortAnswerPart?>($VariantsTable.$convertershortAnswern);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     examSetId,
@@ -1659,6 +1774,8 @@ class $VariantsTable extends Variants with TableInfo<$VariantsTable, Variant> {
     optionOrders,
     answerKey,
     contentHash,
+    trueFalse,
+    shortAnswer,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1763,6 +1880,18 @@ class $VariantsTable extends Variants with TableInfo<$VariantsTable, Variant> {
         DriftSqlType.string,
         data['${effectivePrefix}content_hash'],
       )!,
+      trueFalse: $VariantsTable.$convertertrueFalsen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}true_false'],
+        ),
+      ),
+      shortAnswer: $VariantsTable.$convertershortAnswern.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}short_answer'],
+        ),
+      ),
     );
   }
 
@@ -1777,6 +1906,14 @@ class $VariantsTable extends Variants with TableInfo<$VariantsTable, Variant> {
       const IntMatrixConverter();
   static TypeConverter<List<int>, String> $converteranswerKey =
       const IntListConverter();
+  static TypeConverter<TrueFalsePart, String> $convertertrueFalse =
+      const TrueFalsePartConverter();
+  static TypeConverter<TrueFalsePart?, String?> $convertertrueFalsen =
+      NullAwareTypeConverter.wrap($convertertrueFalse);
+  static TypeConverter<ShortAnswerPart, String> $convertershortAnswer =
+      const ShortAnswerPartConverter();
+  static TypeConverter<ShortAnswerPart?, String?> $convertershortAnswern =
+      NullAwareTypeConverter.wrap($convertershortAnswer);
 }
 
 class VariantsCompanion extends UpdateCompanion<Variant> {
@@ -1788,6 +1925,8 @@ class VariantsCompanion extends UpdateCompanion<Variant> {
   final Value<List<List<int>>> optionOrders;
   final Value<List<int>> answerKey;
   final Value<String> contentHash;
+  final Value<TrueFalsePart?> trueFalse;
+  final Value<ShortAnswerPart?> shortAnswer;
   final Value<int> rowid;
   const VariantsCompanion({
     this.id = const Value.absent(),
@@ -1798,6 +1937,8 @@ class VariantsCompanion extends UpdateCompanion<Variant> {
     this.optionOrders = const Value.absent(),
     this.answerKey = const Value.absent(),
     this.contentHash = const Value.absent(),
+    this.trueFalse = const Value.absent(),
+    this.shortAnswer = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   VariantsCompanion.insert({
@@ -1809,6 +1950,8 @@ class VariantsCompanion extends UpdateCompanion<Variant> {
     required List<List<int>> optionOrders,
     required List<int> answerKey,
     required String contentHash,
+    this.trueFalse = const Value.absent(),
+    this.shortAnswer = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        examSetId = Value(examSetId),
@@ -1827,6 +1970,8 @@ class VariantsCompanion extends UpdateCompanion<Variant> {
     Expression<String>? optionOrders,
     Expression<String>? answerKey,
     Expression<String>? contentHash,
+    Expression<String>? trueFalse,
+    Expression<String>? shortAnswer,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1838,6 +1983,8 @@ class VariantsCompanion extends UpdateCompanion<Variant> {
       if (optionOrders != null) 'option_orders': optionOrders,
       if (answerKey != null) 'answer_key': answerKey,
       if (contentHash != null) 'content_hash': contentHash,
+      if (trueFalse != null) 'true_false': trueFalse,
+      if (shortAnswer != null) 'short_answer': shortAnswer,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1851,6 +1998,8 @@ class VariantsCompanion extends UpdateCompanion<Variant> {
     Value<List<List<int>>>? optionOrders,
     Value<List<int>>? answerKey,
     Value<String>? contentHash,
+    Value<TrueFalsePart?>? trueFalse,
+    Value<ShortAnswerPart?>? shortAnswer,
     Value<int>? rowid,
   }) {
     return VariantsCompanion(
@@ -1862,6 +2011,8 @@ class VariantsCompanion extends UpdateCompanion<Variant> {
       optionOrders: optionOrders ?? this.optionOrders,
       answerKey: answerKey ?? this.answerKey,
       contentHash: contentHash ?? this.contentHash,
+      trueFalse: trueFalse ?? this.trueFalse,
+      shortAnswer: shortAnswer ?? this.shortAnswer,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1899,6 +2050,16 @@ class VariantsCompanion extends UpdateCompanion<Variant> {
     if (contentHash.present) {
       map['content_hash'] = Variable<String>(contentHash.value);
     }
+    if (trueFalse.present) {
+      map['true_false'] = Variable<String>(
+        $VariantsTable.$convertertrueFalsen.toSql(trueFalse.value),
+      );
+    }
+    if (shortAnswer.present) {
+      map['short_answer'] = Variable<String>(
+        $VariantsTable.$convertershortAnswern.toSql(shortAnswer.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1916,6 +2077,8 @@ class VariantsCompanion extends UpdateCompanion<Variant> {
           ..write('optionOrders: $optionOrders, ')
           ..write('answerKey: $answerKey, ')
           ..write('contentHash: $contentHash, ')
+          ..write('trueFalse: $trueFalse, ')
+          ..write('shortAnswer: $shortAnswer, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2070,6 +2233,39 @@ class $SubmissionsTable extends Submissions
         $SubmissionsTable.$convertermanualAnswersn,
       );
   @override
+  late final GeneratedColumnWithTypeConverter<SheetPartMarks?, String>
+  partMarks = GeneratedColumn<String>(
+    'part_marks',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<SheetPartMarks?>($SubmissionsTable.$converterpartMarksn);
+  @override
+  late final GeneratedColumnWithTypeConverter<SheetPartAnswers?, String>
+  machinePartAnswers =
+      GeneratedColumn<String>(
+        'machine_part_answers',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<SheetPartAnswers?>(
+        $SubmissionsTable.$convertermachinePartAnswersn,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<SheetPartAnswers?, String>
+  manualPartAnswers =
+      GeneratedColumn<String>(
+        'manual_part_answers',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<SheetPartAnswers?>(
+        $SubmissionsTable.$convertermanualPartAnswersn,
+      );
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     variantId,
@@ -2084,6 +2280,9 @@ class $SubmissionsTable extends Submissions
     machineStudentCode,
     machineStatus,
     manualAnswers,
+    partMarks,
+    machinePartAnswers,
+    manualPartAnswers,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2228,6 +2427,25 @@ class $SubmissionsTable extends Submissions
           data['${effectivePrefix}manual_answers'],
         ),
       ),
+      partMarks: $SubmissionsTable.$converterpartMarksn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}part_marks'],
+        ),
+      ),
+      machinePartAnswers: $SubmissionsTable.$convertermachinePartAnswersn
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}machine_part_answers'],
+            ),
+          ),
+      manualPartAnswers: $SubmissionsTable.$convertermanualPartAnswersn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}manual_part_answers'],
+        ),
+      ),
     );
   }
 
@@ -2256,6 +2474,22 @@ class $SubmissionsTable extends Submissions
       const SheetAnswersConverter();
   static TypeConverter<List<SheetAnswer>?, String?> $convertermanualAnswersn =
       NullAwareTypeConverter.wrap($convertermanualAnswers);
+  static TypeConverter<SheetPartMarks, String> $converterpartMarks =
+      const SheetPartMarksConverter();
+  static TypeConverter<SheetPartMarks?, String?> $converterpartMarksn =
+      NullAwareTypeConverter.wrap($converterpartMarks);
+  static TypeConverter<SheetPartAnswers, String> $convertermachinePartAnswers =
+      const SheetPartAnswersConverter();
+  static TypeConverter<SheetPartAnswers?, String?>
+  $convertermachinePartAnswersn = NullAwareTypeConverter.wrap(
+    $convertermachinePartAnswers,
+  );
+  static TypeConverter<SheetPartAnswers, String> $convertermanualPartAnswers =
+      const SheetPartAnswersConverter();
+  static TypeConverter<SheetPartAnswers?, String?>
+  $convertermanualPartAnswersn = NullAwareTypeConverter.wrap(
+    $convertermanualPartAnswers,
+  );
 }
 
 class SubmissionsCompanion extends UpdateCompanion<Submission> {
@@ -2272,6 +2506,9 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
   final Value<String?> machineStudentCode;
   final Value<SubmissionStatus?> machineStatus;
   final Value<List<SheetAnswer>?> manualAnswers;
+  final Value<SheetPartMarks?> partMarks;
+  final Value<SheetPartAnswers?> machinePartAnswers;
+  final Value<SheetPartAnswers?> manualPartAnswers;
   final Value<int> rowid;
   const SubmissionsCompanion({
     this.id = const Value.absent(),
@@ -2287,6 +2524,9 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
     this.machineStudentCode = const Value.absent(),
     this.machineStatus = const Value.absent(),
     this.manualAnswers = const Value.absent(),
+    this.partMarks = const Value.absent(),
+    this.machinePartAnswers = const Value.absent(),
+    this.manualPartAnswers = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SubmissionsCompanion.insert({
@@ -2303,6 +2543,9 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
     this.machineStudentCode = const Value.absent(),
     this.machineStatus = const Value.absent(),
     this.manualAnswers = const Value.absent(),
+    this.partMarks = const Value.absent(),
+    this.machinePartAnswers = const Value.absent(),
+    this.manualPartAnswers = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        variantId = Value(variantId),
@@ -2323,6 +2566,9 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
     Expression<String>? machineStudentCode,
     Expression<String>? machineStatus,
     Expression<String>? manualAnswers,
+    Expression<String>? partMarks,
+    Expression<String>? machinePartAnswers,
+    Expression<String>? manualPartAnswers,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2340,6 +2586,10 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
         'machine_student_code': machineStudentCode,
       if (machineStatus != null) 'machine_status': machineStatus,
       if (manualAnswers != null) 'manual_answers': manualAnswers,
+      if (partMarks != null) 'part_marks': partMarks,
+      if (machinePartAnswers != null)
+        'machine_part_answers': machinePartAnswers,
+      if (manualPartAnswers != null) 'manual_part_answers': manualPartAnswers,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2358,6 +2608,9 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
     Value<String?>? machineStudentCode,
     Value<SubmissionStatus?>? machineStatus,
     Value<List<SheetAnswer>?>? manualAnswers,
+    Value<SheetPartMarks?>? partMarks,
+    Value<SheetPartAnswers?>? machinePartAnswers,
+    Value<SheetPartAnswers?>? manualPartAnswers,
     Value<int>? rowid,
   }) {
     return SubmissionsCompanion(
@@ -2374,6 +2627,9 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
       machineStudentCode: machineStudentCode ?? this.machineStudentCode,
       machineStatus: machineStatus ?? this.machineStatus,
       manualAnswers: manualAnswers ?? this.manualAnswers,
+      partMarks: partMarks ?? this.partMarks,
+      machinePartAnswers: machinePartAnswers ?? this.machinePartAnswers,
+      manualPartAnswers: manualPartAnswers ?? this.manualPartAnswers,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2430,6 +2686,25 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
         $SubmissionsTable.$convertermanualAnswersn.toSql(manualAnswers.value),
       );
     }
+    if (partMarks.present) {
+      map['part_marks'] = Variable<String>(
+        $SubmissionsTable.$converterpartMarksn.toSql(partMarks.value),
+      );
+    }
+    if (machinePartAnswers.present) {
+      map['machine_part_answers'] = Variable<String>(
+        $SubmissionsTable.$convertermachinePartAnswersn.toSql(
+          machinePartAnswers.value,
+        ),
+      );
+    }
+    if (manualPartAnswers.present) {
+      map['manual_part_answers'] = Variable<String>(
+        $SubmissionsTable.$convertermanualPartAnswersn.toSql(
+          manualPartAnswers.value,
+        ),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2452,6 +2727,9 @@ class SubmissionsCompanion extends UpdateCompanion<Submission> {
           ..write('machineStudentCode: $machineStudentCode, ')
           ..write('machineStatus: $machineStatus, ')
           ..write('manualAnswers: $manualAnswers, ')
+          ..write('partMarks: $partMarks, ')
+          ..write('machinePartAnswers: $machinePartAnswers, ')
+          ..write('manualPartAnswers: $manualPartAnswers, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2556,6 +2834,27 @@ class $PendingSheetsTable extends PendingSheets
     ),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<SheetPartMarks?, String>
+  partMarks = GeneratedColumn<String>(
+    'part_marks',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<SheetPartMarks?>($PendingSheetsTable.$converterpartMarksn);
+  @override
+  late final GeneratedColumnWithTypeConverter<SheetPartAnswers?, String>
+  machinePartAnswers =
+      GeneratedColumn<String>(
+        'machine_part_answers',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<SheetPartAnswers?>(
+        $PendingSheetsTable.$convertermachinePartAnswersn,
+      );
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     examSetId,
@@ -2565,6 +2864,8 @@ class $PendingSheetsTable extends PendingSheets
     imagePath,
     scannedAt,
     blankCode,
+    partMarks,
+    machinePartAnswers,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2667,6 +2968,19 @@ class $PendingSheetsTable extends PendingSheets
         DriftSqlType.bool,
         data['${effectivePrefix}blank_code'],
       )!,
+      partMarks: $PendingSheetsTable.$converterpartMarksn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}part_marks'],
+        ),
+      ),
+      machinePartAnswers: $PendingSheetsTable.$convertermachinePartAnswersn
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}machine_part_answers'],
+            ),
+          ),
     );
   }
 
@@ -2679,6 +2993,16 @@ class $PendingSheetsTable extends PendingSheets
       const DoubleMatrixConverter();
   static TypeConverter<List<SheetAnswer>, String> $convertermachineAnswers =
       const SheetAnswersConverter();
+  static TypeConverter<SheetPartMarks, String> $converterpartMarks =
+      const SheetPartMarksConverter();
+  static TypeConverter<SheetPartMarks?, String?> $converterpartMarksn =
+      NullAwareTypeConverter.wrap($converterpartMarks);
+  static TypeConverter<SheetPartAnswers, String> $convertermachinePartAnswers =
+      const SheetPartAnswersConverter();
+  static TypeConverter<SheetPartAnswers?, String?>
+  $convertermachinePartAnswersn = NullAwareTypeConverter.wrap(
+    $convertermachinePartAnswers,
+  );
 }
 
 class PendingSheet extends DataClass implements Insertable<PendingSheet> {
@@ -2690,6 +3014,10 @@ class PendingSheet extends DataClass implements Insertable<PendingSheet> {
   final String? imagePath;
   final DateTime scannedAt;
   final bool blankCode;
+
+  /// v18 (US-54): Phần II and III, as in [Submissions].
+  final SheetPartMarks? partMarks;
+  final SheetPartAnswers? machinePartAnswers;
   const PendingSheet({
     required this.id,
     required this.examSetId,
@@ -2699,6 +3027,8 @@ class PendingSheet extends DataClass implements Insertable<PendingSheet> {
     this.imagePath,
     required this.scannedAt,
     required this.blankCode,
+    this.partMarks,
+    this.machinePartAnswers,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2723,6 +3053,18 @@ class PendingSheet extends DataClass implements Insertable<PendingSheet> {
     }
     map['scanned_at'] = Variable<DateTime>(scannedAt);
     map['blank_code'] = Variable<bool>(blankCode);
+    if (!nullToAbsent || partMarks != null) {
+      map['part_marks'] = Variable<String>(
+        $PendingSheetsTable.$converterpartMarksn.toSql(partMarks),
+      );
+    }
+    if (!nullToAbsent || machinePartAnswers != null) {
+      map['machine_part_answers'] = Variable<String>(
+        $PendingSheetsTable.$convertermachinePartAnswersn.toSql(
+          machinePartAnswers,
+        ),
+      );
+    }
     return map;
   }
 
@@ -2740,6 +3082,12 @@ class PendingSheet extends DataClass implements Insertable<PendingSheet> {
           : Value(imagePath),
       scannedAt: Value(scannedAt),
       blankCode: Value(blankCode),
+      partMarks: partMarks == null && nullToAbsent
+          ? const Value.absent()
+          : Value(partMarks),
+      machinePartAnswers: machinePartAnswers == null && nullToAbsent
+          ? const Value.absent()
+          : Value(machinePartAnswers),
     );
   }
 
@@ -2759,6 +3107,10 @@ class PendingSheet extends DataClass implements Insertable<PendingSheet> {
       imagePath: serializer.fromJson<String?>(json['imagePath']),
       scannedAt: serializer.fromJson<DateTime>(json['scannedAt']),
       blankCode: serializer.fromJson<bool>(json['blankCode']),
+      partMarks: serializer.fromJson<SheetPartMarks?>(json['partMarks']),
+      machinePartAnswers: serializer.fromJson<SheetPartAnswers?>(
+        json['machinePartAnswers'],
+      ),
     );
   }
   @override
@@ -2773,6 +3125,10 @@ class PendingSheet extends DataClass implements Insertable<PendingSheet> {
       'imagePath': serializer.toJson<String?>(imagePath),
       'scannedAt': serializer.toJson<DateTime>(scannedAt),
       'blankCode': serializer.toJson<bool>(blankCode),
+      'partMarks': serializer.toJson<SheetPartMarks?>(partMarks),
+      'machinePartAnswers': serializer.toJson<SheetPartAnswers?>(
+        machinePartAnswers,
+      ),
     };
   }
 
@@ -2785,6 +3141,8 @@ class PendingSheet extends DataClass implements Insertable<PendingSheet> {
     Value<String?> imagePath = const Value.absent(),
     DateTime? scannedAt,
     bool? blankCode,
+    Value<SheetPartMarks?> partMarks = const Value.absent(),
+    Value<SheetPartAnswers?> machinePartAnswers = const Value.absent(),
   }) => PendingSheet(
     id: id ?? this.id,
     examSetId: examSetId ?? this.examSetId,
@@ -2794,6 +3152,10 @@ class PendingSheet extends DataClass implements Insertable<PendingSheet> {
     imagePath: imagePath.present ? imagePath.value : this.imagePath,
     scannedAt: scannedAt ?? this.scannedAt,
     blankCode: blankCode ?? this.blankCode,
+    partMarks: partMarks.present ? partMarks.value : this.partMarks,
+    machinePartAnswers: machinePartAnswers.present
+        ? machinePartAnswers.value
+        : this.machinePartAnswers,
   );
   PendingSheet copyWithCompanion(PendingSheetsCompanion data) {
     return PendingSheet(
@@ -2809,6 +3171,10 @@ class PendingSheet extends DataClass implements Insertable<PendingSheet> {
       imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
       scannedAt: data.scannedAt.present ? data.scannedAt.value : this.scannedAt,
       blankCode: data.blankCode.present ? data.blankCode.value : this.blankCode,
+      partMarks: data.partMarks.present ? data.partMarks.value : this.partMarks,
+      machinePartAnswers: data.machinePartAnswers.present
+          ? data.machinePartAnswers.value
+          : this.machinePartAnswers,
     );
   }
 
@@ -2822,7 +3188,9 @@ class PendingSheet extends DataClass implements Insertable<PendingSheet> {
           ..write('machineAnswers: $machineAnswers, ')
           ..write('imagePath: $imagePath, ')
           ..write('scannedAt: $scannedAt, ')
-          ..write('blankCode: $blankCode')
+          ..write('blankCode: $blankCode, ')
+          ..write('partMarks: $partMarks, ')
+          ..write('machinePartAnswers: $machinePartAnswers')
           ..write(')'))
         .toString();
   }
@@ -2837,6 +3205,8 @@ class PendingSheet extends DataClass implements Insertable<PendingSheet> {
     imagePath,
     scannedAt,
     blankCode,
+    partMarks,
+    machinePartAnswers,
   );
   @override
   bool operator ==(Object other) =>
@@ -2849,7 +3219,9 @@ class PendingSheet extends DataClass implements Insertable<PendingSheet> {
           other.machineAnswers == this.machineAnswers &&
           other.imagePath == this.imagePath &&
           other.scannedAt == this.scannedAt &&
-          other.blankCode == this.blankCode);
+          other.blankCode == this.blankCode &&
+          other.partMarks == this.partMarks &&
+          other.machinePartAnswers == this.machinePartAnswers);
 }
 
 class PendingSheetsCompanion extends UpdateCompanion<PendingSheet> {
@@ -2861,6 +3233,8 @@ class PendingSheetsCompanion extends UpdateCompanion<PendingSheet> {
   final Value<String?> imagePath;
   final Value<DateTime> scannedAt;
   final Value<bool> blankCode;
+  final Value<SheetPartMarks?> partMarks;
+  final Value<SheetPartAnswers?> machinePartAnswers;
   final Value<int> rowid;
   const PendingSheetsCompanion({
     this.id = const Value.absent(),
@@ -2871,6 +3245,8 @@ class PendingSheetsCompanion extends UpdateCompanion<PendingSheet> {
     this.imagePath = const Value.absent(),
     this.scannedAt = const Value.absent(),
     this.blankCode = const Value.absent(),
+    this.partMarks = const Value.absent(),
+    this.machinePartAnswers = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PendingSheetsCompanion.insert({
@@ -2882,6 +3258,8 @@ class PendingSheetsCompanion extends UpdateCompanion<PendingSheet> {
     this.imagePath = const Value.absent(),
     required DateTime scannedAt,
     required bool blankCode,
+    this.partMarks = const Value.absent(),
+    this.machinePartAnswers = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        examSetId = Value(examSetId),
@@ -2898,6 +3276,8 @@ class PendingSheetsCompanion extends UpdateCompanion<PendingSheet> {
     Expression<String>? imagePath,
     Expression<DateTime>? scannedAt,
     Expression<bool>? blankCode,
+    Expression<String>? partMarks,
+    Expression<String>? machinePartAnswers,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2909,6 +3289,9 @@ class PendingSheetsCompanion extends UpdateCompanion<PendingSheet> {
       if (imagePath != null) 'image_path': imagePath,
       if (scannedAt != null) 'scanned_at': scannedAt,
       if (blankCode != null) 'blank_code': blankCode,
+      if (partMarks != null) 'part_marks': partMarks,
+      if (machinePartAnswers != null)
+        'machine_part_answers': machinePartAnswers,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2922,6 +3305,8 @@ class PendingSheetsCompanion extends UpdateCompanion<PendingSheet> {
     Value<String?>? imagePath,
     Value<DateTime>? scannedAt,
     Value<bool>? blankCode,
+    Value<SheetPartMarks?>? partMarks,
+    Value<SheetPartAnswers?>? machinePartAnswers,
     Value<int>? rowid,
   }) {
     return PendingSheetsCompanion(
@@ -2933,6 +3318,8 @@ class PendingSheetsCompanion extends UpdateCompanion<PendingSheet> {
       imagePath: imagePath ?? this.imagePath,
       scannedAt: scannedAt ?? this.scannedAt,
       blankCode: blankCode ?? this.blankCode,
+      partMarks: partMarks ?? this.partMarks,
+      machinePartAnswers: machinePartAnswers ?? this.machinePartAnswers,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2970,6 +3357,18 @@ class PendingSheetsCompanion extends UpdateCompanion<PendingSheet> {
     if (blankCode.present) {
       map['blank_code'] = Variable<bool>(blankCode.value);
     }
+    if (partMarks.present) {
+      map['part_marks'] = Variable<String>(
+        $PendingSheetsTable.$converterpartMarksn.toSql(partMarks.value),
+      );
+    }
+    if (machinePartAnswers.present) {
+      map['machine_part_answers'] = Variable<String>(
+        $PendingSheetsTable.$convertermachinePartAnswersn.toSql(
+          machinePartAnswers.value,
+        ),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2987,6 +3386,8 @@ class PendingSheetsCompanion extends UpdateCompanion<PendingSheet> {
           ..write('imagePath: $imagePath, ')
           ..write('scannedAt: $scannedAt, ')
           ..write('blankCode: $blankCode, ')
+          ..write('partMarks: $partMarks, ')
+          ..write('machinePartAnswers: $machinePartAnswers, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3088,6 +3489,16 @@ class $BankQuestionsTable extends BankQuestions
     requiredDuringInsert: true,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String>
+  shortAnswers = GeneratedColumn<String>(
+    'short_answers',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  ).withConverter<List<String>>($BankQuestionsTable.$convertershortAnswers);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     type,
@@ -3097,6 +3508,7 @@ class $BankQuestionsTable extends BankQuestions
     contentHash,
     createdAt,
     updatedAt,
+    shortAnswers,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3208,6 +3620,12 @@ class $BankQuestionsTable extends BankQuestions
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      shortAnswers: $BankQuestionsTable.$convertershortAnswers.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}short_answers'],
+        )!,
+      ),
     );
   }
 
@@ -3216,8 +3634,10 @@ class $BankQuestionsTable extends BankQuestions
     return $BankQuestionsTable(attachedDatabase, alias);
   }
 
-  static JsonTypeConverter2<QuestionType, String, String> $convertertype =
-      const EnumNameConverter<QuestionType>(QuestionType.values);
+  static TypeConverter<QuestionType, String> $convertertype =
+      const QuestionTypeConverter();
+  static TypeConverter<List<String>, String> $convertershortAnswers =
+      const StringListConverter();
 }
 
 class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
@@ -3229,6 +3649,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
   final Value<String> contentHash;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
+  final Value<List<String>> shortAnswers;
   final Value<int> rowid;
   const BankQuestionsCompanion({
     this.id = const Value.absent(),
@@ -3239,6 +3660,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
     this.contentHash = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.shortAnswers = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BankQuestionsCompanion.insert({
@@ -3250,6 +3672,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
     required String contentHash,
     required DateTime createdAt,
     required DateTime updatedAt,
+    this.shortAnswers = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        type = Value(type),
@@ -3266,6 +3689,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
     Expression<String>? contentHash,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<String>? shortAnswers,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3277,6 +3701,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
       if (contentHash != null) 'content_hash': contentHash,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (shortAnswers != null) 'short_answers': shortAnswers,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3290,6 +3715,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
     Value<String>? contentHash,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
+    Value<List<String>>? shortAnswers,
     Value<int>? rowid,
   }) {
     return BankQuestionsCompanion(
@@ -3301,6 +3727,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
       contentHash: contentHash ?? this.contentHash,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      shortAnswers: shortAnswers ?? this.shortAnswers,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3334,6 +3761,11 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (shortAnswers.present) {
+      map['short_answers'] = Variable<String>(
+        $BankQuestionsTable.$convertershortAnswers.toSql(shortAnswers.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3351,6 +3783,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
           ..write('contentHash: $contentHash, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('shortAnswers: $shortAnswers, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7340,6 +7773,8 @@ typedef $$ExamSetsTableCreateCompanionBuilder = ExamSetsCompanion Function({
   Value<bool> isSample,
   Value<int?> variantCount,
   Value<double?> pdfFontSize,
+  Value<ExamSetKind> kind,
+  Value<PartPoints?> partPoints,
   Value<int> rowid,
 });
 typedef $$ExamSetsTableUpdateCompanionBuilder = ExamSetsCompanion Function({
@@ -7360,6 +7795,8 @@ typedef $$ExamSetsTableUpdateCompanionBuilder = ExamSetsCompanion Function({
   Value<bool> isSample,
   Value<int?> variantCount,
   Value<double?> pdfFontSize,
+  Value<ExamSetKind> kind,
+  Value<PartPoints?> partPoints,
   Value<int> rowid,
 });
 
@@ -7570,6 +8007,18 @@ class $$ExamSetsTableFilterComposer
   ColumnFilters<double> get pdfFontSize => $composableBuilder(
     column: $table.pdfFontSize,
     builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ExamSetKind, ExamSetKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<PartPoints?, PartPoints, String>
+  get partPoints => $composableBuilder(
+    column: $table.partPoints,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   Expression<bool> questionsRefs(
@@ -7816,6 +8265,16 @@ class $$ExamSetsTableOrderingComposer
     column: $table.pdfFontSize,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partPoints => $composableBuilder(
+    column: $table.partPoints,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ExamSetsTableAnnotationComposer
@@ -7891,6 +8350,15 @@ class $$ExamSetsTableAnnotationComposer
     column: $table.pdfFontSize,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<ExamSetKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<PartPoints?, String> get partPoints =>
+      $composableBuilder(
+        column: $table.partPoints,
+        builder: (column) => column,
+      );
 
   Expression<T> questionsRefs<T extends Object>(
     Expression<T> Function($$QuestionsTableAnnotationComposer a) f,
@@ -8095,6 +8563,8 @@ class $$ExamSetsTableTableManager
                 Value<bool> isSample = const Value.absent(),
                 Value<int?> variantCount = const Value.absent(),
                 Value<double?> pdfFontSize = const Value.absent(),
+                Value<ExamSetKind> kind = const Value.absent(),
+                Value<PartPoints?> partPoints = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExamSetsCompanion(
                 id: id,
@@ -8114,6 +8584,8 @@ class $$ExamSetsTableTableManager
                 isSample: isSample,
                 variantCount: variantCount,
                 pdfFontSize: pdfFontSize,
+                kind: kind,
+                partPoints: partPoints,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8135,6 +8607,8 @@ class $$ExamSetsTableTableManager
                 Value<bool> isSample = const Value.absent(),
                 Value<int?> variantCount = const Value.absent(),
                 Value<double?> pdfFontSize = const Value.absent(),
+                Value<ExamSetKind> kind = const Value.absent(),
+                Value<PartPoints?> partPoints = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExamSetsCompanion.insert(
                 id: id,
@@ -8154,6 +8628,8 @@ class $$ExamSetsTableTableManager
                 isSample: isSample,
                 variantCount: variantCount,
                 pdfFontSize: pdfFontSize,
+                kind: kind,
+                partPoints: partPoints,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -8350,6 +8826,7 @@ typedef $$QuestionsTableCreateCompanionBuilder = QuestionsCompanion Function({
   Value<bool> keepPosition,
   Value<bool> optionLockHintDone,
   Value<bool> scoreAll,
+  Value<List<String>> shortAnswers,
   Value<int> rowid,
 });
 typedef $$QuestionsTableUpdateCompanionBuilder = QuestionsCompanion Function({
@@ -8367,6 +8844,7 @@ typedef $$QuestionsTableUpdateCompanionBuilder = QuestionsCompanion Function({
   Value<bool> keepPosition,
   Value<bool> optionLockHintDone,
   Value<bool> scoreAll,
+  Value<List<String>> shortAnswers,
   Value<int> rowid,
 });
 
@@ -8501,6 +8979,12 @@ class $$QuestionsTableFilterComposer
   ColumnFilters<bool> get scoreAll => $composableBuilder(
     column: $table.scoreAll,
     builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get shortAnswers => $composableBuilder(
+    column: $table.shortAnswers,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   $$ExamSetsTableFilterComposer get examSetId {
@@ -8651,6 +9135,11 @@ class $$QuestionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get shortAnswers => $composableBuilder(
+    column: $table.shortAnswers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ExamSetsTableOrderingComposer get examSetId {
     final $$ExamSetsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -8732,6 +9221,12 @@ class $$QuestionsTableAnnotationComposer
 
   GeneratedColumn<bool> get scoreAll =>
       $composableBuilder(column: $table.scoreAll, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get shortAnswers =>
+      $composableBuilder(
+        column: $table.shortAnswers,
+        builder: (column) => column,
+      );
 
   $$ExamSetsTableAnnotationComposer get examSetId {
     final $$ExamSetsTableAnnotationComposer composer = $composerBuilder(
@@ -8853,6 +9348,7 @@ class $$QuestionsTableTableManager
                 Value<bool> keepPosition = const Value.absent(),
                 Value<bool> optionLockHintDone = const Value.absent(),
                 Value<bool> scoreAll = const Value.absent(),
+                Value<List<String>> shortAnswers = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuestionsCompanion(
                 id: id,
@@ -8869,6 +9365,7 @@ class $$QuestionsTableTableManager
                 keepPosition: keepPosition,
                 optionLockHintDone: optionLockHintDone,
                 scoreAll: scoreAll,
+                shortAnswers: shortAnswers,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8887,6 +9384,7 @@ class $$QuestionsTableTableManager
                 Value<bool> keepPosition = const Value.absent(),
                 Value<bool> optionLockHintDone = const Value.absent(),
                 Value<bool> scoreAll = const Value.absent(),
+                Value<List<String>> shortAnswers = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuestionsCompanion.insert(
                 id: id,
@@ -8903,6 +9401,7 @@ class $$QuestionsTableTableManager
                 keepPosition: keepPosition,
                 optionLockHintDone: optionLockHintDone,
                 scoreAll: scoreAll,
+                shortAnswers: shortAnswers,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -9372,6 +9871,8 @@ typedef $$VariantsTableCreateCompanionBuilder = VariantsCompanion Function({
   required List<List<int>> optionOrders,
   required List<int> answerKey,
   required String contentHash,
+  Value<TrueFalsePart?> trueFalse,
+  Value<ShortAnswerPart?> shortAnswer,
   Value<int> rowid,
 });
 typedef $$VariantsTableUpdateCompanionBuilder = VariantsCompanion Function({
@@ -9383,6 +9884,8 @@ typedef $$VariantsTableUpdateCompanionBuilder = VariantsCompanion Function({
   Value<List<List<int>>> optionOrders,
   Value<List<int>> answerKey,
   Value<String> contentHash,
+  Value<TrueFalsePart?> trueFalse,
+  Value<ShortAnswerPart?> shortAnswer,
   Value<int> rowid,
 });
 
@@ -9471,6 +9974,18 @@ class $$VariantsTableFilterComposer
   ColumnFilters<String> get contentHash => $composableBuilder(
     column: $table.contentHash,
     builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TrueFalsePart?, TrueFalsePart, String>
+  get trueFalse => $composableBuilder(
+    column: $table.trueFalse,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ShortAnswerPart?, ShortAnswerPart, String>
+  get shortAnswer => $composableBuilder(
+    column: $table.shortAnswer,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   $$ExamSetsTableFilterComposer get examSetId {
@@ -9566,6 +10081,16 @@ class $$VariantsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get trueFalse => $composableBuilder(
+    column: $table.trueFalse,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shortAnswer => $composableBuilder(
+    column: $table.shortAnswer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ExamSetsTableOrderingComposer get examSetId {
     final $$ExamSetsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -9627,6 +10152,15 @@ class $$VariantsTableAnnotationComposer
     column: $table.contentHash,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<TrueFalsePart?, String> get trueFalse =>
+      $composableBuilder(column: $table.trueFalse, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ShortAnswerPart?, String> get shortAnswer =>
+      $composableBuilder(
+        column: $table.shortAnswer,
+        builder: (column) => column,
+      );
 
   $$ExamSetsTableAnnotationComposer get examSetId {
     final $$ExamSetsTableAnnotationComposer composer = $composerBuilder(
@@ -9713,6 +10247,8 @@ class $$VariantsTableTableManager
                 Value<List<List<int>>> optionOrders = const Value.absent(),
                 Value<List<int>> answerKey = const Value.absent(),
                 Value<String> contentHash = const Value.absent(),
+                Value<TrueFalsePart?> trueFalse = const Value.absent(),
+                Value<ShortAnswerPart?> shortAnswer = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VariantsCompanion(
                 id: id,
@@ -9723,6 +10259,8 @@ class $$VariantsTableTableManager
                 optionOrders: optionOrders,
                 answerKey: answerKey,
                 contentHash: contentHash,
+                trueFalse: trueFalse,
+                shortAnswer: shortAnswer,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9735,6 +10273,8 @@ class $$VariantsTableTableManager
                 required List<List<int>> optionOrders,
                 required List<int> answerKey,
                 required String contentHash,
+                Value<TrueFalsePart?> trueFalse = const Value.absent(),
+                Value<ShortAnswerPart?> shortAnswer = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VariantsCompanion.insert(
                 id: id,
@@ -9745,6 +10285,8 @@ class $$VariantsTableTableManager
                 optionOrders: optionOrders,
                 answerKey: answerKey,
                 contentHash: contentHash,
+                trueFalse: trueFalse,
+                shortAnswer: shortAnswer,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -9851,6 +10393,9 @@ typedef $$SubmissionsTableCreateCompanionBuilder =
       Value<String?> machineStudentCode,
       Value<SubmissionStatus?> machineStatus,
       Value<List<SheetAnswer>?> manualAnswers,
+      Value<SheetPartMarks?> partMarks,
+      Value<SheetPartAnswers?> machinePartAnswers,
+      Value<SheetPartAnswers?> manualPartAnswers,
       Value<int> rowid,
     });
 typedef $$SubmissionsTableUpdateCompanionBuilder =
@@ -9868,6 +10413,9 @@ typedef $$SubmissionsTableUpdateCompanionBuilder =
       Value<String?> machineStudentCode,
       Value<SubmissionStatus?> machineStatus,
       Value<List<SheetAnswer>?> manualAnswers,
+      Value<SheetPartMarks?> partMarks,
+      Value<SheetPartAnswers?> machinePartAnswers,
+      Value<SheetPartAnswers?> manualPartAnswers,
       Value<int> rowid,
     });
 
@@ -9967,6 +10515,24 @@ class $$SubmissionsTableFilterComposer
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
+  ColumnWithTypeConverterFilters<SheetPartMarks?, SheetPartMarks, String>
+  get partMarks => $composableBuilder(
+    column: $table.partMarks,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SheetPartAnswers?, SheetPartAnswers, String>
+  get machinePartAnswers => $composableBuilder(
+    column: $table.machinePartAnswers,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SheetPartAnswers?, SheetPartAnswers, String>
+  get manualPartAnswers => $composableBuilder(
+    column: $table.manualPartAnswers,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
   $$VariantsTableFilterComposer get variantId {
     final $$VariantsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -10060,6 +10626,21 @@ class $$SubmissionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get partMarks => $composableBuilder(
+    column: $table.partMarks,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get machinePartAnswers => $composableBuilder(
+    column: $table.machinePartAnswers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get manualPartAnswers => $composableBuilder(
+    column: $table.manualPartAnswers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$VariantsTableOrderingComposer get variantId {
     final $$VariantsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -10144,6 +10725,21 @@ class $$SubmissionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumnWithTypeConverter<SheetPartMarks?, String> get partMarks =>
+      $composableBuilder(column: $table.partMarks, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<SheetPartAnswers?, String>
+  get machinePartAnswers => $composableBuilder(
+    column: $table.machinePartAnswers,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<SheetPartAnswers?, String>
+  get manualPartAnswers => $composableBuilder(
+    column: $table.manualPartAnswers,
+    builder: (column) => column,
+  );
+
   $$VariantsTableAnnotationComposer get variantId {
     final $$VariantsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -10209,6 +10805,11 @@ class $$SubmissionsTableTableManager
                 Value<String?> machineStudentCode = const Value.absent(),
                 Value<SubmissionStatus?> machineStatus = const Value.absent(),
                 Value<List<SheetAnswer>?> manualAnswers = const Value.absent(),
+                Value<SheetPartMarks?> partMarks = const Value.absent(),
+                Value<SheetPartAnswers?> machinePartAnswers =
+                    const Value.absent(),
+                Value<SheetPartAnswers?> manualPartAnswers =
+                    const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SubmissionsCompanion(
                 id: id,
@@ -10224,6 +10825,9 @@ class $$SubmissionsTableTableManager
                 machineStudentCode: machineStudentCode,
                 machineStatus: machineStatus,
                 manualAnswers: manualAnswers,
+                partMarks: partMarks,
+                machinePartAnswers: machinePartAnswers,
+                manualPartAnswers: manualPartAnswers,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -10241,6 +10845,11 @@ class $$SubmissionsTableTableManager
                 Value<String?> machineStudentCode = const Value.absent(),
                 Value<SubmissionStatus?> machineStatus = const Value.absent(),
                 Value<List<SheetAnswer>?> manualAnswers = const Value.absent(),
+                Value<SheetPartMarks?> partMarks = const Value.absent(),
+                Value<SheetPartAnswers?> machinePartAnswers =
+                    const Value.absent(),
+                Value<SheetPartAnswers?> manualPartAnswers =
+                    const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SubmissionsCompanion.insert(
                 id: id,
@@ -10256,6 +10865,9 @@ class $$SubmissionsTableTableManager
                 machineStudentCode: machineStudentCode,
                 machineStatus: machineStatus,
                 manualAnswers: manualAnswers,
+                partMarks: partMarks,
+                machinePartAnswers: machinePartAnswers,
+                manualPartAnswers: manualPartAnswers,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -10333,6 +10945,8 @@ typedef $$PendingSheetsTableCreateCompanionBuilder =
       Value<String?> imagePath,
       required DateTime scannedAt,
       required bool blankCode,
+      Value<SheetPartMarks?> partMarks,
+      Value<SheetPartAnswers?> machinePartAnswers,
       Value<int> rowid,
     });
 typedef $$PendingSheetsTableUpdateCompanionBuilder =
@@ -10345,6 +10959,8 @@ typedef $$PendingSheetsTableUpdateCompanionBuilder =
       Value<String?> imagePath,
       Value<DateTime> scannedAt,
       Value<bool> blankCode,
+      Value<SheetPartMarks?> partMarks,
+      Value<SheetPartAnswers?> machinePartAnswers,
       Value<int> rowid,
     });
 
@@ -10420,6 +11036,18 @@ class $$PendingSheetsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnWithTypeConverterFilters<SheetPartMarks?, SheetPartMarks, String>
+  get partMarks => $composableBuilder(
+    column: $table.partMarks,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SheetPartAnswers?, SheetPartAnswers, String>
+  get machinePartAnswers => $composableBuilder(
+    column: $table.machinePartAnswers,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
   $$ExamSetsTableFilterComposer get examSetId {
     final $$ExamSetsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -10488,6 +11116,16 @@ class $$PendingSheetsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get partMarks => $composableBuilder(
+    column: $table.partMarks,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get machinePartAnswers => $composableBuilder(
+    column: $table.machinePartAnswers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ExamSetsTableOrderingComposer get examSetId {
     final $$ExamSetsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -10546,6 +11184,15 @@ class $$PendingSheetsTableAnnotationComposer
 
   GeneratedColumn<bool> get blankCode =>
       $composableBuilder(column: $table.blankCode, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<SheetPartMarks?, String> get partMarks =>
+      $composableBuilder(column: $table.partMarks, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<SheetPartAnswers?, String>
+  get machinePartAnswers => $composableBuilder(
+    column: $table.machinePartAnswers,
+    builder: (column) => column,
+  );
 
   $$ExamSetsTableAnnotationComposer get examSetId {
     final $$ExamSetsTableAnnotationComposer composer = $composerBuilder(
@@ -10607,6 +11254,9 @@ class $$PendingSheetsTableTableManager
                 Value<String?> imagePath = const Value.absent(),
                 Value<DateTime> scannedAt = const Value.absent(),
                 Value<bool> blankCode = const Value.absent(),
+                Value<SheetPartMarks?> partMarks = const Value.absent(),
+                Value<SheetPartAnswers?> machinePartAnswers =
+                    const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PendingSheetsCompanion(
                 id: id,
@@ -10617,6 +11267,8 @@ class $$PendingSheetsTableTableManager
                 imagePath: imagePath,
                 scannedAt: scannedAt,
                 blankCode: blankCode,
+                partMarks: partMarks,
+                machinePartAnswers: machinePartAnswers,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -10629,6 +11281,9 @@ class $$PendingSheetsTableTableManager
                 Value<String?> imagePath = const Value.absent(),
                 required DateTime scannedAt,
                 required bool blankCode,
+                Value<SheetPartMarks?> partMarks = const Value.absent(),
+                Value<SheetPartAnswers?> machinePartAnswers =
+                    const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PendingSheetsCompanion.insert(
                 id: id,
@@ -10639,6 +11294,8 @@ class $$PendingSheetsTableTableManager
                 imagePath: imagePath,
                 scannedAt: scannedAt,
                 blankCode: blankCode,
+                partMarks: partMarks,
+                machinePartAnswers: machinePartAnswers,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -10716,6 +11373,7 @@ typedef $$BankQuestionsTableCreateCompanionBuilder =
       required String contentHash,
       required DateTime createdAt,
       required DateTime updatedAt,
+      Value<List<String>> shortAnswers,
       Value<int> rowid,
     });
 typedef $$BankQuestionsTableUpdateCompanionBuilder =
@@ -10728,6 +11386,7 @@ typedef $$BankQuestionsTableUpdateCompanionBuilder =
       Value<String> contentHash,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
+      Value<List<String>> shortAnswers,
       Value<int> rowid,
     });
 
@@ -10826,6 +11485,12 @@ class $$BankQuestionsTableFilterComposer
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get shortAnswers => $composableBuilder(
+    column: $table.shortAnswers,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   Expression<bool> bankOptionsRefs(
@@ -10927,6 +11592,11 @@ class $$BankQuestionsTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get shortAnswers => $composableBuilder(
+    column: $table.shortAnswers,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BankQuestionsTableAnnotationComposer
@@ -10965,6 +11635,12 @@ class $$BankQuestionsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get shortAnswers =>
+      $composableBuilder(
+        column: $table.shortAnswers,
+        builder: (column) => column,
+      );
 
   Expression<T> bankOptionsRefs<T extends Object>(
     Expression<T> Function($$BankOptionsTableAnnotationComposer a) f,
@@ -11056,6 +11732,7 @@ class $$BankQuestionsTableTableManager
                 Value<String> contentHash = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<List<String>> shortAnswers = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BankQuestionsCompanion(
                 id: id,
@@ -11066,6 +11743,7 @@ class $$BankQuestionsTableTableManager
                 contentHash: contentHash,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                shortAnswers: shortAnswers,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -11078,6 +11756,7 @@ class $$BankQuestionsTableTableManager
                 required String contentHash,
                 required DateTime createdAt,
                 required DateTime updatedAt,
+                Value<List<String>> shortAnswers = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BankQuestionsCompanion.insert(
                 id: id,
@@ -11088,6 +11767,7 @@ class $$BankQuestionsTableTableManager
                 contentHash: contentHash,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                shortAnswers: shortAnswers,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

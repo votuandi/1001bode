@@ -1,23 +1,37 @@
 import 'formulas.dart';
 import 'question.dart';
 import 'question_bank.dart';
+import 'short_answer.dart';
 
-/// Number of answer options of a [QuestionType.mcq4] question (A–D).
-const optionCount = 4;
+export 'question.dart' show optionCount;
 
 /// Letter of option [index]: 0 → A … 3 → D.
 String optionLetter(int index) => String.fromCharCode(0x41 + index);
 
-/// Whether a stored question is complete (US-11-AC3): it has content, four
-/// non-blank answers and exactly one correct answer. A picture counts as
-/// content (US-12: a chart can be the whole answer).
-bool isQuestionComplete(QuestionWithOptions question) =>
-    !_isEmpty(question.question.content, question.question.imagePath) &&
-    validFormulas(question.question.content) &&
-    question.options.every((o) => validFormulas(o.content)) &&
-    question.options.length == optionCount &&
-    question.options.every((o) => !_isEmpty(o.content, o.imagePath)) &&
-    question.options.where((o) => o.isCorrect).length == 1;
+/// Whether a stored question is complete (US-11-AC3): it has content and,
+/// by type, four non-blank answers with exactly one correct, four non-blank
+/// true/false statements, or at least one valid short answer. A picture
+/// counts as content (US-12: a chart can be the whole answer).
+bool isQuestionComplete(QuestionWithOptions question) {
+  final q = question.question;
+  if (_isEmpty(q.content, q.imagePath) || !validFormulas(q.content)) {
+    return false;
+  }
+  return switch (q.type) {
+    QuestionType.mcq4 =>
+      _hasFourTexts(question.options) &&
+          question.options.where((o) => o.isCorrect).length == 1,
+    QuestionType.trueFalse => _hasFourTexts(question.options),
+    QuestionType.shortAnswer =>
+      q.shortAnswers.isNotEmpty && q.shortAnswers.every(isValidShortAnswer),
+  };
+}
+
+bool _hasFourTexts(List<AnswerOption> options) =>
+    options.length == optionCount &&
+    options.every(
+      (o) => !_isEmpty(o.content, o.imagePath) && validFormulas(o.content),
+    );
 
 /// What the question editor (S04) holds for one question while it is typed.
 ///

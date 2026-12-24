@@ -159,6 +159,7 @@ Chủ dự án mở Phase 3 ngày 2026-12-24 và chốt: đồng bộ qua Google
 ### Đề 3 phần (Đúng/Sai, trả lời ngắn)
 
 - [ ] [US-54](stories/US-54.md) Dữ liệu câu Đúng/Sai, trả lời ngắn và cấu trúc 3 phần (Must)
+  - Ghi chú (agent/us-54): schema v18 chỉ thêm cột, dữ liệu cũ không ghi lại. Đề 3 phần chưa có giao diện; trộn, chọn mã cho phiếu chờ, đổi đáp án và tính lại điểm từ chối loại đề này cho tới US-59 và US-62.
 - [ ] [US-55](stories/US-55.md) SheetLayout v2 và phiếu trả lời 3 phần (Must)
 - [ ] [US-56](stories/US-56.md) Soạn câu Đúng/Sai 4 ý (Must)
 - [ ] [US-57](stories/US-57.md) Soạn câu trả lời ngắn (Must)

@@ -6,6 +6,7 @@ import '../../domain/exam_set.dart';
 import '../../domain/question.dart';
 import '../../domain/question_list.dart';
 import '../../domain/variant.dart';
+import '../../domain/variant_parts.dart';
 import '../../domain/variant_plan.dart';
 import '../../domain/variant_plan.dart' as domain show planVariants;
 import '../database.dart';
@@ -145,10 +146,14 @@ class VariantRepository {
   });
 
   /// Questions of [examSetId]; throws [StateError] when the set is gone or
-  /// not ready to shuffle (every planned question written and complete).
+  /// not ready to shuffle (every planned question written and complete). A
+  /// "3 phần" set is refused until the shuffler handles its parts (US-59).
   Future<List<QuestionWithOptions>> _readyQuestions(String examSetId) async {
     final examSet = await _examSets.getExamSet(examSetId);
     if (examSet == null) throw StateError('Exam set $examSetId not found');
+    if (examSet.kind == ExamSetKind.threeParts) {
+      throw StateError('Exam set $examSetId has three parts');
+    }
     final questions = await _examSets.getQuestions(examSetId);
     final status = QuestionListStatus.of(
       questions,
@@ -168,10 +173,22 @@ class VariantRepository {
           .get();
 
   /// Stores [drafts] for an exam set in one transaction; all or none.
+  /// Throws [ArgumentError] when a draft's parts do not fit the set's kind.
   Future<List<Variant>> addVariants(
     String examSetId,
     List<VariantDraft> drafts,
   ) => _db.transaction(() async {
+    final examSet = await _examSets.getExamSet(examSetId);
+    if (examSet?.kind == ExamSetKind.threeParts) {
+      final questions = await _examSets.getQuestions(examSetId);
+      for (final draft in drafts) {
+        checkThreePartVariant(draft, questions);
+      }
+    } else if (drafts.any(
+      (d) => d.trueFalse != null || d.shortAnswer != null,
+    )) {
+      throw ArgumentError('Exam set $examSetId has no parts');
+    }
     final saved = <Variant>[];
     for (final draft in drafts) {
       final variant = Variant(
@@ -183,6 +200,8 @@ class VariantRepository {
         optionOrders: draft.optionOrders,
         answerKey: draft.answerKey,
         contentHash: draft.contentHash,
+        trueFalse: draft.trueFalse,
+        shortAnswer: draft.shortAnswer,
       );
       await _db
           .into(_db.variants)
@@ -196,6 +215,8 @@ class VariantRepository {
               optionOrders: variant.optionOrders,
               answerKey: variant.answerKey,
               contentHash: variant.contentHash,
+              trueFalse: Value(variant.trueFalse),
+              shortAnswer: Value(variant.shortAnswer),
             ),
           );
       saved.add(variant);
