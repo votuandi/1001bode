@@ -133,7 +133,10 @@ void main() {
     final mcq = await _container(tester)
         .read(examSetRepositoryProvider)
         .createExamSet(title: 'Đề 4 đáp án');
+    // Through the list, as in the app: one editor never opens another.
+    await _go(tester, AppRoutes.examSets);
     await _go(tester, AppRoutes.questionEditor(mcq.id));
+    expect(_key('questionContent'), findsOneWidget);
     expect(_key('questionType'), findsNothing);
   });
 }
