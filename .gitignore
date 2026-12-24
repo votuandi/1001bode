@@ -39,3 +39,6 @@ android/key.properties
 
 # US-31: bộ ca tổng hợp OMR sinh bằng tool/omr_synth.dart
 test_assets/omr_synth/
+
+# Entry point android.py generates for one integration run
+/integration_test/bundle.g.dart
