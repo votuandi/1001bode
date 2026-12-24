@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 1056,
-  "active": null,
+  "generation": 1057,
+  "active": {
+    "run_id": "19a20d4c-8ccd-49a9-b39c-ebe4a1174812",
+    "task": {
+      "id": "us-57-27abf41593",
+      "title": "[US-57](stories/US-57.md) Soạn câu trả lời ngắn (Must)",
+      "section": "Đề 3 phần (Đúng/Sai, trả lời ngắn)",
+      "release": "Phase 3",
+      "line": 167,
+      "done": false
+    },
+    "base_sha": "1a682928925d93710632bb5412ccf1539d588c7b",
+    "branch": "agent/us-57-27abf41593",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "af78fa97-40ce-43a5-890a-425cc608fce6",
+      "expires_at": 1798102813.167847
+    },
+    "updated_at": 1798101013.167847
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
