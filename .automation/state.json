@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 1104,
-  "active": null,
+  "generation": 1105,
+  "active": {
+    "run_id": "a7f5fbed-f17d-4247-8532-2eaf905f5382",
+    "task": {
+      "id": "us-61-1c6410455b",
+      "title": "[US-61](stories/US-61.md) Chấm ảnh phiếu 3 phần (Must)",
+      "section": "Đề 3 phần (Đúng/Sai, trả lời ngắn)",
+      "release": "Phase 3",
+      "line": 175,
+      "done": false
+    },
+    "base_sha": "a3102fc8250b2dd380969cceaa5e835ad1299449",
+    "branch": "agent/us-61-1c6410455b",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "0417df9c-a997-4734-8eb7-9475b8ad911d",
+      "expires_at": 1798119683.614254
+    },
+    "updated_at": 1798117883.614254
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
