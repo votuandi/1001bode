@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/1001bode",
-  "generation": 1065,
-  "active": null,
+  "generation": 1066,
+  "active": {
+    "run_id": "35076409-6533-4680-b583-6bdc95dd1600",
+    "task": {
+      "id": "us-58-eb7620fd7a",
+      "title": "[US-58](stories/US-58.md) Bộ đề 3 phần: cấu trúc và điểm từng phần (Must)",
+      "section": "Đề 3 phần (Đúng/Sai, trả lời ngắn)",
+      "release": "Phase 3",
+      "line": 169,
+      "done": false
+    },
+    "base_sha": "e3796bbd3b2ea6e576585576187ee2a42185d9fe",
+    "branch": "agent/us-58-eb7620fd7a",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "af78fa97-40ce-43a5-890a-425cc608fce6",
+      "expires_at": 1798104991.1242585
+    },
+    "updated_at": 1798103191.1242585
+  },
   "history": [
     {
       "run_id": "be82aabd-b326-4d74-b383-cee0eb877872",
