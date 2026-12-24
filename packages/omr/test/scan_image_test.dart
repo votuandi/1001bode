@@ -223,10 +223,63 @@ void main() {
     });
 
     test('QR phiên bản bố cục lạ (checksum đúng) → LAYOUT_UNKNOWN', () {
-      const body = '1001|v2|ABC123|101|20';
+      const body = '1001|v9|ABC123|101|20';
       final r = scanImage(_photo(qrText: '$body|${sheetQrChecksum(body)}'));
       expect((r as ScanFailure).error, ScanErrorCode.layoutUnknown);
       expect(r.error.code, 'LAYOUT_UNKNOWN');
+    });
+
+    group('phiếu 3 phần (v2) chưa chấm được → LAYOUT_UNKNOWN', () {
+      const counts = SheetPartCounts(
+        multipleChoice: 12,
+        trueFalse: 4,
+        shortAnswer: 6,
+      );
+      final v2 = layoutForParts(counts);
+      final qr = SheetQrPayload.threeParts(
+        shortId: 'ABC123',
+        variantCode: '101',
+        partCounts: counts,
+      ).encode();
+      void expectRefused(Uint8List photo) {
+        final r = scanImage(photo);
+        expect(r, isA<ScanFailure>());
+        expect((r as ScanFailure).error, ScanErrorCode.layoutUnknown);
+      }
+
+      test('QR đọc được', () => expectRefused(_photo(layout: v2, qrText: qr)));
+
+      test('QR hỏng, lưới mã đề trống', () {
+        expectRefused(_photo(layout: v2, noQr: true));
+      });
+
+      // Đọc theo toạ độ v1 thì 444 thành 333, 555 thành 444, 999 thành 777.
+      for (final code in ['101', '444', '555', '999']) {
+        test('QR hỏng, lưới mã đề tô $code', () {
+          expectRefused(
+            _photo(
+              layout: v2,
+              noQr: true,
+              marks: SheetMarks(studentId: '444555', variantGrid: code),
+            ),
+          );
+        });
+      }
+
+      test('phiếu xoay ngược, QR hỏng', () {
+        expectRefused(
+          _photo(
+            layout: v2,
+            noQr: true,
+            marks: const SheetMarks(variantGrid: '444'),
+            rotationDeg: 180,
+          ),
+        );
+      });
+
+      test('QR v2 trên phiếu mang marker v1', () {
+        expectRefused(_photo(qrText: qr));
+      });
     });
 
     test('QR số câu ngoài 1–60 (checksum đúng) → LAYOUT_UNKNOWN', () {

@@ -104,6 +104,29 @@ void main() {
     expect(shared.fileName, 'phieu-tra-loi-ABC123-101.pdf');
   });
 
+  testWidgets('US-55: phiếu 3 phần tạo PDF v2 và chia sẻ được', (tester) async {
+    final shared = _Shared();
+    final previews = <Uint8List>[];
+    await tester.pumpWidget(_app(shared, previews: previews));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('3 phần'));
+    await tester.pumpAndSettle();
+    expect(_count, findsNothing);
+    await _tapGenerate(tester);
+
+    expect(_preview, findsOneWidget);
+    final pdf = String.fromCharCodes(previews.last);
+    expect(RegExp('/Type\\s*/Page\\b').allMatches(pdf), hasLength(1));
+    expect(_enabled(tester, _share), isTrue);
+
+    // Đổi lại loại phiếu thì bỏ PDF cũ.
+    await tester.tap(find.text('4 đáp án'));
+    await tester.pumpAndSettle();
+    expect(_preview, findsNothing);
+    expect(_enabled(tester, _share), isFalse);
+  });
+
   testWidgets('ô nhập sai báo lỗi tiếng Việt và không tạo PDF', (tester) async {
     final previews = <Uint8List>[];
     await tester.pumpWidget(_app(_Shared(), previews: previews));

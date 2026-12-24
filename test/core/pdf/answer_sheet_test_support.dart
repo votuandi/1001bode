@@ -13,5 +13,13 @@ AnswerSheetTexts viTexts() {
     variantCode: l10n.sheetPdfVariantCode,
     instructions: l10n.sheetPdfInstructions,
     reminder: l10n.blankReminder,
+    parts: SheetPartTexts(
+      multipleChoice: l10n.sheetPdfPartOne,
+      trueFalse: l10n.sheetPdfPartTwo,
+      shortAnswer: l10n.sheetPdfPartThree,
+      question: l10n.sheetPdfQuestion,
+      trueLabel: l10n.sheetPdfTrue,
+      falseLabel: l10n.sheetPdfFalse,
+    ),
   );
 }

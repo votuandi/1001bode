@@ -20,6 +20,12 @@ abstract final class SheetPdfStyle {
   // Cỡ chữ (pt).
   static const double bubbleLetterSize = 7;
   static const double labelSize = 8.5;
+
+  /// Chữ "Đúng", "Sai" trên hai cột phần II.
+  static const double trueFalseLabelSize = 7;
+
+  /// Nhãn dấu trừ, dấu phẩy của phần III: to hơn chữ số để khỏi bị bỏ sót.
+  static const double signLabelSize = 11;
   static const double fieldSize = 10;
   static const double titleSize = 11;
   static const double instructionSize = 8.5;

@@ -114,8 +114,9 @@ ScanResult _scanGray(
   ScanFailure Function(ScanErrorCode, String, [List<int>?]) fail, {
   required bool includeWarpedImage,
 }) {
-  // Mọi phiên bản hỗ trợ đặt marker và QR giống nhau; bố cục đủ câu nhất
-  // dùng để nắn ảnh trước khi biết số câu.
+  // Chỉ chấm phiếu v1; bố cục đủ câu nhất dùng để nắn ảnh trước khi biết số
+  // câu. Phiếu v2 mang ID marker khác nên bị từ chối ở bước tìm marker, kể
+  // cả khi QR hỏng (US-61 sẽ nhận cả hai bộ ID).
   final base = layoutFor(
     questionCount: SheetV1.maxQuestions,
     version: SheetV1.version,
@@ -268,6 +269,13 @@ ScanResult _scanGray(
         'qr ${e.kind.name}',
       );
     }
+  }
+  // QR v2 trên marker v1 là phiếu không nhất quán: không đọc theo bố cục v1.
+  if (payload != null && payload.version != SheetV1.version) {
+    return fail(
+      ScanErrorCode.layoutUnknown,
+      'qr says sheet version ${payload.version}, markers are v1',
+    );
   }
   final layout = payload == null
       ? base

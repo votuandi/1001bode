@@ -1,11 +1,12 @@
 import 'dart:convert';
 
 import 'sheet_layout/sheet_constants.dart';
+import 'sheet_layout/sheet_constants_v2.dart';
 import 'sheet_layout/sheet_layout.dart';
 
 /// Loại lỗi khi tạo hoặc đọc nội dung QR của phiếu.
 enum SheetQrErrorKind {
-  /// Không đủ 6 trường phân tách bằng `|`.
+  /// Sai số trường phân tách bằng `|` của phiên bản phiếu đó.
   malformed,
 
   /// Không bắt đầu bằng `1001` (QR không phải của ứng dụng).
@@ -56,33 +57,28 @@ bool verifySheetQrChecksum(String text) {
 }
 
 /// Nội dung QR trên phiếu trả lời:
-/// `1001|v<phiên bản layout>|<short_id>|<mã đề>|<số câu>|<checksum>`.
+///
+/// - v1: `1001|v1|<short_id>|<mã đề>|<số câu>|<checksum>`
+/// - v2: `1001|v2|<short_id>|<mã đề>|<phần I>|<phần II>|<phần III>|<checksum>`
 ///
 /// Checksum là [sheetQrChecksum] của phần trước dấu `|` cuối cùng.
 class SheetQrPayload {
-  /// Ném [SheetQrPayloadException] khi một trường không ghi được lên phiếu
-  /// phiên bản [version].
+  /// Phiếu v1. Ném [SheetQrPayloadException] khi một trường không ghi được
+  /// lên phiếu; [version] khác 1 bị từ chối (phiếu v2 dùng
+  /// [SheetQrPayload.threeParts]).
   factory SheetQrPayload({
     required String shortId,
     required String variantCode,
     required int questionCount,
     int version = SheetV1.version,
   }) {
-    if (!SheetLayout.supportedVersions.contains(version)) {
+    if (version != SheetV1.version) {
       throw SheetQrPayloadException(
         SheetQrErrorKind.unsupportedVersion,
         '$version',
       );
     }
-    if (!isValidShortId(shortId)) {
-      throw SheetQrPayloadException(SheetQrErrorKind.invalidShortId, shortId);
-    }
-    if (variantCode.isNotEmpty && !isValidVariantCode(variantCode)) {
-      throw SheetQrPayloadException(
-        SheetQrErrorKind.invalidVariantCode,
-        variantCode,
-      );
-    }
+    _checkIds(shortId, variantCode);
     if (questionCount < SheetV1.minQuestions ||
         questionCount > SheetV1.maxQuestions) {
       throw SheetQrPayloadException(
@@ -90,7 +86,31 @@ class SheetQrPayload {
         '$questionCount',
       );
     }
-    return SheetQrPayload._(version, shortId, variantCode, questionCount);
+    return SheetQrPayload._(version, shortId, variantCode, questionCount, null);
+  }
+
+  /// Phiếu v2 có số câu từng phần [partCounts].
+  factory SheetQrPayload.threeParts({
+    required String shortId,
+    required String variantCode,
+    required SheetPartCounts partCounts,
+  }) {
+    _checkIds(shortId, variantCode);
+    try {
+      partCounts.check();
+    } on SheetLayoutException {
+      throw SheetQrPayloadException(
+        SheetQrErrorKind.invalidQuestionCount,
+        '$partCounts',
+      );
+    }
+    return SheetQrPayload._(
+      SheetV2.version,
+      shortId,
+      variantCode,
+      partCounts.total,
+      partCounts,
+    );
   }
 
   const SheetQrPayload._(
@@ -98,13 +118,14 @@ class SheetQrPayload {
     this.shortId,
     this.variantCode,
     this.questionCount,
+    this.partCounts,
   );
 
   /// Đọc chuỗi QR; ném [SheetQrPayloadException] khi sai định dạng, sai
   /// phiên bản hoặc sai checksum. Không bao giờ đoán giá trị.
   factory SheetQrPayload.decode(String text) {
     final parts = text.split(separator);
-    if (parts.length != _fieldCount) {
+    if (parts.length < _minFieldCount) {
       throw SheetQrPayloadException(SheetQrErrorKind.malformed, text);
     }
     if (parts[0] != prefix) {
@@ -114,36 +135,73 @@ class SheetQrPayload {
     final version = versionMatch == null
         ? null
         : int.tryParse(versionMatch.group(1)!);
-    if (version == null || !SheetLayout.supportedVersions.contains(version)) {
-      throw SheetQrPayloadException(
+    final countFields = switch (version) {
+      SheetV1.version => 1,
+      SheetV2.version => SheetPart.values.length,
+      _ => throw SheetQrPayloadException(
         SheetQrErrorKind.unsupportedVersion,
         parts[1],
-      );
+      ),
+    };
+    if (parts.length != _countFieldStart + countFields + 1) {
+      throw SheetQrPayloadException(SheetQrErrorKind.malformed, text);
     }
-    final body = parts.sublist(0, _fieldCount - 1).join(separator);
+    final body = parts.sublist(0, parts.length - 1).join(separator);
     if (parts.last != sheetQrChecksum(body)) {
       throw SheetQrPayloadException(SheetQrErrorKind.checksumMismatch, text);
     }
-    final questionCount = _questionCountPattern.hasMatch(parts[4])
-        ? int.tryParse(parts[4])
-        : null;
-    if (questionCount == null) {
+    final counts = [
+      for (final field in parts.sublist(_countFieldStart, parts.length - 1))
+        _parseCount(field),
+    ];
+    return version == SheetV1.version
+        ? SheetQrPayload(
+            shortId: parts[2],
+            variantCode: parts[3],
+            questionCount: counts.single,
+          )
+        : SheetQrPayload.threeParts(
+            shortId: parts[2],
+            variantCode: parts[3],
+            partCounts: SheetPartCounts(
+              multipleChoice: counts[0],
+              trueFalse: counts[1],
+              shortAnswer: counts[2],
+            ),
+          );
+  }
+
+  static void _checkIds(String shortId, String variantCode) {
+    if (!isValidShortId(shortId)) {
+      throw SheetQrPayloadException(SheetQrErrorKind.invalidShortId, shortId);
+    }
+    if (variantCode.isNotEmpty && !isValidVariantCode(variantCode)) {
       throw SheetQrPayloadException(
-        SheetQrErrorKind.invalidQuestionCount,
-        parts[4],
+        SheetQrErrorKind.invalidVariantCode,
+        variantCode,
       );
     }
-    return SheetQrPayload(
-      version: version,
-      shortId: parts[2],
-      variantCode: parts[3],
-      questionCount: questionCount,
-    );
+  }
+
+  static int _parseCount(String field) {
+    final count = _countPattern.hasMatch(field) ? int.tryParse(field) : null;
+    if (count == null) {
+      throw SheetQrPayloadException(
+        SheetQrErrorKind.invalidQuestionCount,
+        field,
+      );
+    }
+    return count;
   }
 
   static const prefix = '1001';
   static const separator = '|';
-  static const _fieldCount = 6;
+
+  /// Trường số câu đầu tiên, sau tiền tố, phiên bản, short_id và mã đề.
+  static const _countFieldStart = 4;
+
+  /// Ít trường nhất của mọi phiên bản (v1).
+  static const _minFieldCount = 6;
 
   static final _shortIdPattern = RegExp(r'^[A-Z0-9]{6}$');
   static final _variantCodePattern = RegExp(
@@ -158,9 +216,9 @@ class SheetQrPayload {
       _variantCodePattern.hasMatch(value);
 
   static final _versionPattern = RegExp(r'^v([1-9][0-9]*)$');
-  static final _questionCountPattern = RegExp(r'^[1-9][0-9]*$');
+  static final _countPattern = RegExp(r'^(0|[1-9][0-9]*)$');
 
-  /// Phiên bản layout phiếu (`v1` trong QR).
+  /// Phiên bản layout phiếu (`v1`, `v2` trong QR).
   final int version;
 
   /// Mã ngắn 6 ký tự A–Z, 0–9 của bộ đề.
@@ -171,14 +229,22 @@ class SheetQrPayload {
 
   /// Mã đề 1–3 chữ số, hoặc rỗng khi học sinh phải tự tô.
   final String variantCode;
+
+  /// Tổng số câu trên phiếu.
   final int questionCount;
+
+  /// Số câu từng phần; null ở phiếu v1.
+  final SheetPartCounts? partCounts;
 
   String get _body => [
     prefix,
     'v$version',
     shortId,
     variantCode,
-    '$questionCount',
+    if (partCounts case final counts?)
+      for (final part in SheetPart.values) '${counts.of(part)}'
+    else
+      '$questionCount',
   ].join(separator);
 
   String get checksum => sheetQrChecksum(_body);
@@ -192,10 +258,12 @@ class SheetQrPayload {
       other.version == version &&
       other.shortId == shortId &&
       other.variantCode == variantCode &&
-      other.questionCount == questionCount;
+      other.questionCount == questionCount &&
+      other.partCounts == partCounts;
 
   @override
-  int get hashCode => Object.hash(version, shortId, variantCode, questionCount);
+  int get hashCode =>
+      Object.hash(version, shortId, variantCode, questionCount, partCounts);
 
   @override
   String toString() => 'SheetQrPayload(${encode()})';

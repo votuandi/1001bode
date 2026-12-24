@@ -35,8 +35,8 @@ void main() {
     );
   });
 
-  test('ID marker của SheetLayout v1 nằm trong bảng', () {
-    for (final id in SheetV1.markerIds) {
+  test('ID marker của SheetLayout v1, v2 nằm trong bảng', () {
+    for (final id in [...SheetV1.markerIds, ...SheetV2.markerIds]) {
       expect(id, lessThan(ArucoDict4x4.markerCount));
     }
   });

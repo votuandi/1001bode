@@ -70,9 +70,27 @@ class SheetLayoutPainter extends CustomPainter {
         canvas.drawRect(toPx(r), muted);
       }
     }
-    for (final block in layout.answerBlocks) {
-      for (final r in [...block.choiceLabels, ...block.questionLabels]) {
-        canvas.drawRect(toPx(r), labelFill);
+    for (final r in [
+      for (final block in layout.answerBlocks) ...[
+        ...block.choiceLabels,
+        ...block.questionLabels,
+      ],
+      for (final title in layout.partTitles) title.rect,
+      for (final block in layout.trueFalseBlocks) ...[
+        block.questionLabel,
+        ...block.choiceLabels,
+        ...block.statementLabels,
+      ],
+      for (final block in layout.shortAnswerBlocks) ...[
+        block.questionLabel,
+        for (final label in block.rowLabels) label.rect,
+      ],
+    ]) {
+      canvas.drawRect(toPx(r), labelFill);
+    }
+    for (final block in layout.shortAnswerBlocks) {
+      for (final r in block.writeInBoxes) {
+        canvas.drawRect(toPx(r), muted);
       }
     }
 
