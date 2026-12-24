@@ -5,7 +5,6 @@ import 'package:dartcv4/dartcv.dart' as cv;
 
 import '../aruco_detector.dart';
 import '../scan/sharpness.dart';
-import '../sheet_layout/sheet_constants.dart';
 import '../sheet_layout/sheet_layout.dart';
 
 /// Tham số xem trước camera (US-23). Không chứa toạ độ phiếu: góc nào ứng
@@ -150,12 +149,15 @@ FrameAnalysis analyzeLumaFrame(LumaFrame frame) {
     final sharp = imageSharpness(gray, LiveScanTuning.sharpnessMaxSide);
     final grayLong = math.max(gray.cols, gray.rows).toDouble();
 
-    final base = layoutFor(
-      questionCount: SheetV1.maxQuestions,
-      version: SheetV1.version,
-    );
-    final cornerOf = {for (final m in base.markers) m.id: m.corner};
-    final best = <MarkerCorner, (double, LiveMarker)>{};
+    // Mỗi loại phiếu một nhóm: góc của hai loại không bao giờ ghép thành một
+    // phiếu.
+    final sheets = [
+      for (final layout in fullLayouts)
+        (
+          {for (final m in layout.markers) m.id: m.corner},
+          <MarkerCorner, (double, LiveMarker)>{},
+        ),
+    ];
     List<DetectedMarker> detected;
     try {
       detected = detectArucoMarkersInMat(gray);
@@ -163,8 +165,10 @@ FrameAnalysis analyzeLumaFrame(LumaFrame frame) {
       detected = const [];
     }
     for (final m in detected) {
-      final corner = cornerOf[m.id];
-      if (corner == null || m.corners.length != 4) continue;
+      final sheet = sheets.where((s) => s.$1.containsKey(m.id)).firstOrNull;
+      if (sheet == null || m.corners.length != 4) continue;
+      final corner = sheet.$1[m.id]!;
+      final best = sheet.$2;
       var perimeter = 0.0;
       var cx = 0.0;
       var cy = 0.0;
@@ -186,6 +190,13 @@ FrameAnalysis analyzeLumaFrame(LumaFrame frame) {
         ),
       );
     }
+    // Phiếu thấy nhiều góc nhất; bằng nhau thì phiếu có marker lớn hơn.
+    double size(Map<MarkerCorner, (double, LiveMarker)> best) =>
+        best.values.fold(0, (sum, m) => sum + m.$1);
+    final best = sheets.map((s) => s.$2).reduce((a, b) {
+      if (a.length != b.length) return a.length > b.length ? a : b;
+      return size(b) > size(a) ? b : a;
+    });
     return FrameAnalysis(
       markers: {for (final e in best.entries) e.key: e.value.$2},
       meanLuma: mean,

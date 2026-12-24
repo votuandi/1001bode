@@ -9,6 +9,7 @@ import '../../core/vision/aruco_isolate_service.dart';
 import '../../core/vision/sheet_scan_service.dart';
 import '../../l10n/app_localizations.dart';
 import 'bubble_overlay_painter.dart';
+import 'missing_corners.dart';
 
 /// Màn hình dev (US-05): chọn một ảnh phiếu từ thư viện, chấm trong isolate,
 /// hiện ảnh đã nắn với vòng quanh ô đã tô, mã đề, SBD và từng câu.
@@ -140,18 +141,7 @@ class _StaticScanScreenState extends ConsumerState<StaticScanScreen> {
 String _failureMessage(AppLocalizations l10n, ScanFailure failure) {
   switch (failure.error) {
     case ScanErrorCode.markerNotFound:
-      final layout = layoutFor(questionCount: SheetV1.minQuestions);
-      final corners = [
-        for (final spec in layout.markers)
-          if (failure.missingMarkerIds.contains(spec.id))
-            switch (spec.corner) {
-              MarkerCorner.topLeft => l10n.staticScanCornerTopLeft,
-              MarkerCorner.topRight => l10n.staticScanCornerTopRight,
-              MarkerCorner.bottomRight => l10n.staticScanCornerBottomRight,
-              MarkerCorner.bottomLeft => l10n.staticScanCornerBottomLeft,
-            },
-      ];
-      return l10n.staticScanMarkerNotFound(corners.join(', '));
+      return missingCornersMessage(l10n, failure);
     case ScanErrorCode.qrInvalid:
       return l10n.staticScanQrInvalid;
     case ScanErrorCode.layoutUnknown:
@@ -288,38 +278,103 @@ class _SuccessView extends StatelessWidget {
           style: theme.textTheme.bodySmall?.copyWith(color: tokens.textMuted),
         ),
         const SizedBox(height: 8),
-        for (final q in result.questions) _QuestionTile(reading: q),
+        for (final q in result.questions) _questionTile(l10n, q),
+        for (final q in result.trueFalse)
+          for (final s in q.statements) _statementTile(l10n, q.question, s),
+        for (final q in result.shortAnswers) _shortAnswerTile(l10n, q),
       ],
     );
   }
 }
 
-class _QuestionTile extends StatelessWidget {
-  const _QuestionTile({required this.reading});
+String _fillsText(List<String> names, List<double> fills) =>
+    [for (final (i, f) in fills.indexed) '${names[i]} ${f.toStringAsFixed(2)}']
+        .join(' · ');
 
-  final QuestionReading reading;
+_ReadingTile _questionTile(AppLocalizations l10n, QuestionReading q) =>
+    _ReadingTile(
+      key: Key('staticScanQuestion${q.question}'),
+      title: l10n.staticScanQuestion(q.question),
+      detail: _fillsText(AnswerBubble.choiceLetters, q.fills),
+      status: q.status,
+      value: q.choiceLetter,
+    );
+
+_ReadingTile _statementTile(
+  AppLocalizations l10n,
+  int question,
+  StatementReading s,
+) {
+  final letter = TrueFalseBubble.statementLetters[s.statement];
+  final part = l10n.examPartQuestion(SheetPart.trueFalse.numeral, question);
+  return _ReadingTile(
+    key: Key('staticScanStatement$question$letter'),
+    title: '$part · $letter',
+    detail: _fillsText([l10n.sheetPdfTrue, l10n.sheetPdfFalse], s.fills),
+    status: s.status,
+    value: switch (s.isTrue) {
+      null => null,
+      true => l10n.sheetPdfTrue,
+      false => l10n.sheetPdfFalse,
+    },
+  );
+}
+
+_ReadingTile _shortAnswerTile(AppLocalizations l10n, ShortAnswerReading q) =>
+    _ReadingTile(
+      key: Key('staticScanShortAnswer${q.question}'),
+      title: l10n.examPartQuestion(SheetPart.shortAnswer.numeral, q.question),
+      // Từng cột: ký tự đã tô, `_` trống, `*` tô nhiều ô, `?` sát ngưỡng.
+      detail: [
+        for (final c in q.columns)
+          switch (c.status) {
+            MarkStatus.marked => ShortAnswerBubble.symbols[c.symbol!],
+            MarkStatus.blank => '_',
+            MarkStatus.multiple => '*',
+            MarkStatus.needsReview => '?',
+          },
+      ].join(' '),
+      status: switch (q.status) {
+        ShortAnswerStatus.complete => MarkStatus.marked,
+        ShortAnswerStatus.blank => MarkStatus.blank,
+        ShortAnswerStatus.needsReview => MarkStatus.needsReview,
+      },
+      value: q.value,
+    );
+
+/// Một câu, một ý phần II hoặc một đáp số phần III.
+class _ReadingTile extends StatelessWidget {
+  const _ReadingTile({
+    super.key,
+    required this.title,
+    required this.detail,
+    required this.status,
+    required this.value,
+  });
+
+  final String title;
+  final String detail;
+  final MarkStatus status;
+
+  /// Kết quả khi [status] là [MarkStatus.marked].
+  final String? value;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final tokens = theme.extension<BodeColorTokens>() ?? BodeColorTokens.light;
-    final (label, color) = switch (reading.status) {
-      MarkStatus.marked => (reading.choiceLetter!, tokens.correct),
+    final (label, color) = switch (status) {
+      MarkStatus.marked => (value!, tokens.correct),
       MarkStatus.blank => (l10n.staticScanBlank, tokens.textMuted),
       MarkStatus.multiple => (l10n.staticScanMultiple, tokens.wrong),
       MarkStatus.needsReview => (l10n.staticScanReview, tokens.review),
     };
-    final fills = [
-      for (final (i, f) in reading.fills.indexed)
-        '${AnswerBubble.choiceLetters[i]} ${f.toStringAsFixed(2)}',
-    ].join(' · ');
     return ListTile(
-      key: Key('staticScanQuestion${reading.question}'),
       dense: true,
       contentPadding: EdgeInsets.zero,
-      title: Text(l10n.staticScanQuestion(reading.question)),
-      subtitle: Text(fills),
+      title: Text(title),
+      subtitle: Text(detail),
       trailing: Text(
         label,
         style: theme.textTheme.titleMedium?.copyWith(color: color),

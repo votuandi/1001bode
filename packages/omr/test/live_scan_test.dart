@@ -25,9 +25,14 @@ LumaFrame _frame({
   double brightness = 1,
   int padding = 0,
   SheetLayout? layout,
+  List<int>? markerIds,
   void Function(cv.Mat page)? edit,
 }) {
-  final page = renderSheet(layout: layout ?? _layout, qrText: _qr);
+  final page = renderSheet(
+    layout: layout ?? _layout,
+    qrText: _qr,
+    markerIds: markerIds,
+  );
   edit?.call(page);
   final jpeg = photograph(
     page,
@@ -111,26 +116,29 @@ void main() {
       expect(a.aspect, closeTo(720 / 1280, 1e-9));
     });
 
-    test('does not take a three-part sheet (v2) for a v1 sheet', () {
-      final a = analyzeLumaFrame(
-        _frame(
-          layout: layoutForParts(
-            const SheetPartCounts(
-              multipleChoice: 40,
-              trueFalse: 8,
-              shortAnswer: 6,
-            ),
-          ),
+    test('finds the four corners of a three-part sheet and captures it', () {
+      final a = analyzeLumaFrame(_frame(layout: fullLayouts.last));
+      expect(fullLayouts.last.version, SheetV2.version);
+      expect(a.markers.keys, unorderedEquals(MarkerCorner.values));
+      final tracker = LiveScanTracker();
+      final captures = [
+        for (var ms = 0; ms <= 1000; ms += 125)
+          tracker.update(a, _ms(ms)).capture,
+      ];
+      expect(captures.where((c) => c), hasLength(1));
+    });
+
+    test('never joins corners of two kinds of sheet into one', () {
+      // Trên trái và trên phải của v1, dưới phải và dưới trái của v2.
+      final a = analyzeLumaFrame(_frame(markerIds: [0, 1, 6, 7]));
+      expect(a.markers, hasLength(2));
+      expect(
+        a.markers.keys,
+        anyOf(
+          unorderedEquals([MarkerCorner.topLeft, MarkerCorner.topRight]),
+          unorderedEquals([MarkerCorner.bottomLeft, MarkerCorner.bottomRight]),
         ),
       );
-      expect(a.markers, isEmpty);
-      // Giữ yên bao lâu cũng không tự chụp.
-      final tracker = LiveScanTracker();
-      for (var ms = 0; ms <= 3000; ms += 125) {
-        final state = tracker.update(a, _ms(ms));
-        expect(state.capture, isFalse);
-        expect(state.status, LiveScanStatus.noSheet);
-      }
     });
 
     test('reads frames whose rows carry padding bytes', () {

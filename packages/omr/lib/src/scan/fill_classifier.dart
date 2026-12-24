@@ -196,6 +196,19 @@ double _median(List<double> sorted) {
 
 enum FillClass { empty, uncertain, filled }
 
+/// Độ tô dùng để phân loại của một ô có giấy sát quanh ô tối [paper].
+///
+/// Vết tô phải tối hơn chính tờ giấy quanh nó. Bóng đổ đậm mà bước cân bằng
+/// sáng không bù hết làm cả vùng giấy tối như bút chì nhạt, khi đó ô trống
+/// cũng vượt [FillThreshold.filledFrom] và thành lỗi im lặng (US-61). Ô không
+/// tối hơn giấy ít nhất tới giữa mức trống và ngưỡng tô thì trả về đúng
+/// ngưỡng, tức là "cần xem lại". Luật này chỉ bớt chắc chắn, không bao giờ
+/// biến một ô thành tô hoặc trống.
+double fillAgainstPaper(double fill, double paper, FillThreshold t) =>
+    fill >= t.filledFrom && fill - paper < (t.emptyBelow + t.threshold) / 2
+    ? t.threshold
+    : fill;
+
 FillClass classifyFill(double fill, FillThreshold t) {
   if (fill < t.emptyBelow) return FillClass.empty;
   if (fill >= t.filledFrom) return FillClass.filled;

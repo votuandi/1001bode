@@ -236,6 +236,15 @@ class SheetQrPayload {
   /// Số câu từng phần; null ở phiếu v1.
   final SheetPartCounts? partCounts;
 
+  /// Số câu từng phần ở mọi phiên bản: phiếu v1 chỉ có phần I.
+  SheetPartCounts get counts =>
+      partCounts ?? SheetPartCounts(multipleChoice: questionCount);
+
+  /// Bố cục của phiếu mang QR này.
+  SheetLayout get layout => partCounts == null
+      ? layoutFor(questionCount: questionCount, version: version)
+      : layoutForParts(partCounts!);
+
   String get _body => [
     prefix,
     'v$version',

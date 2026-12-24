@@ -53,8 +53,8 @@ ScanSuccess _read({
   required List<QuestionReading> questions,
   Uint8List? picture,
   VariantCodeSource source = VariantCodeSource.qr,
+  SheetLayout? layout,
 }) {
-  final layout = layoutFor(questionCount: questions.length);
   return ScanSuccess(
     payload: sharedId == null
         ? null
@@ -65,7 +65,7 @@ ScanSuccess _read({
           ),
     variantCode: code,
     variantCodeSource: source,
-    layout: layout,
+    layout: layout ?? layoutFor(questionCount: questions.length),
     questions: questions,
     studentId: DigitFieldReading(
       status: student == null
@@ -193,6 +193,23 @@ void main() {
     }
     expect(await h.saved(set.id), isEmpty);
     expect(await h.submissions.watchPending(set.id).first, isEmpty);
+    expect(dir.listSync(recursive: true).whereType<File>(), isEmpty);
+  });
+
+  test('US-61 a v2 sheet is never stored as a "4 đáp án" sheet', () async {
+    final set = await h.set();
+    final outcome = await h.recorder.record(
+      set.id,
+      _read(
+        layout: layoutForParts(
+          const SheetPartCounts(multipleChoice: 4, trueFalse: 1),
+        ),
+        questions: [for (var i = 0; i < 4; i++) _marked(i + 1, i)],
+        picture: _bigSheetJpeg(),
+      ),
+    );
+    expect(outcome, isA<CaptureUnsupported>());
+    expect(await h.saved(set.id), isEmpty);
     expect(dir.listSync(recursive: true).whereType<File>(), isEmpty);
   });
 

@@ -1,15 +1,13 @@
 import 'dart:typed_data';
 
 import 'package:bode1001/core/pdf/answer_sheet_pdf.dart';
-import 'package:bode1001/core/sheet_layout/sheet_layout.dart';
 import 'package:bode1001/features/pdf/sample_sheet_screen.dart';
 import 'package:bode1001/l10n/app_localizations.dart';
 import 'package:opencv_dart/opencv.dart' as cv;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:omr/omr.dart'
-    show ScanErrorCode, ScanFailure, detectArucoMarkers, scanImage;
+import 'package:omr/omr.dart';
 import 'package:printing/printing.dart';
 
 import 'common/app.dart';
@@ -116,10 +114,20 @@ Future<void> _checkRaster(SheetLayout layout, SheetQrPayload payload) async {
   // Marker: OpenCV nhận đủ 4 ID của phiên bản phiếu, góc khớp SheetLayout.
   final detection = detectArucoMarkers(png);
   if (layout.version == SheetV2.version) {
-    // Bộ chấm chưa đọc phiếu 3 phần (US-61): từ chối, không đọc theo v1.
+    // US-61: phiếu trống đọc ra mọi phần đều trống.
     final scan = scanImage(png);
-    expect(scan, isA<ScanFailure>());
-    expect((scan as ScanFailure).error, ScanErrorCode.layoutUnknown);
+    expect(scan, isA<ScanSuccess>(), reason: '$scan');
+    final read = scan as ScanSuccess;
+    expect(read.layout.counts, layout.counts);
+    expect([
+      for (final q in read.questions) q.status,
+      for (final q in read.trueFalse)
+        for (final s in q.statements) s.status,
+    ], everyElement(MarkStatus.blank));
+    expect(read.shortAnswers, hasLength(layout.counts.shortAnswer));
+    expect([
+      for (final q in read.shortAnswers) q.status,
+    ], everyElement(ShortAnswerStatus.blank));
   }
   final byId = {for (final m in detection.markers) m.id: m};
   expect(byId.keys.toSet(), {for (final m in layout.markers) m.id});

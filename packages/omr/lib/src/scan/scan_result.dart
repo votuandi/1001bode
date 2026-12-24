@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../sheet_layout/sheet_layout.dart';
 import '../sheet_qr_payload.dart';
 import 'fill_classifier.dart';
+import 'part_reading.dart';
 
 /// Mã lỗi khi không chấm được ảnh. Khi có lỗi, không trả kết quả câu nào.
 enum ScanErrorCode {
@@ -13,8 +14,9 @@ enum ScanErrorCode {
   /// QR mà lưới mã đề dự phòng cũng không đọc được.
   qrInvalid('QR_INVALID'),
 
-  /// Phiếu dùng bố cục không hỗ trợ (phiên bản lạ, số câu ngoài 1–60,
-  /// marker không thuộc bộ ID của phiếu).
+  /// Phiếu dùng bố cục không hỗ trợ (phiên bản lạ, số câu ngoài giới hạn,
+  /// marker không thuộc bộ ID của phiếu, QR và marker khác phiên bản), hoặc
+  /// khác loại với bộ đề đang chấm.
   layoutUnknown('LAYOUT_UNKNOWN'),
 
   /// Ảnh mờ, không đủ nét để đo ô tô.
@@ -46,7 +48,8 @@ enum ScanReviewReason {
   /// QR không đọc được, mã đề lấy từ lưới tô tay ("Đọc mã đề từ ô tô").
   variantFromGrid,
 
-  /// Có câu sát ngưỡng (tẩy chưa sạch, tô mờ).
+  /// Có câu hoặc ý sát ngưỡng (tẩy chưa sạch, tô mờ), hoặc đáp số phần III
+  /// không đọc chắc được.
   answersNeedReview,
 
   /// SBD thiếu chữ số, mơ hồ hoặc bỏ trống ("SBD chưa đọc được").
@@ -139,6 +142,8 @@ final class ScanSuccess extends ScanResult {
     required this.variantCodeSource,
     required this.layout,
     required this.questions,
+    this.trueFalse = const [],
+    this.shortAnswers = const [],
     required this.studentId,
     required this.variantCodeGrid,
     required this.bubbles,
@@ -155,10 +160,16 @@ final class ScanSuccess extends ScanResult {
   final String variantCode;
   final VariantCodeSource variantCodeSource;
 
-  /// Bố cục dùng để đọc. Khi không có QR, đây là bố cục đủ 60 câu: phiên
-  /// gọi phải cắt theo số câu của mã đề trong CSDL.
+  /// Bố cục dùng để đọc. Khi không có QR, đây là bố cục đủ câu nhất của
+  /// phiên bản phiếu: phiên gọi phải cắt theo số câu của mã đề trong CSDL.
   final SheetLayout layout;
+
+  /// Câu A–D: cả phiếu v1, phần I của phiếu 3 phần.
   final List<QuestionReading> questions;
+
+  /// Phần II và III của phiếu 3 phần; rỗng ở phiếu v1.
+  final List<TrueFalseReading> trueFalse;
+  final List<ShortAnswerReading> shortAnswers;
   final DigitFieldReading studentId;
   final DigitFieldReading variantCodeGrid;
 
@@ -183,7 +194,11 @@ final class ScanSuccess extends ScanResult {
     else if (variantCodeSource == VariantCodeSource.grid &&
         payload?.isShared != true)
       ScanReviewReason.variantFromGrid,
-    if (questions.any((q) => q.status == MarkStatus.needsReview))
+    if (questions.any((q) => q.status == MarkStatus.needsReview) ||
+        trueFalse.any(
+          (q) => q.statements.any((s) => s.status == MarkStatus.needsReview),
+        ) ||
+        shortAnswers.any((q) => q.status == ShortAnswerStatus.needsReview))
       ScanReviewReason.answersNeedReview,
     if (studentId.status != DigitFieldStatus.complete)
       ScanReviewReason.studentIdUnreadable,
@@ -192,39 +207,43 @@ final class ScanSuccess extends ScanResult {
   /// Có câu, SBD hoặc mã đề cần giáo viên xem lại.
   bool get needsReview => reviewReasons.isNotEmpty;
 
-  /// Độ tô 4 ô A–D của từng câu theo thứ tự câu, lưu vào `raw_marks`.
+  /// Độ tô 4 ô A–D của từng câu A–D theo thứ tự câu, lưu vào `raw_marks`.
   List<List<double>> get rawMarks => [
     for (final q in questions) List<double>.unmodifiable(q.fills),
   ];
 
-  /// Bản sao chỉ giữ [questionCount] câu đầu (bố cục, câu và ô đo). Toạ độ
-  /// câu 1…n giống nhau ở mọi số câu của cùng phiên bản phiếu.
-  ScanSuccess truncatedTo(int questionCount) =>
-      _copy(questionCount, variantCode);
+  /// Bản sao chỉ giữ số câu đầu của từng phần theo [counts] (bố cục, câu và
+  /// ô đo). Toạ độ câu 1…n giống nhau ở mọi số câu của cùng phiên bản phiếu.
+  ScanSuccess truncatedTo(SheetPartCounts counts) => _copy(
+    layout.partCounts == null
+        ? layoutFor(
+            questionCount: counts.multipleChoice,
+            version: layout.version,
+          )
+        : layoutForParts(counts),
+    variantCode,
+  );
 
   /// Keep the original marks for manual review, with no gradable code.
-  ScanSuccess withoutVariant() => _copy(layout.questionCount, '');
+  ScanSuccess withoutVariant() => _copy(layout, '');
 
-  ScanSuccess _copy(int questionCount, String code) {
-    final trimmed = layoutFor(
-      questionCount: questionCount,
-      version: layout.version,
-    );
+  ScanSuccess _copy(SheetLayout trimmed, String code) {
+    final counts = trimmed.counts;
+    final kept = {for (final b in trimmed.allBubbles) b.name};
     return ScanSuccess(
       payload: payload,
       variantCode: code,
       variantCodeSource: variantCodeSource,
       layout: trimmed,
-      questions: questions.take(questionCount).toList(growable: false),
+      questions: questions.take(counts.multipleChoice).toList(growable: false),
+      trueFalse: trueFalse.take(counts.trueFalse).toList(growable: false),
+      shortAnswers: shortAnswers
+          .take(counts.shortAnswer)
+          .toList(growable: false),
       studentId: studentId,
       variantCodeGrid: variantCodeGrid,
       bubbles: bubbles
-          .where(
-            (b) => switch (b.bubble) {
-              AnswerBubble(:final question) => question <= questionCount,
-              _ => true,
-            },
-          )
+          .where((b) => kept.contains(b.bubble.name))
           .toList(growable: false),
       threshold: threshold,
       pxPerMm: pxPerMm,
@@ -243,6 +262,11 @@ final class ScanSuccess extends ScanResult {
     'studentId': studentId.toJson(),
     'threshold': threshold.toJson(),
     'questions': [for (final q in questions) q.toJson()],
+    if (layout.partCounts case final counts?) ...{
+      'partCounts': counts.toJson(),
+      'trueFalse': [for (final q in trueFalse) q.toJson()],
+      'shortAnswers': [for (final q in shortAnswers) q.toJson()],
+    },
     'elapsedMs': elapsedMs,
   };
 }

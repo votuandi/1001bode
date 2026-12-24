@@ -4,10 +4,10 @@ import 'dart:typed_data';
 import 'package:dartcv4/dartcv.dart' as cv;
 
 import '../aruco_detector.dart';
-import '../sheet_layout/sheet_constants.dart';
 import '../sheet_layout/sheet_layout.dart';
 import '../sheet_qr_payload.dart';
 import 'fill_classifier.dart';
+import 'part_reading.dart';
 import 'qr_reader.dart';
 import 'scan_result.dart';
 import 'sharpness.dart';
@@ -17,6 +17,9 @@ import 'sharpness.dart';
 abstract final class ScanTuning {
   /// Độ phân giải ảnh chuẩn sau khi nắn phối cảnh.
   static const double pxPerMm = 8;
+
+  /// Các vòng đo độ tối của giấy quanh ô, theo bán kính ô.
+  static const List<double> paperRing = [1.22, 1.3, 1.38];
 
   /// Cạnh dài tối đa của ảnh dùng để tìm marker; ảnh lớn hơn được thu nhỏ
   /// trước khi tìm, rồi toạ độ góc được nhân lại cho ảnh gốc.
@@ -58,14 +61,24 @@ abstract final class ScanTuning {
 
 /// Chấm một ảnh phiếu (JPEG/PNG) đã chụp.
 ///
+/// Đọc phiếu "4 đáp án" (v1) và phiếu 3 phần (v2). Phiên bản phiếu nhận ra từ
+/// bộ ID marker và phải khớp QR; khi ảnh có marker của cả hai loại phiếu và
+/// chưa đủ để biết phiếu nào, ưu tiên [sheetVersion] (loại phiếu của bộ đề
+/// đang chấm).
+///
 /// Tìm 4 marker ArUco theo ID → nắn phối cảnh về ảnh chuẩn
 /// [ScanTuning.pxPerMm] → kiểm độ nét → đọc QR (dự phòng bằng lưới mã đề) →
 /// cân bằng sáng → đo độ tô từng ô → ngưỡng Otsu của phiếu → phân loại từng
-/// câu → đọc SBD. Hàm đồng bộ, dùng nhiều CPU: gọi trong isolate nền.
+/// câu, từng ý, từng cột đáp số → đọc SBD. Hàm đồng bộ, dùng nhiều CPU: gọi
+/// trong isolate nền.
 ///
 /// Không bao giờ ném lỗi do nội dung ảnh: mọi trường hợp không chấm được trả
 /// về [ScanFailure] với mã lỗi.
-ScanResult scanImage(Uint8List imageBytes, {bool includeWarpedImage = true}) {
+ScanResult scanImage(
+  Uint8List imageBytes, {
+  bool includeWarpedImage = true,
+  int? sheetVersion,
+}) {
   final stopwatch = Stopwatch()..start();
   ScanFailure fail(ScanErrorCode code, String detail, [List<int>? missing]) =>
       ScanFailure(
@@ -95,6 +108,7 @@ ScanResult scanImage(Uint8List imageBytes, {bool includeWarpedImage = true}) {
       stopwatch,
       fail,
       includeWarpedImage: includeWarpedImage,
+      sheetVersion: sheetVersion,
     );
   } on cv.CvException catch (e) {
     return fail(ScanErrorCode.imageUnreadable, e.msg);
@@ -113,14 +127,8 @@ ScanResult _scanGray(
   Stopwatch stopwatch,
   ScanFailure Function(ScanErrorCode, String, [List<int>?]) fail, {
   required bool includeWarpedImage,
+  required int? sheetVersion,
 }) {
-  // Chỉ chấm phiếu v1; bố cục đủ câu nhất dùng để nắn ảnh trước khi biết số
-  // câu. Phiếu v2 mang ID marker khác nên bị từ chối ở bước tìm marker, kể
-  // cả khi QR hỏng (US-61 sẽ nhận cả hai bộ ID).
-  final base = layoutFor(
-    questionCount: SheetV1.maxQuestions,
-    version: SheetV1.version,
-  );
   const ppm = ScanTuning.pxPerMm;
 
   // 1. Tìm marker trên ảnh thu nhỏ.
@@ -137,16 +145,12 @@ ScanResult _scanGray(
     owned.add(probe);
   }
   final detected = detectArucoMarkersInMat(probe);
-  final expectedIds = [for (final m in base.markers) m.id];
-  final byId = <int, DetectedMarker>{};
-  for (final m in detected) {
-    if (!expectedIds.contains(m.id) || m.corners.length != 4) continue;
-    final prev = byId[m.id];
-    if (prev == null || _perimeter(m) > _perimeter(prev)) byId[m.id] = m;
-  }
+  // Bố cục đủ câu nhất của phiên bản phiếu dùng để nắn ảnh trước khi biết số
+  // câu.
+  final (base, byId) = _chooseSheet(detected, sheetVersion);
   final missing = [
-    for (final id in expectedIds)
-      if (!byId.containsKey(id)) id,
+    for (final m in base.markers)
+      if (!byId.containsKey(m.id)) m.id,
   ];
   if (missing.isNotEmpty) {
     if (byId.isEmpty && detected.isNotEmpty) {
@@ -270,32 +274,52 @@ ScanResult _scanGray(
       );
     }
   }
-  // QR v2 trên marker v1 là phiếu không nhất quán: không đọc theo bố cục v1.
-  if (payload != null && payload.version != SheetV1.version) {
+  // QR và marker khác phiên bản là phiếu không nhất quán: không đọc.
+  if (payload != null && payload.version != base.version) {
     return fail(
       ScanErrorCode.layoutUnknown,
-      'qr says sheet version ${payload.version}, markers are v1',
+      'qr says sheet version ${payload.version}, markers are '
+      'v${base.version}',
     );
   }
-  final layout = payload == null
-      ? base
-      : layoutFor(
-          questionCount: payload.questionCount,
-          version: payload.version,
-        );
+  final layout = payload?.layout ?? base;
 
   // 5. Cân bằng sáng rồi đo độ tô.
   final normalized = _flattenIllumination(warped, layout, owned);
   final pixels = normalized.data;
   final bubbles = layout.allBubbles;
-  final fills = [for (final b in bubbles) _fill(pixels, width, height, b)];
-  final threshold = fillThresholdOtsu(fills);
+  final measured = [for (final b in bubbles) _fill(pixels, width, height, b)];
+  final threshold = fillThresholdOtsu(measured);
+  final fills = [
+    for (final (i, b) in bubbles.indexed)
+      measured[i] < threshold.filledFrom
+          ? measured[i]
+          : fillAgainstPaper(
+              measured[i],
+              _paperDarkness(pixels, width, height, b),
+              threshold,
+            ),
+  ];
   final fillByName = {for (final (i, b) in bubbles.indexed) b.name: fills[i]};
 
   // 6. Phân loại.
   final questions = [
-    for (var q = 1; q <= layout.questionCount; q++)
+    for (var q = 1; q <= layout.multipleChoiceCount; q++)
       _readQuestion(q, layout, fillByName, threshold),
+  ];
+  final trueFalse = [
+    for (final block in layout.trueFalseBlocks)
+      _readTrueFalse(block, fillByName, threshold),
+  ];
+  final shortAnswers = [
+    for (final block in layout.shortAnswerBlocks)
+      readShortAnswer(block.question, [
+        for (var c = 0; c < block.writeInBoxes.length; c++)
+          [
+            for (final b in block.bubbles)
+              if (b.column == c) (b.symbol, fillByName[b.name]!),
+          ],
+      ], threshold),
   ];
   List<List<double>> gridFills(DigitGrid grid) => [
     for (var c = 0; c < grid.columns; c++)
@@ -347,6 +371,8 @@ ScanResult _scanGray(
     variantCodeSource: source,
     layout: layout,
     questions: questions,
+    trueFalse: trueFalse,
+    shortAnswers: shortAnswers,
     studentId: studentId,
     variantCodeGrid: variantGrid,
     bubbles: [
@@ -365,6 +391,51 @@ ScanResult _scanGray(
     elapsedMs: stopwatch.elapsedMilliseconds,
   );
 }
+
+/// Chọn loại phiếu trong ảnh theo bộ ID marker: phiếu thấy nhiều góc nhất,
+/// rồi [preferredVersion], rồi phiếu lớn hơn. Trả về bố cục đủ câu nhất và
+/// marker của đúng phiếu đó (mỗi ID giữ marker lớn nhất), không trộn góc của
+/// hai loại phiếu.
+(SheetLayout, Map<int, DetectedMarker>) _chooseSheet(
+  List<DetectedMarker> detected,
+  int? preferredVersion,
+) {
+  final candidates = [
+    for (final layout in fullLayouts) (layout, <int, DetectedMarker>{}),
+  ];
+  for (final (layout, byId) in candidates) {
+    final ids = {for (final m in layout.markers) m.id};
+    for (final m in detected) {
+      if (!ids.contains(m.id) || m.corners.length != 4) continue;
+      final prev = byId[m.id];
+      if (prev == null || _perimeter(m) > _perimeter(prev)) byId[m.id] = m;
+    }
+  }
+  double size(Map<int, DetectedMarker> byId) =>
+      byId.values.fold(0, (sum, m) => sum + _perimeter(m));
+  return candidates.reduce((a, b) {
+    if (a.$2.length != b.$2.length) return a.$2.length > b.$2.length ? a : b;
+    if (a.$1.version == preferredVersion) return a;
+    if (b.$1.version == preferredVersion) return b;
+    return size(b.$2) > size(a.$2) ? b : a;
+  });
+}
+
+TrueFalseReading _readTrueFalse(
+  TrueFalseBlock block,
+  Map<String, double> fillByName,
+  FillThreshold threshold,
+) => TrueFalseReading(
+  question: block.question,
+  statements: [
+    for (var s = 0; s < block.statementLabels.length; s++)
+      readStatement(s, [
+        // Bố cục xếp ô Đúng trước ô Sai.
+        for (final b in block.bubbles)
+          if (b.statement == s) fillByName[b.name]!,
+      ], threshold),
+  ],
+);
 
 QuestionReading _readQuestion(
   int question,
@@ -509,4 +580,23 @@ double _fill(Uint8List pixels, int width, int height, Bubble b) {
   }
   if (n == 0) return 0;
   return 1 - sum / (n * 255);
+}
+
+/// Độ tối trung vị của giấy trong vành sát ngoài viền ô, cùng thang với
+/// [_fill]. Trung vị bỏ qua nét in và vết tô lem ra ngoài ô.
+double _paperDarkness(Uint8List pixels, int width, int height, Bubble b) {
+  const ppm = ScanTuning.pxPerMm;
+  final values = <int>[];
+  for (var i = 0; i < 72; i++) {
+    final angle = i * math.pi / 36;
+    for (final ring in ScanTuning.paperRing) {
+      final r = b.radius * ring;
+      final x = ((b.center.x + r * math.cos(angle)) * ppm).round();
+      final y = ((b.center.y + r * math.sin(angle)) * ppm).round();
+      if (x < 0 || y < 0 || x >= width || y >= height) continue;
+      values.add(pixels[y * width + x]);
+    }
+  }
+  values.sort();
+  return 1 - values[values.length ~/ 2] / 255;
 }
