@@ -8,7 +8,8 @@ import 'package:opencv_dart/opencv.dart' as cv;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:omr/omr.dart' show detectArucoMarkers;
+import 'package:omr/omr.dart'
+    show ScanErrorCode, ScanFailure, detectArucoMarkers, scanImage;
 import 'package:printing/printing.dart';
 
 import 'common/app.dart';
@@ -112,10 +113,16 @@ Future<void> _checkRaster(SheetLayout layout, SheetQrPayload payload) async {
   final (encoded, png) = cv.imencode('.png', gray);
   expect(encoded, isTrue);
 
-  // Marker: OpenCV nhận đủ 4 ID, góc khớp SheetLayout.
+  // Marker: OpenCV nhận đủ 4 ID của phiên bản phiếu, góc khớp SheetLayout.
   final detection = detectArucoMarkers(png);
+  if (layout.version == SheetV2.version) {
+    // Bộ chấm chưa đọc phiếu 3 phần (US-61): từ chối, không đọc theo v1.
+    final scan = scanImage(png);
+    expect(scan, isA<ScanFailure>());
+    expect((scan as ScanFailure).error, ScanErrorCode.layoutUnknown);
+  }
   final byId = {for (final m in detection.markers) m.id: m};
-  expect(byId.keys.toSet(), {0, 1, 2, 3});
+  expect(byId.keys.toSet(), {for (final m in layout.markers) m.id});
   for (final spec in layout.markers) {
     final corners = byId[spec.id]!.corners;
     final expected = [

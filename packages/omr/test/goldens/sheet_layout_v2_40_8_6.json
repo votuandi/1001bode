@@ -11,7 +11,7 @@
   },
   "markers": [
     {
-      "id": 0,
+      "id": 4,
       "corner": "topLeft",
       "rect": {
         "left": 10.0,
@@ -21,7 +21,7 @@
       }
     },
     {
-      "id": 1,
+      "id": 5,
       "corner": "topRight",
       "rect": {
         "left": 190.0,
@@ -31,7 +31,7 @@
       }
     },
     {
-      "id": 2,
+      "id": 6,
       "corner": "bottomRight",
       "rect": {
         "left": 190.0,
@@ -41,7 +41,7 @@
       }
     },
     {
-      "id": 3,
+      "id": 7,
       "corner": "bottomLeft",
       "rect": {
         "left": 10.0,

@@ -581,7 +581,8 @@ class SheetLayout {
   /// Vùng trong lề in; mọi thành phần nằm trong vùng này.
   final MmRect printableArea;
 
-  /// Marker ArUco theo thứ tự ID 0–3.
+  /// Marker ArUco theo thứ tự [MarkerCorner.values]; mỗi phiên bản phiếu có
+  /// bộ ID riêng.
   final List<MarkerSpec> markers;
   final MmRect qr;
 

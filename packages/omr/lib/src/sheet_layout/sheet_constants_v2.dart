@@ -6,8 +6,9 @@
 /// Đổi bất kỳ giá trị nào ở đây là đổi bố cục: phải tạo phiên bản mới thay vì
 /// sửa v2, để phiếu đã in vẫn chấm được.
 ///
-/// Khổ giấy, marker và QR phải trùng v1 (test kiểm): bộ chấm nắn ảnh và đọc
-/// QR trước khi biết phiên bản phiếu.
+/// Khổ giấy, vị trí marker và vị trí QR trùng v1, nhưng ID marker khác hẳn v1
+/// (test kiểm): phiên bản phiếu nhận ra được từ marker, nên phiếu v2 hỏng QR
+/// không bao giờ bị đọc theo toạ độ v1.
 abstract final class SheetV2 {
   static const int version = 2;
 
@@ -29,9 +30,9 @@ abstract final class SheetV2 {
   /// Nhãn chữ (chữ số hàng, số câu, chữ A–D): cao bằng ô tròn.
   static const double labelHeight = 4.5;
 
-  // Marker ArUco: ID 0 trên trái, 1 trên phải, 2 dưới phải, 3 dưới trái.
+  // Marker ArUco: ID 4 trên trái, 5 trên phải, 6 dưới phải, 7 dưới trái.
   static const double markerSize = 10;
-  static const List<int> markerIds = [0, 1, 2, 3];
+  static const List<int> markerIds = [4, 5, 6, 7];
 
   // Vùng nội dung: giữa hai cột marker, chừa khe với marker.
   static const double contentLeft = 24;

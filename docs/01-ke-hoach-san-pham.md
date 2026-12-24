@@ -122,7 +122,7 @@ Mỗi mã đề lưu sẵn thứ tự câu, hoán vị đáp án và đáp án �
 1001|v2|<short_id>|<mã đề>|<phần I>|<phần II>|<phần III>|<checksum>
 ```
 
-`v1` là phiếu "4 đáp án", `v2` là phiếu 3 phần (tối đa 40/8/6 câu). Hai phiên bản đặt marker và QR cùng chỗ, vì bộ chấm nắn ảnh và đọc QR trước khi biết phiên bản.
+`v1` là phiếu "4 đáp án", `v2` là phiếu 3 phần (tối đa 40/8/6 câu). Hai phiên bản đặt marker và QR cùng chỗ nhưng dùng ID marker khác nhau (v1: 0–3, v2: 4–7), nên bộ chấm biết phiên bản phiếu cả khi QR hỏng.
 
 Phiên bản `v1` giúp đổi bố cục phiếu sau này mà phiếu cũ vẫn chấm được. Checksum chặn QR của bộ đề khác hoặc đọc sai.
 

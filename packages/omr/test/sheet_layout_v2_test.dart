@@ -254,16 +254,17 @@ void main() {
       }
     });
 
-    test('khổ giấy, marker và QR trùng v1 để nắn ảnh trước khi đọc QR', () {
+    test('khổ giấy, vị trí marker và QR trùng v1; ID marker khác hẳn v1', () {
       final v1 = layoutFor(questionCount: SheetV1.maxQuestions);
       final v2 = layoutForParts(_full);
       expect(v2.pageWidth, v1.pageWidth);
       expect(v2.pageHeight, v1.pageHeight);
       expect(v2.qr, v1.qr);
-      expect(
-        jsonEncode([for (final m in v2.markers) m.toJson()]),
-        jsonEncode([for (final m in v1.markers) m.toJson()]),
-      );
+      expect(v2.markers.map((m) => m.corner), v1.markers.map((m) => m.corner));
+      expect(v2.markers.map((m) => m.rect), v1.markers.map((m) => m.rect));
+      // Nhận ra phiên bản phiếu cả khi QR hỏng.
+      expect(v1.markers.map((m) => m.id), [0, 1, 2, 3]);
+      expect(v2.markers.map((m) => m.id), [4, 5, 6, 7]);
     });
   });
 
