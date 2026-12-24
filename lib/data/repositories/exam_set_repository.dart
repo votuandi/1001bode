@@ -496,6 +496,7 @@ class ExamSetRepository {
             keepPosition: q.keepPosition,
             optionLockHintDone: q.optionLockHintDone,
             shortAnswers: q.shortAnswers,
+            unfinishedAnswers: q.unfinishedAnswers,
           );
           await _db
               .into(_db.questions)
@@ -576,9 +577,10 @@ class ExamSetRepository {
     QuestionType type = QuestionType.mcq4,
     String? sourceBankId,
     List<String> shortAnswers = const [],
+    List<String> unfinishedAnswers = const [],
   }) => _db.transaction(() async {
     final examSet = await _editableSet(examSetId);
-    _checkQuestion(examSet, type, options, shortAnswers);
+    _checkQuestion(examSet, type, options, shortAnswers, unfinishedAnswers);
     await _ensureRoom(examSet);
     final maxPosition = _db.questions.position.max();
     final last =
@@ -602,6 +604,7 @@ class ExamSetRepository {
       keepPosition: keepPosition,
       optionLockHintDone: optionLockHintDone,
       shortAnswers: shortAnswers,
+      unfinishedAnswers: unfinishedAnswers,
     );
     await _db.into(_db.questions).insert(_questionCompanion(question));
     await _insertOptions(question.id, options);
@@ -730,6 +733,7 @@ class ExamSetRepository {
         question.type,
         options,
         question.shortAnswers,
+        question.unfinishedAnswers,
       );
       final updated =
           await (_db.update(
@@ -741,6 +745,7 @@ class ExamSetRepository {
               imagePath: Value(question.imagePath),
               lockOptionOrder: Value(question.lockOptionOrder),
               shortAnswers: Value(question.shortAnswers),
+              unfinishedAnswers: Value(question.unfinishedAnswers),
               keepPosition: Value(question.keepPosition),
               optionLockHintDone: Value(question.optionLockHintDone),
             ),
@@ -859,6 +864,7 @@ class ExamSetRepository {
                 keepPosition: q.keepPosition,
                 optionLockHintDone: q.optionLockHintDone,
                 shortAnswers: q.shortAnswers,
+                unfinishedAnswers: q.unfinishedAnswers,
               ),
             ),
           );
@@ -922,6 +928,7 @@ class ExamSetRepository {
     QuestionType type,
     List<OptionDraft> options,
     List<String> shortAnswers,
+    List<String> unfinishedAnswers,
   ) {
     if (!examSet.accepts(type)) {
       throw StateError('Exam set ${examSet.id} only takes four-answer ones');
@@ -930,6 +937,7 @@ class ExamSetRepository {
       type: type,
       optionTotal: options.length,
       shortAnswers: shortAnswers,
+      unfinishedAnswers: unfinishedAnswers,
     );
   }
 
@@ -1065,6 +1073,7 @@ class ExamSetRepository {
         optionLockHintDone: Value(q.optionLockHintDone),
         scoreAll: Value(q.scoreAll),
         shortAnswers: Value(q.shortAnswers),
+        unfinishedAnswers: Value(q.unfinishedAnswers),
       );
 
   static AnswerChangesCompanion _answerChangeCompanion(AnswerChange c) =>

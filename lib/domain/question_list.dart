@@ -72,7 +72,12 @@ sealed class QuestionIssue {
     if (isQuestionComplete(question)) return null;
     final draft = QuestionDraft.fromQuestion(question);
     if (draft.missingContent) return const MissingContent();
-    if (draft.type == QuestionType.shortAnswer) return const MissingCorrect();
+    if (draft.type == QuestionType.shortAnswer) {
+      if (draft.invalidContentFormula) return const InvalidFormula();
+      return draft.missingShortAnswer
+          ? const MissingShortAnswer()
+          : const InvalidShortAnswer();
+    }
     final missing = draft.missingOptions;
     if (missing.isNotEmpty) {
       return MissingOptions(List.unmodifiable(missing.toList()..sort()));
@@ -110,6 +115,16 @@ final class MissingVerdicts extends QuestionIssue {
   const MissingVerdicts(this.indexes);
 
   final List<int> indexes;
+}
+
+/// A short-answer question without an answer.
+final class MissingShortAnswer extends QuestionIssue {
+  const MissingShortAnswer();
+}
+
+/// A typed short answer cannot be accepted.
+final class InvalidShortAnswer extends QuestionIssue {
+  const InvalidShortAnswer();
 }
 
 /// No answer, or more than one, is marked correct.

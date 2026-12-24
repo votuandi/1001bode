@@ -5983,5 +5983,105 @@
   "bankDraftDiscard": "Bỏ phần soạn dở",
   "@bankDraftDiscard": {
     "description": "Nút xoá nháp bị hỏng."
+  },
+  "questionTypeShortAnswer": "Trả lời ngắn",
+  "@questionTypeShortAnswer": {
+    "description": "Loại câu học sinh tự tô đáp số (US-57)."
+  },
+  "questionTypeChangeTitle": "Đổi loại câu hỏi?",
+  "@questionTypeChangeTitle": {
+    "description": "Tiêu đề hỏi trước khi đổi loại làm mất đáp án đã nhập."
+  },
+  "questionTypeChangeLosesOptions": "Các đáp án (hoặc ý) đã nhập và ảnh của chúng sẽ bị bỏ. Nội dung câu hỏi vẫn giữ.",
+  "@questionTypeChangeLosesOptions": {
+    "description": "Đổi sang Trả lời ngắn khi đã có đáp án A–D hoặc ý a–d."
+  },
+  "questionTypeChangeLosesShort": "Các đáp số đã nhập sẽ bị bỏ. Nội dung câu hỏi vẫn giữ.",
+  "@questionTypeChangeLosesShort": {
+    "description": "Đổi từ Trả lời ngắn sang loại khác khi đã có đáp số."
+  },
+  "questionTypeChangeConfirm": "Đổi loại",
+  "@questionTypeChangeConfirm": {
+    "description": "Nút xác nhận đổi loại câu."
+  },
+  "shortAnswerLabel": "Đáp số",
+  "@shortAnswerLabel": {
+    "description": "Tiêu đề phần đáp số của câu trả lời ngắn."
+  },
+  "shortAnswerHelp": "Mỗi ô là một cách viết được chấm đúng.",
+  "@shortAnswerHelp": {
+    "description": "Hướng dẫn dưới tiêu đề Đáp số."
+  },
+  "shortAnswerHint": "Ví dụ 0,5",
+  "@shortAnswerHint": {
+    "description": "Gợi ý trong ô đáp số."
+  },
+  "shortAnswerField": "Đáp số, cách viết {number}",
+  "@shortAnswerField": {
+    "description": "Nhãn cho trình đọc màn hình của ô đáp số.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "shortAnswerInvalid": "Đáp số tối đa 4 ký tự: chữ số, có thể có dấu trừ ở đầu và một dấu phẩy giữa hai chữ số. Ví dụ: 12; 0,5; -1,5",
+  "@shortAnswerInvalid": {
+    "description": "Lỗi dưới ô đáp số không tô được trên phiếu."
+  },
+  "shortAnswerRepeated": "Cách viết này đã có ở trên",
+  "@shortAnswerRepeated": {
+    "description": "Lỗi dưới ô đáp số trùng với ô trước."
+  },
+  "shortAnswerSuggestions": "Cách viết khác cùng giá trị, chạm để chấp nhận:",
+  "@shortAnswerSuggestions": {
+    "description": "Dòng trên các gợi ý cách viết tương đương."
+  },
+  "shortAnswerAccept": "Chấp nhận {answer}",
+  "@shortAnswerAccept": {
+    "description": "Chú thích nút gợi ý cách viết.",
+    "placeholders": {
+      "answer": {
+        "type": "String",
+        "example": "0,50"
+      }
+    }
+  },
+  "shortAnswerAdd": "Thêm cách viết",
+  "@shortAnswerAdd": {
+    "description": "Nút thêm một ô đáp số."
+  },
+  "shortAnswerRemove": "Xoá cách viết {number}",
+  "@shortAnswerRemove": {
+    "description": "Chú thích nút xoá một ô đáp số.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "shortAnswerOr": " hoặc ",
+  "@shortAnswerOr": {
+    "description": "Nối các cách viết đáp số, ví dụ 0,5 hoặc 0,50."
+  },
+  "shortAnswerSummary": "Đáp số: {answers}",
+  "@shortAnswerSummary": {
+    "description": "Các đáp số trên thẻ câu hỏi và danh sách câu.",
+    "placeholders": {
+      "answers": {
+        "type": "String",
+        "example": "0,5 hoặc 0,50"
+      }
+    }
+  },
+  "shortAnswerMissing": "Chưa có đáp số",
+  "@shortAnswerMissing": {
+    "description": "Cảnh báo câu trả lời ngắn chưa có đáp số."
+  },
+  "shortAnswerNotAccepted": "Đáp số chưa hợp lệ",
+  "@shortAnswerNotAccepted": {
+    "description": "Cảnh báo câu có đáp số sai cách viết hoặc bị trùng."
   }
 }

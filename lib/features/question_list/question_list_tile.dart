@@ -5,6 +5,7 @@ import '../../domain/question.dart';
 import '../../domain/question_draft.dart';
 import '../../domain/question_list.dart';
 import '../../l10n/app_localizations.dart';
+import '../question_editor/short_answers_text.dart';
 import '../question_editor/verdicts_text.dart';
 
 /// One row of the question list (S05): drag handle, number, the first two
@@ -133,8 +134,19 @@ class QuestionListTile extends StatelessWidget {
                                 ]),
                                 foreground: tokens.primary,
                                 background: tokens.primaryTint,
+                              )
+                            else if (type == QuestionType.shortAnswer)
+                              _Chip(
+                                icon: Icons.check,
+                                label: shortAnswersText(
+                                  l10n,
+                                  question.question.shortAnswers,
+                                ),
+                                foreground: tokens.correct,
+                                background: tokens.correctTint,
                               ),
-                            if (question.question.lockOptionOrder)
+                            if (question.question.lockOptionOrder &&
+                                type != QuestionType.shortAnswer)
                               _Chip(
                                 icon: Icons.lock_outline,
                                 label: type == QuestionType.trueFalse
@@ -177,6 +189,8 @@ class QuestionListTile extends StatelessWidget {
     MissingOptions(:final indexes) => l10n.questionListMissingOptions(
       indexes.map(optionLetter).join(', '),
     ),
+    MissingShortAnswer() => l10n.shortAnswerMissing,
+    InvalidShortAnswer() => l10n.shortAnswerNotAccepted,
     MissingCorrect() => l10n.questionListMissingCorrect,
   };
 }

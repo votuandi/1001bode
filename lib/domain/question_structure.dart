@@ -34,7 +34,8 @@ class QuestionStructureException implements Exception {
 }
 
 /// Throws [QuestionStructureException] unless [options] and [shortAnswers]
-/// fit [type].
+/// fit [type]. [unfinishedAnswers] may hold any text, on a short-answer
+/// question.
 ///
 /// Only the structure: texts may still be blank and a short-answer question
 /// may have no answer yet while it is being written (`isQuestionComplete`
@@ -43,8 +44,10 @@ void checkQuestionStructure({
   required QuestionType type,
   required int optionTotal,
   required List<String> shortAnswers,
+  List<String> unfinishedAnswers = const [],
 }) {
-  if (type != QuestionType.shortAnswer && shortAnswers.isNotEmpty) {
+  if (type != QuestionType.shortAnswer &&
+      (shortAnswers.isNotEmpty || unfinishedAnswers.isNotEmpty)) {
     throw QuestionStructureException(
       QuestionStructureProblem.unexpectedShortAnswers,
       'a ${type.name} question has no short answers',

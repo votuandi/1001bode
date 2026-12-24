@@ -6,9 +6,11 @@ import '../../domain/question.dart';
 import '../../domain/question_draft.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_card.dart';
+import '../../ui/confirm_dialog.dart';
 import '../../ui/labeled_text_field.dart';
 import 'formula_tools.dart';
 import 'illustration_widgets.dart';
+import 'short_answer_fields.dart';
 
 /// Applies the US-14 hint rule to an edited draft: when an answer starts
 /// naming other answers and the order is not locked, the hint shows once
@@ -27,7 +29,7 @@ import 'illustration_widgets.dart';
 
 /// The fields of one question (S04 US-11, US-12, US-14; K03 US-49): content,
 /// its picture, the four answers with the correct one or the four Đúng/Sai
-/// statements (US-56), the lock hint and the shuffle switches. Shared by the exam set editor and the bank editor;
+/// statements (US-56) or the short answers (US-57), the lock hint and the shuffle switches. Shared by the exam set editor and the bank editor;
 /// the host owns the draft, the text controllers and saving.
 class QuestionForm extends StatelessWidget {
   const QuestionForm({
@@ -35,6 +37,7 @@ class QuestionForm extends StatelessWidget {
     required this.draft,
     required this.content,
     required this.options,
+    required this.shortAnswers,
     required this.contentFocus,
     required this.optionFocus,
     required this.onChanged,
@@ -53,6 +56,7 @@ class QuestionForm extends StatelessWidget {
   final QuestionDraft draft;
   final TextEditingController content;
   final List<TextEditingController> options;
+  final ShortAnswerInputs shortAnswers;
   final FocusNode contentFocus;
   final List<FocusNode> optionFocus;
 
@@ -82,18 +86,63 @@ class QuestionForm extends StatelessWidget {
   /// "Giữ nguyên vị trí câu" only means something inside an exam set.
   final bool showKeepPosition;
 
-  /// Offer "4 đáp án" or "Đúng/Sai": in the bank and in a "3 phần" set, not
-  /// in a "4 đáp án" set (US-56-AC2).
+  /// Offer the three types: in the bank and in a "3 phần" set, not in a
+  /// "4 đáp án" set (US-56-AC2).
   final bool showType;
-
-  /// Two labelled segments with a check mark do not fit side by side.
-  static bool _narrow(BuildContext context) =>
-      MediaQuery.sizeOf(context).width /
-          MediaQuery.textScalerOf(context).scale(1) <
-      260;
 
   void _edit(QuestionDraft next) {
     if (!readOnly && next != draft) onChanged(next);
+  }
+
+  /// Changes the type, asking first when answers typed for the present one
+  /// do not fit the new one.
+  Future<void> _changeType(BuildContext context, QuestionType type) async {
+    if (draft.losesAnswersAs(type)) {
+      final l10n = AppLocalizations.of(context)!;
+      final change = await showConfirmDialog(
+        context,
+        title: l10n.questionTypeChangeTitle,
+        message: draft.type == QuestionType.shortAnswer
+            ? l10n.questionTypeChangeLosesShort
+            : l10n.questionTypeChangeLosesOptions,
+        confirmLabel: l10n.questionTypeChangeConfirm,
+        destructive: true,
+      );
+      if (!change || !context.mounted) return;
+    }
+    _edit(draft.withType(type));
+  }
+
+  /// "4 đáp án", "Đúng/Sai", "Trả lời ngắn": side by side when they fit
+  /// (without the check mark on most phones), else one above the other.
+  Widget _typeButton(BuildContext context, AppLocalizations l10n) {
+    final width =
+        MediaQuery.sizeOf(context).width /
+        MediaQuery.textScalerOf(context).scale(1);
+    final stacked = width < 380;
+    return SegmentedButton<QuestionType>(
+      key: const Key('questionType'),
+      // Expanding is for side by side only; stacked ones already fill.
+      expandedInsets: stacked ? null : EdgeInsets.zero,
+      direction: stacked ? Axis.vertical : Axis.horizontal,
+      showSelectedIcon: stacked || width >= 440,
+      style: SegmentedButton.styleFrom(
+        padding: EdgeInsets.symmetric(horizontal: BodeSpacing.of(context).xs),
+      ),
+      segments: [
+        for (final (type, label) in [
+          (QuestionType.mcq4, l10n.questionTypeMcq4),
+          (QuestionType.trueFalse, l10n.questionTypeTrueFalse),
+          (QuestionType.shortAnswer, l10n.questionTypeShortAnswer),
+        ])
+          ButtonSegment(value: type, label: Text(label)),
+      ],
+      selected: {draft.type},
+      // A picture being added would go to the answers of the old type.
+      onSelectionChanged: readOnly || imageBusy
+          ? null
+          : (s) => _changeType(context, s.single),
+    );
   }
 
   @override
@@ -107,33 +156,13 @@ class QuestionForm extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Short answers (US-57) cannot be written here, so their type stays.
-        if (showType && draft.type != QuestionType.shortAnswer) ...[
+        if (showType) ...[
           FieldLabel(label: l10n.questionTypeLabel),
           SizedBox(height: spacing.xs),
           Semantics(
             container: true,
             label: l10n.questionTypeLabel,
-            child: SegmentedButton<QuestionType>(
-              key: const Key('questionType'),
-              // Expanding is for side by side only; stacked ones already fill.
-              expandedInsets: _narrow(context) ? null : EdgeInsets.zero,
-              direction: _narrow(context) ? Axis.vertical : Axis.horizontal,
-              segments: [
-                ButtonSegment(
-                  value: QuestionType.mcq4,
-                  label: Text(l10n.questionTypeMcq4),
-                ),
-                ButtonSegment(
-                  value: QuestionType.trueFalse,
-                  label: Text(l10n.questionTypeTrueFalse),
-                ),
-              ],
-              selected: {draft.type},
-              onSelectionChanged: readOnly
-                  ? null
-                  : (s) => _edit(draft.withType(s.single)),
-            ),
+            child: _typeButton(context, l10n),
           ),
           SizedBox(height: spacing.lg),
         ],
@@ -152,7 +181,9 @@ class QuestionForm extends StatelessWidget {
             maxLines: null,
             style: theme.textTheme.bodyLarge,
             onChanged: (v) => _edit(draft.withContent(v)),
-            onEditingComplete: () => optionFocus.first.requestFocus(),
+            onEditingComplete: draft.type == QuestionType.shortAnswer
+                ? shortAnswers.focusFirstProblem
+                : optionFocus.first.requestFocus,
             decoration: InputDecoration(
               hintText: l10n.questionEditorContentHint,
               enabledBorder: missingContent
@@ -186,10 +217,21 @@ class QuestionForm extends StatelessWidget {
               _statementRow(context, l10n, i),
             ],
           ],
-          QuestionType.shortAnswer => const <Widget>[],
+          QuestionType.shortAnswer => [
+            SizedBox(height: spacing.lg),
+            ShortAnswerFields(
+              inputs: shortAnswers,
+              readOnly: readOnly,
+              showMissing: showMissing,
+              onChanged: (typed) => _edit(draft.withShortAnswers(typed)),
+            ),
+          ],
         },
-        SizedBox(height: spacing.md),
-        _shuffleOptions(context, l10n),
+        // The bank has no shuffle option for a short answer.
+        if (showKeepPosition || draft.type != QuestionType.shortAnswer) ...[
+          SizedBox(height: spacing.md),
+          _shuffleOptions(context, l10n),
+        ],
       ],
     );
   }

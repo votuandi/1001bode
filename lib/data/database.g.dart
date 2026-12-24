@@ -931,6 +931,16 @@ class $QuestionsTable extends Questions
     defaultValue: const Constant('[]'),
   ).withConverter<List<String>>($QuestionsTable.$convertershortAnswers);
   @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String>
+  unfinishedAnswers = GeneratedColumn<String>(
+    'unfinished_answers',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  ).withConverter<List<String>>($QuestionsTable.$converterunfinishedAnswers);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     examSetId,
@@ -947,6 +957,7 @@ class $QuestionsTable extends Questions
     optionLockHintDone,
     scoreAll,
     shortAnswers,
+    unfinishedAnswers,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1131,6 +1142,12 @@ class $QuestionsTable extends Questions
           data['${effectivePrefix}short_answers'],
         )!,
       ),
+      unfinishedAnswers: $QuestionsTable.$converterunfinishedAnswers.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}unfinished_answers'],
+        )!,
+      ),
     );
   }
 
@@ -1142,6 +1159,8 @@ class $QuestionsTable extends Questions
   static TypeConverter<QuestionType, String> $convertertype =
       const QuestionTypeConverter();
   static TypeConverter<List<String>, String> $convertershortAnswers =
+      const StringListConverter();
+  static TypeConverter<List<String>, String> $converterunfinishedAnswers =
       const StringListConverter();
 }
 
@@ -1161,6 +1180,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
   final Value<bool> optionLockHintDone;
   final Value<bool> scoreAll;
   final Value<List<String>> shortAnswers;
+  final Value<List<String>> unfinishedAnswers;
   final Value<int> rowid;
   const QuestionsCompanion({
     this.id = const Value.absent(),
@@ -1178,6 +1198,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.optionLockHintDone = const Value.absent(),
     this.scoreAll = const Value.absent(),
     this.shortAnswers = const Value.absent(),
+    this.unfinishedAnswers = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   QuestionsCompanion.insert({
@@ -1196,6 +1217,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     this.optionLockHintDone = const Value.absent(),
     this.scoreAll = const Value.absent(),
     this.shortAnswers = const Value.absent(),
+    this.unfinishedAnswers = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        examSetId = Value(examSetId),
@@ -1218,6 +1240,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Expression<bool>? optionLockHintDone,
     Expression<bool>? scoreAll,
     Expression<String>? shortAnswers,
+    Expression<String>? unfinishedAnswers,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1238,6 +1261,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
         'option_lock_hint_done': optionLockHintDone,
       if (scoreAll != null) 'score_all': scoreAll,
       if (shortAnswers != null) 'short_answers': shortAnswers,
+      if (unfinishedAnswers != null) 'unfinished_answers': unfinishedAnswers,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1258,6 +1282,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
     Value<bool>? optionLockHintDone,
     Value<bool>? scoreAll,
     Value<List<String>>? shortAnswers,
+    Value<List<String>>? unfinishedAnswers,
     Value<int>? rowid,
   }) {
     return QuestionsCompanion(
@@ -1276,6 +1301,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
       optionLockHintDone: optionLockHintDone ?? this.optionLockHintDone,
       scoreAll: scoreAll ?? this.scoreAll,
       shortAnswers: shortAnswers ?? this.shortAnswers,
+      unfinishedAnswers: unfinishedAnswers ?? this.unfinishedAnswers,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1332,6 +1358,13 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
         $QuestionsTable.$convertershortAnswers.toSql(shortAnswers.value),
       );
     }
+    if (unfinishedAnswers.present) {
+      map['unfinished_answers'] = Variable<String>(
+        $QuestionsTable.$converterunfinishedAnswers.toSql(
+          unfinishedAnswers.value,
+        ),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1356,6 +1389,7 @@ class QuestionsCompanion extends UpdateCompanion<Question> {
           ..write('optionLockHintDone: $optionLockHintDone, ')
           ..write('scoreAll: $scoreAll, ')
           ..write('shortAnswers: $shortAnswers, ')
+          ..write('unfinishedAnswers: $unfinishedAnswers, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3536,6 +3570,19 @@ class $BankQuestionsTable extends BankQuestions
     defaultValue: const Constant('[]'),
   ).withConverter<List<String>>($BankQuestionsTable.$convertershortAnswers);
   @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String>
+  unfinishedAnswers =
+      GeneratedColumn<String>(
+        'unfinished_answers',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<String>>(
+        $BankQuestionsTable.$converterunfinishedAnswers,
+      );
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     type,
@@ -3546,6 +3593,7 @@ class $BankQuestionsTable extends BankQuestions
     createdAt,
     updatedAt,
     shortAnswers,
+    unfinishedAnswers,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3663,6 +3711,13 @@ class $BankQuestionsTable extends BankQuestions
           data['${effectivePrefix}short_answers'],
         )!,
       ),
+      unfinishedAnswers: $BankQuestionsTable.$converterunfinishedAnswers
+          .fromSql(
+            attachedDatabase.typeMapping.read(
+              DriftSqlType.string,
+              data['${effectivePrefix}unfinished_answers'],
+            )!,
+          ),
     );
   }
 
@@ -3674,6 +3729,8 @@ class $BankQuestionsTable extends BankQuestions
   static TypeConverter<QuestionType, String> $convertertype =
       const QuestionTypeConverter();
   static TypeConverter<List<String>, String> $convertershortAnswers =
+      const StringListConverter();
+  static TypeConverter<List<String>, String> $converterunfinishedAnswers =
       const StringListConverter();
 }
 
@@ -3687,6 +3744,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<List<String>> shortAnswers;
+  final Value<List<String>> unfinishedAnswers;
   final Value<int> rowid;
   const BankQuestionsCompanion({
     this.id = const Value.absent(),
@@ -3698,6 +3756,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.shortAnswers = const Value.absent(),
+    this.unfinishedAnswers = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BankQuestionsCompanion.insert({
@@ -3710,6 +3769,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
     required DateTime createdAt,
     required DateTime updatedAt,
     this.shortAnswers = const Value.absent(),
+    this.unfinishedAnswers = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        type = Value(type),
@@ -3727,6 +3787,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<String>? shortAnswers,
+    Expression<String>? unfinishedAnswers,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3739,6 +3800,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (shortAnswers != null) 'short_answers': shortAnswers,
+      if (unfinishedAnswers != null) 'unfinished_answers': unfinishedAnswers,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3753,6 +3815,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<List<String>>? shortAnswers,
+    Value<List<String>>? unfinishedAnswers,
     Value<int>? rowid,
   }) {
     return BankQuestionsCompanion(
@@ -3765,6 +3828,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       shortAnswers: shortAnswers ?? this.shortAnswers,
+      unfinishedAnswers: unfinishedAnswers ?? this.unfinishedAnswers,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3803,6 +3867,13 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
         $BankQuestionsTable.$convertershortAnswers.toSql(shortAnswers.value),
       );
     }
+    if (unfinishedAnswers.present) {
+      map['unfinished_answers'] = Variable<String>(
+        $BankQuestionsTable.$converterunfinishedAnswers.toSql(
+          unfinishedAnswers.value,
+        ),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3821,6 +3892,7 @@ class BankQuestionsCompanion extends UpdateCompanion<BankQuestion> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('shortAnswers: $shortAnswers, ')
+          ..write('unfinishedAnswers: $unfinishedAnswers, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -9111,6 +9183,7 @@ typedef $$QuestionsTableCreateCompanionBuilder = QuestionsCompanion Function({
   Value<bool> optionLockHintDone,
   Value<bool> scoreAll,
   Value<List<String>> shortAnswers,
+  Value<List<String>> unfinishedAnswers,
   Value<int> rowid,
 });
 typedef $$QuestionsTableUpdateCompanionBuilder = QuestionsCompanion Function({
@@ -9129,6 +9202,7 @@ typedef $$QuestionsTableUpdateCompanionBuilder = QuestionsCompanion Function({
   Value<bool> optionLockHintDone,
   Value<bool> scoreAll,
   Value<List<String>> shortAnswers,
+  Value<List<String>> unfinishedAnswers,
   Value<int> rowid,
 });
 
@@ -9268,6 +9342,12 @@ class $$QuestionsTableFilterComposer
   ColumnWithTypeConverterFilters<List<String>, List<String>, String>
   get shortAnswers => $composableBuilder(
     column: $table.shortAnswers,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get unfinishedAnswers => $composableBuilder(
+    column: $table.unfinishedAnswers,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
@@ -9424,6 +9504,11 @@ class $$QuestionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get unfinishedAnswers => $composableBuilder(
+    column: $table.unfinishedAnswers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ExamSetsTableOrderingComposer get examSetId {
     final $$ExamSetsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -9511,6 +9596,12 @@ class $$QuestionsTableAnnotationComposer
         column: $table.shortAnswers,
         builder: (column) => column,
       );
+
+  GeneratedColumnWithTypeConverter<List<String>, String>
+  get unfinishedAnswers => $composableBuilder(
+    column: $table.unfinishedAnswers,
+    builder: (column) => column,
+  );
 
   $$ExamSetsTableAnnotationComposer get examSetId {
     final $$ExamSetsTableAnnotationComposer composer = $composerBuilder(
@@ -9633,6 +9724,7 @@ class $$QuestionsTableTableManager
                 Value<bool> optionLockHintDone = const Value.absent(),
                 Value<bool> scoreAll = const Value.absent(),
                 Value<List<String>> shortAnswers = const Value.absent(),
+                Value<List<String>> unfinishedAnswers = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuestionsCompanion(
                 id: id,
@@ -9650,6 +9742,7 @@ class $$QuestionsTableTableManager
                 optionLockHintDone: optionLockHintDone,
                 scoreAll: scoreAll,
                 shortAnswers: shortAnswers,
+                unfinishedAnswers: unfinishedAnswers,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9669,6 +9762,7 @@ class $$QuestionsTableTableManager
                 Value<bool> optionLockHintDone = const Value.absent(),
                 Value<bool> scoreAll = const Value.absent(),
                 Value<List<String>> shortAnswers = const Value.absent(),
+                Value<List<String>> unfinishedAnswers = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => QuestionsCompanion.insert(
                 id: id,
@@ -9686,6 +9780,7 @@ class $$QuestionsTableTableManager
                 optionLockHintDone: optionLockHintDone,
                 scoreAll: scoreAll,
                 shortAnswers: shortAnswers,
+                unfinishedAnswers: unfinishedAnswers,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -11677,6 +11772,7 @@ typedef $$BankQuestionsTableCreateCompanionBuilder =
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<List<String>> shortAnswers,
+      Value<List<String>> unfinishedAnswers,
       Value<int> rowid,
     });
 typedef $$BankQuestionsTableUpdateCompanionBuilder =
@@ -11690,6 +11786,7 @@ typedef $$BankQuestionsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<List<String>> shortAnswers,
+      Value<List<String>> unfinishedAnswers,
       Value<int> rowid,
     });
 
@@ -11793,6 +11890,12 @@ class $$BankQuestionsTableFilterComposer
   ColumnWithTypeConverterFilters<List<String>, List<String>, String>
   get shortAnswers => $composableBuilder(
     column: $table.shortAnswers,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get unfinishedAnswers => $composableBuilder(
+    column: $table.unfinishedAnswers,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
@@ -11900,6 +12003,11 @@ class $$BankQuestionsTableOrderingComposer
     column: $table.shortAnswers,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get unfinishedAnswers => $composableBuilder(
+    column: $table.unfinishedAnswers,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BankQuestionsTableAnnotationComposer
@@ -11944,6 +12052,12 @@ class $$BankQuestionsTableAnnotationComposer
         column: $table.shortAnswers,
         builder: (column) => column,
       );
+
+  GeneratedColumnWithTypeConverter<List<String>, String>
+  get unfinishedAnswers => $composableBuilder(
+    column: $table.unfinishedAnswers,
+    builder: (column) => column,
+  );
 
   Expression<T> bankOptionsRefs<T extends Object>(
     Expression<T> Function($$BankOptionsTableAnnotationComposer a) f,
@@ -12036,6 +12150,7 @@ class $$BankQuestionsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<List<String>> shortAnswers = const Value.absent(),
+                Value<List<String>> unfinishedAnswers = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BankQuestionsCompanion(
                 id: id,
@@ -12047,6 +12162,7 @@ class $$BankQuestionsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 shortAnswers: shortAnswers,
+                unfinishedAnswers: unfinishedAnswers,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -12060,6 +12176,7 @@ class $$BankQuestionsTableTableManager
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<List<String>> shortAnswers = const Value.absent(),
+                Value<List<String>> unfinishedAnswers = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BankQuestionsCompanion.insert(
                 id: id,
@@ -12071,6 +12188,7 @@ class $$BankQuestionsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 shortAnswers: shortAnswers,
+                unfinishedAnswers: unfinishedAnswers,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

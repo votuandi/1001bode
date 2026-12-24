@@ -121,6 +121,11 @@ class Questions extends Table {
       .map(const StringListConverter())
       .withDefault(const Constant('[]'))();
 
+  /// v20 (US-57): typed answers that cannot be accepted, JSON array.
+  TextColumn get unfinishedAnswers => text()
+      .map(const StringListConverter())
+      .withDefault(const Constant('[]'))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -292,6 +297,11 @@ class BankQuestions extends Table {
 
   /// v18 (US-54): as [Questions.shortAnswers].
   TextColumn get shortAnswers => text()
+      .map(const StringListConverter())
+      .withDefault(const Constant('[]'))();
+
+  /// v20 (US-57): as [Questions.unfinishedAnswers].
+  TextColumn get unfinishedAnswers => text()
       .map(const StringListConverter())
       .withDefault(const Constant('[]'))();
 
@@ -772,7 +782,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 19;
+  int get schemaVersion => 20;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -913,8 +923,13 @@ class AppDatabase extends _$AppDatabase {
           await m.alterTable(
             TableMigration(
               bankQuestions,
-              // Today's table also brings the v18 short_answers.
-              newColumns: [bankQuestions.updatedAt, bankQuestions.shortAnswers],
+              // Today's table also brings the v18 short_answers and the v20
+              // unfinished_answers.
+              newColumns: [
+                bankQuestions.updatedAt,
+                bankQuestions.shortAnswers,
+                bankQuestions.unfinishedAnswers,
+              ],
               columnTransformer: {
                 bankQuestions.updatedAt: bankQuestions.createdAt,
               },
@@ -971,6 +986,13 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(answerOptions, answerOptions.undecided);
         if (from >= 2) await m.addColumn(bankOptions, bankOptions.undecided);
         await m.createTable(bankDrafts);
+      }
+      if (from < 20) {
+        // US-57: every stored short answer is an accepted one.
+        await m.addColumn(questions, questions.unfinishedAnswers);
+        if (from >= 13) {
+          await m.addColumn(bankQuestions, bankQuestions.unfinishedAnswers);
+        }
       }
     },
     beforeOpen: (details) async {

@@ -158,6 +158,17 @@
     "lib/features/question_editor/",
     "lib/ui/"
   ],
+  "short_answer_editor_test.dart": [
+    "lib/data/",
+    "lib/domain/question.dart",
+    "lib/domain/question_bank.dart",
+    "lib/domain/question_draft.dart",
+    "lib/domain/bank_draft.dart",
+    "lib/features/question_bank/",
+    "lib/features/question_editor/",
+    "lib/ui/",
+    "lib/domain/short_answer.dart"
+  ],
   "word_import_test.dart": [
     "lib/domain/docx_parser.dart",
     "lib/features/word_import/",

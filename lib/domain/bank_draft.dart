@@ -30,6 +30,11 @@ class BankDraft {
       optionImages: _four(json['option_images']),
       lockOptionOrder: json['lock_option_order'] as bool,
       optionLockHintDone: json['lock_hint_done'] as bool,
+      // Not in a draft kept before US-57.
+      shortAnswers: [
+        for (final v in json['short_answers'] as List<dynamic>? ?? const [])
+          v as String,
+      ],
     ),
     tagIds: (json['tags'] as List<dynamic>).cast<String>().toSet(),
     baseTagIds: (json['base_tags'] as List<dynamic>?)?.cast<String>().toSet(),
@@ -87,6 +92,7 @@ class BankDraft {
     'option_images': question.optionImages,
     'lock_option_order': question.lockOptionOrder,
     'lock_hint_done': question.optionLockHintDone,
+    'short_answers': question.shortAnswers,
     'tags': tagIds.toList(),
     'base_tags': ?baseTagIds?.toList(),
   };
