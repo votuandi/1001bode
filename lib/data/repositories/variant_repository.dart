@@ -90,13 +90,18 @@ class VariantRepository {
     ShuffleSettings settings, {
     bool replace = false,
   }) async {
-    final questions = await _readyQuestions(examSetId);
+    final (examSet, questions) = await _readyQuestions(examSetId);
     final taken = replace ? const <int>[] : await _codes(examSetId);
     final problem = checkShuffleSettings(settings, takenCodes: taken);
     if (problem != null) {
       throw ArgumentError.value(problem, 'settings', 'cannot be used');
     }
-    return domain.planVariants(questions, settings, baseSeed: _newSeed());
+    return domain.planVariants(
+      questions,
+      settings,
+      baseSeed: _newSeed(),
+      threeParts: examSet.kind == ExamSetKind.threeParts,
+    );
   }
 
   /// Stores [plan] and locks the set (US-17-AC3), all in one transaction.
@@ -110,7 +115,7 @@ class VariantRepository {
     VariantPlan plan, {
     bool replace = false,
   }) => _db.transaction(() async {
-    final questions = await _readyQuestions(examSetId);
+    final (_, questions) = await _readyQuestions(examSetId);
     if (examContentHash(questions) != plan.contentHash) {
       throw StateError('Exam set $examSetId changed since it was shuffled');
     }
@@ -145,24 +150,19 @@ class VariantRepository {
     return saved;
   });
 
-  /// Questions of [examSetId]; throws [StateError] when the set is gone or
-  /// not ready to shuffle (every planned question written and complete). A
-  /// "3 phần" set is refused until the shuffler handles its parts (US-59).
-  Future<List<QuestionWithOptions>> _readyQuestions(String examSetId) async {
+  /// The set [examSetId] and its questions; throws [StateError] when it is
+  /// gone or not ready to shuffle (every planned question, of each part in a
+  /// "3 phần" set, written and complete).
+  Future<(ExamSet, List<QuestionWithOptions>)> _readyQuestions(
+    String examSetId,
+  ) async {
     final examSet = await _examSets.getExamSet(examSetId);
     if (examSet == null) throw StateError('Exam set $examSetId not found');
-    if (examSet.kind == ExamSetKind.threeParts) {
-      throw StateError('Exam set $examSetId has three parts');
-    }
     final questions = await _examSets.getQuestions(examSetId);
-    final status = QuestionListStatus.of(
-      questions,
-      planned: examSet.questionCount,
-    );
-    if (!status.readyToShuffle) {
+    if (!QuestionListStatus.ofSet(examSet, questions).readyToShuffle) {
       throw StateError('Exam set $examSetId is not ready to shuffle');
     }
-    return questions;
+    return (examSet, questions);
   }
 
   Future<List<int>> _codes(String examSetId) =>

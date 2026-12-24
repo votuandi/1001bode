@@ -464,6 +464,32 @@ void main() {
           ],
         ),
       ),
+      'the letter of a wrong option (US-59)': VariantDraft(
+        code: 102,
+        seed: 1,
+        questionOrder: threePartDraft.questionOrder,
+        optionOrders: threePartDraft.optionOrders,
+        answerKey: const [2, 1],
+        contentHash: 'h',
+        trueFalse: threePartDraft.trueFalse,
+        shortAnswer: threePartDraft.shortAnswer,
+      ),
+      'verdicts of the unshuffled statements (US-59)': draft(
+        part2: TrueFalsePart(
+          questionOrder: threePartDraft.trueFalse!.questionOrder,
+          statementOrders: threePartDraft.trueFalse!.statementOrders,
+          answerKey: const [
+            [true, false, true, false],
+            [true, false, true, false],
+          ],
+        ),
+      ),
+      'the answers of another question (US-59)': draft(
+        part3: ShortAnswerPart(
+          questionOrder: const [4, 5],
+          answerKey: threePartDraft.shortAnswer!.answerKey,
+        ),
+      ),
       'no accepted answer': draft(
         part3: const ShortAnswerPart(
           questionOrder: [4, 5],
@@ -574,16 +600,9 @@ void main() {
     });
   });
 
-  test('four-answer shuffling and grading refuse a "3 phần" set', () async {
+  test('four-answer grading refuses a "3 phần" set', () async {
     final (set, sheet) = await addGradedThreePartSet(db);
     final before = await dump();
-    await expectLater(
-      variants.planVariants(
-        set.id,
-        const ShuffleSettings(count: 1, startCode: 201),
-      ),
-      throwsStateError,
-    );
     await db.customStatement('UPDATE submission SET correct_count = 1');
     await expectLater(
       sets.saveExamSetInfo(set, rescore: true),

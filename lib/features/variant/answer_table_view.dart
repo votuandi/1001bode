@@ -6,9 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app/theme.dart';
+import '../../domain/exam_parts.dart' show SheetPart;
 import '../../domain/variant.dart' show scoreAllMark;
 import '../../domain/variant_preview.dart';
 import '../../l10n/app_localizations.dart';
+import 'answer_cell_text.dart';
 
 /// Opens the system share sheet for PNG pages. [origin] anchors the iPad
 /// popover.
@@ -37,9 +39,10 @@ final imageSharerProvider = Provider<ImageSharerFn>(
 /// Codes that fit the width before the table scrolls sideways (US-18-AC2).
 const answerTableVisibleCodes = 6;
 
-/// Answer letters of every code (S11): a row per question, a column per
-/// code. More than [answerTableVisibleCodes] codes scroll sideways while the
-/// question column stays pinned on the left (US-18-AC2).
+/// Answers of every code (S11): a row per question, a column per code, and a
+/// heading row above each part of a "3 phần" set (US-59). More than
+/// [answerTableVisibleCodes] codes scroll sideways while the question column
+/// stays pinned on the left (US-18-AC2).
 class AnswerTableView extends StatelessWidget {
   const AnswerTableView({super.key, required this.table});
 
@@ -60,7 +63,7 @@ class AnswerTableView extends StatelessWidget {
     final divider = BorderSide(color: tokens.border);
 
     Widget cell(
-      Widget child, {
+      Widget? child, {
       required double width,
       bool header = false,
       bool last = false,
@@ -74,10 +77,19 @@ class AnswerTableView extends StatelessWidget {
         color: header ? tokens.primaryTint : tokens.surface,
         border: last ? null : Border(bottom: divider),
       ),
-      child: FittedBox(fit: BoxFit.scaleDown, child: child),
+      child: child == null
+          ? null
+          : FittedBox(fit: BoxFit.scaleDown, child: child),
     );
 
-    final rows = table.questionCount;
+    // Rows of the grid; a null row number is the heading of its section.
+    final rows = [
+      for (final section in table.sections) ...[
+        if (section.part != null) (section: section, row: null),
+        for (var r = 0; r < section.questionCount; r++)
+          (section: section, row: r),
+      ],
+    ];
     final grid = LayoutBuilder(
       builder: (context, constraints) {
         final questionWidth = math.min(
@@ -87,7 +99,10 @@ class AnswerTableView extends StatelessWidget {
         // The pinned column has a 1 px border on its right.
         final codesWidth = constraints.maxWidth - questionWidth - divider.width;
         final codeWidth = math.max(
-          scaler.scale(spacing.xl + spacing.xs),
+          // "Đ S Đ S" needs more room than a letter.
+          scaler.scale(
+            table.hasParts ? spacing.xxl + spacing.xl : spacing.xl + spacing.xs,
+          ),
           codesWidth /
               math.max(
                 1,
@@ -106,16 +121,28 @@ class AnswerTableView extends StatelessWidget {
               header: true,
               alignment: AlignmentDirectional.centerStart,
             ),
-            for (var r = 0; r < rows; r++)
+            for (final (i, (:section, :row)) in rows.indexed)
               cell(
-                Text(
-                  l10n.answerTableRow(r + 1),
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: tokens.textMuted,
-                  ),
-                ),
+                row == null
+                    ? Semantics(
+                        header: true,
+                        child: Text(
+                          l10n.examPartName(section.part!.numeral),
+                          key: ValueKey(
+                            'answerTablePart-${section.part!.name}',
+                          ),
+                          style: theme.textTheme.titleSmall,
+                        ),
+                      )
+                    : Text(
+                        l10n.answerTableRow(row + 1),
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: tokens.textMuted,
+                        ),
+                      ),
                 width: questionWidth,
-                last: r == rows - 1,
+                header: row == null,
+                last: i == rows.length - 1,
                 alignment: AlignmentDirectional.centerStart,
               ),
           ],
@@ -136,15 +163,22 @@ class AnswerTableView extends StatelessWidget {
                     width: codeWidth,
                     header: true,
                   ),
-                  for (var r = 0; r < rows; r++)
+                  for (final (i, (:section, :row)) in rows.indexed)
                     cell(
-                      Text(
-                        table.letter(r, c),
-                        key: ValueKey('answerTableCell-$r-$code'),
-                        style: theme.textTheme.titleMedium,
-                      ),
+                      row == null
+                          ? null
+                          : Text(
+                              answerCellText(l10n, section.cell(row, c)),
+                              key: ValueKey(switch (section.part) {
+                                null => 'answerTableCell-$row-$code',
+                                final part =>
+                                  'answerTableCell-${part.name}-$row-$code',
+                              }),
+                              style: theme.textTheme.titleMedium,
+                            ),
                       width: codeWidth,
-                      last: r == rows - 1,
+                      header: row == null,
+                      last: i == rows.length - 1,
                     ),
                 ],
               ),
@@ -178,18 +212,30 @@ class AnswerTableView extends StatelessWidget {
         );
       },
     );
-    if (!table.hasScoreAll) return grid;
-    // A "cho điểm mọi bài" question shows [scoreAllMark] (US-28-AC4).
+    final withVerdicts = table.sections.any(
+      (s) => s.part == SheetPart.trueFalse,
+    );
+    if (!table.hasScoreAll && !withVerdicts) return grid;
+    final noteStyle = theme.textTheme.bodySmall?.copyWith(
+      color: tokens.textMuted,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         grid,
-        SizedBox(height: spacing.xs),
-        Text(
-          l10n.answerKeyScoreAllNote(scoreAllMark),
-          key: const Key('answerTableScoreAllNote'),
-          style: theme.textTheme.bodySmall?.copyWith(color: tokens.textMuted),
-        ),
+        if (withVerdicts) ...[
+          SizedBox(height: spacing.xs),
+          Text(l10n.answerTableVerdictsNote, style: noteStyle),
+        ],
+        // A "cho điểm mọi bài" question shows [scoreAllMark] (US-28-AC4).
+        if (table.hasScoreAll) ...[
+          SizedBox(height: spacing.xs),
+          Text(
+            l10n.answerKeyScoreAllNote(scoreAllMark),
+            key: const Key('answerTableScoreAllNote'),
+            style: noteStyle,
+          ),
+        ],
       ],
     );
   }

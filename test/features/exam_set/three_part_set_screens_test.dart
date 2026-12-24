@@ -6,6 +6,7 @@ import 'package:bode1001/data/repositories/exam_set_repository.dart';
 import 'package:bode1001/data/repositories/question_bank_repository.dart';
 import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/domain/question.dart';
+import 'package:bode1001/ui/app_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -277,7 +278,7 @@ void main() {
 
   group('question list', () {
     testWidgets('US-58 journey 3: three sections with their own numbers; '
-        'shuffling and results say they are not there yet', (tester) async {
+        'results say they are not there yet', (tester) async {
       setPhone(tester);
       final set = await make(
         tester,
@@ -301,14 +302,15 @@ void main() {
       expect(_key('questionDragHandleI2'), findsOneWidget);
       expect(_key('questionDragHandleIII1'), findsOneWidget);
 
-      await _tap(tester, find.textContaining('Trộn đề').last);
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('Trộn đề').evaluate(), isNotEmpty);
-      expect(await runDb(tester, () => db.select(db.variants).get()), isEmpty);
-      for (final tab in [1, 2]) {
-        await _tap(tester, find.byType(Tab).at(tab));
-        expect(find.byIcon(Icons.hourglass_empty), findsOneWidget);
-      }
+      // Every part is full: it can be shuffled (US-59).
+      expect(
+        tester.widget<AppButton>(_key('questionListShuffle')).onPressed,
+        isNotNull,
+      );
+      await _tap(tester, find.byType(Tab).at(1));
+      expect(find.text('Chưa có mã đề'), findsOneWidget);
+      await _tap(tester, find.byType(Tab).at(2));
+      expect(find.byIcon(Icons.hourglass_empty), findsOneWidget);
     });
 
     testWidgets('US-58-AC3 dragging past the end of a part stops there', (
@@ -469,6 +471,37 @@ void main() {
       expect(find.textContaining('Phần I ·'), findsOneWidget);
       await _open(tester, db, AppRoutes.examSetQuestions(set.id));
       expect(await contents(tester, set.id), ['Hai', 'Một']);
+    });
+
+    testWidgets('changing the type and back before it is saved: the full part '
+        'the question came from still takes it', (tester) async {
+      setPhone(tester);
+      final set = await make(
+        tester,
+        const SheetPartCounts(multipleChoice: 1, trueFalse: 1),
+      );
+      await runDb(
+        tester,
+        () => sets.addQuestion(set.id, content: 'Một', options: mcqOptions),
+      );
+      await _open(tester, db, AppRoutes.questionEditor(set.id));
+      Future<void> choose(String type) async {
+        // No time passes between the two taps, so nothing is saved yet.
+        await tester.tap(
+          find.descendant(of: _key('questionType'), matching: find.text(type)),
+        );
+        await tester.pump();
+      }
+
+      await choose('Đúng/Sai');
+      expect(find.textContaining('Phần II ·'), findsOneWidget);
+      await choose('4 đáp án');
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.textContaining('Phần I ·'), findsOneWidget);
+      await settle(tester);
+      final [row] = await runDb(tester, () => sets.getQuestions(set.id));
+      expect(row.question.type, QuestionType.mcq4);
+      expect(row.options.map((o) => o.content), ['1', '2', '3', '4']);
     });
   });
 }

@@ -63,6 +63,7 @@ Future<int?> runShuffleFlow(
       takenCodes: codes,
       initial: initial,
       firstCount: examSet.firstVariantCount,
+      threeParts: examSet.kind == ExamSetKind.threeParts,
     );
     if (settings == null || !context.mounted) return null;
 

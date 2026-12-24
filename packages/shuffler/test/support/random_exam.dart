@@ -72,3 +72,77 @@ List<int> letterCounts(List<int> key) {
   }
   return counts;
 }
+
+/// A "3 phần" set with the texts behind the shuffler's indexes.
+class ThreePartFixture {
+  ThreePartFixture(
+    this.examSet,
+    this.optionTexts,
+    this.trueFalse,
+    this.shortAnswers,
+  );
+
+  final ShuffleThreePartSet examSet;
+
+  /// optionTexts[q][j]: content of original option j of question q (Phần I).
+  final List<List<String>> optionTexts;
+  final List<TrueFalseTexts> trueFalse;
+
+  /// Text of each Phần III question.
+  final List<String> shortAnswers;
+}
+
+class TrueFalseTexts {
+  TrueFalseTexts(this.text, this.statements, this.verdictOf);
+
+  final String text;
+  final List<String> statements;
+
+  /// Statement text → whether it was written as Đúng.
+  final Map<String, bool> verdictOf;
+}
+
+/// A random "3 phần" set from a fixed [seed]; a part is empty now and then,
+/// or as large as the sheet allows when [full].
+ThreePartFixture randomThreePartExam(int seed, {bool full = false}) {
+  final part1 = randomExam(seed, minQuestions: full ? 40 : 1, maxQuestions: 40);
+  final rng = Random(seed + 500000);
+  int size(int max) => full
+      ? max
+      : rng.nextDouble() < 0.1
+      ? 0
+      : 1 + rng.nextInt(max);
+  final withPart1 = full || rng.nextDouble() >= 0.1;
+  final texts = <TrueFalseTexts>[];
+  final part2 = <ShuffleTrueFalse>[];
+  for (var q = size(8); q > 0; q--) {
+    final verdicts = List.generate(4, (_) => rng.nextBool());
+    final name = 'II-${texts.length}';
+    final statements = [for (var s = 0; s < 4; s++) '$name-$s'];
+    texts.add(
+      TrueFalseTexts(name, statements, Map.fromIterables(statements, verdicts)),
+    );
+    part2.add(
+      ShuffleTrueFalse(
+        verdicts: verdicts,
+        keepPosition: rng.nextDouble() < 0.15,
+        lockStatementOrder: rng.nextDouble() < 0.2,
+      ),
+    );
+  }
+  // Never an empty exam.
+  final part3 = [
+    for (var q = max(size(6), withPart1 ? 0 : 1); q > 0; q--)
+      ShuffleShortAnswer(keepPosition: rng.nextDouble() < 0.15),
+  ];
+  return ThreePartFixture(
+    ShuffleThreePartSet(
+      part1: withPart1 ? part1.examSet.questions : const [],
+      part2: part2,
+      part3: part3,
+    ),
+    part1.optionTexts,
+    texts,
+    [for (var q = 0; q < part3.length; q++) 'III-$q'],
+  );
+}

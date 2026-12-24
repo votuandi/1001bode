@@ -8,12 +8,15 @@ import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../data/providers.dart';
 import '../../domain/question.dart';
-import '../../domain/question_draft.dart' show optionLetter;
+import '../../domain/exam_set.dart';
+import '../../domain/question_draft.dart' show optionLetter, statementLetter;
 import '../../domain/variant.dart';
 import '../../domain/variant_preview.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/empty_state.dart';
+import '../exam_set/exam_set_part_fields.dart' show examPartTitle;
 import '../question_editor/illustration_widgets.dart';
+import '../question_editor/short_answers_text.dart';
 
 /// "Xem trước mã đề" (S10, US-18): the questions of one variant in printed
 /// order with its shuffled options and the correct one in green, read from
@@ -116,14 +119,16 @@ class _VariantPreviewScreenState extends ConsumerState<VariantPreviewScreen> {
           ],
         ),
         actions: [
-          IconButton(
-            key: const Key('variantPreviewPdf'),
-            tooltip: l10n.examPdfOpen,
-            icon: const Icon(Icons.picture_as_pdf_outlined),
-            onPressed: () => unawaited(
-              context.push(AppRoutes.variantPdf(widget.examSetId, _code)),
+          // The paper of a "3 phần" set comes with US-60.
+          if (set?.kind != ExamSetKind.threeParts)
+            IconButton(
+              key: const Key('variantPreviewPdf'),
+              tooltip: l10n.examPdfOpen,
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              onPressed: () => unawaited(
+                context.push(AppRoutes.variantPdf(widget.examSetId, _code)),
+              ),
             ),
-          ),
         ],
       ),
       body: Column(
@@ -253,9 +258,9 @@ class _VariantPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final spacing = BodeSpacing.of(context);
-    final List<PreviewQuestion> preview;
+    final List<PreviewPart> parts;
     try {
-      preview = previewVariant(variant, questions);
+      parts = previewParts(variant, questions);
     } on VariantMismatch {
       return SafeArea(
         child: EmptyState(
@@ -265,26 +270,50 @@ class _VariantPage extends StatelessWidget {
         ),
       );
     }
+    // Questions count from 1 in each part (US-59); a null number is the
+    // heading of its part.
+    final rows = [
+      for (final (:part, :questions) in parts) ...[
+        if (part != null) (part: part, number: null, question: null),
+        for (final (i, q) in questions.indexed)
+          (part: part, number: i + 1, question: q),
+      ],
+    ];
     return ListView.separated(
       padding: EdgeInsets.all(spacing.screenPaddingX),
-      itemCount: preview.length,
+      itemCount: rows.length,
       separatorBuilder: (_, _) => SizedBox(height: spacing.sm),
-      itemBuilder: (context, i) => _QuestionCard(
-        number: i + 1,
-        question: preview[i],
-        showOriginal: showOriginal,
-      ),
+      itemBuilder: (context, i) => switch (rows[i]) {
+        (:final part, number: final number?, question: final question?) =>
+          _QuestionCard(
+            id: part == null ? '$number' : '${part.numeral}-$number',
+            number: number,
+            question: question,
+            showOriginal: showOriginal,
+          ),
+        (:final part, number: _, question: _) => Semantics(
+          header: true,
+          child: Text(
+            examPartTitle(l10n, part!),
+            key: ValueKey('variantPreviewPart-${part.name}'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+      },
     );
   }
 }
 
 class _QuestionCard extends StatelessWidget {
   const _QuestionCard({
+    required this.id,
     required this.number,
     required this.question,
     required this.showOriginal,
   });
 
+  /// "3", or "II-3" in a "3 phần" set, for the keys.
+  final String id;
   final int number;
   final PreviewQuestion question;
   final bool showOriginal;
@@ -296,7 +325,7 @@ class _QuestionCard extends StatelessWidget {
     final tokens = BodeColorTokens.of(context);
     final spacing = BodeSpacing.of(context);
     return Card(
-      key: ValueKey('variantPreviewQuestion-$number'),
+      key: ValueKey('variantPreviewQuestion-$id'),
       margin: EdgeInsets.zero,
       child: Padding(
         padding: EdgeInsets.all(spacing.sm),
@@ -337,7 +366,7 @@ class _QuestionCard extends StatelessWidget {
                         l10n.variantPreviewOriginal(
                           question.originalPosition + 1,
                         ),
-                        key: ValueKey('variantPreviewOriginal-$number'),
+                        key: ValueKey('variantPreviewOriginal-$id'),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: tokens.textMuted,
                         ),
@@ -360,10 +389,29 @@ class _QuestionCard extends StatelessWidget {
             ],
             SizedBox(height: spacing.xs),
             for (final (k, option) in question.options.indexed)
-              _OptionRow(
-                key: ValueKey('variantPreviewOption-$number-$k'),
-                letter: optionLetter(k),
-                option: option,
+              if (question.type == QuestionType.trueFalse)
+                _OptionRow(
+                  key: ValueKey('variantPreviewOption-$id-$k'),
+                  label: '${statementLetter(k)})',
+                  option: option,
+                  verdict: option.isCorrect
+                      ? l10n.statementTrue
+                      : l10n.statementFalse,
+                )
+              else
+                _OptionRow(
+                  key: ValueKey('variantPreviewOption-$id-$k'),
+                  label: '${optionLetter(k)}.',
+                  option: option,
+                ),
+            if (question.type == QuestionType.shortAnswer)
+              Text(
+                shortAnswersText(l10n, question.shortAnswers),
+                key: ValueKey('variantPreviewShortAnswer-$id'),
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: tokens.correct,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
           ],
         ),
@@ -373,10 +421,20 @@ class _QuestionCard extends StatelessWidget {
 }
 
 class _OptionRow extends StatelessWidget {
-  const _OptionRow({super.key, required this.letter, required this.option});
+  const _OptionRow({
+    super.key,
+    required this.label,
+    required this.option,
+    this.verdict,
+  });
 
-  final String letter;
+  /// "A." or, for a statement, "a)".
+  final String label;
   final PreviewOption option;
+
+  /// "Đúng" or "Sai" of a statement, in words so it never depends on colour;
+  /// null for an A–D option.
+  final String? verdict;
 
   @override
   Widget build(BuildContext context) {
@@ -405,7 +463,7 @@ class _OptionRow extends StatelessWidget {
             constraints: BoxConstraints(
               minWidth: MediaQuery.textScalerOf(context).scale(spacing.lg),
             ),
-            child: Text('$letter.', style: style),
+            child: Text(label, style: style),
           ),
           SizedBox(width: spacing.xxs),
           Expanded(
@@ -428,7 +486,12 @@ class _OptionRow extends StatelessWidget {
               ],
             ),
           ),
-          if (correct)
+          if (verdict case final verdict?)
+            Padding(
+              padding: EdgeInsetsDirectional.only(start: spacing.xs),
+              child: Text(verdict, style: style),
+            )
+          else if (correct)
             Icon(
               Icons.check,
               color: tokens.correct,

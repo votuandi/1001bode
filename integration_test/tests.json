@@ -178,6 +178,13 @@
     "lib/features/question_bank/bank_picker_screen.dart",
     "lib/ui/"
   ],
+  "three_part_shuffle_test.dart": [
+    "lib/data/",
+    "lib/domain/",
+    "lib/features/variant/",
+    "lib/features/question_list/",
+    "packages/shuffler/"
+  ],
   "word_import_test.dart": [
     "lib/domain/docx_parser.dart",
     "lib/features/word_import/",

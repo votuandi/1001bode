@@ -36,7 +36,12 @@ Future<void> _reveal(WidgetTester tester, Finder finder) async {
 }
 
 Future<void> _enter(WidgetTester tester, String key, String text) async {
+  // A keyboard still moving can push the field out of the lazy list between
+  // finding it and typing.
+  await hideKeyboard(tester);
   await _reveal(tester, _field(key));
+  await tester.tap(_field(key));
+  await settleKeyboard(tester);
   await tester.enterText(_field(key), text);
   await tester.pumpAndSettle();
 }

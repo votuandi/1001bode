@@ -1,9 +1,17 @@
 import 'package:shuffler/shuffler.dart'
-    show ShuffledVariant, defaultSimilarityThreshold, similarity;
+    show
+        ShuffledThreePartVariant,
+        ShuffledVariant,
+        defaultSimilarityThreshold,
+        similarity,
+        threePartSimilarity;
 
+import 'exam_parts.dart';
 import 'question.dart';
 import 'question_draft.dart' show optionLetter;
+import 'question_list.dart' show questionsOfPart;
 import 'variant.dart';
+import 'variant_parts.dart';
 
 /// A stored variant does not fit the questions of its exam set (a question
 /// or option it points to is missing, or its lists disagree). Screens show
@@ -17,7 +25,8 @@ class VariantMismatch implements Exception {
   String toString() => 'VariantMismatch: $message';
 }
 
-/// One option as printed in a variant.
+/// One option, or statement of a true/false question, as printed in a
+/// variant.
 class PreviewOption {
   const PreviewOption({
     required this.originalIndex,
@@ -31,7 +40,8 @@ class PreviewOption {
   final String content;
   final String? imagePath;
 
-  /// From the stored answer key of the variant.
+  /// From the stored answer key of the variant; for a statement, that it is
+  /// Đúng.
   final bool isCorrect;
 }
 
@@ -44,9 +54,14 @@ class PreviewQuestion {
     required this.imagePath,
     required this.options,
     required this.correctIndex,
+    this.type = QuestionType.mcq4,
+    this.shortAnswers = const [],
   });
 
-  /// 0-based position in the original exam set ("Câu 14 gốc" is 13).
+  final QuestionType type;
+
+  /// 0-based position in the original exam set ("Câu 14 gốc" is 13), within
+  /// its part in a "3 phần" set.
   final int originalPosition;
 
   /// Present only on the first printed member. Numbers are one-based.
@@ -54,20 +69,119 @@ class PreviewQuestion {
   final String content;
   final String? imagePath;
 
-  /// Options in printed order (A–D of this variant).
+  /// Options (or statements a–d) in printed order; none for a short answer.
   final List<PreviewOption> options;
 
-  /// Printed index (0=A … 3=D) of the correct option.
-  final int correctIndex;
+  /// Printed index (0=A … 3=D) of the correct option; null for a question
+  /// without one.
+  final int? correctIndex;
+
+  /// Accepted answers of a short-answer question.
+  final List<String> shortAnswers;
+}
+
+/// The questions of one part as printed; [part] is null for a "4 đáp án" set.
+typedef PreviewPart = ({SheetPart? part, List<PreviewQuestion> questions});
+
+/// [previewVariant] for either kind of set: one list per part in use, each
+/// numbered from 1 (US-59). Throws [VariantMismatch] when the stored variant
+/// does not hold exactly the questions of each part and their answers.
+List<PreviewPart> previewParts(
+  Variant variant,
+  List<QuestionWithOptions> questions,
+) {
+  final (part2, part3) = (variant.trueFalse, variant.shortAnswer);
+  if (part2 == null &&
+      part3 == null &&
+      questions.every((q) => q.question.type == QuestionType.mcq4)) {
+    return [(part: null, questions: previewVariant(variant, questions))];
+  }
+  try {
+    checkThreePartVariant(variant.asDraft, questions);
+  } on ArgumentError catch (e) {
+    throw VariantMismatch('${e.message}');
+  }
+  final byPosition = {for (final q in questions) q.question.position: q};
+  final places = {
+    for (final part in SheetPart.values)
+      for (final (i, q) in questionsOfPart(questions, part).indexed)
+        q.question.position: i,
+  };
+
+  PreviewQuestion preview(
+    int position, {
+    List<PreviewOption> options = const [],
+    List<String> shortAnswers = const [],
+  }) {
+    final q = byPosition[position]!.question;
+    return PreviewQuestion(
+      type: q.type,
+      originalPosition: places[position]!,
+      content: q.content,
+      imagePath: q.imagePath,
+      options: options,
+      correctIndex: null,
+      shortAnswers: shortAnswers,
+    );
+  }
+
+  List<PreviewOption> statements(int printed) {
+    final source = {
+      for (final o in byPosition[part2!.questionOrder[printed]]!.options)
+        o.originalIndex: o,
+    };
+    return [
+      for (final (k, original) in part2.statementOrders[printed].indexed)
+        PreviewOption(
+          originalIndex: original,
+          content: source[original]!.content,
+          imagePath: source[original]!.imagePath,
+          isCorrect: part2.answerKey[printed][k],
+        ),
+    ];
+  }
+
+  return [
+    for (final (:part, questions: rows) in [
+      (
+        part: SheetPart.multipleChoice,
+        questions: _previewFourAnswers(variant, questions, places),
+      ),
+      (
+        part: SheetPart.trueFalse,
+        questions: [
+          for (final (i, position) in part2!.questionOrder.indexed)
+            preview(position, options: statements(i)),
+        ],
+      ),
+      (
+        part: SheetPart.shortAnswer,
+        questions: [
+          for (final (i, position) in part3!.questionOrder.indexed)
+            preview(position, shortAnswers: part3.answerKey[i]),
+        ],
+      ),
+    ])
+      if (rows.isNotEmpty) (part: part, questions: rows),
+  ];
 }
 
 /// Questions of [variant] in printed order, read only from its stored
 /// `question_order`, `option_orders` and `answer_key` (US-18-AC1, AGENTS.md
 /// rule 4): nothing is shuffled again. Throws [VariantMismatch] when the
-/// stored lists do not fit [questions].
+/// stored lists do not fit [questions]. Phần I only for a "3 phần" set: use
+/// [previewParts] there.
 List<PreviewQuestion> previewVariant(
   Variant variant,
   List<QuestionWithOptions> questions,
+) => _previewFourAnswers(variant, questions, null);
+
+/// [places] gives the original place to show for a position when it is not
+/// the position itself.
+List<PreviewQuestion> _previewFourAnswers(
+  Variant variant,
+  List<QuestionWithOptions> questions,
+  Map<int, int>? places,
 ) {
   final n = variant.questionOrder.length;
   if (variant.optionOrders.length != n || variant.answerKey.length != n) {
@@ -98,6 +212,7 @@ List<PreviewQuestion> previewVariant(
               'Variant ${variant.code} prints question '
               '${variant.questionOrder[i]}, which is missing',
             )),
+        places,
       ),
   ];
 }
@@ -107,6 +222,7 @@ PreviewQuestion _previewQuestion(
   int printed,
   ({int first, int last})? range,
   QuestionWithOptions source,
+  Map<int, int>? places,
 ) {
   final order = variant.optionOrders[printed];
   final correct = variant.answerKey[printed];
@@ -120,7 +236,8 @@ PreviewQuestion _previewQuestion(
     );
   }
   return PreviewQuestion(
-    originalPosition: source.question.position,
+    originalPosition:
+        places?[source.question.position] ?? source.question.position,
     passage: range != null && range.first == printed + 1
         ? (
             text:
@@ -151,46 +268,142 @@ PreviewQuestion _previewQuestion(
   );
 }
 
-/// Answer letters of every variant: a row per printed question, a column per
-/// code (S11). Built from the stored answer keys only.
-class AnswerTable {
-  AnswerTable._(this.codes, this._keys, this.questionCount);
+/// What one cell of an [AnswerTable] holds; screens word it.
+sealed class AnswerCell {
+  const AnswerCell();
+}
 
-  /// Throws [VariantMismatch] when the variants have different lengths.
-  factory AnswerTable.of(List<Variant> variants) {
-    final count = variants.isEmpty ? 0 : variants.first.answerKey.length;
-    for (final v in variants) {
-      if (v.answerKey.length != count) {
-        throw VariantMismatch(
-          'Variant ${v.code} has ${v.answerKey.length} '
-          'answers, expected $count',
-        );
-      }
-    }
-    return AnswerTable._(
-      [for (final v in variants) v.code],
-      [for (final v in variants) v.answerKey],
-      count,
-    );
-  }
+/// A–D, or [scoreAllMark] when every sheet scores on the question (US-28).
+final class LetterCell extends AnswerCell {
+  const LetterCell(this.letter);
 
-  /// Variant codes, one per column.
-  final List<int> codes;
-  final List<List<int>> _keys;
+  final String letter;
+}
+
+/// Đúng or Sai of the four statements of a Phần II question, as printed.
+final class VerdictsCell extends AnswerCell {
+  const VerdictsCell(this.verdicts);
+
+  final List<bool> verdicts;
+}
+
+/// Every accepted way to write the answer of a Phần III question.
+final class ShortAnswerCell extends AnswerCell {
+  const ShortAnswerCell(this.answers);
+
+  final List<String> answers;
+}
+
+/// Rows of an [AnswerTable] numbered from 1 together: the whole set, or one
+/// part of a "3 phần" set.
+class AnswerTableSection {
+  const AnswerTableSection._(this.part, this._columns, this.questionCount);
+
+  /// Null for a "4 đáp án" set.
+  final SheetPart? part;
+  final List<List<AnswerCell>> _columns;
 
   /// Rows: printed questions 1…[questionCount].
   final int questionCount;
 
-  /// Letter (A–D) of question [row] (0-based) in column [column], or
-  /// [scoreAllMark] when every sheet scores on it (US-28).
-  String letter(int row, int column) => switch (_keys[column][row]) {
-    scoreAllAnswer => scoreAllMark,
-    final k => optionLetter(k),
-  };
+  /// The answer to question [row] (0-based) in column [column].
+  AnswerCell cell(int row, int column) => _columns[column][row];
+}
+
+/// Answers of every variant: a row per printed question, a column per code
+/// (S11), in one section per part (US-59). Built from the stored answer keys
+/// only.
+class AnswerTable {
+  AnswerTable._(this._variants, this.sections);
+
+  /// Throws [VariantMismatch] when the variants have different lengths or
+  /// parts.
+  factory AnswerTable.of(List<Variant> variants) {
+    if (variants.isEmpty) return AnswerTable._(const [], const []);
+    final first = variants.first;
+    final threeParts = first.trueFalse != null || first.shortAnswer != null;
+    for (final v in variants) {
+      if ((v.trueFalse != null) != threeParts ||
+          (v.shortAnswer != null) != threeParts) {
+        throw VariantMismatch('Variant ${v.code} has other parts');
+      }
+    }
+
+    AnswerTableSection section(
+      SheetPart? part,
+      List<AnswerCell> Function(Variant v) cells,
+    ) {
+      final columns = [for (final v in variants) cells(v)];
+      final count = columns.first.length;
+      for (final (i, column) in columns.indexed) {
+        if (column.length != count) {
+          throw VariantMismatch(
+            'Variant ${variants[i].code} has ${column.length} '
+            'answers, expected $count',
+          );
+        }
+      }
+      return AnswerTableSection._(part, columns, count);
+    }
+
+    List<AnswerCell> letters(Variant v) => [
+      for (final k in v.answerKey)
+        LetterCell(k == scoreAllAnswer ? scoreAllMark : optionLetter(k)),
+    ];
+    return AnswerTable._(
+      variants,
+      threeParts
+          ? [
+              for (final s in [
+                section(SheetPart.multipleChoice, letters),
+                section(
+                  SheetPart.trueFalse,
+                  (v) => [
+                    for (final k in v.trueFalse!.answerKey) VerdictsCell(k),
+                  ],
+                ),
+                section(
+                  SheetPart.shortAnswer,
+                  (v) => [
+                    for (final k in v.shortAnswer!.answerKey)
+                      ShortAnswerCell(k),
+                  ],
+                ),
+              ])
+                if (s.questionCount > 0) s,
+            ]
+          : [section(null, letters)],
+    );
+  }
+
+  final List<Variant> _variants;
+  final List<AnswerTableSection> sections;
+
+  /// Variant codes, one per column.
+  List<int> get codes => [for (final v in _variants) v.code];
+
+  /// Letter of question [row] (0-based) in column [column] of a "4 đáp án"
+  /// set, or of Phần I.
+  String letter(int row, int column) =>
+      switch (_variants[column].answerKey[row]) {
+        scoreAllAnswer => scoreAllMark,
+        final k => optionLetter(k),
+      };
+
+  /// Questions of all sections.
+  int get questionCount => sections.fold(0, (sum, s) => sum + s.questionCount);
+
+  /// Of a "3 phần" set.
+  bool get hasParts => sections.any((s) => s.part != null);
+
+  /// The same table with the codes from [start] up to [end] only.
+  AnswerTable columns(int start, int end) =>
+      AnswerTable.of(_variants.sublist(start, end));
 
   /// Some question scores on every sheet; the table needs a note for
   /// [scoreAllMark].
-  bool get hasScoreAll => _keys.any((k) => k.contains(scoreAllAnswer));
+  bool get hasScoreAll =>
+      _variants.any((v) => v.answerKey.contains(scoreAllAnswer));
 }
 
 /// The two variants most alike, as the shuffler measures it (share of
@@ -208,16 +421,18 @@ class SimilarPair {
   bool get acceptable => share <= defaultSimilarityThreshold;
 }
 
-/// Most alike pair of [variants] (first wins on a tie), or null for fewer
-/// than two.
+/// Most alike pair of [variants] of one set (first wins on a tie), or null
+/// for fewer than two.
 SimilarPair? mostSimilarPair(List<Variant> variants) {
   SimilarPair? best;
-  final shuffled = [for (final v in variants) _asShuffled(v)];
-  for (var i = 0; i < shuffled.length; i++) {
-    for (var j = i + 1; j < shuffled.length; j++) {
-      final share = similarity(shuffled[i], shuffled[j]);
+  for (var i = 0; i < variants.length; i++) {
+    for (var j = i + 1; j < variants.length; j++) {
+      final (a, b) = (variants[i], variants[j]);
+      final share = a.trueFalse == null && a.shortAnswer == null
+          ? similarity(_asShuffled(a), _asShuffled(b))
+          : threePartSimilarity(_asThreeParts(a), _asThreeParts(b));
       if (best == null || share > best.share) {
-        best = SimilarPair(shuffled[i].code, shuffled[j].code, share);
+        best = SimilarPair(a.code, b.code, share);
       }
     }
   }
@@ -230,4 +445,14 @@ ShuffledVariant _asShuffled(Variant v) => ShuffledVariant(
   questionOrder: v.questionOrder,
   optionOrders: v.optionOrders,
   answerKey: v.answerKey,
+);
+
+ShuffledThreePartVariant _asThreeParts(Variant v) => ShuffledThreePartVariant(
+  code: v.code,
+  seed: v.seed,
+  part1: _asShuffled(v),
+  trueFalseOrder: v.trueFalse?.questionOrder ?? const [],
+  statementOrders: v.trueFalse?.statementOrders ?? const [],
+  trueFalseKey: v.trueFalse?.answerKey ?? const [],
+  shortAnswerOrder: v.shortAnswer?.questionOrder ?? const [],
 );

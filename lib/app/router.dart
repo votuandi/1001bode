@@ -10,6 +10,7 @@ import '../features/dev/component_gallery_screen.dart';
 import '../features/dev/dev_tools.dart';
 import '../features/exam_set/exam_set_form_screen.dart';
 import '../features/exam_set/exam_sets_home_screen.dart';
+import '../features/exam_set/three_parts_gate.dart';
 import '../features/grading/gallery_grading_screen.dart';
 import '../features/grading/grading_camera_screen.dart';
 import '../features/grading/grading_home_screen.dart';
@@ -147,17 +148,24 @@ GoRouter createAppRouter({bool onboarding = false, bool devTools = false}) {
       ),
       GoRoute(
         path: '/scan/:examSetId',
-        builder: (context, state) =>
-            GradingCameraScreen(examSetId: state.pathParameters['examSetId']!),
+        builder: (context, state) => ThreePartsGate(
+          examSetId: state.pathParameters['examSetId']!,
+          child: GradingCameraScreen(
+            examSetId: state.pathParameters['examSetId']!,
+          ),
+        ),
       ),
       GoRoute(
         path: '/scan-gallery/:examSetId',
-        builder: (context, state) => GalleryGradingScreen(
+        builder: (context, state) => ThreePartsGate(
           examSetId: state.pathParameters['examSetId']!,
-          files: switch (state.extra) {
-            final List<XFile> files => files,
-            _ => const [],
-          },
+          child: GalleryGradingScreen(
+            examSetId: state.pathParameters['examSetId']!,
+            files: switch (state.extra) {
+              final List<XFile> files => files,
+              _ => const [],
+            },
+          ),
         ),
       ),
       StatefulShellRoute.indexedStack(
@@ -270,9 +278,12 @@ GoRouter createAppRouter({bool onboarding = false, bool devTools = false}) {
                       ),
                       GoRoute(
                         path: 'results/:submissionId',
-                        builder: (context, state) => SheetReviewScreen(
+                        builder: (context, state) => ThreePartsGate(
                           examSetId: state.pathParameters['examSetId']!,
-                          submissionId: state.pathParameters['submissionId']!,
+                          child: SheetReviewScreen(
+                            examSetId: state.pathParameters['examSetId']!,
+                            submissionId: state.pathParameters['submissionId']!,
+                          ),
                         ),
                       ),
                       GoRoute(
@@ -283,8 +294,12 @@ GoRouter createAppRouter({bool onboarding = false, bool devTools = false}) {
                       ),
                       GoRoute(
                         path: 'answers',
-                        builder: (context, state) => AnswerFixScreen(
+                        builder: (context, state) => ThreePartsGate(
                           examSetId: state.pathParameters['examSetId']!,
+                          answerFix: true,
+                          child: AnswerFixScreen(
+                            examSetId: state.pathParameters['examSetId']!,
+                          ),
                         ),
                       ),
                       GoRoute(

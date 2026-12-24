@@ -66,13 +66,13 @@ class ShuffledVariant {
     if (other is! ShuffledVariant ||
         other.code != code ||
         other.seed != seed ||
-        !_listEquals(other.questionOrder, questionOrder) ||
-        !_listEquals(other.answerKey, answerKey) ||
+        !listEquals(other.questionOrder, questionOrder) ||
+        !listEquals(other.answerKey, answerKey) ||
         other.optionOrders.length != optionOrders.length) {
       return false;
     }
     for (var i = 0; i < optionOrders.length; i++) {
-      if (!_listEquals(other.optionOrders[i], optionOrders[i])) return false;
+      if (!listEquals(other.optionOrders[i], optionOrders[i])) return false;
     }
     return true;
   }
@@ -123,7 +123,7 @@ class ShuffleWarning {
       other is ShuffleWarning &&
       other.code == code &&
       other.maxSimilarity == maxSimilarity &&
-      _listEquals(other.variantCodes, variantCodes);
+      listEquals(other.variantCodes, variantCodes);
 
   @override
   int get hashCode =>
@@ -141,7 +141,8 @@ class ShuffleResult {
   final List<ShuffleWarning> warnings;
 }
 
-bool _listEquals(List<int> a, List<int> b) {
+/// Whether [a] and [b] hold equal values. Internal to the package.
+bool listEquals<T>(List<T> a, List<T> b) {
   if (a.length != b.length) return false;
   for (var i = 0; i < a.length; i++) {
     if (a[i] != b[i]) return false;

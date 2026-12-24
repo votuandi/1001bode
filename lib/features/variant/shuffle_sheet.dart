@@ -33,6 +33,7 @@ Future<ShuffleSettings?> showShuffleSheet(
   List<int> takenCodes = const [],
   ShuffleSettings? initial,
   int firstCount = defaultVariantCount,
+  bool threeParts = false,
 }) => showModalBottomSheet<ShuffleSettings>(
   context: context,
   useRootNavigator: true,
@@ -46,6 +47,7 @@ Future<ShuffleSettings?> showShuffleSheet(
     takenCodes: takenCodes,
     initial: initial,
     firstCount: firstCount,
+    threeParts: threeParts,
   ),
 );
 
@@ -58,6 +60,7 @@ class ShuffleSheet extends StatefulWidget {
     this.takenCodes = const [],
     this.initial,
     this.firstCount = defaultVariantCount,
+    this.threeParts = false,
   });
 
   final ShuffleSheetMode mode;
@@ -69,6 +72,9 @@ class ShuffleSheet extends StatefulWidget {
   /// Count offered by the first "Trộn đề": the set's "Số mã đề" from the
   /// defaults in Cài đặt (US-34).
   final int firstCount;
+
+  /// A "3 phần" set: "Đảo thứ tự đáp án" covers the statements too.
+  final bool threeParts;
 
   @override
   State<ShuffleSheet> createState() => _ShuffleSheetState();
@@ -223,7 +229,11 @@ class _ShuffleSheetState extends State<ShuffleSheet> {
             SwitchListTile(
               key: const Key('shuffleOptionsSwitch'),
               contentPadding: EdgeInsets.zero,
-              title: Text(l10n.shuffleSheetShuffleOptions),
+              title: Text(
+                widget.threeParts
+                    ? l10n.shuffleSheetShuffleStatements
+                    : l10n.shuffleSheetShuffleOptions,
+              ),
               subtitle: Text(l10n.shuffleSheetShuffleOptionsHint),
               value: _shuffleOptions,
               onChanged: (v) => setState(() => _shuffleOptions = v),

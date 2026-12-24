@@ -31,7 +31,16 @@ class _GradingHomeState extends ConsumerState<GradingHomeScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final spacing = BodeSpacing.of(context);
-    final sets = ref.watch(gradableExamSetsProvider);
+    final shuffled = ref.watch(gradableExamSetsProvider);
+    // "3 phần" sets are graded from US-62 on; a line says why they are not
+    // in the list.
+    final sets = shuffled.whenData(
+      (all) => [
+        for (final s in all)
+          if (s.examSet.kind != ExamSetKind.threeParts) s,
+      ],
+    );
+    final hidden = (shuffled.value?.length ?? 0) > (sets.value?.length ?? 0);
 
     void openCamera(ExamSetSummary s) =>
         context.push(AppRoutes.gradingCamera(s.examSet.id));
@@ -61,7 +70,7 @@ class _GradingHomeState extends ConsumerState<GradingHomeScreen> {
       AsyncData(value: final list) when list.isEmpty => EmptyState(
         icon: Icons.photo_camera_outlined,
         title: l10n.gradingEmptyTitle,
-        message: l10n.gradingEmptyMessage,
+        message: hidden ? l10n.gradingThreePartsHint : l10n.gradingEmptyMessage,
         action: AppButton(
           label: l10n.gradingEmptyAction,
           onPressed: () => context.go(AppRoutes.examSets),
@@ -127,7 +136,11 @@ class _GradingHomeState extends ConsumerState<GradingHomeScreen> {
               onPressed: () => fromGallery(list),
             ),
             SizedBox(height: spacing.md),
-            const _DraftsHint(),
+            _DraftsHint(l10n.gradingDraftsHint),
+            if (hidden) ...[
+              SizedBox(height: spacing.xs),
+              _DraftsHint(l10n.gradingThreePartsHint),
+            ],
           ],
         ],
       ),
@@ -333,11 +346,12 @@ class _PickSetSheet extends StatelessWidget {
 }
 
 class _DraftsHint extends StatelessWidget {
-  const _DraftsHint();
+  const _DraftsHint(this.text);
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final tokens = BodeColorTokens.of(context);
     final spacing = BodeSpacing.of(context);
@@ -346,9 +360,7 @@ class _DraftsHint extends StatelessWidget {
       children: [
         Icon(Icons.info_outline, size: 18, color: tokens.textMuted),
         SizedBox(width: spacing.xs),
-        Expanded(
-          child: Text(l10n.gradingDraftsHint, style: theme.textTheme.bodySmall),
-        ),
+        Expanded(child: Text(text, style: theme.textTheme.bodySmall)),
       ],
     );
   }

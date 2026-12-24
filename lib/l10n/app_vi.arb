@@ -1,20 +1,37 @@
 {
-"passageTooLong":"Đoạn dẫn và câu đầu không vừa một trang. Hãy nhân bản bộ đề và rút ngắn nội dung.",
-
-"addQuestionGroup":"Thêm nhóm câu",
-"questionPassage":"Đoạn dẫn",
-"groupCountHint":"Từ 2 đến {limit} câu",
-"@groupCountHint":{"placeholders":{"limit":{"type":"int"}}},
-"groupCount":"Số câu trong nhóm",
-"shuffleWithinGroup":"Trộn câu trong nhóm",
-"createQuestionGroup":"Tạo nhóm",
-"groupInstruction":"Đọc đoạn văn sau và trả lời từ câu {first} đến câu {last}",
-"@groupInstruction":{"placeholders":{"first":{"type":"int"},"last":{"type":"int"}}},
-
+  "passageTooLong": "Đoạn dẫn và câu đầu không vừa một trang. Hãy nhân bản bộ đề và rút ngắn nội dung.",
+  "addQuestionGroup": "Thêm nhóm câu",
+  "questionPassage": "Đoạn dẫn",
+  "groupCountHint": "Từ 2 đến {limit} câu",
+  "@groupCountHint": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "groupCount": "Số câu trong nhóm",
+  "shuffleWithinGroup": "Trộn câu trong nhóm",
+  "createQuestionGroup": "Tạo nhóm",
+  "groupInstruction": "Đọc đoạn văn sau và trả lời từ câu {first} đến câu {last}",
+  "@groupInstruction": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
+  },
   "questionFormulaError": "Sai công thức trong câu hỏi",
   "optionFormulaError": "Sai công thức ở đáp án {letter}",
   "@optionFormulaError": {
-    "placeholders": {"letter": {"type": "String"}}
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
   },
   "formulaError": "Công thức chưa đúng cú pháp",
   "formulaFractionSymbol": "½",
@@ -5728,7 +5745,13 @@
   "classInvalid": "Kiểm tra SBD và họ tên",
   "classReassignTitle": "Gán lại điểm?",
   "classReassignMessage": "Thay đổi danh sách sẽ đổi hoặc bỏ liên kết học sinh của {count} bài đã chấm theo SBD. Điểm cũ có thể được gán cho học sinh khác. Bạn có chắc muốn tiếp tục?",
-  "@classReassignMessage": {"placeholders": {"count": {"type": "int"}}},
+  "@classReassignMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "classReassignConfirm": "Gán lại",
   "classConflict": "Các lớp cùng bộ đề có SBD trùng nhau. Hãy kiểm tra lại danh sách.",
   "classOutside": "SBD không có trong danh sách lớp",
@@ -6088,11 +6111,11 @@
   "@threePartsNotGraded": {
     "description": "Màn chấm từ chối phiếu của bộ đề 3 phần."
   },
-  "threePartsNotYetTitle": "Chưa dùng được với bộ đề 3 phần",
+  "threePartsNotYetTitle": "Chưa chấm được bộ đề 3 phần",
   "@threePartsNotYetTitle": {
     "description": "Tab Mã đề và Kết quả của bộ đề 3 phần."
   },
-  "threePartsNotYetMessage": "Phiên bản này mới soạn được bộ đề 3 phần. Trộn đề, xuất PDF và chấm bài sẽ có ở bản cập nhật sau.",
+  "threePartsNotYetMessage": "Phiên bản này soạn và trộn được bộ đề 3 phần. Xuất PDF và chấm bài sẽ có ở bản cập nhật sau.",
   "@threePartsNotYetMessage": {
     "description": "Báo rõ những gì bộ đề 3 phần chưa làm được."
   },
@@ -6427,6 +6450,77 @@
       },
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "threePartsNotPrintedTitle": "Chưa xuất được PDF bộ đề 3 phần",
+  "threePartsNotFixedTitle": "Chưa sửa được đáp án bộ đề 3 phần",
+  "threePartsNotFixedMessage": "Sửa đáp án đúng của bộ đề 3 phần đã trộn sẽ có ở bản cập nhật sau. Muốn sửa ngay, hãy nhân bản bộ đề rồi trộn lại.",
+  "gradingThreePartsHint": "Bộ đề 3 phần chưa chấm được ở phiên bản này nên không có trong danh sách.",
+  "examPartsMissing": "Còn thiếu: {parts}.",
+  "@examPartsMissing": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "examPartQuestions": "Phần {numeral} {count} câu",
+  "@examPartQuestions": {
+    "placeholders": {
+      "numeral": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examPartsMissingAndIncomplete": "Còn thiếu: {parts}. Ngoài ra còn {incomplete} câu chưa hoàn chỉnh.",
+  "@examPartsMissingAndIncomplete": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      },
+      "incomplete": {
+        "type": "int"
+      }
+    }
+  },
+  "examPartName": "Phần {numeral}",
+  "@examPartName": {
+    "placeholders": {
+      "numeral": {
+        "type": "String"
+      }
+    }
+  },
+  "shuffleSheetShuffleStatements": "Đảo thứ tự đáp án và các ý",
+  "statementTrueShort": "Đ",
+  "statementFalseShort": "S",
+  "answerTableVerdictsNote": "Phần II: Đ là Đúng, S là Sai, theo thứ tự ý a, b, c, d đã in ở từng mã.",
+  "variantCardPartCount": "{numeral}: {count}",
+  "@variantCardPartCount": {
+    "placeholders": {
+      "numeral": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "variantCardPartsSemantics": "Mã đề {code}, {count} câu. {parts}. Xem trước",
+  "@variantCardPartsSemantics": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "parts": {
+        "type": "String"
       }
     }
   }

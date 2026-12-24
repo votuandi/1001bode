@@ -4069,11 +4069,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chưa chấm được bộ đề 3 phần. Bài này chưa được lưu.';
 
   @override
-  String get threePartsNotYetTitle => 'Chưa dùng được với bộ đề 3 phần';
+  String get threePartsNotYetTitle => 'Chưa chấm được bộ đề 3 phần';
 
   @override
   String get threePartsNotYetMessage =>
-      'Phiên bản này mới soạn được bộ đề 3 phần. Trộn đề, xuất PDF và chấm bài sẽ có ở bản cập nhật sau.';
+      'Phiên bản này soạn và trộn được bộ đề 3 phần. Xuất PDF và chấm bài sẽ có ở bản cập nhật sau.';
 
   @override
   String get examSetFieldKind => 'Loại bộ đề';
@@ -4232,5 +4232,62 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String pickPartFull(String numeral, int count) {
     return 'Phần $numeral chỉ còn $count chỗ. Tăng số câu trong Sửa thông tin nếu cần thêm.';
+  }
+
+  @override
+  String get threePartsNotPrintedTitle => 'Chưa xuất được PDF bộ đề 3 phần';
+
+  @override
+  String get threePartsNotFixedTitle => 'Chưa sửa được đáp án bộ đề 3 phần';
+
+  @override
+  String get threePartsNotFixedMessage =>
+      'Sửa đáp án đúng của bộ đề 3 phần đã trộn sẽ có ở bản cập nhật sau. Muốn sửa ngay, hãy nhân bản bộ đề rồi trộn lại.';
+
+  @override
+  String get gradingThreePartsHint =>
+      'Bộ đề 3 phần chưa chấm được ở phiên bản này nên không có trong danh sách.';
+
+  @override
+  String examPartsMissing(String parts) {
+    return 'Còn thiếu: $parts.';
+  }
+
+  @override
+  String examPartQuestions(String numeral, int count) {
+    return 'Phần $numeral $count câu';
+  }
+
+  @override
+  String examPartsMissingAndIncomplete(String parts, int incomplete) {
+    return 'Còn thiếu: $parts. Ngoài ra còn $incomplete câu chưa hoàn chỉnh.';
+  }
+
+  @override
+  String examPartName(String numeral) {
+    return 'Phần $numeral';
+  }
+
+  @override
+  String get shuffleSheetShuffleStatements => 'Đảo thứ tự đáp án và các ý';
+
+  @override
+  String get statementTrueShort => 'Đ';
+
+  @override
+  String get statementFalseShort => 'S';
+
+  @override
+  String get answerTableVerdictsNote =>
+      'Phần II: Đ là Đúng, S là Sai, theo thứ tự ý a, b, c, d đã in ở từng mã.';
+
+  @override
+  String variantCardPartCount(String numeral, int count) {
+    return '$numeral: $count';
+  }
+
+  @override
+  String variantCardPartsSemantics(int code, int count, String parts) {
+    return 'Mã đề $code, $count câu. $parts. Xem trước';
   }
 }

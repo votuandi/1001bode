@@ -169,6 +169,7 @@ Chủ dự án mở Phase 3 ngày 2026-12-24 và chốt: đồng bộ qua Google
 - [ ] [US-58](stories/US-58.md) Bộ đề 3 phần: cấu trúc và điểm từng phần (Must)
   - Ghi chú (agent/us-58): schema v21 thêm cột `part_counts`. Với bộ đề 3 phần, `max_score` và `question_count` luôn được tính lại từ số câu và điểm từng phần khi ghi. Câu được lưu theo thứ tự phần I, II, III; đổi loại câu thì câu chuyển sang cuối phần mới. Trộn, PDF, chấm bộ 3 phần chưa có (US-59 đến US-62): app nói rõ và từ chối, không ghi kết quả thiếu. Chưa kiểm trên máy thật.
 - [ ] [US-59](stories/US-59.md) Trộn đề 3 phần (Must)
+  - Ghi chú (agent/us-59): Phần I dùng đúng thuật toán và seed của bộ đề 4 đáp án; Phần II và III dùng luồng ngẫu nhiên riêng suy ra từ seed. Độ giống nhau giữa hai mã đề tính trên cả ba phần. Khôi phục sao lưu kiểm thứ tự câu, hoán vị ý và bảng đáp án của từng mã đề 3 phần. In, chấm, quét ảnh và sửa đáp án bộ 3 phần vẫn bị từ chối, chờ US-60 đến US-62. Chưa kiểm trên máy thật.
 - [ ] [US-60](stories/US-60.md) PDF đề, phiếu và đáp án cho đề 3 phần (Must)
 - [ ] [US-61](stories/US-61.md) Chấm ảnh phiếu 3 phần (Must)
 - [ ] [US-62](stories/US-62.md) Tính điểm, xem lại và xuất kết quả đề 3 phần (Must)
