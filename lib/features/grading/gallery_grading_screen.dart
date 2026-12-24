@@ -377,6 +377,7 @@ class _ItemRow extends ConsumerWidget {
       },
     ),
     GalleryRepeated() => l10n.galleryItemRepeated,
+    GalleryUnsupported() => l10n.threePartsNotGraded,
     GalleryPending() ||
     GalleryFailed() ||
     GalleryGraded() => l10n.galleryItemFailed,

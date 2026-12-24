@@ -29,13 +29,22 @@ Set<String> paperImagePaths(List<QuestionWithOptions> questions) => {
   ],
 };
 
+/// Throws [VariantMismatch] for a "3 phần" set: a variant prints only its
+/// Phần I so far, and a paper or key without the other parts is wrong.
+void refuseThreeParts(ExamSet examSet) {
+  if (examSet.kind == ExamSetKind.threeParts) {
+    throw VariantMismatch('Exam set ${examSet.id} has three parts');
+  }
+}
+
 /// The exam paper of [variant]: questions and options in the order stored
 /// with the variant (`question_order`, `option_orders`; US-20-AC1, AGENTS.md
 /// rule 4), the header from Cài đặt and the exam set (US-19).
 ///
 /// [images] maps every path of [paperImagePaths] to its bytes. Throws
-/// [VariantMismatch] when the variant does not fit [questions] and
-/// [MissingPaperImage] when a picture is missing.
+/// [VariantMismatch] when the variant does not fit [questions] or the set
+/// has three parts (US-60 prints them) and [MissingPaperImage] when a picture
+/// is missing.
 ExamPaper examPaperFor({
   required ExamSet examSet,
   required PrintHeader printHeader,
@@ -45,6 +54,7 @@ ExamPaper examPaperFor({
   required AppLocalizations l10n,
   double? fontSize,
 }) {
+  refuseThreeParts(examSet);
   final printed = previewVariant(variant, questions);
   final header = buildExamHeader(
     printHeader,

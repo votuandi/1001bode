@@ -6083,5 +6083,338 @@
   "shortAnswerNotAccepted": "Đáp số chưa hợp lệ",
   "@shortAnswerNotAccepted": {
     "description": "Cảnh báo câu có đáp số sai cách viết hoặc bị trùng."
+  },
+  "threePartsNotGraded": "Chưa chấm được bộ đề 3 phần. Bài này chưa được lưu.",
+  "@threePartsNotGraded": {
+    "description": "Màn chấm từ chối phiếu của bộ đề 3 phần."
+  },
+  "threePartsNotYetTitle": "Chưa dùng được với bộ đề 3 phần",
+  "@threePartsNotYetTitle": {
+    "description": "Tab Mã đề và Kết quả của bộ đề 3 phần."
+  },
+  "threePartsNotYetMessage": "Phiên bản này mới soạn được bộ đề 3 phần. Trộn đề, xuất PDF và chấm bài sẽ có ở bản cập nhật sau.",
+  "@threePartsNotYetMessage": {
+    "description": "Báo rõ những gì bộ đề 3 phần chưa làm được."
+  },
+  "examSetFieldKind": "Loại bộ đề",
+  "@examSetFieldKind": {
+    "description": "Nhãn chọn loại bộ đề trong form."
+  },
+  "examSetKindLocked": "Chỉ đổi được loại khi bộ đề chưa có câu hỏi.",
+  "@examSetKindLocked": {
+    "description": "Vì sao không đổi được loại bộ đề."
+  },
+  "examPartTitle": "Phần {numeral} · {type}",
+  "@examPartTitle": {
+    "description": "Tiêu đề một phần của bộ đề, ví dụ Phần II · Đúng/Sai.",
+    "placeholders": {
+      "numeral": {
+        "type": "String",
+        "example": "II"
+      },
+      "type": {
+        "type": "String",
+        "example": "Đúng/Sai"
+      }
+    }
+  },
+  "examPartCountField": "Số câu",
+  "@examPartCountField": {
+    "description": "Nhãn ô số câu của một phần."
+  },
+  "examPartPointsField": "Điểm mỗi câu",
+  "@examPartPointsField": {
+    "description": "Nhãn ô điểm mỗi câu của một phần."
+  },
+  "examPartMaxPointsField": "Điểm tối đa mỗi câu",
+  "@examPartMaxPointsField": {
+    "description": "Nhãn ô điểm phần II: điểm khi đúng cả 4 ý."
+  },
+  "examPartCountHint": "Tối đa {max} câu",
+  "@examPartCountHint": {
+    "description": "Giới hạn số câu của một phần, lấy từ phiếu.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "examPartCountRequired": "Nhập số câu, 0 nếu không dùng phần này",
+  "@examPartCountRequired": {
+    "description": "Ô số câu của phần còn trống."
+  },
+  "examPartPointsInvalid": "Nhập từ 0,01 đến 100, tối đa 2 chữ số sau dấu phẩy",
+  "@examPartPointsInvalid": {
+    "description": "Điểm mỗi câu của phần không hợp lệ."
+  },
+  "examPartsEmpty": "Bộ đề phải có ít nhất 1 câu.",
+  "@examPartsEmpty": {
+    "description": "Cả ba phần đều 0 câu."
+  },
+  "examPartsTooManyPoints": "Tổng điểm không được quá 100.",
+  "@examPartsTooManyPoints": {
+    "description": "Tổng điểm các phần vượt giới hạn."
+  },
+  "examPartsTotal": "Tổng: {count} câu · {score} điểm",
+  "@examPartsTotal": {
+    "description": "Tổng số câu và điểm tối đa của bộ đề 3 phần.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "score": {
+        "type": "String",
+        "example": "10"
+      }
+    }
+  },
+  "examPartsTotalUnknown": "Tổng: sửa các ô báo lỗi để tính",
+  "@examPartsTotalUnknown": {
+    "description": "Chưa tính được tổng vì có ô sai."
+  },
+  "examPartsTrimTitle": "Xoá {count} câu thừa?",
+  "@examPartsTrimTitle": {
+    "description": "Giảm số câu của một phần xuống dưới số câu đã soạn.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examPartsTrimLine": "Phần {numeral}: đã soạn {written} câu, giảm còn {keep} sẽ xoá {removed}.",
+  "@examPartsTrimLine": {
+    "description": "Một dòng cho mỗi phần bị xoá bớt câu.",
+    "placeholders": {
+      "numeral": {
+        "type": "String",
+        "example": "II"
+      },
+      "written": {
+        "type": "int"
+      },
+      "keep": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "String",
+        "example": "câu 3 đến câu 4"
+      }
+    }
+  },
+  "examPartsTrimOne": "câu {number}",
+  "@examPartsTrimOne": {
+    "description": "Câu duy nhất bị xoá.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "examPartsTrimRange": "câu {first} đến câu {last}",
+  "@examPartsTrimRange": {
+    "description": "Các câu bị xoá.",
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
+  },
+  "examPartProgress": "{written}/{planned} câu · {points} điểm mỗi câu",
+  "@examPartProgress": {
+    "description": "Số câu đã soạn trên dự định của một phần.",
+    "placeholders": {
+      "written": {
+        "type": "int"
+      },
+      "planned": {
+        "type": "int"
+      },
+      "points": {
+        "type": "String",
+        "example": "0,25"
+      }
+    }
+  },
+  "examPartProgressMax": "{written}/{planned} câu · tối đa {points} điểm mỗi câu",
+  "@examPartProgressMax": {
+    "description": "Như examPartProgress, cho phần II.",
+    "placeholders": {
+      "written": {
+        "type": "int"
+      },
+      "planned": {
+        "type": "int"
+      },
+      "points": {
+        "type": "String",
+        "example": "1"
+      }
+    }
+  },
+  "examPartWritten": "{written} câu đã soạn",
+  "@examPartWritten": {
+    "description": "Phần của bộ đề cũ chưa đặt số câu.",
+    "placeholders": {
+      "written": {
+        "type": "int"
+      }
+    }
+  },
+  "examPartUnused": "Không dùng phần này",
+  "@examPartUnused": {
+    "description": "Phần đặt 0 câu."
+  },
+  "examPartAdd": "Thêm câu Phần {numeral}",
+  "@examPartAdd": {
+    "description": "Nút thêm câu ở tiêu đề một phần.",
+    "placeholders": {
+      "numeral": {
+        "type": "String",
+        "example": "II"
+      }
+    }
+  },
+  "examPartQuestion": "Phần {numeral}, câu {number}",
+  "@examPartQuestion": {
+    "description": "Gọi tên một câu trong bộ đề 3 phần.",
+    "placeholders": {
+      "numeral": {
+        "type": "String",
+        "example": "II"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "examPartGoToQuestion": "Đi tới Phần {numeral}, câu {number}",
+  "@examPartGoToQuestion": {
+    "description": "Nút trên thông báo, mở câu cần sửa.",
+    "placeholders": {
+      "numeral": {
+        "type": "String",
+        "example": "II"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "examPartDragHandle": "Kéo để sắp xếp Phần {numeral}, câu {number}",
+  "@examPartDragHandle": {
+    "description": "Tay nắm kéo của một câu trong một phần.",
+    "placeholders": {
+      "numeral": {
+        "type": "String",
+        "example": "II"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "examPartDeleteAction": "Xoá Phần {numeral}, câu {number}",
+  "@examPartDeleteAction": {
+    "description": "Hành động xoá cho trình đọc màn hình.",
+    "placeholders": {
+      "numeral": {
+        "type": "String",
+        "example": "II"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "examPartDeleted": "Đã xoá câu {number} Phần {numeral}",
+  "@examPartDeleted": {
+    "description": "Sau khi xoá một câu của một phần.",
+    "placeholders": {
+      "numeral": {
+        "type": "String",
+        "example": "II"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "examPartOverPlanned": "Phần {numeral} có {written} câu, nhiều hơn số câu đã đặt ({planned}). Xoá bớt hoặc tăng số câu.",
+  "@examPartOverPlanned": {
+    "description": "Một phần có nhiều câu hơn dự định.",
+    "placeholders": {
+      "numeral": {
+        "type": "String",
+        "example": "II"
+      },
+      "written": {
+        "type": "int"
+      },
+      "planned": {
+        "type": "int"
+      }
+    }
+  },
+  "examPartFull": "Phần {numeral} đã đủ {count} câu.",
+  "@examPartFull": {
+    "description": "Không thêm hoặc chuyển câu vào phần đã đủ.",
+    "placeholders": {
+      "numeral": {
+        "type": "String",
+        "example": "II"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examPartNotUsed": "Bộ đề này không dùng Phần {numeral}.",
+  "@examPartNotUsed": {
+    "description": "Không thêm câu vào phần đặt 0 câu.",
+    "placeholders": {
+      "numeral": {
+        "type": "String",
+        "example": "III"
+      }
+    }
+  },
+  "examPartRoom": "Phần {numeral} còn {count}",
+  "@examPartRoom": {
+    "description": "Chỗ trống của một phần khi chọn từ kho.",
+    "placeholders": {
+      "numeral": {
+        "type": "String",
+        "example": "II"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pastePartNoRoomMessage": "Phần I còn {room} chỗ. Chỉ thêm {room} câu đầu? Muốn thêm hết, hãy tăng số câu Phần I trong Sửa thông tin.",
+  "@pastePartNoRoomMessage": {
+    "description": "Dán nhiều câu hơn chỗ trống của Phần I.",
+    "placeholders": {
+      "room": {
+        "type": "int"
+      }
+    }
+  },
+  "pastePartFullMessage": "Phần I đã đủ câu. Muốn thêm, hãy tăng số câu Phần I trong Sửa thông tin.",
+  "@pastePartFullMessage": {
+    "description": "Dán câu khi Phần I đã đủ."
+  },
+  "examSetProgressThreeParts": "3 phần · {progress}",
+  "@examSetProgressThreeParts": {
+    "description": "Thẻ bộ đề 3 phần: loại và số câu đã soạn.",
+    "placeholders": {
+      "progress": {
+        "type": "String",
+        "example": "5/22 câu"
+      }
+    }
   }
 }

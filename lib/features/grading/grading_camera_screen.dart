@@ -1033,6 +1033,11 @@ class _StatusPill extends ConsumerWidget {
               tokens.review,
               l10n.scanCaptureFailed,
             ),
+            CaptureUnsupported() => (
+              Icons.error_outline,
+              tokens.review,
+              l10n.threePartsNotGraded,
+            ),
           }
         : null;
     final offerTorch =

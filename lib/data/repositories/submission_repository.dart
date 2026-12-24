@@ -64,8 +64,7 @@ class SubmissionRepository {
       _db.examSets,
     )..where((s) => s.id.equals(sheet.examSetId))).getSingle();
     if (set.kind == ExamSetKind.threeParts) {
-      // Graded with its parts in US-62; never store a Phần I-only score.
-      throw StateError('Exam set ${set.id} has three parts');
+      throw ThreePartGradingUnsupported(set.id);
     }
     final variant =
         await (_db.select(_db.variants)
@@ -139,8 +138,26 @@ class SubmissionRepository {
     );
   }
 
+  /// Throws [ThreePartGradingUnsupported] when [variantId] is of a "3 phần"
+  /// set: a Phần I-only score must never be stored.
+  Future<void> _refuseThreeParts(String variantId) async {
+    final row = await (_db.select(_db.examSets).join([
+      innerJoin(
+        _db.variants,
+        _db.variants.examSetId.equalsExp(_db.examSets.id),
+        useColumns: false,
+      ),
+    ])..where(_db.variants.id.equals(variantId))).getSingleOrNull();
+    final set = row?.readTable(_db.examSets);
+    if (set?.kind == ExamSetKind.threeParts) {
+      throw ThreePartGradingUnsupported(set!.id);
+    }
+  }
+
+  /// Stores a graded sheet; [ThreePartGradingUnsupported] for a "3 phần" set.
   Future<Submission> addSubmission(SubmissionDraft draft) =>
       _db.transaction(() async {
+        await _refuseThreeParts(draft.variantId);
         final submission = Submission(
           id: newId(),
           variantId: draft.variantId,
@@ -201,23 +218,26 @@ class SubmissionRepository {
 
   /// Writes a review (US-27): student number, the teacher's answers, score
   /// and status. The machine result (`raw_marks`, `machine_*`) is never
-  /// written here (US-27-AC1).
-  Future<void> saveReview(String id, SheetReviewSave review) =>
-      _db.transaction(() async {
-        final updated =
-            await (_db.update(
-              _db.submissions,
-            )..where((t) => t.id.equals(id))).write(
-              SubmissionsCompanion(
-                studentCode: Value(review.studentCode),
-                manualAnswers: Value(review.manualAnswers),
-                score: Value(review.score),
-                correctCount: Value(review.correctCount),
-                status: Value(review.status),
-              ),
-            );
-        if (updated == 0) throw StateError('Submission $id not found');
-      });
+  /// written here (US-27-AC1). [ThreePartGradingUnsupported] for a "3 phần"
+  /// set.
+  Future<void> saveReview(String id, SheetReviewSave review) => _db.transaction(
+    () async {
+      final stored = await (_db.select(
+        _db.submissions,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
+      if (stored == null) throw StateError('Submission $id not found');
+      await _refuseThreeParts(stored.variantId);
+      await (_db.update(_db.submissions)..where((t) => t.id.equals(id))).write(
+        SubmissionsCompanion(
+          studentCode: Value(review.studentCode),
+          manualAnswers: Value(review.manualAnswers),
+          score: Value(review.score),
+          correctCount: Value(review.correctCount),
+          status: Value(review.status),
+        ),
+      );
+    },
+  );
 
   /// Deletes a sheet and returns it for an undo; null when it was gone.
   /// Its picture stays on disk: the caller deletes it once undo is no longer

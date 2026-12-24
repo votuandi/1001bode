@@ -1,5 +1,46 @@
+import 'exam_parts.dart';
+import 'exam_set.dart';
 import 'question.dart';
 import 'question_draft.dart';
+
+/// A place to write or fix a question: [index] is 0-based within [part], or
+/// within the whole set when [part] is null (a "4 đáp án" set).
+typedef QuestionPlace = ({SheetPart? part, int index});
+
+/// How far one part of a "3 phần" set is written (US-58).
+class PartStatus {
+  const PartStatus({
+    required this.part,
+    required this.written,
+    required this.planned,
+  });
+
+  final SheetPart part;
+  final int written;
+
+  /// Null for a set stored before the parts had a count.
+  final int? planned;
+
+  int get _limit => planned ?? part.maxQuestions;
+
+  /// Questions that can still be added; never more than the sheet holds.
+  int get room => written >= _limit ? 0 : _limit - written;
+
+  int get unwritten => planned == null ? 0 : room;
+
+  bool get overPlanned => written > _limit;
+}
+
+/// The questions of [part] in authoring order; all of them when null.
+List<QuestionWithOptions> questionsOfPart(
+  List<QuestionWithOptions> questions,
+  SheetPart? part,
+) => part == null
+    ? questions
+    : [
+        for (final q in questions)
+          if (q.question.type.part == part) q,
+      ];
 
 /// What the question list of a set (S05, US-13) shows about its progress:
 /// how many questions are written, which are incomplete, whether more can be
@@ -9,6 +50,8 @@ class QuestionListStatus {
     required this.written,
     required this.planned,
     required this.incomplete,
+    this.parts = const [],
+    this._incompletePlace,
   });
 
   /// Status of [questions] (in authoring order) against the planned count
@@ -25,14 +68,57 @@ class QuestionListStatus {
     ]),
   );
 
+  /// Status of the [questions] of [set]: each part of a "3 phần" set is
+  /// counted on its own, so a full Phần I never hides a missing Phần II.
+  factory QuestionListStatus.ofSet(
+    ExamSet set,
+    List<QuestionWithOptions> questions,
+  ) {
+    final all = QuestionListStatus.of(questions, planned: set.questionCount);
+    if (set.kind != ExamSetKind.threeParts) return all;
+    QuestionPlace? incomplete;
+    final parts = <PartStatus>[];
+    for (final part in SheetPart.values) {
+      final rows = questionsOfPart(questions, part);
+      parts.add(
+        PartStatus(
+          part: part,
+          written: rows.length,
+          planned: set.partCounts?.of(part),
+        ),
+      );
+      final i = rows.indexWhere((q) => !isQuestionComplete(q));
+      if (i >= 0) incomplete ??= (part: part, index: i);
+    }
+    return QuestionListStatus._(
+      written: all.written,
+      planned: all.planned,
+      incomplete: all.incomplete,
+      parts: List.unmodifiable(parts),
+      incompletePlace: incomplete,
+    );
+  }
+
   final int written;
   final int? planned;
+
+  /// Phần I, II, III of a "3 phần" set; empty for a "4 đáp án" set.
+  final List<PartStatus> parts;
+  final QuestionPlace? _incompletePlace;
+
+  PartStatus? partStatus(SheetPart part) =>
+      parts.where((p) => p.part == part).firstOrNull;
+
+  /// The first part another question can go to.
+  PartStatus? get firstPartWithRoom =>
+      parts.where((p) => p.room > 0).firstOrNull;
 
   /// 0-based places of the written questions that are not complete.
   final List<int> incomplete;
 
   /// Questions still to write before the planned count is reached.
   int get unwritten {
+    if (parts.isNotEmpty) return parts.fold(0, (sum, p) => sum + p.unwritten);
     final target = planned;
     return target == null || written >= target ? 0 : target - written;
   }
@@ -40,12 +126,14 @@ class QuestionListStatus {
   /// More questions are written than planned (the count was lowered without
   /// trimming, or the set was locked).
   bool get overPlanned {
+    if (parts.isNotEmpty) return parts.any((p) => p.overPlanned);
     final target = planned;
     return target != null && written > target;
   }
 
   /// Another question fits under the planned count (US-13-AC2).
   bool get canAdd {
+    if (parts.isNotEmpty) return firstPartWithRoom != null;
     final target = planned;
     return target == null || written < target;
   }
@@ -53,6 +141,17 @@ class QuestionListStatus {
   /// "Trộn đề" is on: every planned question is written and complete.
   bool get readyToShuffle =>
       written > 0 && unwritten == 0 && !overPlanned && incomplete.isEmpty;
+
+  /// [nextToFix] within its part.
+  QuestionPlace? get nextPlaceToFix {
+    if (parts.isEmpty) {
+      final next = nextToFix;
+      return next == null ? null : (part: null, index: next);
+    }
+    if (_incompletePlace case final place?) return place;
+    final next = unwritten == 0 ? null : firstPartWithRoom;
+    return next == null ? null : (part: next.part, index: next.written);
+  }
 
   /// The question to open first to get ready: the first incomplete one,
   /// else the next one to write; null when nothing is left to write or fix.

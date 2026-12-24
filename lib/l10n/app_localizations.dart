@@ -6657,6 +6657,233 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đáp số chưa hợp lệ'**
   String get shortAnswerNotAccepted;
+
+  /// Màn chấm từ chối phiếu của bộ đề 3 phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chấm được bộ đề 3 phần. Bài này chưa được lưu.'**
+  String get threePartsNotGraded;
+
+  /// Tab Mã đề và Kết quả của bộ đề 3 phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa dùng được với bộ đề 3 phần'**
+  String get threePartsNotYetTitle;
+
+  /// Báo rõ những gì bộ đề 3 phần chưa làm được.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên bản này mới soạn được bộ đề 3 phần. Trộn đề, xuất PDF và chấm bài sẽ có ở bản cập nhật sau.'**
+  String get threePartsNotYetMessage;
+
+  /// Nhãn chọn loại bộ đề trong form.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại bộ đề'**
+  String get examSetFieldKind;
+
+  /// Vì sao không đổi được loại bộ đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ đổi được loại khi bộ đề chưa có câu hỏi.'**
+  String get examSetKindLocked;
+
+  /// Tiêu đề một phần của bộ đề, ví dụ Phần II · Đúng/Sai.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần {numeral} · {type}'**
+  String examPartTitle(String numeral, String type);
+
+  /// Nhãn ô số câu của một phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số câu'**
+  String get examPartCountField;
+
+  /// Nhãn ô điểm mỗi câu của một phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm mỗi câu'**
+  String get examPartPointsField;
+
+  /// Nhãn ô điểm phần II: điểm khi đúng cả 4 ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm tối đa mỗi câu'**
+  String get examPartMaxPointsField;
+
+  /// Giới hạn số câu của một phần, lấy từ phiếu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa {max} câu'**
+  String examPartCountHint(int max);
+
+  /// Ô số câu của phần còn trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số câu, 0 nếu không dùng phần này'**
+  String get examPartCountRequired;
+
+  /// Điểm mỗi câu của phần không hợp lệ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập từ 0,01 đến 100, tối đa 2 chữ số sau dấu phẩy'**
+  String get examPartPointsInvalid;
+
+  /// Cả ba phần đều 0 câu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề phải có ít nhất 1 câu.'**
+  String get examPartsEmpty;
+
+  /// Tổng điểm các phần vượt giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng điểm không được quá 100.'**
+  String get examPartsTooManyPoints;
+
+  /// Tổng số câu và điểm tối đa của bộ đề 3 phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng: {count} câu · {score} điểm'**
+  String examPartsTotal(int count, String score);
+
+  /// Chưa tính được tổng vì có ô sai.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng: sửa các ô báo lỗi để tính'**
+  String get examPartsTotalUnknown;
+
+  /// Giảm số câu của một phần xuống dưới số câu đã soạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá {count} câu thừa?'**
+  String examPartsTrimTitle(int count);
+
+  /// Một dòng cho mỗi phần bị xoá bớt câu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần {numeral}: đã soạn {written} câu, giảm còn {keep} sẽ xoá {removed}.'**
+  String examPartsTrimLine(
+    String numeral,
+    int written,
+    int keep,
+    String removed,
+  );
+
+  /// Câu duy nhất bị xoá.
+  ///
+  /// In vi, this message translates to:
+  /// **'câu {number}'**
+  String examPartsTrimOne(int number);
+
+  /// Các câu bị xoá.
+  ///
+  /// In vi, this message translates to:
+  /// **'câu {first} đến câu {last}'**
+  String examPartsTrimRange(int first, int last);
+
+  /// Số câu đã soạn trên dự định của một phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'{written}/{planned} câu · {points} điểm mỗi câu'**
+  String examPartProgress(int written, int planned, String points);
+
+  /// Như examPartProgress, cho phần II.
+  ///
+  /// In vi, this message translates to:
+  /// **'{written}/{planned} câu · tối đa {points} điểm mỗi câu'**
+  String examPartProgressMax(int written, int planned, String points);
+
+  /// Phần của bộ đề cũ chưa đặt số câu.
+  ///
+  /// In vi, this message translates to:
+  /// **'{written} câu đã soạn'**
+  String examPartWritten(int written);
+
+  /// Phần đặt 0 câu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không dùng phần này'**
+  String get examPartUnused;
+
+  /// Nút thêm câu ở tiêu đề một phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm câu Phần {numeral}'**
+  String examPartAdd(String numeral);
+
+  /// Gọi tên một câu trong bộ đề 3 phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần {numeral}, câu {number}'**
+  String examPartQuestion(String numeral, int number);
+
+  /// Nút trên thông báo, mở câu cần sửa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đi tới Phần {numeral}, câu {number}'**
+  String examPartGoToQuestion(String numeral, int number);
+
+  /// Tay nắm kéo của một câu trong một phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kéo để sắp xếp Phần {numeral}, câu {number}'**
+  String examPartDragHandle(String numeral, int number);
+
+  /// Hành động xoá cho trình đọc màn hình.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá Phần {numeral}, câu {number}'**
+  String examPartDeleteAction(String numeral, int number);
+
+  /// Sau khi xoá một câu của một phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá câu {number} Phần {numeral}'**
+  String examPartDeleted(String numeral, int number);
+
+  /// Một phần có nhiều câu hơn dự định.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần {numeral} có {written} câu, nhiều hơn số câu đã đặt ({planned}). Xoá bớt hoặc tăng số câu.'**
+  String examPartOverPlanned(String numeral, int written, int planned);
+
+  /// Không thêm hoặc chuyển câu vào phần đã đủ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần {numeral} đã đủ {count} câu.'**
+  String examPartFull(String numeral, int count);
+
+  /// Không thêm câu vào phần đặt 0 câu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề này không dùng Phần {numeral}.'**
+  String examPartNotUsed(String numeral);
+
+  /// Chỗ trống của một phần khi chọn từ kho.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần {numeral} còn {count}'**
+  String examPartRoom(String numeral, int count);
+
+  /// Dán nhiều câu hơn chỗ trống của Phần I.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần I còn {room} chỗ. Chỉ thêm {room} câu đầu? Muốn thêm hết, hãy tăng số câu Phần I trong Sửa thông tin.'**
+  String pastePartNoRoomMessage(int room);
+
+  /// Dán câu khi Phần I đã đủ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần I đã đủ câu. Muốn thêm, hãy tăng số câu Phần I trong Sửa thông tin.'**
+  String get pastePartFullMessage;
+
+  /// Thẻ bộ đề 3 phần: loại và số câu đã soạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'3 phần · {progress}'**
+  String examSetProgressThreeParts(String progress);
 }
 
 class _AppLocalizationsDelegate

@@ -140,6 +140,11 @@ final class CaptureFailed extends CaptureOutcome {
   const CaptureFailed();
 }
 
+/// Bộ đề 3 phần chưa chấm được (US-62): không lưu gì, báo rõ lý do.
+final class CaptureUnsupported extends CaptureOutcome {
+  const CaptureUnsupported();
+}
+
 /// Chấm ảnh phiếu vừa chụp (US-24 thay bằng pipeline production).
 typedef CaptureHandler = Future<ScanResult> Function(Uint8List jpeg);
 

@@ -6,9 +6,11 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path_provider/path_provider.dart';
+import 'package:omr/omr.dart' show SheetLayoutException;
 import 'package:sqlite3/sqlite3.dart' as sql;
 
 import '../domain/backup.dart';
+import '../domain/exam_set.dart';
 import '../domain/question_structure.dart';
 import 'database.dart';
 import 'question_images.dart';
@@ -306,7 +308,10 @@ class BackupService {
     try {
       // The first query runs the migrations up to this app's schema.
       summary = await _summaryOf(staged);
+      await _checkExamSets(staged);
       await _checkQuestions(staged);
+    } on BackupInvalidException {
+      rethrow;
     } on QuestionStructureException catch (e) {
       throw BackupInvalidException('$e');
     } catch (e) {
@@ -392,6 +397,45 @@ class BackupService {
       }
     } finally {
       raw.close();
+    }
+  }
+
+  /// Throws [BackupInvalidException] when a "3 phần" set has no usable parts
+  /// or totals that contradict them, or a "4 đáp án" set holds a question of
+  /// another type: it could only be shown or graded wrongly.
+  static Future<void> _checkExamSets(AppDatabase db) async {
+    final misplaced = await db
+        .customSelect(
+          'SELECT q.id FROM question q JOIN exam_set e ON e.id = '
+          "q.exam_set_id WHERE e.kind = 'mcq4' AND q.type <> 'mcq4' LIMIT 1",
+        )
+        .get();
+    if (misplaced.isNotEmpty) {
+      throw const BackupInvalidException('question type does not fit its set');
+    }
+    // Reading the rows also refuses an unknown kind or broken JSON.
+    for (final set in await db.select(db.examSets).get()) {
+      final points = set.partPoints;
+      final counts = set.partCounts;
+      if (set.kind != ExamSetKind.threeParts) {
+        if (points != null || counts != null) {
+          throw const BackupInvalidException('parts on a set without them');
+        }
+        continue;
+      }
+      if (points == null || !points.isValid) {
+        throw const BackupInvalidException('bad points per part');
+      }
+      if (counts == null) continue;
+      try {
+        counts.check();
+      } on SheetLayoutException catch (e) {
+        throw BackupInvalidException('bad question counts: $e');
+      }
+      if (set.questionCount != counts.total ||
+          (set.maxScore - points.maxScore(counts)).abs() > 1e-6) {
+        throw const BackupInvalidException('totals do not match the parts');
+      }
     }
   }
 
