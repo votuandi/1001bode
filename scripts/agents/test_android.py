@@ -86,6 +86,52 @@ class RunOrderTests(unittest.TestCase):
             self.assertEqual(android.previous_failures(report), {"b"})
 
 
+class BundleTests(unittest.TestCase):
+    TESTS = ["a_test.dart", "b_test.dart", "c_test.dart"]
+
+    def results(self, events, code):
+        lines = []
+        for number, (file, result) in enumerate(events):
+            lines.append(json.dumps({"type": "testStart", "test": {"id": number, "name": f"[{file}] does it"}}))
+            if result:
+                lines.append(json.dumps({"type": "testDone", "testID": number, "result": result, "hidden": False}))
+        results, not_run = android.bundle_results(self.TESTS, lines, code, "log")
+        return {r["test"]: r["passed"] for r in results}, not_run
+
+    def test_source_groups_each_file_under_its_name(self):
+        source = android.bundle_source(self.TESTS)
+        self.assertIn("import 'b_test.dart' as t1;", source)
+        self.assertIn("group('[b_test.dart]', t1.main);", source)
+
+    def test_all_pass(self):
+        done, not_run = self.results([(t, "success") for t in self.TESTS], 0)
+        self.assertEqual((done, not_run), ({t: True for t in self.TESTS}, []))
+
+    def test_failure_is_pinned_to_its_file_and_the_rest_not_run(self):
+        done, not_run = self.results([("a_test.dart", "success"), ("b_test.dart", "error")], 1)
+        self.assertEqual((done, not_run), ({"a_test.dart": True, "b_test.dart": False}, ["c_test.dart"]))
+
+    def test_one_failure_among_passes_fails_the_file(self):
+        done, _ = self.results([("a_test.dart", "failure"), ("a_test.dart", "success")], 1)
+        self.assertFalse(done["a_test.dart"])
+
+    def test_crash_fails_the_running_file(self):
+        done, not_run = self.results([("a_test.dart", "success"), ("b_test.dart", None)], 1)
+        self.assertEqual((done, not_run), ({"a_test.dart": True, "b_test.dart": False}, ["c_test.dart"]))
+
+    def test_crash_after_an_earlier_failure_still_fails_the_running_file(self):
+        done, _ = self.results([("a_test.dart", "error"), ("b_test.dart", "success"), ("c_test.dart", None)], 1)
+        self.assertEqual(done, {"a_test.dart": False, "b_test.dart": True, "c_test.dart": False})
+
+    def test_build_failure_passes_nothing(self):
+        done, not_run = self.results([], 1)
+        self.assertEqual((done, not_run), ({"a_test.dart": False}, ["b_test.dart", "c_test.dart"]))
+
+    def test_file_that_never_ran_is_reported_even_with_exit_0(self):
+        _, not_run = self.results([("a_test.dart", "success"), ("b_test.dart", "success")], 0)
+        self.assertEqual(not_run, ["c_test.dart"])
+
+
 class BuildTargetTests(unittest.TestCase):
     def test_device_abi_maps_to_flutter_target_platform(self):
         self.assertEqual(android.target_platform("x86_64\n"), "android-x64")

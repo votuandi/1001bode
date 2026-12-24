@@ -4,9 +4,10 @@
   doctor              check fvm/flutter, adb and the target emulator or device
   build [--force]     debug APK for the device's ABI only, installed on the device;
                       skipped when native inputs and the ABI are unchanged
-  integration [--base REF | --all | TEST...] [--keep-going]
+  integration [--base REF | --all | TEST...] [--keep-going] [--separate]
                       run the integration_test files affected by the diff (plus smoke) on the device,
                       likeliest failures first, stop at the first failure unless --keep-going;
+                      one build and launch for all files unless --separate;
                       machine-readable report on disk, one summary line
 
 Run them through `workflow.py run-check` for evidence, e.g.
@@ -31,6 +32,8 @@ OUT = ROOT / ".agents/evidence/integration"
 LOGS = ROOT / ".agents/evidence/logs"
 BUILD_STAMP = ROOT / ".agents/evidence/android-build.json"
 TESTS_MAP = ROOT / "integration_test/tests.json"
+# Generated for one run, git-ignored and removed afterwards.
+BUNDLE = ROOT / "integration_test/bundle.g.dart"
 ALWAYS = ["smoke_test.dart"]
 # Changes to these always run every integration test.
 RUN_ALL_PATHS = ["pubspec.yaml", "pubspec.lock", ".fvmrc", "android/", "integration_test/common/",
@@ -95,6 +98,43 @@ def previous_failures(report):
         return {r["test"] for r in json.loads(report.read_text(encoding="utf-8"))["results"] if not r["passed"]}
     except (OSError, ValueError, KeyError, TypeError):
         return set()
+
+
+def bundle_source(tests):
+    """One Dart entry point running every file, each in a group named after it: one build, one install."""
+    imports = "".join(f"import '{t}' as t{i};\n" for i, t in enumerate(tests))
+    groups = "".join(f"  group('[{t}]', t{i}.main);\n" for i, t in enumerate(tests))
+    return f"import 'package:flutter_test/flutter_test.dart';\n\n{imports}\nvoid main() {{\n{groups}}}\n"
+
+
+def bundle_results(tests, lines, exit_code, log):
+    """Per-file (results, not_run) from the JSON reporter's lines.
+
+    A file passes only when every test it started also succeeded. A crash or timeout fails the file
+    that was running; a build failure fails the first file, so nothing passes by default.
+    """
+    names, outcome, last = {}, {}, None
+    for line in lines:
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue  # a killed run can leave a cut-off last line
+        if not isinstance(event, dict):
+            continue
+        if event.get("type") == "testStart":
+            found = re.match(r"\[(\w+\.dart)\]", event["test"]["name"])
+            if found and found.group(1) in tests:
+                last = names[event["test"]["id"]] = found.group(1)
+                outcome.setdefault(last, True)
+        elif event.get("type") == "testDone" and event["testID"] in names:
+            file = names.pop(event["testID"])
+            if event["result"] != "success":
+                outcome[file] = False
+    outcome.update(dict.fromkeys(names.values(), False))  # started, never finished
+    if exit_code and all(outcome.values()):
+        outcome[last or tests[0]] = False  # build failure, crash or timeout: no test reported it
+    results = [{"test": t, "passed": outcome[t], "log": log} for t in tests if t in outcome]
+    return results, [t for t in tests if t not in outcome]
 
 
 def test_name(arg):
@@ -214,6 +254,30 @@ def build(args):
     return 0
 
 
+def run_alone(test):
+    log = LOGS / f"integration-{Path(test).stem}.log"
+    with log.open("w", encoding="utf-8") as handle:
+        code = subprocess.run([*flutter(), "test", f"integration_test/{test}", "-d", SERIAL, "--reporter", "expanded"],
+                              cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT).returncode
+    return {"test": test, "passed": code == 0, "log": str(log.relative_to(ROOT))}
+
+
+def run_bundle(tests, keep_going):
+    log, events = LOGS / "integration-bundle.log", OUT / "bundle.json"
+    events.unlink(missing_ok=True)
+    cmd = [*flutter(), "test", str(BUNDLE.relative_to(ROOT)), "-d", SERIAL, "--reporter", "expanded",
+           "--file-reporter", f"json:{events.relative_to(ROOT)}"]
+    BUNDLE.write_text(bundle_source(tests), encoding="utf-8")
+    try:
+        with log.open("w", encoding="utf-8") as handle:
+            code = subprocess.run(cmd + ([] if keep_going else ["--fail-fast"]),
+                                  cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT).returncode
+    finally:
+        BUNDLE.unlink(missing_ok=True)
+    lines = events.read_text(encoding="utf-8").splitlines() if events.exists() else []
+    return bundle_results(tests, lines, code, str(log.relative_to(ROOT)))
+
+
 def integration(args):
     test_map = load_map()
     changed = changed_paths(args.base)
@@ -229,21 +293,17 @@ def integration(args):
         return 1
     OUT.mkdir(parents=True, exist_ok=True)
     LOGS.mkdir(parents=True, exist_ok=True)
-
-    def run_one(test):
-        log = LOGS / f"integration-{Path(test).stem}.log"
-        with log.open("w", encoding="utf-8") as handle:
-            code = subprocess.run([*flutter(), "test", f"integration_test/{test}", "-d", SERIAL, "--reporter", "expanded"],
-                                  cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT).returncode
-        return {"test": test, "passed": code == 0, "log": str(log.relative_to(ROOT))}
-
-    results, not_run = run_tests(tests, run_one, args.keep_going)
+    if args.separate or len(tests) == 1:
+        results, not_run = run_tests(tests, run_alone, args.keep_going)
+    else:
+        results, not_run = run_bundle(tests, args.keep_going)
     report.write_text(json.dumps({"serial": SERIAL, "results": results, "not_run": not_run}, indent=2) + "\n",
                       encoding="utf-8")
     failed = [r for r in results if not r["passed"]]
-    if failed:
-        print(f"FAIL: {len(failed)}/{len(results)} integration tests: " + ", ".join(f"{r['test']} ({r['log']})" for r in failed)
-              + (f"; stopped early, {len(not_run)} not run" if not_run else ""))
+    if failed or not_run:
+        print(f"FAIL: {len(failed)}/{len(tests)} integration tests: "
+              + ", ".join(f"{r['test']} ({r['log']})" for r in failed)
+              + (f"; {len(not_run)} not run" if not_run else ""))
         return 1
     print(f"OK: {len(results)} integration tests passed on {SERIAL}: " + ", ".join(r["test"] for r in results))
     return 0
@@ -260,6 +320,7 @@ def main(argv=None):
     i.add_argument("--base", default="origin/main")
     i.add_argument("--all", action="store_true")
     i.add_argument("--keep-going", action="store_true", help="run every selected test even after a failure")
+    i.add_argument("--separate", action="store_true", help="build, install and launch the app once per test file")
     i.add_argument("tests", nargs="*")
     i.set_defaults(func=integration)
     args = parser.parse_args(argv)
