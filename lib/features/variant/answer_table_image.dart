@@ -30,13 +30,9 @@ class AnswerTableImageLayout {
     }
     final landscape = codeCount > maxPortraitCodes;
     final width = landscape ? a4LongPx : a4ShortPx;
-    final height = landscape ? a4ShortPx : a4LongPx;
     final tableWidth = width - 2 * marginPx - questionColumnPx;
     final columnWidth = math.min(maxColumnPx, tableWidth / codeCount);
-    final tableHeight = height - 2 * marginPx - headerPx - footerPx;
-    // One row is the header of the table.
-    final maxRows = (tableHeight / rowPx).floor() - 1;
-    final pageCount = (questionCount / maxRows).ceil();
+    final pageCount = (questionCount / maxRows(codeCount)).ceil();
     final perPage = (questionCount / pageCount).ceil();
     return AnswerTableImageLayout._(
       landscape: landscape,
@@ -46,6 +42,13 @@ class AnswerTableImageLayout {
           (start: start, end: math.min(start + perPage, questionCount)),
       ],
     );
+  }
+
+  /// Most rows a page of [codeCount] codes holds under the table header.
+  static int maxRows(int codeCount) {
+    final height = codeCount > maxPortraitCodes ? a4ShortPx : a4LongPx;
+    final tableHeight = height - 2 * marginPx - headerPx - footerPx;
+    return (tableHeight / rowPx).floor() - 1;
   }
 
   /// Resolution of the PNG.
@@ -172,21 +175,52 @@ Future<List<Uint8List>> renderAnswerTablePngs(
 
 Iterable<({AnswerTable table, AnswerTableImageLayout layout, List<_Row> rows})>
 _pagesOf(AnswerTable table) {
-  final rows = <_Row>[
-    for (final section in table.sections) ...[
-      if (section.part != null) (section: section, row: null),
-      for (var r = 0; r < section.questionCount; r++)
-        (section: section, row: r),
-    ],
-  ];
+  final codes = table.codes.length;
+  if (!table.hasParts) {
+    final [section] = table.sections;
+    final layout = AnswerTableImageLayout.plan(
+      questionCount: section.questionCount,
+      codeCount: codes,
+    );
+    return [
+      for (final (:start, :end) in layout.pages)
+        (
+          table: table,
+          layout: layout,
+          rows: [for (var r = start; r < end; r++) (section: section, row: r)],
+        ),
+    ];
+  }
+  // As few pages as possible, then as even as they get.
+  var perPage = AnswerTableImageLayout.maxRows(codes);
+  var pages = _partPages(table, perPage);
+  while (perPage > 2) {
+    final evener = _partPages(table, --perPage);
+    if (evener.length > pages.length) break;
+    pages = evener;
+  }
   final layout = AnswerTableImageLayout.plan(
-    questionCount: rows.length,
-    codeCount: table.codes.length,
+    questionCount: table.questionCount,
+    codeCount: codes,
   );
-  return [
-    for (final (:start, :end) in layout.pages)
-      (table: table, layout: layout, rows: rows.sublist(start, end)),
-  ];
+  return [for (final rows in pages) (table: table, layout: layout, rows: rows)];
+}
+
+/// Rows of a "3 phần" [table], at most [perPage] to a page. Numbers start
+/// over in each part, so a page that goes on with a part repeats its heading,
+/// and a heading is never the last row of a page.
+List<List<_Row>> _partPages(AnswerTable table, int perPage) {
+  final pages = <List<_Row>>[[]];
+  for (final section in table.sections) {
+    final _Row heading = (section: section, row: null);
+    if (pages.last.length + 2 > perPage) pages.add([]);
+    pages.last.add(heading);
+    for (var r = 0; r < section.questionCount; r++) {
+      if (pages.last.length == perPage) pages.add([heading]);
+      pages.last.add((section: section, row: r));
+    }
+  }
+  return pages;
 }
 
 void _paintPage(
