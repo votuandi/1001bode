@@ -107,13 +107,23 @@ Ticket đã xếp theo thứ tự nên làm. MVP gồm 7 mốc, tổng 177 giờ
 
 ## Phase 3
 
-Các epic này sẽ được chia thành ticket chi tiết sau khi có số liệu bán hàng và phản hồi từ phase 2.
+Chủ dự án mở Phase 3 ngày 2026-12-24. Sáu epic được chia thành US-54 → US-67; US-43 làm sau cùng. Thứ tự làm nằm trong `docs/backlog.md`.
 
-| Epic | Nội dung chính | Ghi chú kỹ thuật |
-| --- | --- | --- |
-| Câu Đúng/Sai 4 ý | Mỗi câu có 4 ý, học sinh tô Đ/S từng ý; chấm theo thang điểm số ý đúng của [Quyết định 764/QĐ-BGDĐT](https://luatvietnam.vn/tin-van-ban-moi/ban-hanh-cau-truc-de-thi-tot-nghiep-thpt-tu-2025-186-97053-article.html) (ví dụ đúng 1 ý được 0,1 điểm, 2 ý được 0,25 điểm) | Cần SheetLayout v2 có vùng phần II; trộn được thứ tự ý a–d |
-| Câu trả lời ngắn | Học sinh tô đáp số gồm dấu trừ, dấu phẩy và chữ số | Lưới tô theo cột ký tự; giáo viên khai báo các cách viết đáp số được chấp nhận |
-| Đề 3 phần theo khung của Bộ | Một bộ đề gồm phần I (ABCD), phần II (Đúng/Sai), phần III (trả lời ngắn); trộn riêng trong từng phần | Xây trên hai epic trên; PDF đề và phiếu theo mẫu 3 phần |
-| Rút đề theo ma trận | Tự rút đề từ kho câu hỏi theo ma trận tag, ví dụ 4 câu Nhận biết Chương 1 + 2 câu Vận dụng Chương 2 | Dựa trên kho câu hỏi và tag (US-45 → US-52); không cần đổi cấu trúc dữ liệu |
-| Đồng bộ đám mây | Đăng nhập, tự sao lưu, dùng trên nhiều máy | Cần backend; gắn với gói năm |
-| Chia sẻ bộ đề | Gửi bộ đề cho đồng nghiệp qua file hoặc link, nhập vào máy họ | File định dạng riêng dựa trên định dạng sao lưu US-32 |
+| ID | Ticket | Loại | Ưu tiên | Phụ thuộc |
+| --- | --- | --- | --- | --- |
+| US-54 | Dữ liệu câu Đúng/Sai, trả lời ngắn và cấu trúc 3 phần | Tech | Must | 45, 32, 40 |
+| US-55 | SheetLayout v2 và phiếu trả lời 3 phần | Tech | Must | 03, 04, 54 |
+| US-56 | Soạn câu Đúng/Sai 4 ý | Feature | Must | 11, 49, 54 |
+| US-57 | Soạn câu trả lời ngắn | Feature | Must | 11, 49, 54 |
+| US-58 | Bộ đề 3 phần: cấu trúc và điểm từng phần | Feature | Must | 10, 13, 50, 51, 56, 57 |
+| US-59 | Trộn đề 3 phần | Feature | Must | 16, 17, 18, 58 |
+| US-60 | PDF đề, phiếu và đáp án cho đề 3 phần | Feature | Must | 20, 21, 55, 59 |
+| US-61 | Chấm ảnh phiếu 3 phần | Tech | Must | 24, 31, 55 |
+| US-62 | Tính điểm, xem lại và xuất kết quả đề 3 phần | Feature | Must | 25, 26, 27, 28, 29, 30, 42, 59, 61 |
+| US-63 | Bộ máy rút đề theo ma trận | Tech | Must | 48, 50, 54 |
+| US-64 | Tạo đề từ ma trận | Feature | Must | 47, 52, 58, 63 |
+| US-65 | Chia sẻ bộ đề qua tệp | Feature | Must | 32, 54 |
+| US-66 | Đăng nhập Google và sao lưu mã hoá lên Drive | Feature | Should | 32, 34 |
+| US-67 | Tự sao lưu và dùng trên nhiều máy | Feature | Should | 66 |
+
+Phiếu 3 phần chỉ được phát hành khi đạt ngưỡng Gate 2 trên ảnh chụp thật của phiếu v2 (US-61).

@@ -136,7 +136,7 @@ Chạy skill run-story-next flatform=android   # Antigravity
 Tham số nền tảng: `flatform=android|ios|both`, mặc định `android`.
 
 - `run-story-next`: tiếp tục task dở hoặc làm task kế tiếp, mở PR, review, sửa, rồi báo sẵn sàng. Chủ dự án merge.
-- `run-story-auto`: như trên, tự merge khi đủ điều kiện rồi làm task kế trong `release_scope` (mặc định `MVP`). Không tự sang Phase 2, không tự gửi store.
+- `run-story-auto`: như trên, tự merge khi đủ điều kiện rồi làm task kế trong `release_scope` (hiện là `Phase 3`). Không tự đổi phạm vi, không tự gửi store.
 
 ### Phiên điều phối và subagent
 

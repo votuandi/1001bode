@@ -1,6 +1,6 @@
 # Gói Pro và giới hạn bản miễn phí (US-43)
 
-US-43 thuộc Phase 2. Chỉ làm khi chủ dự án mở phạm vi đó.
+US-43 thuộc Phase 3, làm sau US-67. Chỉ làm khi chủ dự án mở phạm vi đó.
 
 1. Xác nhận với chủ dự án: application id, bundle id, mã sản phẩm trên hai store, giá (`[GIÁ BÁN]` trong mockup T04 là giữ chỗ), và chọn thư viện: `in_app_purchase` (kế hoạch sản phẩm) hay RevenueCat `purchases_flutter`. Không tự tạo tài khoản hay sản phẩm.
 2. Mô hình bán: **Pro trọn đời, mua một lần, không tiêu hao**. Không thêm thuê bao hay dùng thử vì một ví dụ trong skill gợi ý. Màn T04 quyết định giao diện; không dùng paywall dựng sẵn.
