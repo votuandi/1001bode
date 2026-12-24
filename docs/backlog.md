@@ -163,6 +163,7 @@ Chủ dự án mở Phase 3 ngày 2026-12-24 và chốt: đồng bộ qua Google
 - [ ] [US-55](stories/US-55.md) SheetLayout v2 và phiếu trả lời 3 phần (Must)
   - Ghi chú (agent/us-55): layout, QR và PDF phiếu v2 có trên hai màn dev "Xem layout phiếu" và "In phiếu mẫu". Phiếu v2 dùng marker ID 4–7; bộ chấm từ chối phiếu v2 (LAYOUT_UNKNOWN), kể cả khi QR hỏng, cho tới US-61; xuất đề kèm phiếu v2 là US-60. Chưa in thử trên giấy.
 - [ ] [US-56](stories/US-56.md) Soạn câu Đúng/Sai 4 ý (Must)
+  - Ghi chú (agent/us-56): schema v19 thêm cột `undecided` cho ý chưa chọn Đúng/Sai (không bao giờ đọc thành Sai) và bảng `bank_draft`: màn soạn của kho tự lưu nháp cho mọi loại câu, mở lại thì khôi phục. Phần trong bộ đề 3 phần mới kiểm bằng dữ liệu test, chờ US-58 mở luồng tạo bộ đề. Chưa kiểm trên máy thật.
 - [ ] [US-57](stories/US-57.md) Soạn câu trả lời ngắn (Must)
 - [ ] [US-58](stories/US-58.md) Bộ đề 3 phần: cấu trúc và điểm từng phần (Must)
 - [ ] [US-59](stories/US-59.md) Trộn đề 3 phần (Must)

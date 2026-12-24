@@ -69,8 +69,10 @@ sealed class QuestionIssue {
 
   /// The first thing [question] lacks; null when it is complete.
   static QuestionIssue? of(QuestionWithOptions question) {
+    if (isQuestionComplete(question)) return null;
     final draft = QuestionDraft.fromQuestion(question);
     if (draft.missingContent) return const MissingContent();
+    if (draft.type == QuestionType.shortAnswer) return const MissingCorrect();
     final missing = draft.missingOptions;
     if (missing.isNotEmpty) {
       return MissingOptions(List.unmodifiable(missing.toList()..sort()));
@@ -79,11 +81,11 @@ sealed class QuestionIssue {
     for (final i in draft.invalidOptionFormulas) {
       return InvalidFormula(i);
     }
-    if (draft.missingCorrect) return const MissingCorrect();
-    if (question.options.where((o) => o.isCorrect).length != 1) {
-      return const MissingCorrect();
+    final undecided = draft.missingVerdicts;
+    if (undecided.isNotEmpty) {
+      return MissingVerdicts(List.unmodifiable(undecided));
     }
-    return null;
+    return const MissingCorrect();
   }
 }
 
@@ -103,13 +105,22 @@ final class MissingOptions extends QuestionIssue {
   final List<int> indexes;
 }
 
+/// Statements without Đúng or Sai chosen, as 0-based indexes (0 = a).
+final class MissingVerdicts extends QuestionIssue {
+  const MissingVerdicts(this.indexes);
+
+  final List<int> indexes;
+}
+
 /// No answer, or more than one, is marked correct.
 final class MissingCorrect extends QuestionIssue {
   const MissingCorrect();
 }
 
-/// The A–D index of the correct answer of a complete [question].
+/// The A–D index of the correct answer of a complete four-answer [question];
+/// null for the other types.
 int? correctIndexOf(QuestionWithOptions question) {
+  if (question.question.type != QuestionType.mcq4) return null;
   for (final option in question.options) {
     if (option.isCorrect) return option.originalIndex;
   }

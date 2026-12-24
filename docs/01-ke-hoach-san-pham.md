@@ -108,7 +108,7 @@ Mỗi mã đề lưu sẵn thứ tự câu, hoán vị đáp án và đáp án �
 | --- | --- | --- |
 | exam\_set (bộ đề) | id (UUID), short\_id (6 ký tự), title, subject, grade, duration\_min, max\_score, rounding\_step, status (draft / locked), created\_at, kind (mcq4 / threeParts), part\_points (JSON) | short\_id dùng trong QR; part\_points là điểm mỗi câu của phần I, II, III |
 | question | id, exam\_set\_id, position, type (mcq4, true\_false, short\_answer), content, image\_path, lock\_option\_order, group\_id, short\_answers (JSON) | short\_answers: các cách viết đáp số được chấp nhận của câu trả lời ngắn |
-| option | id, question\_id, original\_index (0–3), content, image\_path, is\_correct | mcq4: đúng 1 đáp án đúng/câu; true\_false: đúng 4 ý, is\_correct nghĩa là Đúng |
+| option | id, question\_id, original\_index (0–3), content, image\_path, is\_correct, undecided | mcq4: đúng 1 đáp án đúng/câu; true\_false: đúng 4 ý, is\_correct nghĩa là Đúng, undecided là chưa chọn Đúng/Sai |
 | variant (mã đề) | id, exam\_set\_id, code (101…), seed, question\_order (JSON), option\_orders (JSON), answer\_key (JSON, ví dụ \[2,1,1,0,3\]), content\_hash, true\_false (JSON), short\_answer (JSON) | answer\_key là đáp án của đề đã trộn; đề 3 phần: các cột cũ là phần I, hai cột cuối là thứ tự và đáp án phần II, III |
 | submission (bài làm) | id, variant\_id, student\_code, raw\_marks (JSON), score, correct\_count, status (auto / needs\_review / edited), image\_path, scanned\_at, part\_marks, machine\_part\_answers, manual\_part\_answers (JSON) | raw\_marks lưu mức đậm từng ô để xem lại; các cột part là phần II và III |
 | class, student | id, name; student\_code, full\_name, class\_id | Phase 2 |

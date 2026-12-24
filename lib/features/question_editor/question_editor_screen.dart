@@ -68,6 +68,9 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
   var _loadFailed = false;
   var _moving = false;
 
+  /// Something besides the type was edited since the question was opened.
+  var _touched = false;
+
   /// Answer (0 = A) whose text names other answers, while the hint to lock
   /// the answer order is on screen (US-14); null when it is not shown.
   int? _lockHintOption;
@@ -137,6 +140,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
     if (stored == null) {
       _stored = await _repo.addQuestion(
         widget.examSetId,
+        type: draft.type,
         content: draft.content,
         imagePath: draft.imagePath,
         options: draft.toOptionDrafts(),
@@ -146,6 +150,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
       );
     } else {
       final next = stored.copyWith(
+        type: draft.type,
         content: draft.content,
         imagePath: () => draft.imagePath,
         keepPosition: draft.keepPosition,
@@ -171,7 +176,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
       final i = index.clamp(0, questions.length);
       final stored = i < questions.length ? questions[i] : null;
       final draft = stored == null
-          ? const QuestionDraft()
+          ? QuestionDraft(type: _typeOfNext(set, questions))
           : QuestionDraft.fromQuestion(stored);
       _content.text = draft.content;
       for (final (o, controller) in _options.indexed) {
@@ -185,6 +190,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
         _showMissing = stored != null && !isQuestionComplete(stored);
         _status = stored == null ? _SaveStatus.idle : _SaveStatus.saved;
         _lockHintOption = null;
+        _touched = false;
         _loaded = true;
       });
     } catch (_) {
@@ -192,8 +198,26 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
     }
   }
 
+  /// A new question of a "3 phần" set starts with the type of the last one:
+  /// questions of a part are written in a row.
+  static QuestionType _typeOfNext(
+    ExamSet set,
+    List<QuestionWithOptions> questions,
+  ) {
+    final last = questions.lastOrNull?.question.type;
+    return last == QuestionType.trueFalse && set.accepts(last!)
+        ? last
+        : QuestionType.mcq4;
+  }
+
   void _edit(QuestionDraft next) {
     if (_locked || next == _draft) return;
+    _touched = _touched || next != _draft.withType(next.type);
+    if (_stored == null && !_touched) {
+      // Choosing the type of a new question alone does not add a blank one.
+      setState(() => _draft = next);
+      return;
+    }
     // The hint shows once per question (US-14-AC2): the moment it appears
     // is saved, so neither "Bỏ qua" nor leaving brings it back.
     final (draft, hint) = withLockHint(next);
@@ -343,6 +367,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
             contentFocus: _contentFocus,
             optionFocus: _optionFocus,
             readOnly: _locked,
+            showType: _set!.kind == ExamSetKind.threeParts,
             showMissing: _showMissing,
             imageBusy: imageBusy,
             onChanged: _edit,

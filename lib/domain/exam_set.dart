@@ -1,4 +1,5 @@
 import 'new_exam_set_defaults.dart';
+import 'question.dart';
 import 'variant_plan.dart';
 
 /// Whether an exam set may still be edited. Once variants are generated the
@@ -110,6 +111,11 @@ class ExamSet {
   final double? pdfFontSize;
 
   final ExamSetKind kind;
+
+  /// Whether questions of [type] can be in this set: a "4 đáp án" set takes
+  /// four-answer questions only (US-56-AC2).
+  bool accepts(QuestionType type) =>
+      kind == ExamSetKind.threeParts || type == QuestionType.mcq4;
 
   /// Set for a [ExamSetKind.threeParts] set only.
   final PartPoints? partPoints;

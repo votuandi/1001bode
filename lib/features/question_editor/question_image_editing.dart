@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/images/illustration_cropper.dart';
 import '../../core/images/illustration_picker.dart';
 import '../../data/providers.dart';
+import '../../domain/question.dart';
 import '../../domain/question_draft.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/confirm_dialog.dart';
@@ -141,6 +142,8 @@ mixin QuestionImageEditing<T extends ConsumerStatefulWidget>
       path: path,
       title: option == null
           ? l10n.illustrationOfQuestion
+          : imageDraft.type == QuestionType.trueFalse
+          ? l10n.statementImage(statementLetter(option))
           : l10n.illustrationOfOption(optionLetter(option)),
       editable: !imagesLocked,
     );

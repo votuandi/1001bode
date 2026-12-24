@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../domain/option_lock_hint.dart';
+import '../../domain/question.dart';
 import '../../domain/question_draft.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_card.dart';
@@ -14,14 +15,19 @@ import 'illustration_widgets.dart';
 /// per question. Returns the draft to keep (marked as hinted) and the answer
 /// (0 = A) to show the hint for, or null.
 (QuestionDraft, int?) withLockHint(QuestionDraft next) {
-  if (next.lockOptionOrder || next.optionLockHintDone) return (next, null);
+  // The hint words name answers A–D, which only this type has.
+  if (next.type != QuestionType.mcq4 ||
+      next.lockOptionOrder ||
+      next.optionLockHintDone) {
+    return (next, null);
+  }
   final hint = optionNamingOthers(next.options);
   return hint == null ? (next, null) : (next.withOptionLockHintDone(), hint);
 }
 
 /// The fields of one question (S04 US-11, US-12, US-14; K03 US-49): content,
-/// its picture, the four answers with the correct one, the lock hint and
-/// the shuffle switches. Shared by the exam set editor and the bank editor;
+/// its picture, the four answers with the correct one or the four Đúng/Sai
+/// statements (US-56), the lock hint and the shuffle switches. Shared by the exam set editor and the bank editor;
 /// the host owns the draft, the text controllers and saving.
 class QuestionForm extends StatelessWidget {
   const QuestionForm({
@@ -41,6 +47,7 @@ class QuestionForm extends StatelessWidget {
     this.onAcceptLockHint,
     this.onDismissLockHint,
     this.showKeepPosition = true,
+    this.showType = false,
   });
 
   final QuestionDraft draft;
@@ -75,6 +82,16 @@ class QuestionForm extends StatelessWidget {
   /// "Giữ nguyên vị trí câu" only means something inside an exam set.
   final bool showKeepPosition;
 
+  /// Offer "4 đáp án" or "Đúng/Sai": in the bank and in a "3 phần" set, not
+  /// in a "4 đáp án" set (US-56-AC2).
+  final bool showType;
+
+  /// Two labelled segments with a check mark do not fit side by side.
+  static bool _narrow(BuildContext context) =>
+      MediaQuery.sizeOf(context).width /
+          MediaQuery.textScalerOf(context).scale(1) <
+      260;
+
   void _edit(QuestionDraft next) {
     if (!readOnly && next != draft) onChanged(next);
   }
@@ -90,6 +107,36 @@ class QuestionForm extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Short answers (US-57) cannot be written here, so their type stays.
+        if (showType && draft.type != QuestionType.shortAnswer) ...[
+          FieldLabel(label: l10n.questionTypeLabel),
+          SizedBox(height: spacing.xs),
+          Semantics(
+            container: true,
+            label: l10n.questionTypeLabel,
+            child: SegmentedButton<QuestionType>(
+              key: const Key('questionType'),
+              // Expanding is for side by side only; stacked ones already fill.
+              expandedInsets: _narrow(context) ? null : EdgeInsets.zero,
+              direction: _narrow(context) ? Axis.vertical : Axis.horizontal,
+              segments: [
+                ButtonSegment(
+                  value: QuestionType.mcq4,
+                  label: Text(l10n.questionTypeMcq4),
+                ),
+                ButtonSegment(
+                  value: QuestionType.trueFalse,
+                  label: Text(l10n.questionTypeTrueFalse),
+                ),
+              ],
+              selected: {draft.type},
+              onSelectionChanged: readOnly
+                  ? null
+                  : (s) => _edit(draft.withType(s.single)),
+            ),
+          ),
+          SizedBox(height: spacing.lg),
+        ],
         FieldLabel(label: l10n.questionEditorContentLabel),
         SizedBox(height: spacing.xs),
         Semantics(
@@ -129,53 +176,80 @@ class QuestionForm extends StatelessWidget {
           readOnly ? null : (v) => _edit(draft.withContent(v)),
         ),
         _questionImage(context, l10n),
-        SizedBox(height: spacing.lg),
-        Text.rich(
-          TextSpan(
-            text: l10n.questionEditorAnswersLabel,
-            children: [
-              TextSpan(
-                text: ' · ${l10n.questionEditorAnswersHelp}',
-                style: theme.textTheme.bodySmall,
-              ),
+        ...switch (draft.type) {
+          QuestionType.mcq4 => _answers(context, l10n),
+          QuestionType.trueFalse => [
+            SizedBox(height: spacing.lg),
+            _partsHeading(context, l10n.statementsLabel, l10n.statementsHelp),
+            for (var i = 0; i < optionCount; i++) ...[
+              SizedBox(height: spacing.xs),
+              _statementRow(context, l10n, i),
             ],
-          ),
-          style: theme.textTheme.titleSmall!.copyWith(color: tokens.text),
-        ),
-        SizedBox(height: spacing.xs),
-        RadioGroup<int>(
-          groupValue: draft.correctIndex,
-          onChanged: (i) {
-            if (i != null) _edit(draft.withCorrect(i));
-          },
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < optionCount; i++) ...[
-                if (i > 0) SizedBox(height: spacing.xs),
-                _optionRow(context, l10n, i),
-              ],
-            ],
-          ),
-        ),
-        if (showMissing && draft.missingCorrect) ...[
-          SizedBox(height: spacing.xs),
-          FieldWarning(l10n.questionEditorMissingCorrect),
-        ],
-        if ((lockHintOption, onAcceptLockHint, onDismissLockHint)
-            case (final hint?, final accept?, final dismiss?)
-            when !draft.lockOptionOrder && !readOnly) ...[
-          SizedBox(height: spacing.sm),
-          _LockHintBanner(
-            letter: optionLetter(hint),
-            onAccept: accept,
-            onDismiss: dismiss,
-          ),
-        ],
+          ],
+          QuestionType.shortAnswer => const <Widget>[],
+        },
         SizedBox(height: spacing.md),
         _shuffleOptions(context, l10n),
       ],
     );
+  }
+
+  Widget _partsHeading(BuildContext context, String label, String help) {
+    final theme = Theme.of(context);
+    return Text.rich(
+      TextSpan(
+        text: label,
+        children: [
+          TextSpan(text: ' · $help', style: theme.textTheme.bodySmall),
+        ],
+      ),
+      style: theme.textTheme.titleSmall!.copyWith(
+        color: BodeColorTokens.of(context).text,
+      ),
+    );
+  }
+
+  /// Answers A–D with the correct one.
+  List<Widget> _answers(BuildContext context, AppLocalizations l10n) {
+    final spacing = BodeSpacing.of(context);
+    return [
+      SizedBox(height: spacing.lg),
+      _partsHeading(
+        context,
+        l10n.questionEditorAnswersLabel,
+        l10n.questionEditorAnswersHelp,
+      ),
+      SizedBox(height: spacing.xs),
+      RadioGroup<int>(
+        groupValue: draft.correctIndex,
+        onChanged: (i) {
+          if (i != null) _edit(draft.withCorrect(i));
+        },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < optionCount; i++) ...[
+              if (i > 0) SizedBox(height: spacing.xs),
+              _optionRow(context, l10n, i),
+            ],
+          ],
+        ),
+      ),
+      if (showMissing && draft.missingCorrect) ...[
+        SizedBox(height: spacing.xs),
+        FieldWarning(l10n.questionEditorMissingCorrect),
+      ],
+      if ((lockHintOption, onAcceptLockHint, onDismissLockHint)
+          case (final hint?, final accept?, final dismiss?)
+          when !draft.lockOptionOrder && !readOnly) ...[
+        SizedBox(height: spacing.sm),
+        _LockHintBanner(
+          letter: optionLetter(hint),
+          onAccept: accept,
+          onDismiss: dismiss,
+        ),
+      ],
+    ];
   }
 
   /// "Tuỳ chọn trộn" (S04, US-14): two switches, off by default.
@@ -211,15 +285,20 @@ class QuestionForm extends StatelessWidget {
                   : (v) => _edit(draft.withKeepPosition(v)),
             ),
           ],
-          SwitchListTile(
-            key: const Key('questionLockOptionOrder'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.questionEditorLockOptionOrder),
-            value: draft.lockOptionOrder,
-            onChanged: readOnly
-                ? null
-                : (v) => _edit(draft.withLockOptionOrder(v)),
-          ),
+          if (draft.type != QuestionType.shortAnswer)
+            SwitchListTile(
+              key: const Key('questionLockOptionOrder'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                draft.type == QuestionType.trueFalse
+                    ? l10n.statementLockOrder
+                    : l10n.questionEditorLockOptionOrder,
+              ),
+              value: draft.lockOptionOrder,
+              onChanged: readOnly
+                  ? null
+                  : (v) => _edit(draft.withLockOptionOrder(v)),
+            ),
         ],
       ),
     );
@@ -266,7 +345,8 @@ class QuestionForm extends StatelessWidget {
   /// Picture of answer [i] (tap to view) or the button that adds one.
   Widget _optionImage(BuildContext context, AppLocalizations l10n, int i) {
     final spacing = BodeSpacing.of(context);
-    final letter = optionLetter(i);
+    final statement = draft.type == QuestionType.trueFalse;
+    final letter = partLetter(draft.type, i);
     final path = draft.optionImages[i];
     if (path != null) {
       return Padding(
@@ -274,7 +354,9 @@ class QuestionForm extends StatelessWidget {
         child: IllustrationThumbnail(
           key: Key('questionOptionImage$i'),
           path: path,
-          label: l10n.illustrationOfOption(letter),
+          label: statement
+              ? l10n.statementImage(letter)
+              : l10n.illustrationOfOption(letter),
           width: spacing.xl + spacing.xs,
           height: spacing.xl + spacing.xs,
           onTap: () => onViewImage(i),
@@ -284,7 +366,9 @@ class QuestionForm extends StatelessWidget {
     if (readOnly) return const SizedBox.shrink();
     return IconButton(
       key: Key('questionOptionAddImage$i'),
-      tooltip: l10n.illustrationAddForOption(letter),
+      tooltip: statement
+          ? l10n.statementAddImage(letter)
+          : l10n.illustrationAddForOption(letter),
       icon: const Icon(Icons.add_photo_alternate_outlined),
       onPressed: imageBusy ? null : () => onChangeImage(i),
     );
@@ -298,8 +382,158 @@ class QuestionForm extends StatelessWidget {
         borderSide: BorderSide(color: color, width: width),
       );
 
+  /// The borderless text field of answer or statement [i].
+  Widget _partField(
+    BuildContext context,
+    int i, {
+    required String label,
+    required String hint,
+  }) {
+    final spacing = BodeSpacing.of(context);
+    return Semantics(
+      label: label,
+      child: TextField(
+        key: Key('questionOptionText$i'),
+        controller: options[i],
+        focusNode: optionFocus[i],
+        readOnly: readOnly,
+        keyboardType: TextInputType.multiline,
+        textInputAction: i == optionCount - 1
+            ? TextInputAction.done
+            : TextInputAction.next,
+        minLines: 1,
+        maxLines: null,
+        style: Theme.of(context).textTheme.bodyLarge,
+        onChanged: (v) => _edit(draft.withOption(i, v)),
+        onEditingComplete: () => i == optionCount - 1
+            ? optionFocus[i].unfocus()
+            : optionFocus[i + 1].requestFocus(),
+        decoration: InputDecoration(
+          hintText: hint,
+          filled: false,
+          isDense: true,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: spacing.xxs,
+            vertical: spacing.sm,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Statement [i] (US-56): its text and picture, then "Đúng" or "Sai".
+  /// Neither is chosen at first, and what is missing shows right below.
+  Widget _statementRow(BuildContext context, AppLocalizations l10n, int i) {
+    final spacing = BodeSpacing.of(context);
+    final tokens = BodeColorTokens.of(context);
+    final letter = statementLetter(i);
+    final verdict = draft.verdicts[i];
+    final missingText = showMissing && draft.missingOptions.contains(i);
+    final missingVerdict = showMissing && draft.missingVerdicts.contains(i);
+    final missing = missingText || missingVerdict;
+    final duplicate = draft.duplicateOf(i);
+
+    // The chosen side also has a filled icon, so it never shows by colour
+    // alone (US-56-AC4).
+    ButtonSegment<bool> segment(bool value, String label, IconData chosen) =>
+        ButtonSegment(
+          value: value,
+          icon: Icon(verdict == value ? chosen : Icons.radio_button_unchecked),
+          label: Text(
+            label,
+            key: Key('statement${value ? 'True' : 'False'}$i'),
+          ),
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        DecoratedBox(
+          key: Key('questionStatement$i'),
+          decoration: BoxDecoration(
+            color: tokens.surface,
+            borderRadius: BorderRadius.circular(spacing.radiusControl),
+            border: Border.all(
+              color: missing ? tokens.review : tokens.inputBorder,
+              width: missing ? 2 : 1.5,
+            ),
+          ),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              spacing.sm,
+              spacing.xxs,
+              spacing.sm,
+              spacing.xs,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    _LetterBadge(letter: letter, correct: false),
+                    SizedBox(width: spacing.xs),
+                    Expanded(
+                      child: _partField(
+                        context,
+                        i,
+                        label: l10n.statementLabel(letter),
+                        hint: l10n.statementHint(letter),
+                      ),
+                    ),
+                    _optionImage(context, l10n, i),
+                  ],
+                ),
+                Semantics(
+                  container: true,
+                  label: l10n.statementVerdictLabel(letter),
+                  child: SegmentedButton<bool>(
+                    key: Key('statementVerdict$i'),
+                    expandedInsets: EdgeInsets.zero,
+                    showSelectedIcon: false,
+                    emptySelectionAllowed: verdict == null,
+                    segments: [
+                      segment(true, l10n.statementTrue, Icons.check_circle),
+                      segment(false, l10n.statementFalse, Icons.cancel),
+                    ],
+                    selected: {?verdict},
+                    onSelectionChanged: readOnly
+                        ? null
+                        : (s) => _edit(draft.withVerdict(i, s.single)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        FormulaTools(
+          options[i],
+          optionFocus[i],
+          readOnly ? null : (v) => _edit(draft.withOption(i, v)),
+        ),
+        if (duplicate != null) ...[
+          SizedBox(height: spacing.xxs),
+          FieldWarning(
+            l10n.statementDuplicate(letter, statementLetter(duplicate)),
+          ),
+        ],
+        if (missingText) ...[
+          SizedBox(height: spacing.xxs),
+          FieldWarning(l10n.questionEditorMissingField),
+        ],
+        if (missingVerdict) ...[
+          SizedBox(height: spacing.xxs),
+          FieldWarning(l10n.statementMissingVerdict),
+        ],
+      ],
+    );
+  }
+
   Widget _optionRow(BuildContext context, AppLocalizations l10n, int i) {
-    final theme = Theme.of(context);
     final spacing = BodeSpacing.of(context);
     final tokens = BodeColorTokens.of(context);
     final letter = optionLetter(i);
@@ -341,38 +575,11 @@ class QuestionForm extends StatelessWidget {
                 _LetterBadge(letter: letter, correct: correct),
                 SizedBox(width: spacing.xs),
                 Expanded(
-                  child: Semantics(
+                  child: _partField(
+                    context,
+                    i,
                     label: l10n.questionEditorOptionLabel(letter),
-                    child: TextField(
-                      key: Key('questionOptionText$i'),
-                      controller: options[i],
-                      focusNode: optionFocus[i],
-                      readOnly: readOnly,
-                      keyboardType: TextInputType.multiline,
-                      textInputAction: i == optionCount - 1
-                          ? TextInputAction.done
-                          : TextInputAction.next,
-                      minLines: 1,
-                      maxLines: null,
-                      style: theme.textTheme.bodyLarge,
-                      onChanged: (v) => _edit(draft.withOption(i, v)),
-                      onEditingComplete: () => i == optionCount - 1
-                          ? optionFocus[i].unfocus()
-                          : optionFocus[i + 1].requestFocus(),
-                      decoration: InputDecoration(
-                        hintText: l10n.questionEditorOptionHint(letter),
-                        filled: false,
-                        isDense: true,
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        disabledBorder: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: spacing.xxs,
-                          vertical: spacing.sm,
-                        ),
-                      ),
-                    ),
+                    hint: l10n.questionEditorOptionHint(letter),
                   ),
                 ),
                 _optionImage(context, l10n, i),

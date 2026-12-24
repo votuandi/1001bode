@@ -1,5 +1,3 @@
-import 'package:bode1001/data/repositories/roster_repository.dart';
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -7,12 +5,16 @@ import 'package:archive/archive_io.dart';
 import 'package:bode1001/data/backup.dart';
 import 'package:bode1001/data/database.dart';
 import 'package:bode1001/data/repositories/dev_data_repository.dart';
-import 'package:bode1001/data/repositories/settings_repository.dart';
 import 'package:bode1001/data/repositories/exam_set_repository.dart';
 import 'package:bode1001/data/repositories/question_bank_repository.dart';
+import 'package:bode1001/data/repositories/roster_repository.dart';
+import 'package:bode1001/data/repositories/settings_repository.dart';
 import 'package:bode1001/domain/backup.dart';
+import 'package:bode1001/domain/bank_draft.dart';
 import 'package:bode1001/domain/exam_header.dart';
 import 'package:bode1001/domain/grading_feedback_settings.dart';
+import 'package:bode1001/domain/question.dart';
+import 'package:bode1001/domain/question_draft.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
@@ -119,6 +121,20 @@ Future<void> _fill(_Phone phone) async {
           blankCode: true,
         ),
       );
+  const draftImage = 'question_images/draft.jpg';
+  await QuestionBankRepository(db).saveDraft(
+    null,
+    const BankDraft(
+      question: QuestionDraft(
+        type: QuestionType.trueFalse,
+        content: 'Đang soạn dở',
+        verdicts: [true, null, false, null],
+        imagePath: draftImage,
+      ),
+      tagIds: {},
+    ),
+  );
+  phone.writeFile(draftImage, utf8.encode('ảnh nháp'));
   final images = {
     'pending_sheets': 'submission_images/pending.jpg',
     'question': 'question_images/q1.jpg',
@@ -255,6 +271,20 @@ void main() {
       expect(seen.last, 2);
     });
 
+    test('an unreadable kept question (US-56) does not stop a backup or a '
+        'restore', () async {
+      await _fill(source);
+      await source.db.customStatement(
+        "UPDATE bank_draft SET draft = "
+        '\'{"type":"loại lạ","image":"question_images/draft.jpg"}\'',
+      );
+      final backup = await source.backups.createBackup();
+      final staged = await target.backups.prepareRestore(backup.path);
+      await target.backups.restore(staged);
+      expect(await target.dump(), await source.dump());
+      expect(target.files().keys, contains('question_images/draft.jpg'));
+    });
+
     test('a backup holds only the pictures rows still point to', () async {
       await _fill(source);
       source.writeFile('submission_images/deleted.jpg', [9]);
@@ -270,6 +300,7 @@ void main() {
         'question_images/q1.jpg',
         'question_images/o1.jpg',
         'question_images/b1.jpg',
+        'question_images/draft.jpg',
         'submission_images/s1.jpg',
         'submission_images/pending.jpg',
       });

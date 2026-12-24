@@ -5,6 +5,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../domain/answer_fix.dart';
+import '../domain/bank_draft.dart';
 import '../domain/bank_list.dart';
 import '../domain/exam_list.dart';
 import '../domain/exam_set.dart';
@@ -138,6 +139,9 @@ class AnswerOptions extends Table {
   TextColumn get content => text()();
   TextColumn get imagePath => text().nullable()();
   BoolColumn get isCorrect => boolean().withDefault(const Constant(false))();
+
+  /// v19 (US-56): Đúng/Sai of a true/false statement not chosen yet.
+  BoolColumn get undecided => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -310,6 +314,9 @@ class BankOptions extends Table {
   TextColumn get imagePath => text().nullable()();
   BoolColumn get isCorrect => boolean().withDefault(const Constant(false))();
 
+  /// v19 (US-56): Đúng/Sai of a true/false statement not chosen yet.
+  BoolColumn get undecided => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 
@@ -317,6 +324,21 @@ class BankOptions extends Table {
   List<Set<Column<Object>>> get uniqueKeys => [
     {bankQuestionId, originalIndex},
   ];
+}
+
+/// v19 (US-56): what is typed in the bank editor and not saved yet, so that
+/// closing the app loses nothing. [id] is the bank question being edited, or
+/// `new`. Never counted or listed as a bank question.
+@DataClassName('BankDraftRow')
+class BankDrafts extends Table {
+  @override
+  String get tableName => 'bank_draft';
+
+  TextColumn get id => text()();
+  TextColumn get draft => text().map(const BankDraftConverter())();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
 }
 
 @UseRowClass(TagGroup)
@@ -407,7 +429,6 @@ class ExamSetTags extends Table {
   Set<Column<Object>> get primaryKey => {examSetId, tagId};
 }
 
-/// JSON array of ints, e.g. an answer key `[2,1,1,0,3]`.
 /// v5 (US-19): school details printed on every exam (Cài đặt › Thông tin in
 /// trên đề). A single row with id 1; blank fields are stored as null.
 @DataClassName('PrintHeaderRow')
@@ -476,6 +497,7 @@ class AppSettings extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// JSON array of ints, e.g. an answer key `[2,1,1,0,3]`.
 class IntListConverter extends TypeConverter<List<int>, String> {
   const IntListConverter();
 
@@ -581,6 +603,17 @@ class StringListConverter extends TypeConverter<List<String>, String> {
 
   @override
   String toSql(List<String> value) => jsonEncode(value);
+}
+
+class BankDraftConverter extends TypeConverter<BankDraft, String> {
+  const BankDraftConverter();
+
+  @override
+  BankDraft fromSql(String fromDb) =>
+      BankDraft.fromJson(jsonDecode(fromDb) as Map<String, dynamic>);
+
+  @override
+  String toSql(BankDraft value) => jsonEncode(value.toJson());
 }
 
 /// Points per question of Phần I, II, III: `[0.25,1.0,0.5]`.
@@ -719,6 +752,7 @@ class SheetPartAnswersConverter
     PendingSheets,
     BankQuestions,
     BankOptions,
+    BankDrafts,
     TagGroups,
     Tags,
     BankQuestionTags,
@@ -738,7 +772,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 19;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -931,6 +965,12 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(pendingSheets, pendingSheets.partMarks);
           await m.addColumn(pendingSheets, pendingSheets.machinePartAnswers);
         }
+      }
+      if (from < 19) {
+        // US-56: every stored statement already has its Đúng or Sai.
+        await m.addColumn(answerOptions, answerOptions.undecided);
+        if (from >= 2) await m.addColumn(bankOptions, bankOptions.undecided);
+        await m.createTable(bankDrafts);
       }
     },
     beforeOpen: (details) async {

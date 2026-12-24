@@ -73,6 +73,7 @@ class Question {
   /// A copy with the given fields; when [imagePath] is given, the picture it
   /// returns (null removes the picture).
   Question copyWith({
+    QuestionType? type,
     String? content,
     String? Function()? imagePath,
     bool? lockOptionOrder,
@@ -82,7 +83,7 @@ class Question {
     id: id,
     examSetId: examSetId,
     position: position,
-    type: type,
+    type: type ?? this.type,
     content: content ?? this.content,
     imagePath: imagePath == null ? this.imagePath : imagePath(),
     lockOptionOrder: lockOptionOrder ?? this.lockOptionOrder,
@@ -106,6 +107,7 @@ class AnswerOption {
     required this.content,
     this.imagePath,
     required this.isCorrect,
+    this.undecided = false,
   });
 
   final String id;
@@ -118,6 +120,10 @@ class AnswerOption {
 
   /// The correct answer; for a true/false statement, that it is Đúng.
   final bool isCorrect;
+
+  /// A true/false statement whose Đúng or Sai was not chosen yet (US-56);
+  /// [isCorrect] is then false and means nothing.
+  final bool undecided;
 }
 
 /// A question together with its options ordered by [AnswerOption.originalIndex].
@@ -134,9 +140,13 @@ class OptionDraft {
     required this.content,
     this.imagePath,
     this.isCorrect = false,
+    this.undecided = false,
   });
 
   final String content;
   final String? imagePath;
   final bool isCorrect;
+
+  /// As [AnswerOption.undecided].
+  final bool undecided;
 }

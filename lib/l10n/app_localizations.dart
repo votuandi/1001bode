@@ -6405,6 +6405,144 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không chia sẻ được ảnh thống kê. Vui lòng thử lại.'**
   String get statsShareError;
+
+  /// Nhãn ô chọn loại câu ở màn soạn (US-56).
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại câu hỏi'**
+  String get questionTypeLabel;
+
+  /// Loại câu có 4 đáp án A–D.
+  ///
+  /// In vi, this message translates to:
+  /// **'4 đáp án'**
+  String get questionTypeMcq4;
+
+  /// Loại câu gồm 4 ý, mỗi ý Đúng hoặc Sai.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đúng/Sai'**
+  String get questionTypeTrueFalse;
+
+  /// Lựa chọn Đúng của một ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đúng'**
+  String get statementTrue;
+
+  /// Lựa chọn Sai của một ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai'**
+  String get statementFalse;
+
+  /// Tiêu đề phần 4 ý của câu Đúng/Sai.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các ý'**
+  String get statementsLabel;
+
+  /// Hướng dẫn cạnh tiêu đề Các ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'chọn Đúng hoặc Sai cho từng ý'**
+  String get statementsHelp;
+
+  /// Nhãn ô nội dung của một ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ý {letter}'**
+  String statementLabel(String letter);
+
+  /// Gợi ý trong ô nội dung của một ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập ý {letter}'**
+  String statementHint(String letter);
+
+  /// Nhãn cho trình đọc màn hình của cặp nút Đúng, Sai.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ý {letter} đúng hay sai'**
+  String statementVerdictLabel(String letter);
+
+  /// Cảnh báo ngay dưới ý chưa chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chọn Đúng hoặc Sai'**
+  String get statementMissingVerdict;
+
+  /// Cảnh báo hai ý giống nhau.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ý {letter} trùng với ý {other}'**
+  String statementDuplicate(String letter, String other);
+
+  /// Nút thêm ảnh của một ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ảnh cho ý {letter}'**
+  String statementAddImage(String letter);
+
+  /// Tên ảnh của một ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh minh hoạ ý {letter}'**
+  String statementImage(String letter);
+
+  /// Cảnh báo công thức trong danh sách câu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai công thức ở ý {letter}'**
+  String statementFormulaError(String letter);
+
+  /// Công tắc và nhãn: không đảo 4 ý khi trộn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ thứ tự các ý'**
+  String get statementLockOrder;
+
+  /// Các ý chưa có nội dung, trong danh sách câu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu ý {letters}'**
+  String statementsMissing(String letters);
+
+  /// Các ý chưa chọn, trong danh sách câu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chọn Đúng/Sai ở ý {letters}'**
+  String statementsUndecided(String letters);
+
+  /// Thông báo khi mở lại nội dung chưa lưu trong kho.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã mở lại câu đang soạn dở'**
+  String get bankDraftRestored;
+
+  /// Trên thẻ câu ở màn thêm từ kho.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ đề 4 đáp án không dùng được loại câu này'**
+  String get pickWrongType;
+
+  /// Màn soạn của kho: nháp bị hỏng (US-56).
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được câu đang soạn dở'**
+  String get bankDraftUnreadableTitle;
+
+  /// Giải thích khi nháp bị hỏng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần soạn dở vẫn còn trong máy nhưng không mở được. Bỏ phần này để soạn tiếp. Các câu đã lưu trong kho không đổi.'**
+  String get bankDraftUnreadableMessage;
+
+  /// Nút xoá nháp bị hỏng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ phần soạn dở'**
+  String get bankDraftDiscard;
 }
 
 class _AppLocalizationsDelegate

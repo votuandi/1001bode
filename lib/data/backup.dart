@@ -485,9 +485,9 @@ class BackupService {
         )
         .get();
     return {
-      for (final row in rows)
-        if (_imageEntry.hasMatch(row.read<String>('p'))) row.read<String>('p'),
-    };
+      for (final row in rows) row.read<String>('p'),
+      ...await bankDraftImages(db),
+    }.where(_imageEntry.hasMatch).toSet();
   }
 
   static Future<BackupSummary> _summaryOf(AppDatabase db) async {

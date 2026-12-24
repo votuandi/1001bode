@@ -506,6 +506,7 @@ class ExamSetRepository {
                 content: o.content,
                 imagePath: o.imagePath,
                 isCorrect: o.isCorrect,
+                undecided: o.undecided,
               ),
           ]);
         }
@@ -922,7 +923,7 @@ class ExamSetRepository {
     List<OptionDraft> options,
     List<String> shortAnswers,
   ) {
-    if (examSet.kind == ExamSetKind.mcq4 && type != QuestionType.mcq4) {
+    if (!examSet.accepts(type)) {
       throw StateError('Exam set ${examSet.id} only takes four-answer ones');
     }
     checkQuestionStructure(
@@ -1006,6 +1007,7 @@ class ExamSetRepository {
               content: option.content,
               imagePath: Value(option.imagePath),
               isCorrect: Value(option.isCorrect),
+              undecided: Value(option.undecided),
             ),
           );
     }
@@ -1086,6 +1088,7 @@ class ExamSetRepository {
         content: o.content,
         imagePath: Value(o.imagePath),
         isCorrect: Value(o.isCorrect),
+        undecided: Value(o.undecided),
       );
 
   static VariantsCompanion _variantCompanion(Variant v) =>

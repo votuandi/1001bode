@@ -5,6 +5,7 @@ import '../../domain/question.dart';
 import '../../domain/question_draft.dart';
 import '../../domain/question_list.dart';
 import '../../l10n/app_localizations.dart';
+import '../question_editor/verdicts_text.dart';
 
 /// One row of the question list (S05): drag handle, number, the first two
 /// lines of the question and a chip with the correct answer or what is
@@ -40,6 +41,7 @@ class QuestionListTile extends StatelessWidget {
     final content = question.question.content.trim();
     final issue = QuestionIssue.of(question);
     final correct = correctIndexOf(question);
+    final type = question.question.type;
     final drag = dragIndex;
 
     return Material(
@@ -110,7 +112,7 @@ class QuestionListTile extends StatelessWidget {
                             if (issue != null)
                               _Chip(
                                 icon: Icons.warning_amber_rounded,
-                                label: _issueLabel(l10n, issue),
+                                label: _issueLabel(l10n, issue, type),
                                 foreground: tokens.review,
                                 background: tokens.reviewTint,
                               )
@@ -122,11 +124,22 @@ class QuestionListTile extends StatelessWidget {
                                 ),
                                 foreground: tokens.correct,
                                 background: tokens.correctTint,
+                              )
+                            else if (type == QuestionType.trueFalse)
+                              _Chip(
+                                icon: Icons.fact_check_outlined,
+                                label: verdictsText(l10n, [
+                                  for (final o in question.options) o.isCorrect,
+                                ]),
+                                foreground: tokens.primary,
+                                background: tokens.primaryTint,
                               ),
                             if (question.question.lockOptionOrder)
                               _Chip(
                                 icon: Icons.lock_outline,
-                                label: l10n.questionListLockOrder,
+                                label: type == QuestionType.trueFalse
+                                    ? l10n.statementLockOrder
+                                    : l10n.questionListLockOrder,
                                 foreground: tokens.textMuted,
                                 background: tokens.background,
                               ),
@@ -144,18 +157,28 @@ class QuestionListTile extends StatelessWidget {
     );
   }
 
-  static String _issueLabel(AppLocalizations l10n, QuestionIssue issue) =>
-      switch (issue) {
-        InvalidFormula(:final option) =>
-          option == null
-              ? l10n.questionFormulaError
-              : l10n.optionFormulaError(optionLetter(option)),
-        MissingContent() => l10n.questionListMissingContent,
-        MissingOptions(:final indexes) => l10n.questionListMissingOptions(
-          indexes.map(optionLetter).join(', '),
-        ),
-        MissingCorrect() => l10n.questionListMissingCorrect,
-      };
+  static String _issueLabel(
+    AppLocalizations l10n,
+    QuestionIssue issue,
+    QuestionType type,
+  ) => switch (issue) {
+    InvalidFormula(:final option) =>
+      option == null
+          ? l10n.questionFormulaError
+          : type == QuestionType.trueFalse
+          ? l10n.statementFormulaError(statementLetter(option))
+          : l10n.optionFormulaError(optionLetter(option)),
+    MissingContent() => l10n.questionListMissingContent,
+    MissingOptions(:final indexes) when type == QuestionType.trueFalse =>
+      l10n.statementsMissing(indexes.map(statementLetter).join(', ')),
+    MissingVerdicts(:final indexes) => l10n.statementsUndecided(
+      indexes.map(statementLetter).join(', '),
+    ),
+    MissingOptions(:final indexes) => l10n.questionListMissingOptions(
+      indexes.map(optionLetter).join(', '),
+    ),
+    MissingCorrect() => l10n.questionListMissingCorrect,
+  };
 }
 
 class _NumberBadge extends StatelessWidget {
