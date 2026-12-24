@@ -7,6 +7,7 @@ import '../../core/pdf/answer_sheet_pdf.dart';
 import '../../core/sheet_layout/sheet_layout.dart';
 import '../../l10n/app_localizations.dart';
 import '../sheet_layout_preview/sheet_kind_fields.dart';
+import 'export/export_package_data.dart' show answerSheetTexts;
 import 'sample_sheet_providers.dart';
 
 /// Màn hình dev (chỉ bản debug): chọn loại phiếu, nhập số câu, mã đề, short_id
@@ -116,22 +117,7 @@ class _SampleSheetScreenState extends ConsumerState<SampleSheetScreen> {
       final bytes = await buildAnswerSheetPdf(
         layout: layout,
         payload: payload,
-        texts: AnswerSheetTexts(
-          title: l10n.sheetPdfTitle,
-          name: l10n.sheetPdfName,
-          className: l10n.sheetPdfClass,
-          studentId: l10n.sheetPdfStudentId,
-          variantCode: l10n.sheetPdfVariantCode,
-          instructions: l10n.sheetPdfInstructions,
-          parts: SheetPartTexts(
-            multipleChoice: l10n.sheetPdfPartOne,
-            trueFalse: l10n.sheetPdfPartTwo,
-            shortAnswer: l10n.sheetPdfPartThree,
-            question: l10n.sheetPdfQuestion,
-            trueLabel: l10n.sheetPdfTrue,
-            falseLabel: l10n.sheetPdfFalse,
-          ),
-        ),
+        texts: answerSheetTexts(l10n),
         fonts: fonts,
       );
       if (!mounted) return;

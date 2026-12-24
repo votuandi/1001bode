@@ -59,7 +59,6 @@ final examPaperPdfProvider = FutureProvider.autoDispose
     .family<Uint8List, ExamPdfRequest>((ref, request) async {
       final id = request.examSetId;
       final examSet = await ref.watch(examSetProvider(id).future);
-      if (examSet != null) refuseThreeParts(examSet);
       final questions = await ref.watch(examSetQuestionsProvider(id).future);
       final variants = await ref.watch(examSetVariantsProvider(id).future);
       final header = await ref.watch(printHeaderProvider.future);

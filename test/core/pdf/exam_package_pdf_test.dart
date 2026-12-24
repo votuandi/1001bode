@@ -4,7 +4,13 @@ import 'dart:typed_data';
 
 import 'package:bode1001/core/pdf/answer_sheet_pdf.dart';
 import 'package:bode1001/core/pdf/exam_package_pdf.dart';
-import 'package:bode1001/core/sheet_layout/sheet_layout.dart';
+import 'package:bode1001/core/sheet_layout/sheet_layout.dart'
+    hide SheetPartCounts;
+import 'package:bode1001/domain/exam_parts.dart' show SheetPartCounts;
+import 'package:bode1001/domain/question.dart' show QuestionWithOptions;
+import 'package:bode1001/domain/variant_preview.dart' show VariantMismatch;
+import 'package:bode1001/features/pdf/export/export_options.dart';
+import 'package:bode1001/features/pdf/export/export_package_data.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -46,11 +52,15 @@ ExamPackageRequest _request(
   answerKey: AnswerKeyDoc(
     title: 'Đáp án – Kiểm tra',
     subtitle: 'Toán',
-    questionHeader: 'Câu',
     codes: codes,
-    letters: [
-      for (final c in codes)
-        [for (var i = 0; i < questions; i++) 'ABCD'[(i + c) % 4]],
+    sections: [
+      AnswerKeySection(
+        questionHeader: 'Câu',
+        columns: [
+          for (final c in codes)
+            [for (var i = 0; i < questions; i++) 'ABCD'[(i + c) % 4]],
+        ],
+      ),
     ],
     footer: (p, n) => 'Trang $p/$n',
   ),
@@ -345,6 +355,168 @@ void main() {
     expect(text, contains('Câu101102103'));
     // Question 1: (0 + code) % 4 → B, C, D.
     expect(text, contains('1BCD'));
+  });
+
+  group('US-60: a "3 phần" set', () {
+    const counts = SheetPartCounts(
+      multipleChoice: 12,
+      trueFalse: 4,
+      shortAnswer: 6,
+    );
+    final questions = partQuestions(counts);
+    Future<List<ExportedPdf>> export(
+      ExamPackageKind kind, {
+      List<int> codes = _codes,
+      List<QuestionWithOptions>? of,
+    }) => _build(
+      examPackageRequest(
+        examSet: threePartExamSet,
+        printHeader: samplePrintHeader,
+        variants: [
+          for (final c in codes) partVariant(of ?? questions, code: c),
+        ],
+        questions: of ?? questions,
+        images: const {},
+        l10n: examL10n,
+        options: ExportOptions(codes: codes, kind: kind, copies: 2),
+      ),
+    );
+
+    for (final kind in ExamPackageKind.values) {
+      test('${kind.name}: every sheet is v2 with its code and part counts, and '
+          'says how to fill in Phần III (AC5)', () async {
+        final files = await export(kind);
+        var sheets = 0;
+        for (final file in files) {
+          final text = readPdfPages(file.bytes);
+          expect(text, hasLength(file.pageCount));
+          final drawings = _pageDrawings(file.bytes);
+          for (final (i, page) in file.pages.indexed) {
+            if (!page.isSheet) {
+              expect(
+                compact(text[i].join()),
+                contains(compact('Mã đề ${page.code} – Trang')),
+              );
+              continue;
+            }
+            sheets++;
+            final qr = SheetQrPayload.decode(page.qr!);
+            expect(qr.version, 2);
+            expect(qr.partCounts, counts);
+            expect(qr.shortId, threePartExamSet.shortId);
+            expect(
+              qr.variantCode,
+              kind == ExamPackageKind.shared ? '' : '${page.code}',
+            );
+            expect(
+              compact(text[i].join()),
+              contains(
+                compact('tô từ trái sang phải, bỏ trống cột không dùng'),
+              ),
+            );
+            final single = await buildAnswerSheetPdf(
+              layout: layoutForParts(counts),
+              payload: qr,
+              texts: viTexts(),
+              fonts: AnswerSheetFonts(
+                regular: pwFont(examFonts().regular),
+                bold: pwFont(examFonts().bold),
+              ),
+              compress: false,
+            );
+            expect(drawings[i], _pageDrawings(single).single);
+          }
+        }
+        expect(sheets, switch (kind) {
+          ExamPackageKind.shared => 2,
+          ExamPackageKind.combined => 6,
+          _ => 3,
+        });
+      });
+    }
+
+    test('answer key: a table per part, a column per code', () async {
+      final key = (await export(ExamPackageKind.sheetsOnly)).last;
+      expect(key.kind, ExportedPdfKind.answerKey);
+      final text = compactPdfText(key.bytes);
+      final variants = [
+        for (final c in _codes) partVariant(questions, code: c),
+      ];
+      var from = 0;
+      void next(String part) {
+        final at = text.indexOf(compact(part), from);
+        expect(at, isNonNegative, reason: part);
+        from = at + compact(part).length;
+      }
+
+      next('Phần I · 4 đáp án');
+      next('Phần I 101 102 103');
+      for (var i = 0; i < counts.multipleChoice; i++) {
+        next('${i + 1}${variants.map((v) => 'ABCD'[v.answerKey[i]]).join()}');
+      }
+      next('Phần II · Đúng/Sai');
+      next('Phần II 101 102 103');
+      for (var i = 0; i < counts.trueFalse; i++) {
+        next(
+          '${i + 1}${[for (final v in variants)
+            for (final d in v.trueFalse!.answerKey[i]) d ? 'Đ' : 'S'].join()}',
+        );
+      }
+      next('Phần III · Trả lời ngắn');
+      next('Phần III 101 102 103');
+      for (var i = 0; i < counts.shortAnswer; i++) {
+        next(
+          '${i + 1}${[for (final v in variants) v.shortAnswer!.answerKey[i].join('/')].join()}',
+        );
+      }
+    });
+
+    test('answer key over several pages: each page starts by naming the part, '
+        'and no title is left without rows', () async {
+      // 24 codes make three tables per part; the counts move the breaks.
+      for (final n in [1, 9, 18, 27, 40]) {
+        final many = SheetPartCounts(
+          multipleChoice: n,
+          trueFalse: 8,
+          shortAnswer: 6,
+        );
+        final key = (await export(
+          ExamPackageKind.sheetsOnly,
+          codes: [for (var c = 101; c < 125; c++) c],
+          of: partQuestions(many),
+        )).last;
+        final pages = readPdfPages(key.bytes);
+        expect(pages.length, greaterThan(1));
+        for (final (i, page) in pages.indexed) {
+          // The footer is drawn first.
+          final text = page.join(' ').replaceFirst(RegExp(r'^Trang \S+ '), '');
+          if (i > 0) expect(text, startsWith('Phần I'), reason: '$n, page $i');
+          expect(
+            text,
+            isNot(matches(RegExp(r'(· [^\d]*|1\d\d)$'))),
+            reason: '$n, page $i ends with a title or a table header',
+          );
+        }
+      }
+    });
+
+    test('a variant without Phần II and III is refused', () {
+      expect(
+        () => examPackageRequest(
+          examSet: threePartExamSet,
+          printHeader: samplePrintHeader,
+          variants: [sampleVariant(12)],
+          questions: questions,
+          images: const {},
+          l10n: examL10n,
+          options: const ExportOptions(
+            codes: [101],
+            kind: ExamPackageKind.sheetsOnly,
+          ),
+        ),
+        throwsA(isA<VariantMismatch>()),
+      );
+    });
   });
 
   test('sheets only: one file, a sheet per code, no exam pages', () async {

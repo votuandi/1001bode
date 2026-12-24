@@ -1,3 +1,4 @@
+import 'exam_parts.dart';
 import 'question.dart';
 import 'variant_parts.dart';
 
@@ -58,6 +59,18 @@ class Variant {
     trueFalse: trueFalse,
     shortAnswer: shortAnswer,
   );
+
+  /// Questions stored for each part; null in a "4 đáp án" set. Throws
+  /// [StateError] when only one of Phần II and III is stored.
+  SheetPartCounts? get partCounts => switch ((trueFalse, shortAnswer)) {
+    (null, null) => null,
+    (final part2?, final part3?) => SheetPartCounts(
+      multipleChoice: answerKey.length,
+      trueFalse: part2.answerKey.length,
+      shortAnswer: part3.answerKey.length,
+    ),
+    _ => throw StateError('Variant $code lacks a part'),
+  };
 
   /// Questions of all parts.
   int get questionTotal =>

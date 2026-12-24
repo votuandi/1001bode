@@ -4,7 +4,7 @@ import '../../core/pdf/exam_paper_pdf.dart';
 import '../../domain/exam_header.dart';
 import '../../domain/exam_set.dart';
 import '../../domain/question.dart';
-import '../../domain/question_draft.dart' show optionLetter;
+import '../../domain/question_draft.dart' show optionLetter, statementLetter;
 import '../../domain/variant.dart';
 import '../../domain/variant_preview.dart';
 import '../../l10n/app_localizations.dart';
@@ -29,28 +29,47 @@ Set<String> paperImagePaths(List<QuestionWithOptions> questions) => {
   ],
 };
 
-/// A "3 phần" set cannot be printed yet: a paper or key with Phần I alone is
-/// wrong (US-60 prints all three).
-class ThreePartPrintingUnsupported extends VariantMismatch {
-  ThreePartPrintingUnsupported(String examSetId)
-    : super('Exam set $examSetId has three parts');
-}
-
-/// Throws [ThreePartPrintingUnsupported] for a "3 phần" set.
-void refuseThreeParts(ExamSet examSet) {
-  if (examSet.kind == ExamSetKind.threeParts) {
-    throw ThreePartPrintingUnsupported(examSet.id);
+/// Throws [VariantMismatch] unless [variant] stores Phần II and III exactly
+/// when [examSet] is a "3 phần" set: printed otherwise, the paper, sheet or
+/// key would lack questions.
+void checkVariantKind(ExamSet examSet, Variant variant) {
+  final threeParts = examSet.kind == ExamSetKind.threeParts;
+  if ((variant.trueFalse != null) != threeParts ||
+      (variant.shortAnswer != null) != threeParts) {
+    throw VariantMismatch(
+      'Variant ${variant.code} has other parts than its exam set',
+    );
   }
 }
 
+/// "PHẦN II. …" above the [count] questions of [part] (US-60).
+ExamPaperPartHeading _partHeading(
+  AppLocalizations l10n,
+  SheetPart part,
+  int count,
+) => switch (part) {
+  SheetPart.multipleChoice => ExamPaperPartHeading(
+    title: l10n.examPaperPartOne,
+    instruction: l10n.examPaperPartOneGuide(count),
+  ),
+  SheetPart.trueFalse => ExamPaperPartHeading(
+    title: l10n.examPaperPartTwo,
+    instruction: l10n.examPaperPartTwoGuide(count),
+  ),
+  SheetPart.shortAnswer => ExamPaperPartHeading(
+    title: l10n.examPaperPartThree,
+    instruction: l10n.examPaperPartThreeGuide(count),
+  ),
+};
+
 /// The exam paper of [variant]: questions and options in the order stored
 /// with the variant (`question_order`, `option_orders`; US-20-AC1, AGENTS.md
-/// rule 4), the header from Cài đặt and the exam set (US-19).
+/// rule 4), the header from Cài đặt and the exam set (US-19). A "3 phần" set
+/// prints its parts in turn, each numbered from 1 (US-60).
 ///
 /// [images] maps every path of [paperImagePaths] to its bytes. Throws
-/// [VariantMismatch] when the variant does not fit [questions] or the set
-/// has three parts (US-60 prints them) and [MissingPaperImage] when a picture
-/// is missing.
+/// [VariantMismatch] when the variant does not fit [examSet] or [questions]
+/// and [MissingPaperImage] when a picture is missing.
 ExamPaper examPaperFor({
   required ExamSet examSet,
   required PrintHeader printHeader,
@@ -60,8 +79,8 @@ ExamPaper examPaperFor({
   required AppLocalizations l10n,
   double? fontSize,
 }) {
-  refuseThreeParts(examSet);
-  final printed = previewVariant(variant, questions);
+  checkVariantKind(examSet, variant);
+  final parts = previewParts(variant, questions);
   final header = buildExamHeader(
     printHeader,
     examPeriod: examSet.examPeriod,
@@ -90,19 +109,26 @@ ExamPaper examPaperFor({
     // The set's size (Cài đặt defaults, US-34) unless the screen picks one.
     fontSize: fontSize ?? examSet.paperFontSize,
     questions: [
-      for (final q in printed)
-        ExamPaperQuestion(
-          content: q.content,
-          passage: switch (q.passage) {
-            final p? => '${l10n.groupInstruction(p.first, p.last)}\n${p.text}',
-            null => null,
-          },
-          image: image(q.imagePath),
-          options: [
-            for (final o in q.options)
-              ExamPaperOption(content: o.content, image: image(o.imagePath)),
-          ],
-        ),
+      for (final (:part, questions: printed) in parts)
+        for (final (i, q) in printed.indexed)
+          ExamPaperQuestion(
+            number: i + 1,
+            heading: part != null && i == 0
+                ? _partHeading(l10n, part, printed.length)
+                : null,
+            content: q.content,
+            passage: switch (q.passage) {
+              final p? =>
+                '${l10n.groupInstruction(p.first, p.last)}\n${p.text}',
+              null => null,
+            },
+            image: image(q.imagePath),
+            statements: q.type == QuestionType.trueFalse,
+            options: [
+              for (final o in q.options)
+                ExamPaperOption(content: o.content, image: image(o.imagePath)),
+            ],
+          ),
     ],
     texts: ExamPaperTexts(
       student: l10n.examHeaderStudent,
@@ -111,6 +137,7 @@ ExamPaper examPaperFor({
       footer: (page, pages) => l10n.examPaperFooter(variant.code, page, pages),
       questionLabel: l10n.examPaperQuestionLabel,
       optionLabels: [for (var i = 0; i < 4; i++) '${optionLetter(i)}.'],
+      statementLabels: [for (var i = 0; i < 4; i++) '${statementLetter(i)})'],
       end: l10n.examPaperEnd,
     ),
   );

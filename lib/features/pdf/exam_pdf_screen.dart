@@ -7,7 +7,6 @@ import '../../data/providers.dart';
 import '../../domain/variant_preview.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/empty_state.dart';
-import 'exam_paper_data.dart';
 import 'exam_paper_providers.dart';
 import 'sample_sheet_providers.dart';
 
@@ -44,16 +43,7 @@ class _ExamPdfScreenState extends ConsumerState<ExamPdfScreen> {
     );
 
     final Widget body;
-    if (pdf.error is ThreePartPrintingUnsupported) {
-      body = SafeArea(
-        child: EmptyState(
-          key: const Key('examPdfError'),
-          icon: Icons.hourglass_empty,
-          title: l10n.threePartsNotPrintedTitle,
-          message: l10n.threePartsNotYetMessage,
-        ),
-      );
-    } else if (pdf.hasError) {
+    if (pdf.hasError) {
       final mismatch = pdf.error is VariantMismatch;
       body = SafeArea(
         child: EmptyState(

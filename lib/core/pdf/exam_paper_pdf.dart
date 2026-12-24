@@ -70,21 +70,44 @@ class PassageTooLong implements Exception {
   const PassageTooLong();
 }
 
+/// Printed above the first question of a part of a "3 phần" paper (US-60).
+class ExamPaperPartHeading {
+  const ExamPaperPartHeading({required this.title, required this.instruction});
+
+  /// "PHẦN II. Câu trắc nghiệm đúng sai."; bold.
+  final String title;
+
+  /// How to answer; goes on after [title].
+  final String instruction;
+}
+
 class ExamPaperQuestion {
   const ExamPaperQuestion({
+    required this.number,
     required this.content,
+    this.heading,
     this.image,
     this.passage,
+    this.statements = false,
     required this.options,
   });
 
+  /// Printed number; counts from 1 again in each part.
+  final int number;
+
+  /// On the first question of a part only.
+  final ExamPaperPartHeading? heading;
   final String content;
   final String? passage;
 
   /// JPEG or PNG bytes.
   final Uint8List? image;
 
-  /// Options in printed order (A, B, C, D).
+  /// [options] are the statements a) b) c) d) of a Đúng/Sai question, one
+  /// under the other, rather than A–D.
+  final bool statements;
+
+  /// Options or statements in printed order; none for a short answer.
   final List<ExamPaperOption> options;
 }
 
@@ -104,6 +127,7 @@ class ExamPaperTexts {
     required this.footer,
     required this.questionLabel,
     required this.optionLabels,
+    required this.statementLabels,
     required this.end,
   });
 
@@ -124,6 +148,9 @@ class ExamPaperTexts {
 
   /// "A.", "B.", "C.", "D.".
   final List<String> optionLabels;
+
+  /// "a)", "b)", "c)", "d)".
+  final List<String> statementLabels;
 
   /// "----- HẾT -----".
   final String end;
@@ -470,9 +497,7 @@ class _ExamPaperBody {
   /// is left; only one taller than a page is laid out part by part so it can
   /// continue on the next page (US-20-AC4).
   List<pw.Widget> _placed(int index, ExamPaperQuestion q) {
-    final probe = pw.Column(children: _question(index, q))
-      ..layout(context, pw.BoxConstraints(maxWidth: _textWidth));
-    if (probe.box!.height <= _bodyHeight) {
+    if (_height(_question(index, q)) <= _bodyHeight) {
       return [
         pw.Inseparable(
           child: pw.Column(
@@ -484,8 +509,59 @@ class _ExamPaperBody {
     }
     // Never produce a dangling passage, even for an oversized block.
     if (q.passage != null) throw const PassageTooLong();
-    return _question(index, q, span: true);
+    return [
+      // Nor a part heading alone at the foot of a page (US-60-AC2): it needs
+      // room for the start of its question too.
+      if (q.heading case final heading?)
+        pw.NewPage(
+          freeSpace: min(
+            _height([..._heading(heading), _stem(q)]),
+            _height(_heading(heading)) + _bodyHeight / 2,
+          ),
+        ),
+      ..._question(index, q, span: true),
+    ];
   }
+
+  double _height(List<pw.Widget> widgets) {
+    final column = pw.Column(children: widgets)
+      ..layout(context, pw.BoxConstraints(maxWidth: _textWidth));
+    return column.box!.height;
+  }
+
+  pw.TextStyle get _boldStyle =>
+      pw.TextStyle(font: bold, fontWeight: pw.FontWeight.bold);
+
+  List<pw.Widget> _heading(ExamPaperPartHeading heading) => [
+    pw.SizedBox(height: _gap),
+    pw.RichText(
+      text: pw.TextSpan(
+        children: [
+          pw.TextSpan(text: '${heading.title} ', style: _boldStyle),
+          pw.TextSpan(text: heading.instruction),
+        ],
+      ),
+    ),
+    pw.SizedBox(height: _gap),
+  ];
+
+  /// "Câu 1. " and the text of [q].
+  pw.Widget _stem(ExamPaperQuestion q, {bool span = false}) => pw.RichText(
+    overflow: span ? pw.TextOverflow.span : pw.TextOverflow.clip,
+    text: pw.TextSpan(
+      children: [
+        pw.TextSpan(
+          text: '${paper.texts.questionLabel(q.number)} ',
+          style: _boldStyle,
+        ),
+        ..._spans(
+          q.content,
+          _textWidth,
+          _textHeight * ExamPaperGeometry.imageHeightShare,
+        ),
+      ],
+    ),
+  );
 
   /// Parts of question [index], top to bottom. With [span] the text may
   /// break across pages.
@@ -494,29 +570,14 @@ class _ExamPaperBody {
     ExamPaperQuestion q, {
     bool span = false,
   }) {
-    final labelStyle = pw.TextStyle(font: bold, fontWeight: pw.FontWeight.bold);
     final image = images.questions[index];
     return [
+      if (q.heading case final heading?) ..._heading(heading),
       if (q.passage case final passage?) ...[
         pw.Text(passage),
         pw.SizedBox(height: _gap / 2),
       ],
-      pw.RichText(
-        overflow: span ? pw.TextOverflow.span : pw.TextOverflow.clip,
-        text: pw.TextSpan(
-          children: [
-            pw.TextSpan(
-              text: '${paper.texts.questionLabel(index + 1)} ',
-              style: labelStyle,
-            ),
-            ..._spans(
-              q.content,
-              _textWidth,
-              _textHeight * ExamPaperGeometry.imageHeightShare,
-            ),
-          ],
-        ),
-      ),
+      _stem(q, span: span),
       if (image != null) ...[
         pw.SizedBox(height: _gap / 2),
         pw.Center(
@@ -574,7 +635,9 @@ class _ExamPaperBody {
 
   /// One row per line of options.
   List<pw.Widget> _options(int index, ExamPaperQuestion q) {
-    final labels = paper.texts.optionLabels;
+    final labels = q.statements
+        ? paper.texts.statementLabels
+        : paper.texts.optionLabels;
     final labelWidth =
         _measure([for (final l in labels) l], bold).fold(0.0, _max) +
         _size * 0.4;
@@ -587,7 +650,9 @@ class _ExamPaperBody {
         ),
     ];
     final gap = ExamPaperGeometry.optionGap * PdfPageFormat.mm;
-    final columns = optionColumns(measures, available: _textWidth, gap: gap);
+    final columns = q.statements
+        ? 1
+        : optionColumns(measures, available: _textWidth, gap: gap);
     final cellWidth = (_textWidth - gap * (columns - 1)) / columns;
 
     pw.Widget cell(int k, ExamPaperOption o) {

@@ -8,7 +8,6 @@ import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../data/providers.dart';
 import '../../domain/question.dart';
-import '../../domain/exam_set.dart';
 import '../../domain/question_draft.dart' show optionLetter, statementLetter;
 import '../../domain/variant.dart';
 import '../../domain/variant_preview.dart';
@@ -119,16 +118,14 @@ class _VariantPreviewScreenState extends ConsumerState<VariantPreviewScreen> {
           ],
         ),
         actions: [
-          // The paper of a "3 phần" set comes with US-60.
-          if (set?.kind != ExamSetKind.threeParts)
-            IconButton(
-              key: const Key('variantPreviewPdf'),
-              tooltip: l10n.examPdfOpen,
-              icon: const Icon(Icons.picture_as_pdf_outlined),
-              onPressed: () => unawaited(
-                context.push(AppRoutes.variantPdf(widget.examSetId, _code)),
-              ),
+          IconButton(
+            key: const Key('variantPreviewPdf'),
+            tooltip: l10n.examPdfOpen,
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            onPressed: () => unawaited(
+              context.push(AppRoutes.variantPdf(widget.examSetId, _code)),
             ),
+          ),
         ],
       ),
       body: Column(

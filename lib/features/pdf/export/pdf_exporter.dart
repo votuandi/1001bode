@@ -119,7 +119,6 @@ class PdfExporter {
     if (examSet == null || examSet.status != ExamSetStatus.locked) {
       throw VariantMismatch('Exam set $examSetId has no variants to export');
     }
-    refuseThreeParts(examSet);
     final questions = await examSets.getQuestions(examSetId);
     final stored = await variants.watchVariants(examSetId).first;
     final header = await settings.getPrintHeader();

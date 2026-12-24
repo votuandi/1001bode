@@ -4,15 +4,35 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'exam_paper_pdf.dart';
 
+/// Answers of the questions numbered from 1 together: the whole set, or one
+/// part of a "3 phần" set (US-60).
+class AnswerKeySection {
+  const AnswerKeySection({
+    required this.questionHeader,
+    this.title,
+    required this.columns,
+  });
+
+  /// "Phần II · Đúng/Sai" above the table; null for a "4 đáp án" set.
+  final String? title;
+
+  /// Heading of the question column, on every page the table goes on to:
+  /// "Câu", or "Phần II" as numbers start over in each part.
+  final String questionHeader;
+
+  /// `columns[column][row]`: answer to printed question `row + 1` in variant
+  /// `codes[column]`.
+  final List<List<String>> columns;
+}
+
 /// The teacher's answer key (US-21): a row per printed question, a column
 /// per variant, read from the stored answer keys only.
 class AnswerKeyDoc {
   const AnswerKeyDoc({
     required this.title,
     required this.subtitle,
-    required this.questionHeader,
     required this.codes,
-    required this.letters,
+    required this.sections,
     required this.footer,
     this.note,
   });
@@ -23,13 +43,8 @@ class AnswerKeyDoc {
   /// "Toán · Lớp 10 · 4 mã đề"; may be empty.
   final String subtitle;
 
-  /// Heading of the question column, "Câu".
-  final String questionHeader;
   final List<int> codes;
-
-  /// `letters[column][row]`: letter of printed question `row + 1` in
-  /// variant `codes[column]`.
-  final List<List<String>> letters;
+  final List<AnswerKeySection> sections;
 
   /// "Trang 1/2".
   final String Function(int page, int pages) footer;
@@ -37,6 +52,9 @@ class AnswerKeyDoc {
   /// Printed under the tables, e.g. what "*" means (US-28); none when null.
   final String? note;
 }
+
+/// Room (pt) the title of a section, its header and some rows need.
+const _sectionStart = 40 * PdfPageFormat.mm;
 
 /// Codes side by side in one table; more codes continue in the next table.
 const answerKeyCodesPerTable = 8;
@@ -47,9 +65,9 @@ Future<(Uint8List, int)> buildAnswerKeyPdf(
   ExamPaperPdfFonts fonts, {
   bool compress = true,
 }) async {
-  final rows = key.letters.isEmpty ? 0 : key.letters.first.length;
-  for (final column in key.letters) {
-    if (column.length != rows) {
+  for (final section in key.sections) {
+    if (section.columns.length != key.codes.length ||
+        section.columns.any((c) => c.length != section.columns.first.length)) {
       throw ArgumentError('Answer keys have different lengths');
     }
   }
@@ -61,7 +79,8 @@ Future<(Uint8List, int)> buildAnswerKeyPdf(
     fontWeight: pw.FontWeight.bold,
   );
 
-  pw.Widget table(int from) {
+  pw.Widget table(AnswerKeySection section, int from) {
+    final rows = section.columns.first.length;
     final to = (from + answerKeyCodesPerTable).clamp(0, key.codes.length);
     pw.Widget text(String s, {bool bold = false}) => pw.Padding(
       padding: cell,
@@ -79,7 +98,7 @@ Future<(Uint8List, int)> buildAnswerKeyPdf(
           repeat: true,
           decoration: const pw.BoxDecoration(color: PdfColors.grey200),
           children: [
-            text(key.questionHeader, bold: true),
+            text(section.questionHeader, bold: true),
             for (var c = from; c < to; c++) text('${key.codes[c]}', bold: true),
           ],
         ),
@@ -87,7 +106,7 @@ Future<(Uint8List, int)> buildAnswerKeyPdf(
           pw.TableRow(
             children: [
               text('${r + 1}'),
-              for (var c = from; c < to; c++) text(key.letters[c][r]),
+              for (var c = from; c < to; c++) text(section.columns[c][r]),
             ],
           ),
       ],
@@ -127,11 +146,22 @@ Future<(Uint8List, int)> buildAnswerKeyPdf(
           pw.Text(key.subtitle),
         ],
         pw.SizedBox(height: 10),
-        for (
-          var from = 0;
-          from < key.codes.length;
-          from += answerKeyCodesPerTable
-        ) ...[if (from > 0) pw.SizedBox(height: 12), table(from)],
+        for (final (s, section) in key.sections.indexed)
+          for (
+            var from = 0;
+            from < key.codes.length;
+            from += answerKeyCodesPerTable
+          ) ...[
+            if (section.title case final title?) ...[
+              // Never a title or header without a row under it.
+              pw.NewPage(freeSpace: _sectionStart),
+              if (s > 0 || from > 0) pw.SizedBox(height: 12),
+              pw.Text(title, style: boldStyle.copyWith(fontSize: 12)),
+              pw.SizedBox(height: 4),
+            ] else if (from > 0)
+              pw.SizedBox(height: 12),
+            table(section, from),
+          ],
         if (key.note case final note?) ...[
           pw.SizedBox(height: 8),
           pw.Text(note, style: const pw.TextStyle(fontSize: 10)),

@@ -1719,6 +1719,49 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get examPaperPartOne =>
+      'PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.';
+
+  @override
+  String examPaperPartOneGuide(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Thí sinh trả lời từ câu 1 đến câu $count.',
+      one: 'Thí sinh trả lời câu 1.',
+    );
+    return '$_temp0 Mỗi câu chỉ chọn một phương án.';
+  }
+
+  @override
+  String get examPaperPartTwo => 'PHẦN II. Câu trắc nghiệm đúng sai.';
+
+  @override
+  String examPaperPartTwoGuide(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Thí sinh trả lời từ câu 1 đến câu $count.',
+      one: 'Thí sinh trả lời câu 1.',
+    );
+    return '$_temp0 Ở mỗi ý a), b), c), d) của mỗi câu, chọn đúng hoặc sai.';
+  }
+
+  @override
+  String get examPaperPartThree => 'PHẦN III. Câu trắc nghiệm trả lời ngắn.';
+
+  @override
+  String examPaperPartThreeGuide(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Thí sinh trả lời từ câu 1 đến câu $count.',
+      one: 'Thí sinh trả lời câu 1.',
+    );
+    return '$_temp0 Ghi và tô đáp số vào phiếu trả lời.';
+  }
+
+  @override
   String get examPaperEnd => '----- HẾT -----';
 
   @override
@@ -4073,7 +4116,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get threePartsNotYetMessage =>
-      'Phiên bản này soạn và trộn được bộ đề 3 phần. Xuất PDF và chấm bài sẽ có ở bản cập nhật sau.';
+      'Phiên bản này soạn, trộn và in được bộ đề 3 phần. Chấm bài sẽ có ở bản cập nhật sau.';
 
   @override
   String get examSetFieldKind => 'Loại bộ đề';
@@ -4233,9 +4276,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String pickPartFull(String numeral, int count) {
     return 'Phần $numeral chỉ còn $count chỗ. Tăng số câu trong Sửa thông tin nếu cần thêm.';
   }
-
-  @override
-  String get threePartsNotPrintedTitle => 'Chưa xuất được PDF bộ đề 3 phần';
 
   @override
   String get threePartsNotFixedTitle => 'Chưa sửa được đáp án bộ đề 3 phần';
