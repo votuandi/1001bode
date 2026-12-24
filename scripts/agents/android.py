@@ -13,6 +13,7 @@
 Run them through `workflow.py run-check` for evidence, e.g.
   run-check --id android-integration --cmd "python3 scripts/agents/android.py integration" \\
     --device emulator-5554 --build <head> --build-kind debug --runtime --artifact .agents/evidence/integration/report.json
+build and integration wait for the machine-wide emulator lock (device_lock.py), shared with listening-studio.
 Machine defaults come from env: BODE1001_SERIAL (default emulator-5554).
 """
 import argparse
@@ -25,6 +26,8 @@ import subprocess
 import sys
 from fnmatch import fnmatch
 from pathlib import Path
+
+import device_lock
 
 ROOT = Path(__file__).resolve().parents[2]
 SERIAL = os.environ.get("BODE1001_SERIAL", "emulator-5554")
@@ -324,7 +327,10 @@ def main(argv=None):
     i.add_argument("tests", nargs="*")
     i.set_defaults(func=integration)
     args = parser.parse_args(argv)
-    return args.func(args)
+    if args.command == "doctor":
+        return args.func(args)
+    with device_lock.hold(f"1001bode android.py {args.command}"):  # shared emulator and RAM
+        return args.func(args)
 
 
 if __name__ == "__main__":
