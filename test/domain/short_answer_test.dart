@@ -30,6 +30,7 @@ void main() {
         bool digit(int i) =>
             i >= 0 && i < s.length && '0123456789'.contains(s[i]);
         return s.isNotEmpty &&
+            !s.contains('.') &&
             s.length <= 4 &&
             s.split('').any('0123456789'.contains) &&
             (minus == 0 || (minus == 1 && s.startsWith('-'))) &&

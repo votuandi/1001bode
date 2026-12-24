@@ -11,6 +11,10 @@ enum QuestionType {
   shortAnswer,
 }
 
+/// Number of options of a [QuestionType.mcq4] question (A–D) and of
+/// statements of a [QuestionType.trueFalse] one (a–d).
+const optionCount = 4;
+
 /// One question of an exam set, in authoring order ([position]).
 class Question {
   const Question({

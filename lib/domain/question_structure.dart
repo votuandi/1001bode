@@ -1,5 +1,4 @@
 import 'question.dart';
-import 'question_draft.dart' show optionCount;
 import 'short_answer.dart';
 
 /// What is wrong with the parts of a question for its [QuestionType].

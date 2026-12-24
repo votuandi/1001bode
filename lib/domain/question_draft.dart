@@ -3,8 +3,7 @@ import 'question.dart';
 import 'question_bank.dart';
 import 'short_answer.dart';
 
-/// Number of answer options of a [QuestionType.mcq4] question (A–D).
-const optionCount = 4;
+export 'question.dart' show optionCount;
 
 /// Letter of option [index]: 0 → A … 3 → D.
 String optionLetter(int index) => String.fromCharCode(0x41 + index);

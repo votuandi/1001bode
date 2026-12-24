@@ -1,5 +1,4 @@
 import 'question.dart';
-import 'question_draft.dart' show optionCount;
 import 'short_answer.dart';
 import 'variant.dart';
 

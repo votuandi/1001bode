@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:shuffler/shuffler.dart';
+import 'package:shuffler/shuffler.dart' hide optionCount;
 
 import 'question.dart';
 import 'variant.dart';
