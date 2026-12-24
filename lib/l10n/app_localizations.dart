@@ -6543,6 +6543,120 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bỏ phần soạn dở'**
   String get bankDraftDiscard;
+
+  /// Loại câu học sinh tự tô đáp số (US-57).
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả lời ngắn'**
+  String get questionTypeShortAnswer;
+
+  /// Tiêu đề hỏi trước khi đổi loại làm mất đáp án đã nhập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi loại câu hỏi?'**
+  String get questionTypeChangeTitle;
+
+  /// Đổi sang Trả lời ngắn khi đã có đáp án A–D hoặc ý a–d.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các đáp án (hoặc ý) đã nhập và ảnh của chúng sẽ bị bỏ. Nội dung câu hỏi vẫn giữ.'**
+  String get questionTypeChangeLosesOptions;
+
+  /// Đổi từ Trả lời ngắn sang loại khác khi đã có đáp số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các đáp số đã nhập sẽ bị bỏ. Nội dung câu hỏi vẫn giữ.'**
+  String get questionTypeChangeLosesShort;
+
+  /// Nút xác nhận đổi loại câu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi loại'**
+  String get questionTypeChangeConfirm;
+
+  /// Tiêu đề phần đáp số của câu trả lời ngắn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp số'**
+  String get shortAnswerLabel;
+
+  /// Hướng dẫn dưới tiêu đề Đáp số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi ô là một cách viết được chấm đúng.'**
+  String get shortAnswerHelp;
+
+  /// Gợi ý trong ô đáp số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ 0,5'**
+  String get shortAnswerHint;
+
+  /// Nhãn cho trình đọc màn hình của ô đáp số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp số, cách viết {number}'**
+  String shortAnswerField(int number);
+
+  /// Lỗi dưới ô đáp số không tô được trên phiếu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp số tối đa 4 ký tự: chữ số, có thể có dấu trừ ở đầu và một dấu phẩy giữa hai chữ số. Ví dụ: 12; 0,5; -1,5'**
+  String get shortAnswerInvalid;
+
+  /// Lỗi dưới ô đáp số trùng với ô trước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách viết này đã có ở trên'**
+  String get shortAnswerRepeated;
+
+  /// Dòng trên các gợi ý cách viết tương đương.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách viết khác cùng giá trị, chạm để chấp nhận:'**
+  String get shortAnswerSuggestions;
+
+  /// Chú thích nút gợi ý cách viết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấp nhận {answer}'**
+  String shortAnswerAccept(String answer);
+
+  /// Nút thêm một ô đáp số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm cách viết'**
+  String get shortAnswerAdd;
+
+  /// Chú thích nút xoá một ô đáp số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá cách viết {number}'**
+  String shortAnswerRemove(int number);
+
+  /// Nối các cách viết đáp số, ví dụ 0,5 hoặc 0,50.
+  ///
+  /// In vi, this message translates to:
+  /// **' hoặc '**
+  String get shortAnswerOr;
+
+  /// Các đáp số trên thẻ câu hỏi và danh sách câu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp số: {answers}'**
+  String shortAnswerSummary(String answers);
+
+  /// Cảnh báo câu trả lời ngắn chưa có đáp số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có đáp số'**
+  String get shortAnswerMissing;
+
+  /// Cảnh báo câu có đáp số sai cách viết hoặc bị trùng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp số chưa hợp lệ'**
+  String get shortAnswerNotAccepted;
 }
 
 class _AppLocalizationsDelegate

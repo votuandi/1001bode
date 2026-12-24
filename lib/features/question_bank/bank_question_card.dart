@@ -6,6 +6,7 @@ import '../../domain/question.dart';
 import '../../domain/question_draft.dart';
 import '../../domain/tag.dart';
 import '../../l10n/app_localizations.dart';
+import '../question_editor/short_answers_text.dart';
 import '../question_editor/verdicts_text.dart';
 import '../tags/tag_widgets.dart';
 
@@ -61,7 +62,12 @@ class BankQuestionCard extends StatelessWidget {
                 ].join(', '),
               )
             : verdictsText(l10n, verdicts.nonNulls.toList()),
-      QuestionType.shortAnswer => summary.question.shortAnswers.join(', '),
+      QuestionType.shortAnswer =>
+        summary.question.unfinishedAnswers.isNotEmpty
+            ? l10n.shortAnswerNotAccepted
+            : summary.question.shortAnswers.isEmpty
+            ? l10n.shortAnswerMissing
+            : shortAnswersText(l10n, summary.question.shortAnswers),
     };
     final used = summary.examSetCount == 0
         ? l10n.bankUnused

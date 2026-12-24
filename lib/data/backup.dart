@@ -405,7 +405,7 @@ class BackupService {
     ]) {
       final rows = await db
           .customSelect(
-            'SELECT q.type, q.short_answers, '
+            'SELECT q.type, q.short_answers, q.unfinished_answers, '
             '(SELECT COUNT(*) FROM "$options" o WHERE o.$link = q.id) AS n '
             "FROM $questions q WHERE q.type <> 'mcq4'",
           )
@@ -416,6 +416,9 @@ class BackupService {
           optionTotal: row.read('n'),
           shortAnswers: const StringListConverter().fromSql(
             row.read('short_answers'),
+          ),
+          unfinishedAnswers: const StringListConverter().fromSql(
+            row.read('unfinished_answers'),
           ),
         );
       }

@@ -20,6 +20,7 @@ class BankQuestion {
     required this.createdAt,
     required this.updatedAt,
     this.shortAnswers = const [],
+    this.unfinishedAnswers = const [],
   });
 
   final String id;
@@ -37,6 +38,10 @@ class BankQuestion {
 
   /// As [Question.shortAnswers].
   final List<String> shortAnswers;
+
+  /// As [Question.unfinishedAnswers]; only in a copy of an incomplete
+  /// question of an exam set.
+  final List<String> unfinishedAnswers;
 }
 
 /// One answer choice of a [BankQuestion].
@@ -86,6 +91,7 @@ String questionContentHash(
   List<OptionDraft> options, {
   QuestionType type = QuestionType.mcq4,
   List<String> shortAnswers = const [],
+  List<String> unfinishedAnswers = const [],
 }) {
   final answers = [
     for (final o in options)
@@ -101,6 +107,7 @@ String questionContentHash(
     if (type != QuestionType.mcq4) ...[
       type.name,
       [...shortAnswers]..sort(),
+      if (unfinishedAnswers.isNotEmpty) [...unfinishedAnswers]..sort(),
     ],
   ]);
   return sha256.convert(utf8.encode(payload)).toString();
@@ -128,6 +135,7 @@ class ExamBankIndex {
           ],
           type: row.question.type,
           shortAnswers: row.question.shortAnswers,
+          unfinishedAnswers: row.question.unfinishedAnswers,
         ),
       );
     }

@@ -24,6 +24,7 @@ import '../../ui/undo_snack_bar.dart';
 import '../question_editor/autosaver.dart';
 import '../question_editor/question_form.dart';
 import '../question_editor/question_image_editing.dart';
+import '../question_editor/short_answer_fields.dart';
 import 'bank_tags.dart';
 
 /// "Câu hỏi mới" / "Sửa câu hỏi" in the question bank (K03, US-49).
@@ -50,6 +51,7 @@ class _BankQuestionEditorScreenState
     with QuestionImageEditing {
   final _content = TextEditingController();
   final _options = List.generate(optionCount, (_) => TextEditingController());
+  final _shortAnswers = ShortAnswerInputs();
   final _contentFocus = FocusNode();
   final _optionFocus = List.generate(optionCount, (_) => FocusNode());
   final _scroll = ScrollController();
@@ -114,6 +116,7 @@ class _BankQuestionEditorScreenState
     unawaited(_saver.flush());
     _saver.dispose();
     _content.dispose();
+    _shortAnswers.dispose();
     _contentFocus.dispose();
     for (final c in _options) {
       c.dispose();
@@ -243,10 +246,13 @@ class _BankQuestionEditorScreenState
     for (final (i, controller) in _options.indexed) {
       controller.text = draft.options[i];
     }
+    _shortAnswers.fill(draft.shortAnswers);
   }
 
   void _edit(QuestionDraft next) {
     if (next == _draft) return;
+    // The answers of the old type may be gone.
+    if (next.type != _draft.type) _fill(next);
     final (draft, hint) = withLockHint(next);
     setState(() {
       _draft = draft;
@@ -293,6 +299,8 @@ class _BankQuestionEditorScreenState
         _contentFocus.requestFocus();
       } else if (draft.firstMissingPart case final part?) {
         _optionFocus[part].requestFocus();
+      } else if (draft.type == QuestionType.shortAnswer) {
+        _shortAnswers.focusFirstProblem();
       }
       showInfoSnackBar(context, l10n.bankEditorIncomplete);
       return;
@@ -306,7 +314,7 @@ class _BankQuestionEditorScreenState
         options,
         excludeId: stored?.id,
         type: draft.type,
-        shortAnswers: stored?.shortAnswers ?? const [],
+        shortAnswers: draft.acceptedAnswers,
       );
       if (!mounted) return;
       if (duplicates.isNotEmpty) {
@@ -334,6 +342,7 @@ class _BankQuestionEditorScreenState
           lockOptionOrder: draft.lockOptionOrder,
           options: options,
           tagIds: tags,
+          shortAnswers: draft.acceptedAnswers,
         );
       } else {
         await _repo.updateBankQuestion(
@@ -346,7 +355,7 @@ class _BankQuestionEditorScreenState
             contentHash: stored.contentHash,
             createdAt: stored.createdAt,
             updatedAt: stored.updatedAt,
-            shortAnswers: stored.shortAnswers,
+            shortAnswers: draft.acceptedAnswers,
           ),
           options,
           tagIds: tags,
@@ -603,6 +612,7 @@ class _BankQuestionEditorScreenState
             draft: _draft,
             content: _content,
             options: _options,
+            shortAnswers: _shortAnswers,
             contentFocus: _contentFocus,
             optionFocus: _optionFocus,
             showMissing: _showMissing,

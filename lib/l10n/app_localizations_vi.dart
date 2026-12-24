@@ -3994,4 +3994,73 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get bankDraftDiscard => 'Bỏ phần soạn dở';
+
+  @override
+  String get questionTypeShortAnswer => 'Trả lời ngắn';
+
+  @override
+  String get questionTypeChangeTitle => 'Đổi loại câu hỏi?';
+
+  @override
+  String get questionTypeChangeLosesOptions =>
+      'Các đáp án (hoặc ý) đã nhập và ảnh của chúng sẽ bị bỏ. Nội dung câu hỏi vẫn giữ.';
+
+  @override
+  String get questionTypeChangeLosesShort =>
+      'Các đáp số đã nhập sẽ bị bỏ. Nội dung câu hỏi vẫn giữ.';
+
+  @override
+  String get questionTypeChangeConfirm => 'Đổi loại';
+
+  @override
+  String get shortAnswerLabel => 'Đáp số';
+
+  @override
+  String get shortAnswerHelp => 'Mỗi ô là một cách viết được chấm đúng.';
+
+  @override
+  String get shortAnswerHint => 'Ví dụ 0,5';
+
+  @override
+  String shortAnswerField(int number) {
+    return 'Đáp số, cách viết $number';
+  }
+
+  @override
+  String get shortAnswerInvalid =>
+      'Đáp số tối đa 4 ký tự: chữ số, có thể có dấu trừ ở đầu và một dấu phẩy giữa hai chữ số. Ví dụ: 12; 0,5; -1,5';
+
+  @override
+  String get shortAnswerRepeated => 'Cách viết này đã có ở trên';
+
+  @override
+  String get shortAnswerSuggestions =>
+      'Cách viết khác cùng giá trị, chạm để chấp nhận:';
+
+  @override
+  String shortAnswerAccept(String answer) {
+    return 'Chấp nhận $answer';
+  }
+
+  @override
+  String get shortAnswerAdd => 'Thêm cách viết';
+
+  @override
+  String shortAnswerRemove(int number) {
+    return 'Xoá cách viết $number';
+  }
+
+  @override
+  String get shortAnswerOr => ' hoặc ';
+
+  @override
+  String shortAnswerSummary(String answers) {
+    return 'Đáp số: $answers';
+  }
+
+  @override
+  String get shortAnswerMissing => 'Chưa có đáp số';
+
+  @override
+  String get shortAnswerNotAccepted => 'Đáp số chưa hợp lệ';
 }

@@ -61,12 +61,14 @@ class QuestionBankRepository {
     String? excludeId,
     QuestionType type = QuestionType.mcq4,
     List<String> shortAnswers = const [],
+    List<String> unfinishedAnswers = const [],
   }) {
     final hash = questionContentHash(
       content,
       options,
       type: type,
       shortAnswers: shortAnswers,
+      unfinishedAnswers: unfinishedAnswers,
     );
     final query = _db.select(_db.bankQuestions)
       ..where((t) => t.contentHash.equals(hash));
@@ -116,6 +118,7 @@ class QuestionBankRepository {
           lockOptionOrder: q.lockOptionOrder,
           type: q.type,
           shortAnswers: q.shortAnswers,
+          unfinishedAnswers: q.unfinishedAnswers,
           tagIds: source.tagIds,
           options: [
             for (final o in source.options)
@@ -141,11 +144,13 @@ class QuestionBankRepository {
     QuestionType type = QuestionType.mcq4,
     Set<String> tagIds = const {},
     List<String> shortAnswers = const [],
+    List<String> unfinishedAnswers = const [],
   }) => _db.transaction(() async {
     checkQuestionStructure(
       type: type,
       optionTotal: options.length,
       shortAnswers: shortAnswers,
+      unfinishedAnswers: unfinishedAnswers,
     );
     final now = _clock();
     final question = BankQuestion(
@@ -159,10 +164,12 @@ class QuestionBankRepository {
         options,
         type: type,
         shortAnswers: shortAnswers,
+        unfinishedAnswers: unfinishedAnswers,
       ),
       createdAt: now,
       updatedAt: now,
       shortAnswers: shortAnswers,
+      unfinishedAnswers: unfinishedAnswers,
     );
     await _db
         .into(_db.bankQuestions)
@@ -177,6 +184,7 @@ class QuestionBankRepository {
             createdAt: question.createdAt,
             updatedAt: question.updatedAt,
             shortAnswers: Value(question.shortAnswers),
+            unfinishedAnswers: Value(question.unfinishedAnswers),
           ),
         );
     await _insertOptions(question.id, options);
@@ -198,6 +206,7 @@ class QuestionBankRepository {
       type: question.type,
       optionTotal: options.length,
       shortAnswers: question.shortAnswers,
+      unfinishedAnswers: question.unfinishedAnswers,
     );
     final updated =
         await (_db.update(
@@ -214,9 +223,11 @@ class QuestionBankRepository {
                 options,
                 type: question.type,
                 shortAnswers: question.shortAnswers,
+                unfinishedAnswers: question.unfinishedAnswers,
               ),
             ),
             shortAnswers: Value(question.shortAnswers),
+            unfinishedAnswers: Value(question.unfinishedAnswers),
             updatedAt: Value(_clock()),
           ),
         );
@@ -353,6 +364,7 @@ class QuestionBankRepository {
         lockOptionOrder: q.lockOptionOrder,
         options: _drafts(row),
         shortAnswers: q.shortAnswers,
+        unfinishedAnswers: q.unfinishedAnswers,
         tagIds: tagIds,
       );
       await (_db.update(_db.questions)..where((t) => t.id.equals(q.id))).write(
@@ -393,6 +405,7 @@ class QuestionBankRepository {
           _drafts(r),
           type: r.question.type,
           shortAnswers: r.question.shortAnswers,
+          unfinishedAnswers: r.question.unfinishedAnswers,
         ),
     };
     final sources = rows
@@ -455,6 +468,7 @@ class QuestionBankRepository {
       type: q.type,
       sourceBankId: q.id,
       shortAnswers: q.shortAnswers,
+      unfinishedAnswers: q.unfinishedAnswers,
       options: [
         for (final o in source.options)
           OptionDraft(

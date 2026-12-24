@@ -17,6 +17,7 @@ import '../../ui/empty_state.dart';
 import 'autosaver.dart';
 import 'question_form.dart';
 import 'question_image_editing.dart';
+import 'short_answer_fields.dart';
 
 /// "Câu n/N" (S04, US-11): one question at a time, saved as it is typed.
 ///
@@ -46,6 +47,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
     with QuestionImageEditing {
   final _content = TextEditingController();
   final _options = List.generate(optionCount, (_) => TextEditingController());
+  final _shortAnswers = ShortAnswerInputs();
   final _contentFocus = FocusNode();
   final _optionFocus = List.generate(optionCount, (_) => FocusNode());
   final _scroll = ScrollController();
@@ -117,6 +119,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
     unawaited(_saver.flush());
     _saver.dispose();
     _content.dispose();
+    _shortAnswers.dispose();
     _contentFocus.dispose();
     for (final c in _options) {
       c.dispose();
@@ -147,6 +150,8 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
         keepPosition: draft.keepPosition,
         lockOptionOrder: draft.lockOptionOrder,
         optionLockHintDone: draft.optionLockHintDone,
+        shortAnswers: draft.acceptedAnswers,
+        unfinishedAnswers: draft.unfinishedAnswers,
       );
     } else {
       final next = stored.copyWith(
@@ -156,6 +161,8 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
         keepPosition: draft.keepPosition,
         lockOptionOrder: draft.lockOptionOrder,
         optionLockHintDone: draft.optionLockHintDone,
+        shortAnswers: draft.acceptedAnswers,
+        unfinishedAnswers: draft.unfinishedAnswers,
       );
       await _repo.updateQuestion(next, draft.toOptionDrafts());
       _stored = next;
@@ -178,10 +185,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
       final draft = stored == null
           ? QuestionDraft(type: _typeOfNext(set, questions))
           : QuestionDraft.fromQuestion(stored);
-      _content.text = draft.content;
-      for (final (o, controller) in _options.indexed) {
-        controller.text = draft.options[o];
-      }
+      _fill(draft);
       setState(() {
         _set = set;
         _index = i;
@@ -198,6 +202,14 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
     }
   }
 
+  void _fill(QuestionDraft draft) {
+    _content.text = draft.content;
+    for (final (o, controller) in _options.indexed) {
+      controller.text = draft.options[o];
+    }
+    _shortAnswers.fill(draft.shortAnswers);
+  }
+
   /// A new question of a "3 phần" set starts with the type of the last one:
   /// questions of a part are written in a row.
   static QuestionType _typeOfNext(
@@ -205,13 +217,13 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
     List<QuestionWithOptions> questions,
   ) {
     final last = questions.lastOrNull?.question.type;
-    return last == QuestionType.trueFalse && set.accepts(last!)
-        ? last
-        : QuestionType.mcq4;
+    return last != null && set.accepts(last) ? last : QuestionType.mcq4;
   }
 
   void _edit(QuestionDraft next) {
     if (_locked || next == _draft) return;
+    // The answers of the old type may be gone.
+    if (next.type != _draft.type) _fill(next);
     _touched = _touched || next != _draft.withType(next.type);
     if (_stored == null && !_touched) {
       // Choosing the type of a new question alone does not add a blank one.
@@ -364,6 +376,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
             draft: _draft,
             content: _content,
             options: _options,
+            shortAnswers: _shortAnswers,
             contentFocus: _contentFocus,
             optionFocus: _optionFocus,
             readOnly: _locked,

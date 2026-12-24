@@ -34,7 +34,9 @@ bool isQuestionComplete(QuestionWithOptions question) {
       _hasFourTexts(question.options) &&
           question.options.every((o) => !o.undecided),
     QuestionType.shortAnswer =>
-      q.shortAnswers.isNotEmpty && q.shortAnswers.every(isValidShortAnswer),
+      q.shortAnswers.isNotEmpty &&
+          q.shortAnswers.every(isValidShortAnswer) &&
+          q.unfinishedAnswers.isEmpty,
   };
 }
 
@@ -49,8 +51,9 @@ bool _hasFourTexts(List<AnswerOption> options) =>
 /// Immutable; [correctIndex] makes "exactly one correct answer" (US-11-AC1)
 /// impossible to break: choosing another answer replaces the old choice.
 /// A true/false question uses [options] as its statements a–d and [verdicts]
-/// instead of [correctIndex]; both are kept when [type] changes, so choosing
-/// the wrong type loses nothing.
+/// instead of [correctIndex]; both are kept when [type] changes between these
+/// two. A short-answer question has [shortAnswers] in place of them all: see
+/// [withType].
 class QuestionDraft {
   const QuestionDraft({
     this.type = QuestionType.mcq4,
@@ -63,6 +66,7 @@ class QuestionDraft {
     this.keepPosition = false,
     this.lockOptionOrder = false,
     this.optionLockHintDone = false,
+    this.shortAnswers = const [],
   });
 
   /// Draft of a stored question, options in A–D order. A stored question with
@@ -84,6 +88,10 @@ class QuestionDraft {
         keepPosition: stored.question.keepPosition,
         lockOptionOrder: stored.question.lockOptionOrder,
         optionLockHintDone: stored.question.optionLockHintDone,
+        shortAnswers: [
+          ...stored.question.shortAnswers,
+          ...stored.question.unfinishedAnswers,
+        ],
       );
 
   /// Draft of a bank question (US-49), as [QuestionDraft.fromQuestion].
@@ -103,6 +111,10 @@ class QuestionDraft {
             ),
         ],
         lockOptionOrder: stored.question.lockOptionOrder,
+        shortAnswers: [
+          ...stored.question.shortAnswers,
+          ...stored.question.unfinishedAnswers,
+        ],
       );
 
   factory QuestionDraft._fromStored({
@@ -113,6 +125,7 @@ class QuestionDraft {
     bool keepPosition = false,
     bool lockOptionOrder = false,
     bool optionLockHintDone = false,
+    List<String> shortAnswers = const [],
   }) {
     final texts = List.filled(optionCount, '');
     final images = List<String?>.filled(optionCount, null);
@@ -139,6 +152,7 @@ class QuestionDraft {
       keepPosition: keepPosition,
       lockOptionOrder: lockOptionOrder,
       optionLockHintDone: optionLockHintDone,
+      shortAnswers: List.unmodifiable(shortAnswers),
     );
   }
 
@@ -168,6 +182,11 @@ class QuestionDraft {
   /// The hint to turn on [lockOptionOrder] was shown (US-14-AC2).
   final bool optionLockHintDone;
 
+  /// The answers of a short-answer question as typed (US-57), whether they
+  /// can be accepted or not. A field left blank is not in it: no entry means
+  /// no answer was given yet.
+  final List<String> shortAnswers;
+
   QuestionDraft _copy({
     QuestionType? type,
     String? content,
@@ -179,6 +198,7 @@ class QuestionDraft {
     bool? keepPosition,
     bool? lockOptionOrder,
     bool? optionLockHintDone,
+    List<String>? shortAnswers,
   }) => QuestionDraft(
     type: type ?? this.type,
     content: content ?? this.content,
@@ -190,9 +210,36 @@ class QuestionDraft {
     keepPosition: keepPosition ?? this.keepPosition,
     lockOptionOrder: lockOptionOrder ?? this.lockOptionOrder,
     optionLockHintDone: optionLockHintDone ?? this.optionLockHintDone,
+    shortAnswers: shortAnswers ?? this.shortAnswers,
   );
 
-  QuestionDraft withType(QuestionType value) => _copy(type: value);
+  /// Changes the type. A stored short-answer question has no A–D and the
+  /// others have no short answers, so what the new type cannot hold is
+  /// dropped here; [losesAnswersAs] tells when to ask the teacher first.
+  QuestionDraft withType(QuestionType value) {
+    if (!_switchesAnswerKind(value)) return _copy(type: value);
+    return QuestionDraft(
+      type: value,
+      content: content,
+      imagePath: imagePath,
+      keepPosition: keepPosition,
+      lockOptionOrder: lockOptionOrder,
+      optionLockHintDone: optionLockHintDone,
+    );
+  }
+
+  bool _switchesAnswerKind(QuestionType value) =>
+      (value == QuestionType.shortAnswer) != (type == QuestionType.shortAnswer);
+
+  /// Whether [withType] with [value] drops something typed or chosen.
+  bool losesAnswersAs(QuestionType value) =>
+      _switchesAnswerKind(value) && !_noAnswers;
+
+  bool get _noAnswers =>
+      _emptyOptions.length == optionCount &&
+      correctIndex == null &&
+      verdicts.every((v) => v == null) &&
+      shortAnswers.isEmpty;
 
   QuestionDraft withContent(String value) => _copy(content: value);
 
@@ -204,6 +251,10 @@ class QuestionDraft {
   /// Sets statement [index] to Đúng (true) or Sai.
   QuestionDraft withVerdict(int index, bool value) =>
       _copy(verdicts: List.unmodifiable([...verdicts]..[index] = value));
+
+  /// The [typed] answers; blank ones are left out.
+  QuestionDraft withShortAnswers(Iterable<String> typed) =>
+      _copy(shortAnswers: List.unmodifiable(typed.where((a) => !_isBlank(a))));
 
   /// Sets or (with null) removes the question's illustration.
   QuestionDraft withImage(String? path) => _copy(imagePath: () => path);
@@ -225,8 +276,12 @@ class QuestionDraft {
 
   bool get missingContent => _isEmpty(content, imagePath);
 
-  /// Indexes (0 = A) of answers with neither text nor picture.
-  Set<int> get missingOptions => {
+  /// Indexes (0 = A) of answers with neither text nor picture; none on a
+  /// short-answer question.
+  Set<int> get missingOptions =>
+      type == QuestionType.shortAnswer ? const {} : _emptyOptions;
+
+  Set<int> get _emptyOptions => {
     for (final (i, text) in options.indexed)
       if (_isEmpty(text, optionImages[i])) i,
   };
@@ -239,6 +294,25 @@ class QuestionDraft {
       for (final (i, verdict) in verdicts.indexed)
         if (verdict == null) i,
   };
+
+  /// The accepted answers to store; empty on the other types.
+  List<String> get acceptedAnswers => _answersWhere((p) => p == null);
+
+  /// The typed answers that cannot be accepted, to store apart
+  /// ([Question.unfinishedAnswers]).
+  List<String> get unfinishedAnswers => _answersWhere((p) => p != null);
+
+  List<String> _answersWhere(bool Function(ShortAnswerProblem?) test) {
+    if (type != QuestionType.shortAnswer) return const [];
+    final problems = shortAnswerProblems(shortAnswers);
+    return List.unmodifiable([
+      for (final (i, answer) in shortAnswers.indexed)
+        if (test(problems[i])) answer,
+    ]);
+  }
+
+  bool get missingShortAnswer =>
+      type == QuestionType.shortAnswer && shortAnswers.isEmpty;
 
   /// The first answer or statement lacking its text or its Đúng/Sai.
   int? get firstMissingPart =>
@@ -257,15 +331,13 @@ class QuestionDraft {
       missingOptions.isEmpty &&
       !missingCorrect &&
       missingVerdicts.isEmpty &&
+      !missingShortAnswer &&
+      unfinishedAnswers.isEmpty &&
       !invalidContentFormula &&
       invalidOptionFormulas.isEmpty;
 
   /// Nothing typed or chosen yet.
-  bool get isBlank =>
-      missingContent &&
-      missingOptions.length == optionCount &&
-      correctIndex == null &&
-      verdicts.every((v) => v == null);
+  bool get isBlank => missingContent && _noAnswers;
 
   /// Index of the first earlier answer with the same text (spaces ignored at
   /// the ends and collapsed inside), or null. Blank answers never match, nor
@@ -306,6 +378,7 @@ class QuestionDraft {
       other.optionLockHintDone == optionLockHintDone &&
       _sameList(other.options, options) &&
       _sameList(other.verdicts, verdicts) &&
+      _sameList(other.shortAnswers, shortAnswers) &&
       _sameList(other.optionImages, optionImages);
 
   @override
@@ -319,6 +392,7 @@ class QuestionDraft {
     optionLockHintDone,
     Object.hashAll(options),
     Object.hashAll(verdicts),
+    Object.hashAll(shortAnswers),
     Object.hashAll(optionImages),
   );
 }

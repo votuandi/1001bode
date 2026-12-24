@@ -33,6 +33,7 @@ class Question {
     this.optionLockHintDone = false,
     this.scoreAll = false,
     this.shortAnswers = const [],
+    this.unfinishedAnswers = const [],
   });
 
   final String id;
@@ -70,6 +71,12 @@ class Question {
   /// the other types.
   final List<String> shortAnswers;
 
+  /// What is typed as an answer of a [QuestionType.shortAnswer] question but
+  /// cannot be accepted (US-57): it does not fit the sheet or is listed
+  /// twice. Kept so that nothing typed is lost; the question is not complete
+  /// while there is any.
+  final List<String> unfinishedAnswers;
+
   /// A copy with the given fields; when [imagePath] is given, the picture it
   /// returns (null removes the picture).
   Question copyWith({
@@ -79,6 +86,8 @@ class Question {
     bool? lockOptionOrder,
     bool? keepPosition,
     bool? optionLockHintDone,
+    List<String>? shortAnswers,
+    List<String>? unfinishedAnswers,
   }) => Question(
     id: id,
     examSetId: examSetId,
@@ -94,7 +103,8 @@ class Question {
     keepPosition: keepPosition ?? this.keepPosition,
     optionLockHintDone: optionLockHintDone ?? this.optionLockHintDone,
     scoreAll: scoreAll,
-    shortAnswers: shortAnswers,
+    shortAnswers: shortAnswers ?? this.shortAnswers,
+    unfinishedAnswers: unfinishedAnswers ?? this.unfinishedAnswers,
   );
 }
 

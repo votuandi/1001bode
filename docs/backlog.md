@@ -165,6 +165,7 @@ Chủ dự án mở Phase 3 ngày 2026-12-24 và chốt: đồng bộ qua Google
 - [ ] [US-56](stories/US-56.md) Soạn câu Đúng/Sai 4 ý (Must)
   - Ghi chú (agent/us-56): schema v19 thêm cột `undecided` cho ý chưa chọn Đúng/Sai (không bao giờ đọc thành Sai) và bảng `bank_draft`: màn soạn của kho tự lưu nháp cho mọi loại câu, mở lại thì khôi phục. Phần trong bộ đề 3 phần mới kiểm bằng dữ liệu test, chờ US-58 mở luồng tạo bộ đề. Chưa kiểm trên máy thật.
 - [ ] [US-57](stories/US-57.md) Soạn câu trả lời ngắn (Must)
+  - Ghi chú (agent/us-57): schema v20 thêm cột `unfinished_answers` giữ đáp số đang gõ dở, sai cách viết hoặc trùng; các giá trị này không bao giờ được tính là đáp số chấp nhận và câu vẫn là chưa hoàn chỉnh. Đổi giữa Trả lời ngắn và loại khác thì hỏi trước khi bỏ đáp án đã nhập. Phần trong bộ đề 3 phần mới kiểm bằng dữ liệu test, chờ US-58. Chưa kiểm trên máy thật.
 - [ ] [US-58](stories/US-58.md) Bộ đề 3 phần: cấu trúc và điểm từng phần (Must)
 - [ ] [US-59](stories/US-59.md) Trộn đề 3 phần (Must)
 - [ ] [US-60](stories/US-60.md) PDF đề, phiếu và đáp án cho đề 3 phần (Must)
