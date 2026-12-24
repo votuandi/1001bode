@@ -10,7 +10,7 @@ import 'answer_sheet_pdf.dart';
 import 'exam_paper_pdf.dart';
 import 'formula_image.dart';
 
-export 'answer_key_pdf.dart' show AnswerKeyDoc;
+export 'answer_key_pdf.dart' show AnswerKeyDoc, AnswerKeySection;
 
 /// The ways of exporting a locked exam set (US-21, S12).
 enum ExamPackageKind {
@@ -36,8 +36,8 @@ class PackageVariant {
   /// Exam paper; null when only answer sheets are exported.
   final ExamPaper? paper;
 
-  /// QR of the variant's answer sheet; the sheet is drawn from
-  /// `layoutFor(questionCount: sheet.questionCount)` (AGENTS.md rule 1).
+  /// QR of the variant's answer sheet; the sheet is drawn from the
+  /// `SheetLayout` of the same question counts (AGENTS.md rule 1).
   final SheetQrPayload sheet;
 }
 
@@ -246,7 +246,7 @@ Future<List<ExportedPdf>> buildExamPackage(
     }
     doc.addPage(
       answerSheetPage(
-        layout: layoutFor(questionCount: v.sheet.questionCount),
+        layout: _layoutOf(v.sheet),
         payload: v.sheet,
         texts: request.sheetTexts,
         fonts: sheetFonts,
@@ -280,18 +280,26 @@ Future<List<ExportedPdf>> buildExamPackage(
       if (request.variants.any(
         (v) =>
             v.sheet.shortId != base.shortId ||
-            v.sheet.questionCount != base.questionCount,
+            v.sheet.questionCount != base.questionCount ||
+            v.sheet.partCounts != base.partCounts,
       )) {
         throw ArgumentError('Inconsistent shared sheets');
       }
-      final payload = SheetQrPayload(
-        shortId: base.shortId,
-        variantCode: '',
-        questionCount: base.questionCount,
-      );
+      final payload = switch (base.partCounts) {
+        null => SheetQrPayload(
+          shortId: base.shortId,
+          variantCode: '',
+          questionCount: base.questionCount,
+        ),
+        final counts => SheetQrPayload.threeParts(
+          shortId: base.shortId,
+          variantCode: '',
+          partCounts: counts,
+        ),
+      };
       doc.addPage(
         answerSheetPage(
-          layout: layoutFor(questionCount: base.questionCount),
+          layout: _layoutOf(payload),
           payload: payload,
           texts: request.sheetTexts,
           fonts: sheetFonts,
@@ -395,6 +403,12 @@ Future<List<ExportedPdf>> buildExamPackage(
   }
   return files;
 }
+
+/// Layout of the sheet [payload] is printed on: v2 for a "3 phần" set.
+SheetLayout _layoutOf(SheetQrPayload payload) => switch (payload.partCounts) {
+  null => layoutFor(questionCount: payload.questionCount),
+  final counts => layoutForParts(counts),
+};
 
 /// A later copy of [source]: a page of its own that draws the content
 /// stream and resources of [source], so the copy is not laid out again.

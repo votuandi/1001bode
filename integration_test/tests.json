@@ -185,6 +185,17 @@
     "lib/features/question_list/",
     "packages/shuffler/"
   ],
+  "three_part_pdf_test.dart": [
+    "assets/fonts/",
+    "lib/core/pdf/",
+    "lib/features/pdf/",
+    "lib/features/variant/variant_list_tab.dart",
+    "lib/domain/variant.dart",
+    "lib/domain/variant_parts.dart",
+    "lib/domain/variant_preview.dart",
+    "packages/omr/lib/src/sheet_layout/",
+    "packages/omr/lib/src/sheet_qr_payload.dart"
+  ],
   "word_import_test.dart": [
     "lib/domain/docx_parser.dart",
     "lib/features/word_import/",

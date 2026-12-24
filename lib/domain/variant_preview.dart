@@ -45,6 +45,9 @@ class PreviewOption {
   final bool isCorrect;
 }
 
+/// Text shared by the printed questions [first]–[last] of a part.
+typedef PreviewPassage = ({String text, int first, int last});
+
 /// One question as printed in a variant.
 class PreviewQuestion {
   const PreviewQuestion({
@@ -65,7 +68,7 @@ class PreviewQuestion {
   final int originalPosition;
 
   /// Present only on the first printed member. Numbers are one-based.
-  final ({String text, int first, int last})? passage;
+  final PreviewPassage? passage;
   final String content;
   final String? imagePath;
 
@@ -108,8 +111,12 @@ List<PreviewPart> previewParts(
         q.question.position: i,
   };
 
+  final passages2 = _passages(part2!.questionOrder, byPosition);
+  final passages3 = _passages(part3!.questionOrder, byPosition);
+
   PreviewQuestion preview(
-    int position, {
+    int position,
+    PreviewPassage? passage, {
     List<PreviewOption> options = const [],
     List<String> shortAnswers = const [],
   }) {
@@ -117,6 +124,7 @@ List<PreviewPart> previewParts(
     return PreviewQuestion(
       type: q.type,
       originalPosition: places[position]!,
+      passage: passage,
       content: q.content,
       imagePath: q.imagePath,
       options: options,
@@ -127,7 +135,7 @@ List<PreviewPart> previewParts(
 
   List<PreviewOption> statements(int printed) {
     final source = {
-      for (final o in byPosition[part2!.questionOrder[printed]]!.options)
+      for (final o in byPosition[part2.questionOrder[printed]]!.options)
         o.originalIndex: o,
     };
     return [
@@ -150,15 +158,15 @@ List<PreviewPart> previewParts(
       (
         part: SheetPart.trueFalse,
         questions: [
-          for (final (i, position) in part2!.questionOrder.indexed)
-            preview(position, options: statements(i)),
+          for (final (i, position) in part2.questionOrder.indexed)
+            preview(position, passages2[i], options: statements(i)),
         ],
       ),
       (
         part: SheetPart.shortAnswer,
         questions: [
-          for (final (i, position) in part3!.questionOrder.indexed)
-            preview(position, shortAnswers: part3.answerKey[i]),
+          for (final (i, position) in part3.questionOrder.indexed)
+            preview(position, passages3[i], shortAnswers: part3.answerKey[i]),
         ],
       ),
     ])
@@ -191,22 +199,13 @@ List<PreviewQuestion> _previewFourAnswers(
     );
   }
   final byPosition = {for (final q in questions) q.question.position: q};
-  final ranges = <String, ({int first, int last})>{};
-  for (final (i, position) in variant.questionOrder.indexed) {
-    final id = byPosition[position]?.question.groupId;
-    if (id == null) continue;
-    final previous = ranges[id];
-    if (previous != null && previous.last != i) {
-      throw const VariantMismatch('Split question group');
-    }
-    ranges[id] = (first: previous?.first ?? i + 1, last: i + 1);
-  }
+  final passages = _passages(variant.questionOrder, byPosition);
   return [
     for (var i = 0; i < n; i++)
       _previewQuestion(
         variant,
         i,
-        ranges[byPosition[variant.questionOrder[i]]?.question.groupId],
+        passages[i],
         byPosition[variant.questionOrder[i]] ??
             (throw VariantMismatch(
               'Variant ${variant.code} prints question '
@@ -217,10 +216,42 @@ List<PreviewQuestion> _previewFourAnswers(
   ];
 }
 
+/// Per question printed in [order]: the passage above it, on the first
+/// member of each group only. Throws [VariantMismatch] when a group is split
+/// or lost its passage.
+List<PreviewPassage?> _passages(
+  List<int> order,
+  Map<int, QuestionWithOptions> byPosition,
+) {
+  final ranges = <String, ({int first, int last})>{};
+  for (final (i, position) in order.indexed) {
+    final id = byPosition[position]?.question.groupId;
+    if (id == null) continue;
+    final previous = ranges[id];
+    if (previous != null && previous.last != i) {
+      throw const VariantMismatch('Split question group');
+    }
+    ranges[id] = (first: previous?.first ?? i + 1, last: i + 1);
+  }
+  return [
+    for (final (i, position) in order.indexed)
+      switch (ranges[byPosition[position]?.question.groupId]) {
+        (:final first, :final last) when first == i + 1 => (
+          text:
+              byPosition[position]!.question.passage ??
+              (throw const VariantMismatch('Missing passage')),
+          first: first,
+          last: last,
+        ),
+        _ => null,
+      },
+  ];
+}
+
 PreviewQuestion _previewQuestion(
   Variant variant,
   int printed,
-  ({int first, int last})? range,
+  PreviewPassage? passage,
   QuestionWithOptions source,
   Map<int, int>? places,
 ) {
@@ -238,15 +269,7 @@ PreviewQuestion _previewQuestion(
   return PreviewQuestion(
     originalPosition:
         places?[source.question.position] ?? source.question.position,
-    passage: range != null && range.first == printed + 1
-        ? (
-            text:
-                source.question.passage ??
-                (throw const VariantMismatch('Missing passage')),
-            first: range.first,
-            last: range.last,
-          )
-        : null,
+    passage: passage,
     content: source.question.content,
     imagePath: source.question.imagePath,
     correctIndex: correct,

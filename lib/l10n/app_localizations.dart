@@ -2904,6 +2904,42 @@ abstract class AppLocalizations {
   /// **'Mã đề {code} – Trang {page}/{pages}'**
   String examPaperFooter(int code, int page, int pages);
 
+  /// Tiêu đề phần I trên đề thi 3 phần (PDF), in đậm
+  ///
+  /// In vi, this message translates to:
+  /// **'PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.'**
+  String get examPaperPartOne;
+
+  /// Dòng hướng dẫn sau tiêu đề phần I trên đề thi 3 phần (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, =1{Thí sinh trả lời câu 1.} other{Thí sinh trả lời từ câu 1 đến câu {count}.}} Mỗi câu chỉ chọn một phương án.'**
+  String examPaperPartOneGuide(int count);
+
+  /// Tiêu đề phần II trên đề thi 3 phần (PDF), in đậm
+  ///
+  /// In vi, this message translates to:
+  /// **'PHẦN II. Câu trắc nghiệm đúng sai.'**
+  String get examPaperPartTwo;
+
+  /// Dòng hướng dẫn sau tiêu đề phần II trên đề thi 3 phần (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, =1{Thí sinh trả lời câu 1.} other{Thí sinh trả lời từ câu 1 đến câu {count}.}} Ở mỗi ý a), b), c), d) của mỗi câu, chọn đúng hoặc sai.'**
+  String examPaperPartTwoGuide(int count);
+
+  /// Tiêu đề phần III trên đề thi 3 phần (PDF), in đậm
+  ///
+  /// In vi, this message translates to:
+  /// **'PHẦN III. Câu trắc nghiệm trả lời ngắn.'**
+  String get examPaperPartThree;
+
+  /// Dòng hướng dẫn sau tiêu đề phần III trên đề thi 3 phần (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, =1{Thí sinh trả lời câu 1.} other{Thí sinh trả lời từ câu 1 đến câu {count}.}} Ghi và tô đáp số vào phiếu trả lời.'**
+  String examPaperPartThreeGuide(int count);
+
   /// Dòng cuối đề thi (PDF)
   ///
   /// In vi, this message translates to:
@@ -6673,7 +6709,7 @@ abstract class AppLocalizations {
   /// Báo rõ những gì bộ đề 3 phần chưa làm được.
   ///
   /// In vi, this message translates to:
-  /// **'Phiên bản này soạn và trộn được bộ đề 3 phần. Xuất PDF và chấm bài sẽ có ở bản cập nhật sau.'**
+  /// **'Phiên bản này soạn, trộn và in được bộ đề 3 phần. Chấm bài sẽ có ở bản cập nhật sau.'**
   String get threePartsNotYetMessage;
 
   /// Nhãn chọn loại bộ đề trong form.
@@ -6890,12 +6926,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Phần {numeral} chỉ còn {count} chỗ. Tăng số câu trong Sửa thông tin nếu cần thêm.'**
   String pickPartFull(String numeral, int count);
-
-  /// No description provided for @threePartsNotPrintedTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa xuất được PDF bộ đề 3 phần'**
-  String get threePartsNotPrintedTitle;
 
   /// No description provided for @threePartsNotFixedTitle.
   ///

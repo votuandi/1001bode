@@ -1,14 +1,24 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:bode1001/app/app.dart';
 import 'package:bode1001/app/router.dart';
 import 'package:bode1001/core/pdf/exam_package_pdf.dart' show ExamPackageKind;
+import 'package:bode1001/core/pdf/exam_paper_pdf.dart' show ExamPaper;
 import 'package:bode1001/data/database.dart';
 import 'package:bode1001/data/providers.dart';
 import 'package:bode1001/data/repositories/exam_set_repository.dart';
+import 'package:bode1001/data/repositories/settings_repository.dart';
 import 'package:bode1001/data/repositories/variant_repository.dart';
 import 'package:bode1001/domain/exam_set.dart';
 import 'package:bode1001/domain/variant.dart';
+import 'package:bode1001/features/pdf/exam_paper_providers.dart';
 import 'package:bode1001/features/pdf/export/export_options.dart';
+import 'package:bode1001/features/pdf/export/pdf_exporter.dart';
+import 'package:bode1001/features/pdf/sample_sheet_providers.dart';
+import 'package:bode1001/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart' show XFile;
@@ -40,7 +50,11 @@ void main() {
     addTearDown(db.close);
   });
 
-  Future<GoRouter> open(WidgetTester tester, String route) async {
+  Future<GoRouter> open(
+    WidgetTester tester,
+    String route, {
+    List<Override> overrides = const [],
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         key: UniqueKey(),
@@ -49,6 +63,10 @@ void main() {
           variantRepositoryProvider.overrideWithValue(
             VariantRepository(db, newSeed: () => 59),
           ),
+          exportFileStoreProvider.overrideWithValue(
+            ExportFileStore(() async => Directory('/nonexistent/exports')),
+          ),
+          ...overrides,
         ],
         child: const BodeApp(),
       ),
@@ -96,8 +114,6 @@ void main() {
     );
     expect(status, ExamSetStatus.locked);
     expect(_text(tester, 'variantParts-102'), 'I: 2 · II: 2 · III: 2');
-    // Its PDFs come with US-60.
-    expect(_key('variantListExport'), findsNothing);
     expect(_key('variantListAdd'), findsOneWidget);
 
     // Journey 3.
@@ -125,7 +141,6 @@ void main() {
     // Journey 2.
     await _tap(tester, find.text('Danh sách mã'));
     await _tap(tester, _key('variant-102'));
-    expect(_key('variantPreviewPdf'), findsNothing);
     final v = variants[1];
     final list = find
         .descendant(
@@ -266,11 +281,6 @@ void main() {
         AppRoutes.answerFix,
         'Chưa sửa được đáp án bộ đề 3 phần',
       ),
-      (
-        'show a paper',
-        (String id) => AppRoutes.variantPdf(id, 101),
-        'Chưa xuất được PDF bộ đề 3 phần',
-      ),
     ]) {
       testWidgets(name, (tester) async {
         setPhone(tester);
@@ -287,28 +297,6 @@ void main() {
         );
       });
     }
-
-    testWidgets('be exported, blank sheets included', (tester) async {
-      setPhone(tester);
-      set = await runDb(tester, () => addShuffledThreePartSet(db));
-      final router = await open(tester, AppRoutes.examSetQuestions(set.id));
-      for (final kind in ExamPackageKind.values) {
-        router.push(
-          AppRoutes.exportPdf(set.id),
-          extra: ExportOptions(codes: const [101], kind: kind),
-        );
-        await settle(tester);
-        expect(find.text('Chưa xuất được PDF bộ đề 3 phần'), findsOneWidget);
-        expect(_key('exportRetry'), findsNothing);
-        router.pop();
-        await settle(tester);
-      }
-      final published = await runDb(
-        tester,
-        () async => (await ExamSetRepository(db).getExamSet(set.id))!.published,
-      );
-      expect(published, isFalse);
-    });
 
     testWidgets('be picked in "Chấm bài"; its menu offers neither grading nor '
         'fixing answers', (tester) async {
@@ -328,6 +316,70 @@ void main() {
       expect(
         find.textContaining('Bộ đề 3 phần chưa chấm được'),
         findsOneWidget,
+      );
+    });
+  });
+
+  group('US-60: PDFs of a "3 phần" set', () {
+    testWidgets('journey 1: "Xuất PDF" and blank sheets are offered and pass '
+        'the choice on; grading is still said to be missing', (tester) async {
+      setPhone(tester);
+      final set = await runDb(tester, () => addShuffledThreePartSet(db));
+      final exporter = _RecordingExporter(db);
+      final router = await open(
+        tester,
+        AppRoutes.examSetQuestions(set.id),
+        overrides: [pdfExporterProvider.overrideWithValue(exporter)],
+      );
+      await _tap(tester, find.byType(Tab).at(1));
+      expect(
+        find.textContaining('Chấm bài sẽ có ở bản cập nhật sau'),
+        findsOneWidget,
+      );
+      expect(_key('variantListAdd'), findsOneWidget);
+
+      await _tap(tester, _key('variantListExport'));
+      await _tap(tester, _key('exportCreate'));
+      expect(_key('exportDone'), findsOneWidget);
+      expect(exporter.calls.last.kind, ExamPackageKind.combined);
+      expect(exporter.calls.last.codes, [101, 102]);
+
+      router.pop();
+      await settle(tester);
+      await _tap(tester, _key('blankMenu'));
+      await _tap(tester, find.text('In phiếu trống'));
+      await _tap(tester, _key('exportCreate'));
+      expect(_key('exportDone'), findsOneWidget);
+      expect(exporter.calls.last.kind, ExamPackageKind.shared);
+    });
+
+    testWidgets('"Xem PDF" of a code gets its paper with all parts', (
+      tester,
+    ) async {
+      setPhone(tester);
+      final set = await runDb(tester, () => addShuffledThreePartSet(db));
+      final papers = <ExamPaper>[];
+      await open(
+        tester,
+        AppRoutes.variantPreview(set.id, 102),
+        overrides: [
+          paperImageLoaderProvider.overrideWithValue(
+            (paths) async => {for (final p in paths) p: Uint8List(1)},
+          ),
+          examPaperRendererProvider.overrideWithValue((paper) async {
+            papers.add(paper);
+            return Uint8List(1);
+          }),
+          pdfPreviewBuilderProvider.overrideWithValue((_) => const Text('PDF')),
+        ],
+      );
+      await _tap(tester, _key('variantPreviewPdf'));
+      expect(find.text('PDF'), findsOneWidget);
+      final questions = papers.single.questions;
+      expect([for (final q in questions) q.number], [1, 2, 1, 2, 1, 2]);
+      expect(
+        [for (final q in questions) q.heading?.title.split('.').first],
+        ['PHẦN I', null, 'PHẦN II', null, 'PHẦN III', null],
       );
     });
   });
@@ -355,4 +407,29 @@ void main() {
     }
     expect(_key('variantPreviewShortAnswer-III-2'), findsOneWidget);
   });
+}
+
+class _RecordingExporter extends PdfExporter {
+  _RecordingExporter(AppDatabase db)
+    : super(
+        examSets: ExamSetRepository(db),
+        variants: VariantRepository(db),
+        settings: SettingsRepository(db),
+        loadImages: (_) async => const {},
+        build: (_, _) async => const [],
+        store: ExportFileStore(() async => Directory('/nonexistent/exports')),
+      );
+
+  final calls = <ExportOptions>[];
+
+  @override
+  Future<List<SavedPdf>> export(
+    String examSetId,
+    ExportOptions options,
+    AppLocalizations l10n, {
+    void Function(int done, int total)? onProgress,
+  }) async {
+    calls.add(options);
+    return const [];
+  }
 }

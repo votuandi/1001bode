@@ -2565,6 +2565,45 @@
       }
     }
   },
+  "examPaperPartOne": "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.",
+  "@examPaperPartOne": {
+    "description": "Tiêu đề phần I trên đề thi 3 phần (PDF), in đậm"
+  },
+  "examPaperPartOneGuide": "{count, plural, =1{Thí sinh trả lời câu 1.} other{Thí sinh trả lời từ câu 1 đến câu {count}.}} Mỗi câu chỉ chọn một phương án.",
+  "@examPaperPartOneGuide": {
+    "description": "Dòng hướng dẫn sau tiêu đề phần I trên đề thi 3 phần (PDF)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examPaperPartTwo": "PHẦN II. Câu trắc nghiệm đúng sai.",
+  "@examPaperPartTwo": {
+    "description": "Tiêu đề phần II trên đề thi 3 phần (PDF), in đậm"
+  },
+  "examPaperPartTwoGuide": "{count, plural, =1{Thí sinh trả lời câu 1.} other{Thí sinh trả lời từ câu 1 đến câu {count}.}} Ở mỗi ý a), b), c), d) của mỗi câu, chọn đúng hoặc sai.",
+  "@examPaperPartTwoGuide": {
+    "description": "Dòng hướng dẫn sau tiêu đề phần II trên đề thi 3 phần (PDF)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examPaperPartThree": "PHẦN III. Câu trắc nghiệm trả lời ngắn.",
+  "@examPaperPartThree": {
+    "description": "Tiêu đề phần III trên đề thi 3 phần (PDF), in đậm"
+  },
+  "examPaperPartThreeGuide": "{count, plural, =1{Thí sinh trả lời câu 1.} other{Thí sinh trả lời từ câu 1 đến câu {count}.}} Ghi và tô đáp số vào phiếu trả lời.",
+  "@examPaperPartThreeGuide": {
+    "description": "Dòng hướng dẫn sau tiêu đề phần III trên đề thi 3 phần (PDF)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "examPaperEnd": "----- HẾT -----",
   "@examPaperEnd": {
     "description": "Dòng cuối đề thi (PDF)"
@@ -6115,7 +6154,7 @@
   "@threePartsNotYetTitle": {
     "description": "Tab Mã đề và Kết quả của bộ đề 3 phần."
   },
-  "threePartsNotYetMessage": "Phiên bản này soạn và trộn được bộ đề 3 phần. Xuất PDF và chấm bài sẽ có ở bản cập nhật sau.",
+  "threePartsNotYetMessage": "Phiên bản này soạn, trộn và in được bộ đề 3 phần. Chấm bài sẽ có ở bản cập nhật sau.",
   "@threePartsNotYetMessage": {
     "description": "Báo rõ những gì bộ đề 3 phần chưa làm được."
   },
@@ -6453,7 +6492,6 @@
       }
     }
   },
-  "threePartsNotPrintedTitle": "Chưa xuất được PDF bộ đề 3 phần",
   "threePartsNotFixedTitle": "Chưa sửa được đáp án bộ đề 3 phần",
   "threePartsNotFixedMessage": "Sửa đáp án đúng của bộ đề 3 phần đã trộn sẽ có ở bản cập nhật sau. Muốn sửa ngay, hãy nhân bản bộ đề rồi trộn lại.",
   "gradingThreePartsHint": "Bộ đề 3 phần chưa chấm được ở phiên bản này nên không có trong danh sách.",

@@ -39,8 +39,11 @@ void main() {
     );
     final repo = container.read(examSetRepositoryProvider);
     final variants = container.read(variantRepositoryProvider);
+    // File names of this run only: Download may hold other files.
+    final run = DateTime.now().microsecondsSinceEpoch;
+    final stem = 'KiemTra${run}_Toan_Lop10';
     final set = await repo.createExamSet(
-      title: 'Kiểm tra 15 phút',
+      title: 'Kiểm tra $run',
       subject: 'Toán',
       grade: 10,
       durationMin: 45,
@@ -130,7 +133,7 @@ void main() {
       perCode[v.code] = await Printing.raster(bytes, dpi: 10).length + 1;
     }
     final dir = Directory('${(await getTemporaryDirectory()).path}/exports');
-    final file = File('${dir.path}/KiemTra15Phut_Toan_Lop10_gop_in.pdf');
+    final file = File('${dir.path}/${stem}_gop_in.pdf');
     expect(file.existsSync(), isTrue);
     final bytes = await file.readAsBytes();
     final total = await Printing.raster(bytes, dpi: 10).length;
@@ -173,7 +176,14 @@ void main() {
       expect(qr.shortId, set.shortId);
     }
 
-    // Journey 5: "Lưu vào máy" copies both files into Download.
+    // Journey 5: "Lưu vào máy" copies both files into Download. They are
+    // removed again even when the test fails from here on.
+    addTearDown(() async {
+      for (final file in await _downloads(stem)) {
+        await file.delete();
+      }
+      expect(await _downloads(stem), isEmpty);
+    });
     final save = find.byKey(const Key('exportSave'));
     await tester.ensureVisible(save);
     await tester.tap(save);
@@ -186,6 +196,7 @@ void main() {
     }
     expect(failed, findsNothing);
     expect(saved, findsOneWidget);
+    expect(await _downloads(stem), hasLength(2));
 
     // Leaving S13 empties the export folder.
     container.read(appRouterProvider).go(AppRoutes.examSets);
@@ -194,6 +205,13 @@ void main() {
     expect(dir.existsSync(), isFalse);
   });
 }
+
+/// Files in Download whose name holds [stem], unfinished ones
+/// (".pending-…") included.
+Future<List<File>> _downloads(String stem) async => [
+  await for (final f in Directory('/storage/emulated/0/Download').list())
+    if (f is File && f.uri.pathSegments.last.contains(stem)) f,
+];
 
 /// Grades [png] off the UI isolate, as the app does (top level so the
 /// isolate closure captures nothing but the bytes).

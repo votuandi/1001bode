@@ -7,10 +7,11 @@ import '../../../domain/exam_header.dart';
 import '../../../domain/exam_set.dart';
 import '../../../domain/export_file_name.dart';
 import '../../../domain/question.dart';
-import '../../../domain/question_draft.dart' show optionLetter;
 import '../../../domain/variant.dart';
 import '../../../domain/variant_preview.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../exam_set/exam_set_part_fields.dart' show examPartTitle;
+import '../../variant/answer_cell_text.dart';
 import '../exam_paper_data.dart';
 import 'export_options.dart';
 
@@ -23,15 +24,39 @@ AnswerSheetTexts answerSheetTexts(AppLocalizations l10n) => AnswerSheetTexts(
   variantCode: l10n.sheetPdfVariantCode,
   instructions: l10n.sheetPdfInstructions,
   reminder: l10n.blankReminder,
+  parts: SheetPartTexts(
+    multipleChoice: l10n.sheetPdfPartOne,
+    trueFalse: l10n.sheetPdfPartTwo,
+    shortAnswer: l10n.sheetPdfPartThree,
+    question: l10n.sheetPdfQuestion,
+    trueLabel: l10n.sheetPdfTrue,
+    falseLabel: l10n.sheetPdfFalse,
+  ),
 );
+
+/// QR of the sheet of [variant]: v2 with the counts of each part for a
+/// "3 phần" set, both from the stored keys.
+SheetQrPayload _sheetPayload(ExamSet examSet, Variant variant) =>
+    switch (variant.partCounts) {
+      null => SheetQrPayload(
+        shortId: examSet.shortId,
+        variantCode: '${variant.code}',
+        questionCount: variant.answerKey.length,
+      ),
+      final counts => SheetQrPayload.threeParts(
+        shortId: examSet.shortId,
+        variantCode: '${variant.code}',
+        partCounts: counts,
+      ),
+    };
 
 /// The package of [options] from what is stored: exam papers in the stored
 /// order (US-20), a sheet per variant whose QR names the set, the code and
 /// the question count (US-21-AC1), and the answer key from the stored keys.
 ///
 /// Throws [VariantMismatch] when a picked code is missing or does not fit
-/// [questions] or the set has three parts, and [MissingPaperImage] when a
-/// picture is missing.
+/// [examSet] or [questions], and [MissingPaperImage] when a picture is
+/// missing.
 ExamPackageRequest examPackageRequest({
   required ExamSet examSet,
   required PrintHeader printHeader,
@@ -41,13 +66,15 @@ ExamPackageRequest examPackageRequest({
   required AppLocalizations l10n,
   required ExportOptions options,
 }) {
-  refuseThreeParts(examSet);
   final byCode = {for (final v in variants) v.code: v};
   final picked = [
     for (final code in options.codes)
       byCode[code] ?? (throw VariantMismatch('Variant $code is missing')),
   ];
   if (picked.isEmpty) throw ArgumentError('No variant picked');
+  for (final v in picked) {
+    checkVariantKind(examSet, v);
+  }
   final withPaper = options.withPaper;
   final table = AnswerTable.of(picked);
 
@@ -75,11 +102,7 @@ ExamPackageRequest examPackageRequest({
                   l10n: l10n,
                 )
               : null,
-          sheet: SheetQrPayload(
-            shortId: examSet.shortId,
-            variantCode: '${v.code}',
-            questionCount: v.answerKey.length,
-          ),
+          sheet: _sheetPayload(examSet, v),
         ),
     ],
     answerKey: options.includeAnswerKey
@@ -90,18 +113,30 @@ ExamPackageRequest examPackageRequest({
               if (examSet.grade case final g?) l10n.exportAnswerKeyGrade(g),
               l10n.exportAnswerKeyCodes(table.codes.length),
             ].join(' · '),
-            questionHeader: l10n.exportAnswerKeyQuestion,
             codes: table.codes,
-            letters: [
-              for (final v in picked)
-                [
-                  for (final k in v.answerKey)
-                    k == scoreAllAnswer ? scoreAllMark : optionLetter(k),
-                ],
+            sections: [
+              for (final section in table.sections)
+                AnswerKeySection(
+                  title: switch (section.part) {
+                    final part? => examPartTitle(l10n, part),
+                    null => null,
+                  },
+                  questionHeader: switch (section.part) {
+                    final part? => l10n.examPartName(part.numeral),
+                    null => l10n.exportAnswerKeyQuestion,
+                  },
+                  columns: [
+                    for (var c = 0; c < table.codes.length; c++)
+                      [
+                        for (var r = 0; r < section.questionCount; r++)
+                          answerCellText(l10n, section.cell(r, c)),
+                      ],
+                  ],
+                ),
             ],
             footer: l10n.exportAnswerKeyFooter,
             // US-28-AC4: what the mark of a "cho điểm mọi bài" question means.
-            note: picked.any((v) => v.answerKey.contains(scoreAllAnswer))
+            note: table.hasScoreAll
                 ? l10n.answerKeyScoreAllNote(scoreAllMark)
                 : null,
           )

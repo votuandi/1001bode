@@ -171,6 +171,7 @@ Chủ dự án mở Phase 3 ngày 2026-12-24 và chốt: đồng bộ qua Google
 - [ ] [US-59](stories/US-59.md) Trộn đề 3 phần (Must)
   - Ghi chú (agent/us-59): Phần I dùng đúng thuật toán và seed của bộ đề 4 đáp án; Phần II và III dùng luồng ngẫu nhiên riêng suy ra từ seed. Độ giống nhau giữa hai mã đề tính trên cả ba phần. Khôi phục sao lưu kiểm thứ tự câu, hoán vị ý và bảng đáp án của từng mã đề 3 phần. In, chấm, quét ảnh và sửa đáp án bộ 3 phần vẫn bị từ chối, chờ US-60 đến US-62. Chưa kiểm trên máy thật.
 - [ ] [US-60](stories/US-60.md) PDF đề, phiếu và đáp án cho đề 3 phần (Must)
+  - Ghi chú (agent/us-60): đề, phiếu v2 và đáp án của bộ 3 phần dựng từ mã đề đã lưu; tiêu đề phần luôn đi cùng câu đầu của phần. PDF của bộ 4 đáp án không đổi. Bộ dựng PDF in được đoạn dẫn ở cả ba phần, nhưng app hiện chỉ tạo được nhóm câu ở phần I (US-40) và trộn phần II, III chưa giữ nhóm liền nhau; nhóm bị tách thì từ chối in. Chấm, nhập tay, sửa đáp án và xuất kết quả vẫn bị từ chối, chờ US-61 và US-62. Chưa in thử trên giấy.
 - [ ] [US-61](stories/US-61.md) Chấm ảnh phiếu 3 phần (Must)
 - [ ] [US-62](stories/US-62.md) Tính điểm, xem lại và xuất kết quả đề 3 phần (Must)
 

@@ -18,6 +18,7 @@ import 'package:bode1001/features/pdf/exam_paper_providers.dart';
 import 'package:bode1001/features/pdf/export/export_options.dart';
 import 'package:bode1001/features/pdf/export/pdf_exporter.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 
 import '../../core/pdf/exam_paper_test_support.dart';
 import '../../core/pdf/pdf_text.dart';
@@ -126,23 +127,59 @@ void main() {
     expect((await examSets.getExamSet(set.id))!.publishedAt, published);
   });
 
-  test(
-    'US-58 a "3 phần" set is not exported: only Phần I would print',
-    () async {
-      final (three, _) = await addGradedThreePartSet(db);
-      for (final kind in ExamPackageKind.values) {
-        await expectLater(
-          exporter().export(
+  test('US-60-AC1: every kind of export of a stored "3 phần" set prints what is '
+      'stored of its three parts', () async {
+    final three = await addShuffledThreePartSet(db);
+    final stored = await variants.watchVariants(three.id).first;
+    final questions = await examSets.getQuestions(three.id);
+    for (final kind in ExamPackageKind.values) {
+      final files =
+          await exporter(
+            loadImages: (paths) async => {
+              for (final path in paths)
+                path: img.encodePng(img.Image(width: 4, height: 4)),
+            },
+          ).export(
             three.id,
-            ExportOptions(codes: const [101], kind: kind),
+            ExportOptions(codes: const [101, 102], kind: kind),
             examL10n,
-          ),
-          throwsA(isA<VariantMismatch>()),
+          );
+      final text = [for (final f in files) compactPdfText(await f.read())]
+          .join();
+      final papers =
+          kind == ExamPackageKind.combined ||
+          kind == ExamPackageKind.perVariant;
+      for (final v in stored) {
+        final part2 = v.trueFalse!;
+        final paper = [
+          for (final (i, position) in part2.questionOrder.indexed) ...[
+            'Câu ${i + 1}. ${questions[position].question.content}',
+            for (final (k, o) in part2.statementOrders[i].indexed)
+              '${'abcd'[k]}) ${questions[position].options[o].content}',
+          ],
+          'PHẦN III.',
+        ].join();
+        final at = text.indexOf(
+          compact('chọn đúng hoặc sai. ${paper.split('PHẦN').first}'),
         );
+        expect(at >= 0, papers, reason: '${kind.name} ${v.code}');
       }
-      expect((await examSets.getExamSet(three.id))!.published, isFalse);
-    },
-  );
+      // The key of question 1 of Phần II and of Phần III.
+      final key = [
+        compact(
+          'Phần II 101 102 1${[for (final v in stored)
+            for (final d in v.trueFalse!.answerKey.first) d ? 'Đ' : 'S'].join()}',
+        ),
+        compact(
+          'Phần III 101 102 1${[for (final v in stored) v.shortAnswer!.answerKey.first.join('/')].join()}',
+        ),
+      ];
+      for (final row in key) {
+        expect(text.contains(row), kind != ExamPackageKind.shared);
+      }
+    }
+    expect((await examSets.getExamSet(three.id))!.published, isTrue);
+  });
 
   test('US-28-AC4: the answer key exported after a change uses the new '
       'answers', () async {

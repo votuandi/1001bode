@@ -12,7 +12,6 @@ import '../../../ui/app_button.dart';
 import '../../../ui/app_card.dart';
 import '../../../ui/empty_state.dart';
 import '../sample_sheet_providers.dart';
-import '../exam_paper_data.dart';
 import 'export_options.dart';
 import 'pdf_exporter.dart';
 
@@ -41,7 +40,6 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
   (int, int) _progress = (0, 0);
   List<SavedPdf>? _files;
   var _passageTooLong = false;
-  var _threeParts = false;
   var _failed = false;
   var _busy = false;
   late final ExportFileStore _store;
@@ -86,7 +84,6 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
       if (mounted) setState(() => _files = files);
     } catch (error) {
       _passageTooLong = error is PassageTooLong;
-      _threeParts = error is ThreePartPrintingUnsupported;
       // Nothing of the exam goes to a log (AGENTS.md rule 7).
       if (mounted) setState(() => _failed = true);
     }
@@ -116,15 +113,11 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
         child: EmptyState(
           key: const Key('exportError'),
           icon: Icons.error_outline,
-          title: _threeParts
-              ? l10n.threePartsNotPrintedTitle
-              : l10n.exportFailed,
-          message: _threeParts
-              ? l10n.threePartsNotYetMessage
-              : _passageTooLong
+          title: l10n.exportFailed,
+          message: _passageTooLong
               ? l10n.passageTooLong
               : l10n.examPdfFailedMessage,
-          action: widget.options == null || _threeParts
+          action: widget.options == null
               ? null
               : AppButton(
                   key: const Key('exportRetry'),

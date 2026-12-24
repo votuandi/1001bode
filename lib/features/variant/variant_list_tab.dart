@@ -101,30 +101,19 @@ class _VariantListTabState extends ConsumerState<VariantListTab> {
         ),
         SizedBox(height: spacing.md),
         if (_view == _View.list) ...[
-          // S12 (US-21): "Xuất PDF" beside "Thêm mã đề". The PDFs of a
-          // "3 phần" set come with US-60.
           if (threeParts) ...[
             Text(
               l10n.threePartsNotYetMessage,
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            if (widget.onAddVariants case final onAdd?) ...[
-              SizedBox(height: spacing.sm),
-              AppButton(
-                key: const Key('variantListAdd'),
-                label: l10n.variantListAdd,
-                icon: Icons.add,
-                variant: AppButtonVariant.secondary,
-                expand: true,
-                onPressed: onAdd,
-              ),
-            ],
-          ] else
-            _ListActions(
-              onBlank: () => unawaited(_export(variants, shared: true)),
-              onExport: () => unawaited(_export(variants)),
-              onAdd: widget.onAddVariants,
-            ),
+            SizedBox(height: spacing.sm),
+          ],
+          // S12 (US-21): "Xuất PDF" beside "Thêm mã đề".
+          _ListActions(
+            onBlank: () => unawaited(_export(variants, shared: true)),
+            onExport: () => unawaited(_export(variants)),
+            onAdd: widget.onAddVariants,
+          ),
           SizedBox(height: spacing.md),
           _VariantGrid(
             variants: variants,

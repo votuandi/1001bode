@@ -123,33 +123,34 @@ void main() {
 
   group('a "3 phần" table (US-59)', () {
     final marks = <String>[];
-    AnswerTable table(int codes) => AnswerTable.of([
-      for (var c = 0; c < codes; c++)
-        Variant(
-          id: 'v$c',
-          examSetId: 'set',
-          code: 101 + c,
-          seed: c,
-          questionOrder: [for (var i = 0; i < 12; i++) i],
-          optionOrders: [
-            for (var i = 0; i < 12; i++) [0, 1, 2, 3],
-          ],
-          answerKey: [for (var i = 0; i < 12; i++) (i + c) % 4],
-          contentHash: 'hash',
-          trueFalse: TrueFalsePart(
-            questionOrder: const [12, 13, 14, 15],
-            statementOrders: List.filled(4, const [0, 1, 2, 3]),
-            answerKey: List.filled(4, const [true, true, true, true]),
-          ),
-          shortAnswer: ShortAnswerPart(
-            questionOrder: const [16, 17],
-            answerKey: [
-              const ['0,5', '0,50', ',5'],
-              ['${10 + c}'],
-            ],
-          ),
-        ),
-    ]);
+    AnswerTable table(int codes, {int part1 = 12, int part2 = 4}) =>
+        AnswerTable.of([
+          for (var c = 0; c < codes; c++)
+            Variant(
+              id: 'v$c',
+              examSetId: 'set',
+              code: 101 + c,
+              seed: c,
+              questionOrder: [for (var i = 0; i < part1; i++) i],
+              optionOrders: [
+                for (var i = 0; i < part1; i++) [0, 1, 2, 3],
+              ],
+              answerKey: [for (var i = 0; i < part1; i++) (i + c) % 4],
+              contentHash: 'hash',
+              trueFalse: TrueFalsePart(
+                questionOrder: [for (var i = 0; i < part2; i++) part1 + i],
+                statementOrders: List.filled(part2, const [0, 1, 2, 3]),
+                answerKey: List.filled(part2, const [true, true, true, true]),
+              ),
+              shortAnswer: ShortAnswerPart(
+                questionOrder: [part1 + part2, part1 + part2 + 1],
+                answerKey: [
+                  const ['0,5', '0,50', ',5'],
+                  ['${10 + c}'],
+                ],
+              ),
+            ),
+        ]);
     final labels = AnswerTableImageLabels(
       title: 'Bảng đáp án',
       subtitle: 'Toán',
@@ -179,6 +180,44 @@ void main() {
         final image = img.decodePng(pngs.first)!;
         expect(image.width, lessThan(image.height));
       }
+    });
+
+    test('over several pages, each page starts with the name of its part, a '
+        'name is never the last row, and no answer is lost', () async {
+      final most = _Layout.maxRows(1);
+      var split = 0;
+      for (var part1 = 26; part1 <= 40; part1++) {
+        final pages = <List<String>>[[]];
+        final spy = AnswerTableImageLabels(
+          title: '',
+          subtitle: '',
+          questionHeader: 'Câu',
+          page: (page, total) {
+            pages.add([]);
+            return '';
+          },
+          part: (part) {
+            pages.last.add('Phần ${part.numeral}');
+            return '';
+          },
+          cell: (cell) {
+            pages.last.add('');
+            return '';
+          },
+        );
+        await renderAnswerTablePngs(table(1, part1: part1, part2: 8), spy);
+        if (pages.last.isEmpty) pages.removeLast();
+        expect(pages, hasLength(2), reason: '$part1');
+        for (final page in pages) {
+          expect(page.first, startsWith('Phần'), reason: '$part1');
+          expect(page.last, isEmpty, reason: '$part1');
+          expect(page.length, lessThanOrEqualTo(most));
+        }
+        final rows = pages.expand((p) => p);
+        expect(rows.where((r) => r.isEmpty), hasLength(part1 + 8 + 2));
+        if (rows.where((r) => r == 'Phần I').length == 2) split++;
+      }
+      expect(split, greaterThan(0));
     });
   });
 }
