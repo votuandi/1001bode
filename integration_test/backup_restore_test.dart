@@ -89,6 +89,9 @@ Future<void> _openBackupScreen(WidgetTester tester) async {
     100,
     scrollable: find.byType(Scrollable).first,
   );
+  // Scrolling stops at the edge, where the tab bar takes the tap.
+  await tester.ensureVisible(find.byKey(const Key('settingsBackup')));
+  await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('settingsBackup')));
   await _waitFor(
     tester,
