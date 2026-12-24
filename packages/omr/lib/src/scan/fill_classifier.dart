@@ -31,6 +31,10 @@ abstract final class FillTuning {
   static const double blankNoiseSigmas = 5;
   static const double minMarkDelta = 0.08;
 
+  /// Cột phần III được coi là trống mà ô tối nhất hơn mọi ô còn lại của cột ít
+  /// nhất mức này thì "cần xem lại" ([hasFaintMark]).
+  static const double minFaintMarkDelta = 0.04;
+
   /// Vùng "sát ngưỡng": ô nằm trong khoảng từ giữa (trung bình nhóm trống,
   /// ngưỡng) tới giữa (ngưỡng, trung bình nhóm tô) là không chắc. Tỉ lệ 0,5 là
   /// điểm giữa mỗi bên.
@@ -196,18 +200,10 @@ double _median(List<double> sorted) {
 
 enum FillClass { empty, uncertain, filled }
 
-/// Độ tô dùng để phân loại của một ô có giấy sát quanh ô tối [paper].
-///
-/// Vết tô phải tối hơn chính tờ giấy quanh nó. Bóng đổ đậm mà bước cân bằng
-/// sáng không bù hết làm cả vùng giấy tối như bút chì nhạt, khi đó ô trống
-/// cũng vượt [FillThreshold.filledFrom] và thành lỗi im lặng (US-61). Ô không
-/// tối hơn giấy ít nhất tới giữa mức trống và ngưỡng tô thì trả về đúng
-/// ngưỡng, tức là "cần xem lại". Luật này chỉ bớt chắc chắn, không bao giờ
-/// biến một ô thành tô hoặc trống.
-double fillAgainstPaper(double fill, double paper, FillThreshold t) =>
-    fill >= t.filledFrom && fill - paper < (t.emptyBelow + t.threshold) / 2
-    ? t.threshold
-    : fill;
+/// Vết tô phải tối hơn giấy quanh nó ít nhất mức này: giữa mức trống và
+/// ngưỡng tô của phiếu. Bóng đậm mà bước cân bằng sáng không bù hết làm ô
+/// trống tối như bút chì nhạt, vượt cả [FillThreshold.filledFrom] (US-61).
+double paperContrast(FillThreshold t) => (t.emptyBelow + t.threshold) / 2;
 
 FillClass classifyFill(double fill, FillThreshold t) {
   if (fill < t.emptyBelow) return FillClass.empty;
@@ -237,6 +233,23 @@ class MarkGroupReading {
 
   /// Chỉ số ô được tô khi [status] là [MarkStatus.marked].
   final int? index;
+}
+
+/// Có đúng một ô của cột nổi hẳn lên so với các ô khác, dù chưa đủ tối để
+/// không còn là trống: có thể là vết tô rất nhạt.
+///
+/// So với ô tối thứ nhì của chính cột nên bóng và giấy ngả màu, vốn làm tối
+/// nhiều ô cùng lúc, không bị nhầm. Chỉ dùng cho cột có nhiều ô không in chữ
+/// bên trong (phần III), nơi ô trống gần như giống hệt nhau.
+bool hasFaintMark(List<double> fills, FillThreshold t) {
+  if (fills.length < 3) return false;
+  final sorted = [...fills]..sort();
+  final delta = sorted[sorted.length - 1] - sorted[sorted.length - 2];
+  return delta >=
+      math.max(
+        FillTuning.minFaintMarkDelta,
+        FillTuning.blankNoiseSigmas * t.blankSpread,
+      );
 }
 
 /// Đọc một nhóm ô loại trừ nhau.

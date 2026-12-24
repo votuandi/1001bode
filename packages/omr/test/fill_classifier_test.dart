@@ -135,32 +135,6 @@ void main() {
     });
   });
 
-  group('ô tối vì giấy quanh nó tối (US-61)', () {
-    final t = fillThresholdOtsu([
-      for (var i = 0; i < 200; i++) 0.05,
-      for (var i = 0; i < 40; i++) 0.35,
-    ]);
-
-    test('giấy tối gần bằng ô → cần xem lại, không phải đã tô', () {
-      expect(classifyFill(0.30, t), FillClass.filled);
-      expect(
-        classifyFill(fillAgainstPaper(0.30, 0.24, t), t),
-        FillClass.uncertain,
-      );
-    });
-
-    test('vết tô rõ trên giấy trong bóng giữ nguyên', () {
-      expect(fillAgainstPaper(0.35, 0.03, t), 0.35);
-      expect(fillAgainstPaper(0.60, 0.24, t), 0.60);
-    });
-
-    test('không bao giờ đổi ô chưa đủ tối để là đã tô', () {
-      for (final fill in [0.05, 0.15, t.threshold]) {
-        expect(fillAgainstPaper(fill, 0.24, t), fill);
-      }
-    });
-  });
-
   group('vết rõ hơn mức ô trống không bị bỏ qua (review round 1)', () {
     final blanks = [for (var i = 0; i < 200; i++) 0.05 + (i % 3) * 0.01];
 

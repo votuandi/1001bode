@@ -140,7 +140,11 @@ ShortAnswerReading readShortAnswer(
     final group = readMarkGroup(fills, t);
     readings.add(
       ShortAnswerColumn(
-        status: group.status,
+        // Bỏ sót một cột đầu hay cuối làm đáp số ngắn đi mà vẫn hợp lệ
+        // ("125" thành "12"), nên vết rất nhạt cũng phải xem lại.
+        status: group.status == MarkStatus.blank && hasFaintMark(fills, t)
+            ? MarkStatus.needsReview
+            : group.status,
         symbol: group.index == null ? null : column[group.index!].$1,
         fills: fills,
       ),

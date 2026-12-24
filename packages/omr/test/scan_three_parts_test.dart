@@ -166,6 +166,28 @@ void main() {
     expect(r.needsReview, isFalse);
   });
 
+  test('cột cuối tô rất nhạt không bị bỏ sót: 125 không thành 12', () {
+    for (final gray in [215, 225, 235, 240]) {
+      final r = _success(
+        scanImage(
+          _photo(
+            marks: SheetMarks(
+              studentId: '012345',
+              named: {
+                ..._short(1, ['1', '2', '', '']),
+                ..._short(1, ['', '', '5', ''], gray: gray),
+                ..._short(2, ['1', '2', '', '']),
+              },
+            ),
+          ),
+        ),
+      );
+      final [faint, clean, ...] = r.shortAnswers;
+      expect(faint.status, ShortAnswerStatus.needsReview, reason: 'xám $gray');
+      expect(clean.value, '12');
+    }
+  });
+
   test('phiếu trống: mọi ý và đáp số là bỏ trống', () {
     final r = _success(scanImage(_photo(marks: const SheetMarks())));
     expect(

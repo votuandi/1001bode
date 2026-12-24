@@ -10,6 +10,7 @@ import 'fill_classifier.dart';
 import 'part_reading.dart';
 import 'qr_reader.dart';
 import 'scan_result.dart';
+import 'shadow_check.dart';
 import 'sharpness.dart';
 
 /// Tham số xử lý ảnh của bộ chấm. Không chứa toạ độ phiếu (toạ độ chỉ đến từ
@@ -18,8 +19,12 @@ abstract final class ScanTuning {
   /// Độ phân giải ảnh chuẩn sau khi nắn phối cảnh.
   static const double pxPerMm = 8;
 
-  /// Các vòng đo độ tối của giấy quanh ô, theo bán kính ô.
+  /// Các vòng đo độ tối sát quanh ô, theo bán kính ô.
   static const List<double> paperRing = [1.22, 1.3, 1.38];
+
+  /// Phần vành tối tới mức này thì ô bị nghi nằm trong bóng. Dưới một nửa:
+  /// dải bóng hẹp hơn ô phủ kín lòng ô nhưng chỉ phủ một phần vành.
+  static const double paperRingDarkShare = 0.25;
 
   /// Cạnh dài tối đa của ảnh dùng để tìm marker; ảnh lớn hơn được thu nhỏ
   /// trước khi tìm, rồi toạ độ góc được nhân lại cho ảnh gốc.
@@ -292,13 +297,7 @@ ScanResult _scanGray(
   final threshold = fillThresholdOtsu(measured);
   final fills = [
     for (final (i, b) in bubbles.indexed)
-      measured[i] < threshold.filledFrom
-          ? measured[i]
-          : fillAgainstPaper(
-              measured[i],
-              _paperDarkness(pixels, width, height, b),
-              threshold,
-            ),
+      _checkedFill(pixels, width, height, b, measured[i], threshold),
   ];
   final fillByName = {for (final (i, b) in bubbles.indexed) b.name: fills[i]};
 
@@ -582,9 +581,63 @@ double _fill(Uint8List pixels, int width, int height, Bubble b) {
   return 1 - sum / (n * 255);
 }
 
-/// Độ tối trung vị của giấy trong vành sát ngoài viền ô, cùng thang với
-/// [_fill]. Trung vị bỏ qua nét in và vết tô lem ra ngoài ô.
-double _paperDarkness(Uint8List pixels, int width, int height, Bubble b) {
+/// Độ tô của [b] sau khi so với quanh nó: ô đủ tối để là đã tô nhưng có thể
+/// chỉ nằm trong bóng ([mayBeShadow]) thì trả về đúng ngưỡng, tức là "cần xem
+/// lại". Chỉ bớt chắc chắn, không bao giờ biến một ô thành tô hoặc trống.
+double _checkedFill(
+  Uint8List pixels,
+  int width,
+  int height,
+  Bubble b,
+  double fill,
+  FillThreshold threshold,
+) {
+  if (fill < threshold.filledFrom) return fill;
+  final contrast = paperContrast(threshold);
+  final shadow =
+      fill - _ringDarkness(pixels, width, height, b) < contrast &&
+      mayBeShadow(
+        fill,
+        contrast,
+        (dx, dy, patch) =>
+            _patchDarkness(pixels, width, height, b, dx, dy, patch),
+      );
+  return shadow ? threshold.threshold : fill;
+}
+
+/// Độ tối trung vị trong vòng tròn bán kính [patch], tâm lệch khỏi tâm [b]
+/// một đoạn ([dx], [dy]); mọi số theo bán kính ô. Trung vị bỏ qua nét chữ in.
+double _patchDarkness(
+  Uint8List pixels,
+  int width,
+  int height,
+  Bubble b,
+  double dx,
+  double dy,
+  double patch,
+) {
+  final unit = b.radius * ScanTuning.pxPerMm;
+  final cx = b.center.x * ScanTuning.pxPerMm + dx * unit;
+  final cy = b.center.y * ScanTuning.pxPerMm + dy * unit;
+  final r = patch * unit;
+  final values = <int>[];
+  for (var y = (cy - r).ceil(); y <= cy + r; y++) {
+    for (var x = (cx - r).ceil(); x <= cx + r; x++) {
+      if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > r * r) continue;
+      if (x < 0 || y < 0 || x >= width || y >= height) continue;
+      values.add(pixels[y * width + x]);
+    }
+  }
+  // Ngoài trang: không biết là giấy hay không.
+  if (values.isEmpty) return 1;
+  values.sort();
+  return 1 - values[values.length ~/ 2] / 255;
+}
+
+/// Độ tối của vành sát ngoài viền ô, cùng thang với [_fill]: phần tối nhất
+/// chiếm [ScanTuning.paperRingDarkShare] vành tối ít nhất mức này. Nét in và
+/// vết tô lem một góc không đủ dài để tính.
+double _ringDarkness(Uint8List pixels, int width, int height, Bubble b) {
   const ppm = ScanTuning.pxPerMm;
   final values = <int>[];
   for (var i = 0; i < 72; i++) {
@@ -598,5 +651,6 @@ double _paperDarkness(Uint8List pixels, int width, int height, Bubble b) {
     }
   }
   values.sort();
-  return 1 - values[values.length ~/ 2] / 255;
+  return 1 -
+      values[(values.length * ScanTuning.paperRingDarkShare).floor()] / 255;
 }

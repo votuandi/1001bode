@@ -22,6 +22,7 @@ class SheetMarks {
     this.faint = const {},
     this.faintGray = 175,
     this.named = const {},
+    this.radiusFraction = 0.92,
   });
 
   /// Câu → lựa chọn tô (0 = A … 3 = D).
@@ -45,6 +46,9 @@ class SheetMarks {
 
   /// Tên ô ([Bubble.name]) → mức xám: vết tô ở phần II và III.
   final Map<String, int> named;
+
+  /// Bán kính vết tô theo bán kính ô; trên 1 là tô tràn ra ngoài viền.
+  final double radiusFraction;
 }
 
 /// Vẽ phiếu phẳng từ [layout] ở [ppm] px/mm, ảnh xám.
@@ -139,7 +143,7 @@ cv.Mat renderSheet({
     cv.circle(
       page,
       center,
-      px(b.radius * 0.92),
+      px(b.radius * marks.radiusFraction),
       cv.Scalar.all(gray.toDouble()),
       thickness: -1,
       lineType: cv.LINE_AA,

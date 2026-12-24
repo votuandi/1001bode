@@ -115,6 +115,51 @@ void main() {
       expect(beside.status, ShortAnswerStatus.needsReview);
     });
 
+    group('vết rất nhạt, dưới mức trống của phiếu', () {
+      List<List<(int, double)>> columns(
+        List<String> marks,
+        int column,
+        double Function(int symbol) fill,
+      ) => [
+        for (final (c, m) in marks.indexed)
+          if (c == column)
+            [for (final (s, _) in _column(c, '')) (s, fill(s))]
+          else
+            _column(c, m),
+      ];
+
+      test('ở cột đầu, cột cuối hay câu bỏ trống → cần xem lại', () {
+        for (final (marks, column) in [
+          (['1', '2', '', ''], 2),
+          (['', '1', '2', ''], 0),
+          (['', '', '', ''], 3),
+        ]) {
+          final r = readShortAnswer(
+            1,
+            columns(marks, column, (s) => s == 5 ? _empty + 0.06 : _empty),
+            _t,
+          );
+          expect(r.status, ShortAnswerStatus.needsReview, reason: '$marks');
+          expect(r.value, isNull);
+          expect(r.columns[column].status, MarkStatus.needsReview);
+        }
+      });
+
+      test('nhiễu giấy hay bóng tối dần qua cột vẫn là trống', () {
+        for (final fill in <double Function(int)>[
+          (s) => _empty + (s == 5 ? 0.03 : 0),
+          (s) => _empty + s * 0.006,
+        ]) {
+          final r = readShortAnswer(
+            1,
+            columns(['1', '2', '', ''], 2, fill),
+            _t,
+          );
+          expect(r.value, '12');
+        }
+      });
+    });
+
     test('mọi tổ hợp cột: chỉ ra đáp số khi liền nhau và viết được', () {
       final perColumn = [
         for (var c = 0; c < 4; c++)
