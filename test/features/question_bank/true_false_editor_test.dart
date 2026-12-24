@@ -341,6 +341,78 @@ void main() {
     expect(await tagsOf(tester, db, changed), {second.id, third.id});
   });
 
+  Future<void> writeRawDraft(
+    WidgetTester tester,
+    AppDatabase db,
+    String id,
+    String json,
+  ) => runDb(
+    tester,
+    () => db.customStatement(
+      'INSERT OR REPLACE INTO bank_draft (id, draft) VALUES (?, ?)',
+      [id, json],
+    ),
+  );
+
+  Future<List<String>> draftIds(WidgetTester tester, AppDatabase db) => runDb(
+    tester,
+    () async => [
+      for (final row
+          in await db.customSelect('SELECT id FROM bank_draft').get())
+        row.read<String>('id'),
+    ],
+  );
+
+  testWidgets('US-56-AC3 an unreadable kept question is reported, stays until '
+      'the teacher drops it, and then the editor works', (tester) async {
+    setPhone(tester, logicalSize: const Size(320, 640), textScale: 2);
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    final id = await addStored(tester, db, {});
+    for (final (draftId, route, content) in [
+      ('new', AppRoutes.bankQuestionNew, ''),
+      (id, AppRoutes.bankQuestionEdit(id), 'Câu kho'),
+    ]) {
+      await writeRawDraft(tester, db, draftId, '{"type":"loại lạ"}');
+      await _open(tester, db, route);
+      expect(find.text('Không đọc được câu đang soạn dở'), findsOneWidget);
+      expect(_key('questionContent'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await _kill(tester);
+      expect(await draftIds(tester, db), [draftId]);
+
+      await _open(tester, db, route);
+      await _tap(tester, _key('bankDraftDiscard'));
+      expect(_text(tester, 'questionContent'), content);
+      expect(await draftIds(tester, db), isEmpty);
+      await _type(tester, 'questionContent', 'Soạn tiếp');
+      await _kill(tester);
+      await _open(tester, db, route);
+      expect(_text(tester, 'questionContent'), 'Soạn tiếp');
+      await _kill(tester);
+      await runDb(tester, () => db.customStatement('DELETE FROM bank_draft'));
+    }
+  });
+
+  testWidgets('US-56-AC3 "Lưu, soạn tiếp" onto an unreadable kept question '
+      'still reports the save', (tester) async {
+    setPhone(tester);
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    final id = await addStored(tester, db, {});
+    await writeRawDraft(tester, db, 'new', 'hỏng');
+    await _open(tester, db, AppRoutes.bankQuestionEdit(id));
+    await _type(tester, 'questionContent', 'Câu kho sửa');
+    await _tap(tester, _key('bankEditorSaveNext'));
+    expect(find.text('Đã lưu vào kho'), findsOneWidget);
+    expect((await bankRows(tester, db)).single.draft.content, 'Câu kho sửa');
+    expect(find.text('Không đọc được câu đang soạn dở'), findsOneWidget);
+    await _tap(tester, _key('bankDraftDiscard'));
+    expect(find.text('Câu hỏi mới'), findsOneWidget);
+    expect(_text(tester, 'questionContent'), isEmpty);
+    await _kill(tester);
+  });
+
   Future<ExamSet> threeParts(WidgetTester tester, AppDatabase db) => runDb(
     tester,
     () => ExamSetRepository(db).createExamSet(

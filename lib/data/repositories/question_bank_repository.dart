@@ -299,10 +299,25 @@ class QuestionBankRepository {
   }
 
   /// The unfinished edit of bank question [id] (null: of a new question)
-  /// kept by [saveDraft], or null when there is none (US-56-AC3).
-  Future<BankDraft?> getDraft(String? id) async => (await (_db.select(
-    _db.bankDrafts,
-  )..where((t) => t.id.equals(id ?? _newDraftId))).getSingleOrNull())?.draft;
+  /// kept by [saveDraft], or null when there is none (US-56-AC3). Throws
+  /// [BankDraftUnreadableException] when what is stored cannot be read; it
+  /// stays stored until [deleteDraft].
+  Future<BankDraft?> getDraft(String? id) async {
+    final row = await _db
+        .customSelect(
+          'SELECT draft FROM bank_draft WHERE id = ?',
+          variables: [Variable.withString(id ?? _newDraftId)],
+          readsFrom: {_db.bankDrafts},
+        )
+        .getSingleOrNull();
+    if (row == null) return null;
+    try {
+      return const BankDraftConverter().fromSql(row.read<String>('draft'));
+      // Damaged content shows as an Error (a bad cast) or an Exception.
+    } catch (e) {
+      throw BankDraftUnreadableException(e);
+    }
+  }
 
   /// Keeps what is typed in the bank editor until it is saved or dropped, so
   /// closing the app loses nothing. It is not a question of the bank.

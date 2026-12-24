@@ -13,11 +13,16 @@ import 'ids.dart';
 /// (`question_images/<id>.jpg`) so they survive a moved app container.
 const questionImagesFolder = 'question_images';
 
-/// Pictures of unfinished edits in the bank editor (US-56).
+/// Pictures of unfinished edits in the bank editor (US-56), found in the
+/// stored text so that an unreadable edit keeps its pictures and never stops
+/// a clean-up or a backup.
 Future<Set<String>> bankDraftImages(AppDatabase db) async => {
-  for (final row in await db.select(db.bankDrafts).get())
-    ...row.draft.question.imagePaths,
+  for (final row in await db.customSelect('SELECT draft FROM bank_draft').get())
+    for (final match in _draftImage.allMatches(row.read<String>('draft')))
+      match[0]!,
 };
+
+final _draftImage = RegExp('$questionImagesFolder/[A-Za-z0-9_-]+\\.jpg');
 
 /// Illustration files of questions and answers (US-12).
 ///

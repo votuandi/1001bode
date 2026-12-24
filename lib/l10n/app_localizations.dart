@@ -6525,6 +6525,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bộ đề 4 đáp án không dùng được loại câu này'**
   String get pickWrongType;
+
+  /// Màn soạn của kho: nháp bị hỏng (US-56).
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được câu đang soạn dở'**
+  String get bankDraftUnreadableTitle;
+
+  /// Giải thích khi nháp bị hỏng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần soạn dở vẫn còn trong máy nhưng không mở được. Bỏ phần này để soạn tiếp. Các câu đã lưu trong kho không đổi.'**
+  String get bankDraftUnreadableMessage;
+
+  /// Nút xoá nháp bị hỏng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ phần soạn dở'**
+  String get bankDraftDiscard;
 }
 
 class _AppLocalizationsDelegate

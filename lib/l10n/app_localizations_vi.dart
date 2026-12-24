@@ -3984,4 +3984,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pickWrongType => 'Bộ đề 4 đáp án không dùng được loại câu này';
+
+  @override
+  String get bankDraftUnreadableTitle => 'Không đọc được câu đang soạn dở';
+
+  @override
+  String get bankDraftUnreadableMessage =>
+      'Phần soạn dở vẫn còn trong máy nhưng không mở được. Bỏ phần này để soạn tiếp. Các câu đã lưu trong kho không đổi.';
+
+  @override
+  String get bankDraftDiscard => 'Bỏ phần soạn dở';
 }

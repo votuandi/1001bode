@@ -39,6 +39,20 @@ Set<String> _now(Set<String> base, Set<String> tags, {Set<String>? stored}) =>
     ).tagsNow(stored: stored, groups: _groups);
 
 void main() {
+  test('a draft kept before the starting tags were stored opens with exactly '
+      'its own tags', () {
+    final json = const BankDraft(
+      question: QuestionDraft(content: 'Đang gõ'),
+      tagIds: {'b', 'đã xoá'},
+      baseTagIds: {'a', 'b'},
+    ).toJson()..remove('base_tags');
+    final draft = BankDraft.fromJson(json);
+    expect(draft.question.content, 'Đang gõ');
+    // The removed tag a does not come back.
+    expect(draft.tagsNow(stored: {'a', 'b'}, groups: _groups), {'b'});
+    expect(draft.tagsNow(stored: null, groups: _groups), {'b'});
+  });
+
   test('a new question keeps its tags, without the ones that are gone or no '
       'longer for questions', () {
     expect(_now({'a'}, {'a', 'x', 'đã xoá', 'e'}), {'a', 'x'});

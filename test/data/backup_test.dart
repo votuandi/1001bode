@@ -271,6 +271,20 @@ void main() {
       expect(seen.last, 2);
     });
 
+    test('an unreadable kept question (US-56) does not stop a backup or a '
+        'restore', () async {
+      await _fill(source);
+      await source.db.customStatement(
+        "UPDATE bank_draft SET draft = "
+        '\'{"type":"loại lạ","image":"question_images/draft.jpg"}\'',
+      );
+      final backup = await source.backups.createBackup();
+      final staged = await target.backups.prepareRestore(backup.path);
+      await target.backups.restore(staged);
+      expect(await target.dump(), await source.dump());
+      expect(target.files().keys, contains('question_images/draft.jpg'));
+    });
+
     test('a backup holds only the pictures rows still point to', () async {
       await _fill(source);
       source.writeFile('submission_images/deleted.jpg', [9]);

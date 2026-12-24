@@ -5971,5 +5971,17 @@
   "pickWrongType": "Bộ đề 4 đáp án không dùng được loại câu này",
   "@pickWrongType": {
     "description": "Trên thẻ câu ở màn thêm từ kho."
+  },
+  "bankDraftUnreadableTitle": "Không đọc được câu đang soạn dở",
+  "@bankDraftUnreadableTitle": {
+    "description": "Màn soạn của kho: nháp bị hỏng (US-56)."
+  },
+  "bankDraftUnreadableMessage": "Phần soạn dở vẫn còn trong máy nhưng không mở được. Bỏ phần này để soạn tiếp. Các câu đã lưu trong kho không đổi.",
+  "@bankDraftUnreadableMessage": {
+    "description": "Giải thích khi nháp bị hỏng."
+  },
+  "bankDraftDiscard": "Bỏ phần soạn dở",
+  "@bankDraftDiscard": {
+    "description": "Nút xoá nháp bị hỏng."
   }
 }

@@ -186,6 +186,28 @@ void main() {
       expect(await bank.getDraft(stored.id), isNull);
     });
 
+    test('an unreadable one neither stops the picture sweep nor loses its '
+        'pictures', () async {
+      final base = await Directory.systemTemp.createTemp('bode_draft');
+      addTearDown(() => base.delete(recursive: true));
+      final hourAgo = DateTime.now().subtract(const Duration(hours: 1));
+      for (final name in ['q', 'orphan']) {
+        final file = File('${base.path}/question_images/$name.jpg');
+        await file.create(recursive: true);
+        await file.setLastModified(hourAgo);
+      }
+      await db.customStatement(
+        "INSERT INTO bank_draft (id, draft) VALUES ('new', "
+        '\'{"type":"loại lạ","image":"question_images/q.jpg"}\')',
+      );
+      final images = QuestionImageStore(db, baseDirectory: () async => base);
+      expect(await images.deleteOrphans(), 1);
+      expect(
+        await (await images.resolve('question_images/q.jpg')).exists(),
+        isTrue,
+      );
+    });
+
     test('keep their pictures through the start-up sweep', () async {
       final base = await Directory.systemTemp.createTemp('bode_draft');
       addTearDown(() => base.delete(recursive: true));

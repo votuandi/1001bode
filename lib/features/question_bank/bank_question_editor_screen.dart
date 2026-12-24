@@ -77,6 +77,10 @@ class _BankQuestionEditorScreenState
   var _leaving = false;
   int? _lockHintOption;
 
+  /// The kept edit of the open question cannot be read: nothing is typed
+  /// over it until the teacher drops it.
+  var _draftUnreadable = false;
+
   /// Choosing the type of a new question is not yet something to lose.
   bool get _dirty =>
       _draft !=
@@ -133,16 +137,39 @@ class _BankQuestionEditorScreenState
         )
       : _repo.deleteDraft(_stored?.id);
 
-  /// The edit kept for question [id] (null: a new one), with its tags.
+  /// The edit kept for question [id] (null: a new one), with its tags; null
+  /// when there is none or, with [_draftUnreadable] set, it cannot be read.
   Future<(QuestionDraft, Set<String>)?> _keptEdit(
     String? id, {
     Set<String>? storedTags,
   }) async {
     final tags = ref.read(tagRepositoryProvider);
-    final kept = await _repo.getDraft(id);
+    final BankDraft? kept;
+    try {
+      kept = await _repo.getDraft(id);
+    } on BankDraftUnreadableException {
+      _draftUnreadable = true;
+      return null;
+    }
     if (kept == null) return null;
     final groups = await tags.getTagGroups();
     return (kept.question, kept.tagsNow(stored: storedTags, groups: groups));
+  }
+
+  /// "Bỏ phần soạn dở": drops the unreadable edit and goes on with the
+  /// stored question or an empty one.
+  Future<void> _discardUnreadable() async {
+    try {
+      await _repo.deleteDraft(_stored?.id);
+      if (mounted) setState(() => _draftUnreadable = false);
+    } catch (_) {
+      if (mounted) {
+        showInfoSnackBar(
+          context,
+          AppLocalizations.of(context)!.bankActionFailed,
+        );
+      }
+    }
   }
 
   /// Shows an edit the app was closed on.
@@ -472,6 +499,23 @@ class _BankQuestionEditorScreenState
         body: const Center(child: CircularProgressIndicator()),
       );
     }
+    if (_draftUnreadable) {
+      return Scaffold(
+        appBar: _titleBar(l10n),
+        body: SafeArea(
+          child: EmptyState(
+            icon: Icons.error_outline,
+            title: l10n.bankDraftUnreadableTitle,
+            message: l10n.bankDraftUnreadableMessage,
+            action: AppButton(
+              key: const Key('bankDraftDiscard'),
+              label: l10n.bankDraftDiscard,
+              onPressed: _discardUnreadable,
+            ),
+          ),
+        ),
+      );
+    }
     return PopScope(
       canPop: _leaving || !_dirty,
       onPopInvokedWithResult: (didPop, _) {
@@ -484,6 +528,12 @@ class _BankQuestionEditorScreenState
       ),
     );
   }
+
+  PreferredSizeWidget _titleBar(AppLocalizations l10n) => AppBar(
+    title: Text(
+      _stored == null ? l10n.bankEditorNewTitle : l10n.bankEditorEditTitle,
+    ),
+  );
 
   PreferredSizeWidget _appBar(AppLocalizations l10n) {
     final theme = Theme.of(context);
