@@ -1,6 +1,6 @@
 # Hướng dẫn cho agent
 
-**1001 bộ đề** là app di động (iOS và Android) viết bằng Flutter cho giáo viên THCS/THPT: soạn đề trắc nghiệm 4 đáp án, trộn thành nhiều mã đề, xuất PDF đề kèm phiếu trả lời có QR, chấm phiếu bằng camera (OMR), quản lý kho câu hỏi và tag. Kế hoạch, story và mockup đã chốt. Việc của bạn là triển khai đúng thứ tự trong `docs/backlog.md`. Phạm vi hiện tại là **Phase 2 · sau MVP** (`release_scope` trong `config/agents/workflow.json`; chủ dự án mở ngày 2026-12-19 khi US-37 chờ beta thật). Story MVP còn mở (US-37) vẫn chặn phát hành MVP; không làm Phase 3 khi chủ dự án chưa yêu cầu.
+**1001 bộ đề** là app di động (iOS và Android) viết bằng Flutter cho giáo viên THCS/THPT: soạn đề trắc nghiệm 4 đáp án, trộn thành nhiều mã đề, xuất PDF đề kèm phiếu trả lời có QR, chấm phiếu bằng camera (OMR), quản lý kho câu hỏi và tag. Kế hoạch, story và mockup đã chốt. Việc của bạn là triển khai đúng thứ tự trong `docs/backlog.md`. Phạm vi hiện tại là **Phase 3** (`release_scope` trong `config/agents/workflow.json`; chủ dự án mở ngày 2026-12-24). Story MVP còn mở (US-37), Gate 1, Gate 2 và nợ kiểm chứng của Phase 2 vẫn chặn phát hành.
 
 Tệp này được nạp vào mọi phiên của Codex, Claude Code (qua `CLAUDE.md`) và Antigravity, nên chỉ chứa những gì luôn cần. Chi tiết nằm ở các tệp được trỏ tới; chỉ mở khi việc đang làm cần đến.
 
@@ -43,7 +43,7 @@ US-02 có thể đổi lựa chọn thư viện OpenCV; khi đó cập nhật m�
 4. **Mỗi mã đề lưu sẵn** thứ tự câu, hoán vị đáp án và bảng đáp án; không tính lại từ seed khi chấm hay in.
 5. **Bộ đề đã trộn thì khoá:** không sửa câu hỏi, đáp án; chỉ US-28 được đổi đáp án đúng và chấm lại.
 6. **Thêm câu từ kho vào đề là sao chép** (`source_bank_id`), không tham chiếu.
-7. **Không gửi nội dung câu hỏi, SBD, điểm hay ảnh phiếu ra ngoài máy**, kể cả trong log báo lỗi.
+7. **Không gửi nội dung câu hỏi, SBD, điểm hay ảnh phiếu ra ngoài máy**, kể cả trong log báo lỗi. Ngoại lệ duy nhất: bản sao lưu đã mã hoá gửi lên Google Drive của chính giáo viên, khi họ tự bật (US-66, US-67). Tệp do giáo viên tự chia sẻ qua bảng chia sẻ của máy không thuộc quy tắc này.
 8. **Mọi màu, chữ, khoảng cách đi qua theme; mọi chuỗi hiển thị là tiếng Việt có dấu trong tệp l10n**, không viết cứng.
 9. **Một lớp quyền duy nhất** quyết định tính năng của gói Pro (US-43); màn hình không tự kiểm gói.
 
@@ -61,7 +61,7 @@ Skill gốc ở `.agents/skills/`: Codex và Antigravity đọc trực tiếp, C
 | Màn hình, thiết kế | `bode-ui-review` | `flutter-build-responsive-layout`, `flutter-fix-layout-issues`, `flutter-add-widget-test`, `flutter-add-widget-preview`; `appllama-app-design-skill` để soát |
 | Lưu trữ, model, JSON sao lưu | `bode-story-delivery` | `flutter-implement-json-serialization`, `dart-generate-test-mocks` |
 | Integration test trên máy ảo | `bode-story-delivery` | `flutter-add-integration-test` |
-| Gói Pro (Phase 2) | `bode-purchase-validation` | Các skill `revenuecat-*` nếu chọn RevenueCat |
+| Gói Pro (Phase 3) | `bode-purchase-validation` | Các skill `revenuecat-*` nếu chọn RevenueCat |
 | Review hoặc gỡ lỗi | `bode-review-and-debug` | `dart-run-static-analysis`, `dart-fix-runtime-errors`, `dart-resolve-package-conflicts`, `dart-collect-coverage` |
 
 Bốn skill điều phối chỉ chạy khi chủ dự án gọi rõ: `setup-repo`, `run-story-next`, `run-story-auto`, `regression-ios` (Claude Code `/tên`, Codex `$tên`, Antigravity "chạy skill tên"). Một yêu cầu viết mã thông thường không cấp quyền tự merge hay chạy hết backlog. Hai runner chạy phiên hiện tại như phiên điều phối và giao mỗi task cho subagent `story-worker` (`docs/agents/playbooks/orchestrator.md`). MCP mặc định: Context7 và Dart (`dart mcp-server`). Cách dùng và cách bật MCP khác: `docs/agents/README.md`.

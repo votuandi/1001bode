@@ -152,18 +152,37 @@ Không sửa tiêu đề dòng checkbox khi thêm ghi chú. Ước lượng tín
 - [ ] [US-44](stories/US-44.md) In phiếu trả lời trống hàng loạt (2 giờ, Could)
   - US-44-AC1/2: QR dùng chung để trống trường mã đề, đọc lưới tô tay. Phiếu chưa xác định mã chờ giáo viên chọn ở Kết quả, chưa tính điểm. Còn kiểm in và chấm trên máy thật.
 
-## Phase 3 (6 epic và gói Pro)
+## Phase 3 (14 story và gói Pro)
 
-Các epic này sẽ được chia thành ticket chi tiết sau khi có số liệu bán hàng và phản hồi từ phase 2.
+Chủ dự án mở Phase 3 ngày 2026-12-24 và chốt: đồng bộ qua Google Drive của giáo viên, bản sao lưu mã hoá, không có máy chủ riêng; chia sẻ bộ đề chỉ qua tệp. Story chưa đặt ước lượng giờ. Drive xếp sau chia sẻ vì cần OAuth client do chủ dự án tạo.
 
-| Epic | Nội dung chính | Ghi chú kỹ thuật |
-| --- | --- | --- |
-| Câu Đúng/Sai 4 ý | Mỗi câu có 4 ý, học sinh tô Đ/S từng ý; chấm theo thang điểm số ý đúng của [Quyết định 764/QĐ-BGDĐT](https://luatvietnam.vn/tin-van-ban-moi/ban-hanh-cau-truc-de-thi-tot-nghiep-thpt-tu-2025-186-97053-article.html) (ví dụ đúng 1 ý được 0,1 điểm, 2 ý được 0,25 điểm) | Cần SheetLayout v2 có vùng phần II; trộn được thứ tự ý a–d |
-| Câu trả lời ngắn | Học sinh tô đáp số gồm dấu trừ, dấu phẩy và chữ số | Lưới tô theo cột ký tự; giáo viên khai báo các cách viết đáp số được chấp nhận |
-| Đề 3 phần theo khung của Bộ | Một bộ đề gồm phần I (ABCD), phần II (Đúng/Sai), phần III (trả lời ngắn); trộn riêng trong từng phần | Xây trên hai epic trên; PDF đề và phiếu theo mẫu 3 phần |
-| Rút đề theo ma trận | Tự rút đề từ kho câu hỏi theo ma trận tag, ví dụ 4 câu Nhận biết Chương 1 + 2 câu Vận dụng Chương 2 | Dựa trên kho câu hỏi và tag (US-45 → US-52); không cần đổi cấu trúc dữ liệu |
-| Đồng bộ đám mây | Đăng nhập, tự sao lưu, dùng trên nhiều máy | Cần backend; gắn với gói năm |
-| Chia sẻ bộ đề | Gửi bộ đề cho đồng nghiệp qua file hoặc link, nhập vào máy họ | File định dạng riêng dựa trên định dạng sao lưu US-32 |
+### Đề 3 phần (Đúng/Sai, trả lời ngắn)
+
+- [ ] [US-54](stories/US-54.md) Dữ liệu câu Đúng/Sai, trả lời ngắn và cấu trúc 3 phần (Must)
+- [ ] [US-55](stories/US-55.md) SheetLayout v2 và phiếu trả lời 3 phần (Must)
+- [ ] [US-56](stories/US-56.md) Soạn câu Đúng/Sai 4 ý (Must)
+- [ ] [US-57](stories/US-57.md) Soạn câu trả lời ngắn (Must)
+- [ ] [US-58](stories/US-58.md) Bộ đề 3 phần: cấu trúc và điểm từng phần (Must)
+- [ ] [US-59](stories/US-59.md) Trộn đề 3 phần (Must)
+- [ ] [US-60](stories/US-60.md) PDF đề, phiếu và đáp án cho đề 3 phần (Must)
+- [ ] [US-61](stories/US-61.md) Chấm ảnh phiếu 3 phần (Must)
+- [ ] [US-62](stories/US-62.md) Tính điểm, xem lại và xuất kết quả đề 3 phần (Must)
+
+### Rút đề theo ma trận
+
+- [ ] [US-63](stories/US-63.md) Bộ máy rút đề theo ma trận (Must)
+- [ ] [US-64](stories/US-64.md) Tạo đề từ ma trận (Must)
+
+### Chia sẻ bộ đề
+
+- [ ] [US-65](stories/US-65.md) Chia sẻ bộ đề qua tệp (Must)
+
+### Sao lưu và dùng nhiều máy qua Google Drive
+
+- [ ] [US-66](stories/US-66.md) Đăng nhập Google và sao lưu mã hoá lên Drive (Should)
+- [ ] [US-67](stories/US-67.md) Tự sao lưu và dùng trên nhiều máy (Should)
+
+### Gói Pro
 
 - [ ] [US-43](stories/US-43.md) Gói Pro và giới hạn bản miễn phí (8 giờ, Must)
   - Ngày 2026-12-23, chủ dự án quyết định triển khai US-43 sau khi hoàn thành cả sáu epic của Phase 3. Mọi tính năng vẫn mở trong thời gian thử nghiệm.

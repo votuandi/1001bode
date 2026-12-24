@@ -6,7 +6,7 @@
 
 - Theo yêu cầu hiện tại của chủ dự án, rồi `AGENTS.md`, rồi tệp này.
 - AC quyết định hành vi. Mockup và `design/tokens.json` quyết định bố cục, màu, chữ, khoảng cách.
-- Làm theo thứ tự backlog. Không thêm đăng nhập, backend, đồng bộ đám mây hay tính năng của phase sau.
+- Làm theo thứ tự backlog. Không thêm backend hay tính năng ngoài `release_scope`. Đăng nhập Google và sao lưu Drive chỉ làm trong US-66 và US-67.
 - Tự quyết các lựa chọn triển khai thông thường. Chỉ hỏi khi thiếu một quyết định sản phẩm hoặc vượt phạm vi được giao.
 
 ## Cấu trúc mã
