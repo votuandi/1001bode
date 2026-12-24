@@ -1,6 +1,9 @@
+import 'exam_parts.dart';
 import 'new_exam_set_defaults.dart';
 import 'question.dart';
 import 'variant_plan.dart';
+
+export 'exam_parts.dart' show PartPoints, SheetPart, SheetPartCounts;
 
 /// Whether an exam set may still be edited. Once variants are generated the
 /// set is `locked` (see docs/01-ke-hoach-san-pham.md, "Mô hình dữ liệu").
@@ -14,35 +17,6 @@ enum ExamSetKind {
   /// "3 phần": Phần I four answers, II true/false, III short answers. A
   /// question belongs to the part of its type.
   threeParts,
-}
-
-/// Points of one question in each part of a "3 phần" set; for Phần II, of a
-/// question with all four statements right.
-class PartPoints {
-  const PartPoints({
-    required this.part1,
-    required this.part2,
-    required this.part3,
-  });
-
-  final double part1;
-  final double part2;
-  final double part3;
-
-  bool get isValid => [part1, part2, part3].every((p) => p.isFinite && p >= 0);
-
-  @override
-  bool operator ==(Object other) =>
-      other is PartPoints &&
-      other.part1 == part1 &&
-      other.part2 == part2 &&
-      other.part3 == part3;
-
-  @override
-  int get hashCode => Object.hash(part1, part2, part3);
-
-  @override
-  String toString() => 'PartPoints($part1, $part2, $part3)';
 }
 
 /// A test ("bộ đề"): the shared settings of every variant shuffled from it.
@@ -67,6 +41,7 @@ class ExamSet {
     this.pdfFontSize,
     this.kind = ExamSetKind.mcq4,
     this.partPoints,
+    this.partCounts,
   });
 
   /// UUID.
@@ -78,12 +53,15 @@ class ExamSet {
   final String? subject;
   final int? grade;
   final int? durationMin;
+
+  /// "Điểm tối đa"; of a "3 phần" set always the total of its parts.
   final double maxScore;
   final double roundingStep;
   final ExamSetStatus status;
   final DateTime createdAt;
 
-  /// Planned number of questions ("Số câu"); null until the form sets it.
+  /// Planned number of questions ("Số câu"); null until the form sets it. Of
+  /// a "3 phần" set always the total of [partCounts].
   final int? questionCount;
 
   /// Last change to the set or to one of its questions.
@@ -120,6 +98,10 @@ class ExamSet {
   /// Set for a [ExamSetKind.threeParts] set only.
   final PartPoints? partPoints;
 
+  /// Planned number of questions of each part of a "3 phần" set (US-58); null
+  /// for a "4 đáp án" set and for sets stored before the parts had a count.
+  final SheetPartCounts? partCounts;
+
   /// How many variants "Trộn đề" offers first.
   int get firstVariantCount => variantCount ?? defaultVariantCount;
 
@@ -137,6 +119,8 @@ class ExamSet {
     ExamSetStatus? status,
     int? questionCount,
     String? examPeriod,
+    PartPoints? partPoints,
+    SheetPartCounts? partCounts,
   }) => ExamSet(
     id: id,
     shortId: shortId,
@@ -156,7 +140,8 @@ class ExamSet {
     variantCount: variantCount,
     pdfFontSize: pdfFontSize,
     kind: kind,
-    partPoints: partPoints,
+    partPoints: partPoints ?? this.partPoints,
+    partCounts: partCounts ?? this.partCounts,
   );
 }
 

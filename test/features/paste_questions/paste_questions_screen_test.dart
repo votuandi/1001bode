@@ -105,6 +105,33 @@ Future<void> _tapKey(WidgetTester tester, String key) async {
 }
 
 void main() {
+  testWidgets('US-58 a "3 phần" set takes pasted questions up to the count '
+      'of Phần I, and that count is not raised', (tester) async {
+    setPhone(tester);
+    final h = _Harness();
+    addTearDown(h.db.close);
+    final set = await runDb(
+      tester,
+      () => h.repo.createExamSet(
+        title: 'Đề 3 phần',
+        kind: ExamSetKind.threeParts,
+        partPoints: const PartPoints(part1: 0.25, part2: 1, part3: 0.5),
+        partCounts: const SheetPartCounts(multipleChoice: 2, trueFalse: 4),
+      ),
+    );
+    await h.openPaste(tester, set.id);
+    await _paste(tester, _block(1, 3));
+    await _tapKey(tester, 'pasteAnalyze');
+    await _tapKey(tester, 'pasteAdd');
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.byKey(const Key('pasteGrow')), findsNothing);
+    await _tapKey(tester, 'pasteAddFirst');
+    expect(await h.questions(tester, set.id), hasLength(2));
+    final stored = await runDb(tester, () => h.repo.getExamSet(set.id));
+    expect(stored!.partCounts, set.partCounts);
+    expect(stored.maxScore, set.maxScore);
+  });
+
   testWidgets('journey 1–4: paste 20 questions, fix question 7, add them', (
     tester,
   ) async {

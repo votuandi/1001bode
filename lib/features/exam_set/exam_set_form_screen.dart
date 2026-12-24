@@ -8,9 +8,11 @@ import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/tag_repository.dart';
+import '../../domain/exam_parts.dart' show PartStructure;
 import '../../domain/exam_set.dart';
 import '../../domain/roster.dart';
 import '../../domain/new_exam_set_defaults.dart';
+import '../../domain/question_list.dart' show questionsOfPart;
 import '../../domain/scoring.dart';
 import '../../domain/tag.dart';
 import '../../domain/tag_selection.dart';
@@ -25,6 +27,7 @@ import '../../ui/tag_picker.dart';
 import '../../ui/undo_snack_bar.dart';
 import '../question_bank/bank_tags.dart';
 import 'exam_set_form_logic.dart';
+import 'exam_set_part_fields.dart';
 
 /// Form "Bộ đề mới" / "Sửa thông tin bộ đề" (S03, US-10).
 ///
@@ -49,6 +52,8 @@ typedef _Values = ({
   String questionCount,
   String maxScore,
   ScoreRounding rounding,
+  ExamSetKind kind,
+  String? parts,
 });
 
 class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
@@ -57,6 +62,11 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
   final _duration = TextEditingController();
   final _questionCount = TextEditingController();
   final _maxScore = TextEditingController(text: '10');
+  final _parts = PartInputs();
+  var _kind = ExamSetKind.mcq4;
+
+  /// Questions written per part of the "3 phần" set being edited.
+  var _writtenParts = const SheetPartCounts();
   String? _subject;
   Set<String> _tags = const {};
   Set<String> _classes = const {};
@@ -78,6 +88,12 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
 
   bool get _isNew => widget.examSetId == null;
   bool get _locked => _original?.examSet.status == ExamSetStatus.locked;
+  bool get _threeParts => _kind == ExamSetKind.threeParts;
+
+  /// The kind is part of every question: it changes only while there is none
+  /// (US-58-AC4).
+  bool get _canChangeKind =>
+      _original == null || (!_locked && _original!.questionTotal == 0);
 
   @override
   void initState() {
@@ -131,6 +147,9 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
         return;
       }
       final set = summary.examSet;
+      if (set.kind == ExamSetKind.threeParts) await _loadParts(set);
+      if (!mounted) return;
+      _kind = set.kind;
       _title.text = set.title;
       _subject = set.subject;
       _grade = set.grade;
@@ -155,8 +174,37 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
     }
   }
 
+  Future<void> _loadParts(ExamSet set) async {
+    final rows = await ref.read(examSetRepositoryProvider).getQuestions(set.id);
+    if (!mounted) return;
+    int written(SheetPart part) => questionsOfPart(rows, part).length;
+    _writtenParts = SheetPartCounts(
+      multipleChoice: written(SheetPart.multipleChoice),
+      trueFalse: written(SheetPart.trueFalse),
+      shortAnswer: written(SheetPart.shortAnswer),
+    );
+    _parts.load((
+      // A set stored before the parts had a count starts from what it holds.
+      counts: set.partCounts ?? _writtenParts,
+      points: set.partPoints!,
+    ));
+  }
+
+  void _setKind(ExamSetKind kind) => setState(() {
+    _kind = kind;
+    _suggestParts();
+  });
+
+  /// "Toán" has its own usual structure; numbers typed by hand stay.
+  void _suggestParts() {
+    if (!_threeParts) return;
+    final l10n = AppLocalizations.of(context)!;
+    _parts.suggest(math: _subject == l10n.subjectMath);
+  }
+
   @override
   void dispose() {
+    _parts.dispose();
     _title.dispose();
     _examPeriod.dispose();
     _duration.dispose();
@@ -174,6 +222,8 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
     questionCount: _questionCount.text.trim(),
     maxScore: _maxScore.text.trim(),
     rounding: _rounding,
+    kind: _kind,
+    parts: _threeParts ? _parts.text : null,
   );
 
   bool get _dirty =>
@@ -225,10 +275,12 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
   bool get _valid =>
       _title.text.trim().isNotEmpty &&
       _subject != null &&
-      // A locked set cannot change its count (the field is disabled and shows
-      // no error), so its value must not block saving.
-      (_locked || validateQuestionCount(_questionCount.text) == null) &&
-      validateMaxScore(_maxScore.text) == null &&
+      (_threeParts
+          ? _parts.valid != null
+          // A locked set cannot change its count (the field is disabled and
+          // shows no error), so its value must not block saving.
+          : (_locked || validateQuestionCount(_questionCount.text) == null) &&
+                validateMaxScore(_maxScore.text) == null) &&
       validateDuration(_duration.text) == null;
 
   // Build -------------------------------------------------------------------
@@ -310,41 +362,51 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
           ),
         ),
         SizedBox(height: spacing.md),
-        _Pair(
-          first: LabeledTextField(
-            key: const Key('examSetQuestionCountField'),
-            label: l10n.examSetFieldQuestionCount,
-            isRequired: true,
-            controller: _questionCount,
-            enabled: !_locked,
-            keyboardType: TextInputType.number,
-            inputFormatters: digitsOnly,
-            textAlign: TextAlign.center,
-            style: stepperStyle,
-            prefixIcon: _stepButton(l10n, _questionCount, -1, whole: true),
-            suffixIcon: _stepButton(l10n, _questionCount, 1, whole: true),
-            helperText: _locked
-                ? l10n.examSetQuestionCountLocked
-                : l10n.examSetQuestionCountHint,
-            errorText: _locked ? null : _questionCountError(l10n),
-            onChanged: (_) => setState(() {}),
+        ..._kindField(l10n),
+        if (_threeParts)
+          ExamSetPartFields(
+            inputs: _parts,
+            countsLocked: _locked,
+            onChanged: () => setState(() {}),
+          )
+        else
+          _Pair(
+            first: LabeledTextField(
+              key: const Key('examSetQuestionCountField'),
+              label: l10n.examSetFieldQuestionCount,
+              isRequired: true,
+              controller: _questionCount,
+              enabled: !_locked,
+              keyboardType: TextInputType.number,
+              inputFormatters: digitsOnly,
+              textAlign: TextAlign.center,
+              style: stepperStyle,
+              prefixIcon: _stepButton(l10n, _questionCount, -1, whole: true),
+              suffixIcon: _stepButton(l10n, _questionCount, 1, whole: true),
+              helperText: _locked
+                  ? l10n.examSetQuestionCountLocked
+                  : l10n.examSetQuestionCountHint,
+              errorText: _locked ? null : _questionCountError(l10n),
+              onChanged: (_) => setState(() {}),
+            ),
+            second: LabeledTextField(
+              key: const Key('examSetMaxScoreField'),
+              label: l10n.examSetFieldMaxScore,
+              isRequired: true,
+              controller: _maxScore,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: decimal,
+              textAlign: TextAlign.center,
+              style: stepperStyle,
+              prefixIcon: _stepButton(l10n, _maxScore, -1),
+              suffixIcon: _stepButton(l10n, _maxScore, 1),
+              helperText: _pointsPerQuestion(l10n),
+              errorText: _maxScoreError(l10n),
+              onChanged: (_) => setState(() {}),
+            ),
           ),
-          second: LabeledTextField(
-            key: const Key('examSetMaxScoreField'),
-            label: l10n.examSetFieldMaxScore,
-            isRequired: true,
-            controller: _maxScore,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: decimal,
-            textAlign: TextAlign.center,
-            style: stepperStyle,
-            prefixIcon: _stepButton(l10n, _maxScore, -1),
-            suffixIcon: _stepButton(l10n, _maxScore, 1),
-            helperText: _pointsPerQuestion(l10n),
-            errorText: _maxScoreError(l10n),
-            onChanged: (_) => setState(() {}),
-          ),
-        ),
         SizedBox(height: spacing.md),
         FieldLabel(label: l10n.examSetFieldRounding),
         SizedBox(height: spacing.xs),
@@ -398,6 +460,46 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
         ],
       ],
     );
+  }
+
+  List<Widget> _kindField(AppLocalizations l10n) {
+    final spacing = BodeSpacing.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+    return [
+      FieldLabel(label: l10n.examSetFieldKind),
+      SizedBox(height: spacing.xs),
+      Semantics(
+        label: l10n.examSetFieldKind,
+        child: SegmentedButton<ExamSetKind>(
+          key: const Key('examSetKind'),
+          showSelectedIcon: false,
+          direction: _narrow(context) ? Axis.vertical : Axis.horizontal,
+          segments: [
+            ButtonSegment(
+              value: ExamSetKind.mcq4,
+              label: Text(l10n.sheetKindFourOptions),
+            ),
+            ButtonSegment(
+              value: ExamSetKind.threeParts,
+              label: Text(l10n.sheetKindThreeParts),
+            ),
+          ],
+          selected: {_kind},
+          onSelectionChanged: _canChangeKind
+              ? (selection) => _setKind(selection.single)
+              : null,
+        ),
+      ),
+      if (!_canChangeKind) ...[
+        SizedBox(height: spacing.xxs),
+        Text(l10n.examSetKindLocked, style: small),
+      ],
+      if (_threeParts) ...[
+        SizedBox(height: spacing.xxs),
+        Text(l10n.threePartsNotYetMessage, style: small),
+      ],
+      SizedBox(height: spacing.md),
+    ];
   }
 
   Future<void> _pickTags() async {
@@ -554,7 +656,10 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
               for (final subject in _subjects(l10n))
                 DropdownMenuItem(value: subject, child: Text(subject)),
             ],
-            onChanged: (value) => setState(() => _subject = value),
+            onChanged: (value) => setState(() {
+              _subject = value;
+              _suggestParts();
+            }),
           ),
         ),
       ],
@@ -645,8 +750,12 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
     setState(() => _submitted = true);
     if (!_valid) return;
 
-    final questionCount = _locked ? null : parseWhole(_questionCount.text)!;
-    final maxScore = parseDecimal(_maxScore.text)!;
+    final parts = _threeParts ? _parts.valid! : null;
+    final questionCount = _locked
+        ? null
+        : parts?.counts.total ?? parseWhole(_questionCount.text)!;
+    final maxScore =
+        parts?.points.maxScore(parts.counts) ?? parseDecimal(_maxScore.text)!;
     final duration = parseWhole(_duration.text);
     final title = _title.text.trim();
     final examPeriod = _examPeriod.text.trim();
@@ -658,7 +767,22 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
     if (original != null) {
       final before = original.examSet;
       final written = original.questionTotal;
-      if (questionCount != null && questionCount < written) {
+      if (parts != null && !_locked) {
+        final lines = _trimLines(l10n, parts);
+        if (lines.isNotEmpty) {
+          trim = await showConfirmDialog(
+            context,
+            title: l10n.examPartsTrimTitle(
+              lines.fold(0, (sum, line) => sum + line.$1),
+            ),
+            message: [for (final line in lines) line.$2].join('\n'),
+            confirmLabel: l10n.examSetTrimConfirm,
+            icon: Icons.delete_outline,
+            destructive: true,
+          );
+          if (!trim || !mounted) return;
+        }
+      } else if (questionCount != null && questionCount < written) {
         trim = await showConfirmDialog(
           context,
           title: l10n.examSetTrimTitle(written - questionCount),
@@ -673,7 +797,9 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
         );
         if (!trim || !mounted) return;
       }
-      final maxChanged = (before.maxScore - maxScore).abs() > 1e-9;
+      final maxChanged =
+          (before.maxScore - maxScore).abs() > 1e-9 ||
+          (parts != null && parts.points != before.partPoints);
       final beforeRounding = ScoreRounding.fromStep(before.roundingStep);
       final roundingChanged = beforeRounding != _rounding;
       if (original.submissionTotal > 0 && (maxChanged || roundingChanged)) {
@@ -717,6 +843,9 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
           examPeriod: examPeriod.isEmpty ? null : examPeriod,
           variantCount: _defaults.variantCount,
           pdfFontSize: _defaults.pdfFontSize,
+          kind: _kind,
+          partPoints: parts?.points,
+          partCounts: parts?.counts,
         );
         if (!mounted) return;
         setState(() => _leaving = true);
@@ -741,6 +870,9 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
               questionCount: _locked ? before.questionCount : questionCount,
               updatedAt: before.updatedAt,
               examPeriod: examPeriod.isEmpty ? null : examPeriod,
+              kind: _kind,
+              partPoints: parts?.points,
+              partCounts: _locked ? before.partCounts : parts?.counts,
             ),
             classIds: _classesChanged ? _classes : null,
             approved: approved,
@@ -767,6 +899,25 @@ class _ExamSetFormScreenState extends ConsumerState<ExamSetFormScreen> {
       );
     }
   }
+
+  /// What saving fewer questions than written deletes, part by part.
+  List<(int, String)> _trimLines(AppLocalizations l10n, PartStructure parts) =>
+      [
+        for (final part in SheetPart.values)
+          if ((_writtenParts.of(part), parts.counts.of(part))
+              case (final written, final keep) when keep < written)
+            (
+              written - keep,
+              l10n.examPartsTrimLine(
+                part.numeral,
+                written,
+                keep,
+                written - keep == 1
+                    ? l10n.examPartsTrimOne(written)
+                    : l10n.examPartsTrimRange(keep + 1, written),
+              ),
+            ),
+      ];
 
   String _roundingLabel(AppLocalizations l10n, ScoreRounding rounding) =>
       switch (rounding) {

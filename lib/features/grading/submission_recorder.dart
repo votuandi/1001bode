@@ -6,6 +6,7 @@ import '../../data/repositories/exam_set_repository.dart';
 import '../../data/repositories/submission_repository.dart';
 import '../../data/repositories/variant_repository.dart';
 import '../../data/submission_images.dart';
+import '../../domain/exam_set.dart';
 import '../../domain/grading.dart';
 import '../../domain/scoring.dart';
 import '../../domain/submission.dart';
@@ -39,7 +40,14 @@ class SubmissionRecorder {
 
   /// Saves [read] for exam set [examSetId]. Throws [StateError] when the set
   /// or the variant is gone: the camera reports a failed capture.
+  ///
+  /// A "3 phần" set is refused before anything is stored: only Phần I could
+  /// be graded (US-62 grades all three).
   Future<CaptureOutcome> record(String examSetId, ScanSuccess read) async {
+    final examSet = await _examSets.getExamSet(examSetId);
+    if (examSet?.kind == ExamSetKind.threeParts) {
+      return const CaptureUnsupported();
+    }
     final answers = [for (final q in read.questions) _answer(q)];
     final studentCode = read.studentId.status == DigitFieldStatus.complete
         ? read.studentId.value
@@ -54,7 +62,6 @@ class SubmissionRecorder {
       return CaptureRepeated(read);
     }
 
-    final examSet = await _examSets.getExamSet(examSetId);
     final code = int.tryParse(read.variantCode);
     final variant = examSet == null || code == null
         ? null

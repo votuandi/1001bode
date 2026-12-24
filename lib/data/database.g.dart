@@ -218,6 +218,15 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
         requiredDuringInsert: false,
       ).withConverter<PartPoints?>($ExamSetsTable.$converterpartPointsn);
   @override
+  late final GeneratedColumnWithTypeConverter<SheetPartCounts?, String>
+  partCounts = GeneratedColumn<String>(
+    'part_counts',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<SheetPartCounts?>($ExamSetsTable.$converterpartCountsn);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     shortId,
@@ -238,6 +247,7 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
     pdfFontSize,
     kind,
     partPoints,
+    partCounts,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -463,6 +473,12 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
           data['${effectivePrefix}part_points'],
         ),
       ),
+      partCounts: $ExamSetsTable.$converterpartCountsn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}part_counts'],
+        ),
+      ),
     );
   }
 
@@ -479,6 +495,10 @@ class $ExamSetsTable extends ExamSets with TableInfo<$ExamSetsTable, ExamSet> {
       const PartPointsConverter();
   static TypeConverter<PartPoints?, String?> $converterpartPointsn =
       NullAwareTypeConverter.wrap($converterpartPoints);
+  static TypeConverter<SheetPartCounts, String> $converterpartCounts =
+      const PartCountsConverter();
+  static TypeConverter<SheetPartCounts?, String?> $converterpartCountsn =
+      NullAwareTypeConverter.wrap($converterpartCounts);
 }
 
 class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
@@ -501,6 +521,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
   final Value<double?> pdfFontSize;
   final Value<ExamSetKind> kind;
   final Value<PartPoints?> partPoints;
+  final Value<SheetPartCounts?> partCounts;
   final Value<int> rowid;
   const ExamSetsCompanion({
     this.id = const Value.absent(),
@@ -522,6 +543,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     this.pdfFontSize = const Value.absent(),
     this.kind = const Value.absent(),
     this.partPoints = const Value.absent(),
+    this.partCounts = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExamSetsCompanion.insert({
@@ -544,6 +566,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     this.pdfFontSize = const Value.absent(),
     this.kind = const Value.absent(),
     this.partPoints = const Value.absent(),
+    this.partCounts = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        shortId = Value(shortId),
@@ -571,6 +594,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     Expression<double>? pdfFontSize,
     Expression<String>? kind,
     Expression<String>? partPoints,
+    Expression<String>? partCounts,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -593,6 +617,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
       if (pdfFontSize != null) 'pdf_font_size': pdfFontSize,
       if (kind != null) 'kind': kind,
       if (partPoints != null) 'part_points': partPoints,
+      if (partCounts != null) 'part_counts': partCounts,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -617,6 +642,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
     Value<double?>? pdfFontSize,
     Value<ExamSetKind>? kind,
     Value<PartPoints?>? partPoints,
+    Value<SheetPartCounts?>? partCounts,
     Value<int>? rowid,
   }) {
     return ExamSetsCompanion(
@@ -639,6 +665,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
       pdfFontSize: pdfFontSize ?? this.pdfFontSize,
       kind: kind ?? this.kind,
       partPoints: partPoints ?? this.partPoints,
+      partCounts: partCounts ?? this.partCounts,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -709,6 +736,11 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
         $ExamSetsTable.$converterpartPointsn.toSql(partPoints.value),
       );
     }
+    if (partCounts.present) {
+      map['part_counts'] = Variable<String>(
+        $ExamSetsTable.$converterpartCountsn.toSql(partCounts.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -737,6 +769,7 @@ class ExamSetsCompanion extends UpdateCompanion<ExamSet> {
           ..write('pdfFontSize: $pdfFontSize, ')
           ..write('kind: $kind, ')
           ..write('partPoints: $partPoints, ')
+          ..write('partCounts: $partCounts, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8131,6 +8164,7 @@ typedef $$ExamSetsTableCreateCompanionBuilder = ExamSetsCompanion Function({
   Value<double?> pdfFontSize,
   Value<ExamSetKind> kind,
   Value<PartPoints?> partPoints,
+  Value<SheetPartCounts?> partCounts,
   Value<int> rowid,
 });
 typedef $$ExamSetsTableUpdateCompanionBuilder = ExamSetsCompanion Function({
@@ -8153,6 +8187,7 @@ typedef $$ExamSetsTableUpdateCompanionBuilder = ExamSetsCompanion Function({
   Value<double?> pdfFontSize,
   Value<ExamSetKind> kind,
   Value<PartPoints?> partPoints,
+  Value<SheetPartCounts?> partCounts,
   Value<int> rowid,
 });
 
@@ -8374,6 +8409,12 @@ class $$ExamSetsTableFilterComposer
   ColumnWithTypeConverterFilters<PartPoints?, PartPoints, String>
   get partPoints => $composableBuilder(
     column: $table.partPoints,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SheetPartCounts?, SheetPartCounts, String>
+  get partCounts => $composableBuilder(
+    column: $table.partCounts,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
@@ -8631,6 +8672,11 @@ class $$ExamSetsTableOrderingComposer
     column: $table.partPoints,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get partCounts => $composableBuilder(
+    column: $table.partCounts,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ExamSetsTableAnnotationComposer
@@ -8713,6 +8759,12 @@ class $$ExamSetsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<PartPoints?, String> get partPoints =>
       $composableBuilder(
         column: $table.partPoints,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<SheetPartCounts?, String> get partCounts =>
+      $composableBuilder(
+        column: $table.partCounts,
         builder: (column) => column,
       );
 
@@ -8921,6 +8973,7 @@ class $$ExamSetsTableTableManager
                 Value<double?> pdfFontSize = const Value.absent(),
                 Value<ExamSetKind> kind = const Value.absent(),
                 Value<PartPoints?> partPoints = const Value.absent(),
+                Value<SheetPartCounts?> partCounts = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExamSetsCompanion(
                 id: id,
@@ -8942,6 +8995,7 @@ class $$ExamSetsTableTableManager
                 pdfFontSize: pdfFontSize,
                 kind: kind,
                 partPoints: partPoints,
+                partCounts: partCounts,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8965,6 +9019,7 @@ class $$ExamSetsTableTableManager
                 Value<double?> pdfFontSize = const Value.absent(),
                 Value<ExamSetKind> kind = const Value.absent(),
                 Value<PartPoints?> partPoints = const Value.absent(),
+                Value<SheetPartCounts?> partCounts = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExamSetsCompanion.insert(
                 id: id,
@@ -8986,6 +9041,7 @@ class $$ExamSetsTableTableManager
                 pdfFontSize: pdfFontSize,
                 kind: kind,
                 partPoints: partPoints,
+                partCounts: partCounts,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

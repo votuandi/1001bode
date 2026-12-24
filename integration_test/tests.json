@@ -169,6 +169,15 @@
     "lib/ui/",
     "lib/domain/short_answer.dart"
   ],
+  "three_part_set_test.dart": [
+    "lib/data/",
+    "lib/domain/",
+    "lib/features/exam_set/",
+    "lib/features/question_editor/",
+    "lib/features/question_list/",
+    "lib/features/question_bank/bank_picker_screen.dart",
+    "lib/ui/"
+  ],
   "word_import_test.dart": [
     "lib/domain/docx_parser.dart",
     "lib/features/word_import/",

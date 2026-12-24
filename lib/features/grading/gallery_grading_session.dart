@@ -40,6 +40,11 @@ final class GalleryRepeated extends GalleryOutcome {
   const GalleryRepeated();
 }
 
+/// The set has three parts, which are not graded yet (US-62).
+final class GalleryUnsupported extends GalleryOutcome {
+  const GalleryUnsupported();
+}
+
 /// The file could not be opened, or grading failed.
 final class GalleryFailed extends GalleryOutcome {
   const GalleryFailed();
@@ -195,6 +200,7 @@ class GalleryGradingSession extends ChangeNotifier {
           final CaptureGraded g => GalleryGraded(g),
           CapturePending(:final blank) => GalleryPending(blank),
           CaptureRepeated() => const GalleryRepeated(),
+          CaptureUnsupported() => const GalleryUnsupported(),
           _ => const GalleryFailed(),
         },
       };

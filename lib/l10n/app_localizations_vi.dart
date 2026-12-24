@@ -4063,4 +4063,174 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get shortAnswerNotAccepted => 'Đáp số chưa hợp lệ';
+
+  @override
+  String get threePartsNotGraded =>
+      'Chưa chấm được bộ đề 3 phần. Bài này chưa được lưu.';
+
+  @override
+  String get threePartsNotYetTitle => 'Chưa dùng được với bộ đề 3 phần';
+
+  @override
+  String get threePartsNotYetMessage =>
+      'Phiên bản này mới soạn được bộ đề 3 phần. Trộn đề, xuất PDF và chấm bài sẽ có ở bản cập nhật sau.';
+
+  @override
+  String get examSetFieldKind => 'Loại bộ đề';
+
+  @override
+  String get examSetKindLocked =>
+      'Chỉ đổi được loại khi bộ đề chưa có câu hỏi.';
+
+  @override
+  String examPartTitle(String numeral, String type) {
+    return 'Phần $numeral · $type';
+  }
+
+  @override
+  String get examPartCountField => 'Số câu';
+
+  @override
+  String get examPartPointsField => 'Điểm mỗi câu';
+
+  @override
+  String get examPartMaxPointsField => 'Điểm tối đa mỗi câu';
+
+  @override
+  String examPartCountHint(int max) {
+    return 'Tối đa $max câu';
+  }
+
+  @override
+  String get examPartCountRequired => 'Nhập số câu, 0 nếu không dùng phần này';
+
+  @override
+  String get examPartPointsInvalid =>
+      'Nhập từ 0,01 đến 100, tối đa 2 chữ số sau dấu phẩy';
+
+  @override
+  String get examPartsEmpty => 'Bộ đề phải có ít nhất 1 câu.';
+
+  @override
+  String get examPartsTooManyPoints => 'Tổng điểm không được quá 100.';
+
+  @override
+  String examPartsTotal(int count, String score) {
+    return 'Tổng: $count câu · $score điểm';
+  }
+
+  @override
+  String get examPartsTotalUnknown => 'Tổng: sửa các ô báo lỗi để tính';
+
+  @override
+  String examPartsTrimTitle(int count) {
+    return 'Xoá $count câu thừa?';
+  }
+
+  @override
+  String examPartsTrimLine(
+    String numeral,
+    int written,
+    int keep,
+    String removed,
+  ) {
+    return 'Phần $numeral: đã soạn $written câu, giảm còn $keep sẽ xoá $removed.';
+  }
+
+  @override
+  String examPartsTrimOne(int number) {
+    return 'câu $number';
+  }
+
+  @override
+  String examPartsTrimRange(int first, int last) {
+    return 'câu $first đến câu $last';
+  }
+
+  @override
+  String examPartProgress(int written, int planned, String points) {
+    return '$written/$planned câu · $points điểm mỗi câu';
+  }
+
+  @override
+  String examPartProgressMax(int written, int planned, String points) {
+    return '$written/$planned câu · tối đa $points điểm mỗi câu';
+  }
+
+  @override
+  String examPartWritten(int written) {
+    return '$written câu đã soạn';
+  }
+
+  @override
+  String get examPartUnused => 'Không dùng phần này';
+
+  @override
+  String examPartAdd(String numeral) {
+    return 'Thêm câu Phần $numeral';
+  }
+
+  @override
+  String examPartQuestion(String numeral, int number) {
+    return 'Phần $numeral, câu $number';
+  }
+
+  @override
+  String examPartGoToQuestion(String numeral, int number) {
+    return 'Đi tới Phần $numeral, câu $number';
+  }
+
+  @override
+  String examPartDragHandle(String numeral, int number) {
+    return 'Kéo để sắp xếp Phần $numeral, câu $number';
+  }
+
+  @override
+  String examPartDeleteAction(String numeral, int number) {
+    return 'Xoá Phần $numeral, câu $number';
+  }
+
+  @override
+  String examPartDeleted(String numeral, int number) {
+    return 'Đã xoá câu $number Phần $numeral';
+  }
+
+  @override
+  String examPartOverPlanned(String numeral, int written, int planned) {
+    return 'Phần $numeral có $written câu, nhiều hơn số câu đã đặt ($planned). Xoá bớt hoặc tăng số câu.';
+  }
+
+  @override
+  String examPartFull(String numeral, int count) {
+    return 'Phần $numeral đã đủ $count câu.';
+  }
+
+  @override
+  String examPartNotUsed(String numeral) {
+    return 'Bộ đề này không dùng Phần $numeral.';
+  }
+
+  @override
+  String examPartRoom(String numeral, int count) {
+    return 'Phần $numeral còn $count';
+  }
+
+  @override
+  String pastePartNoRoomMessage(int room) {
+    return 'Phần I còn $room chỗ. Chỉ thêm $room câu đầu? Muốn thêm hết, hãy tăng số câu Phần I trong Sửa thông tin.';
+  }
+
+  @override
+  String get pastePartFullMessage =>
+      'Phần I đã đủ câu. Muốn thêm, hãy tăng số câu Phần I trong Sửa thông tin.';
+
+  @override
+  String examSetProgressThreeParts(String progress) {
+    return '3 phần · $progress';
+  }
+
+  @override
+  String pickPartFull(String numeral, int count) {
+    return 'Phần $numeral chỉ còn $count chỗ. Tăng số câu trong Sửa thông tin nếu cần thêm.';
+  }
 }

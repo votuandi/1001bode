@@ -136,6 +136,19 @@ void main() {
     expect(h.session.view.cancelled, isTrue);
   });
 
+  test('US-58 pictures of a "3 phần" set say it is not graded yet', () async {
+    final session = GalleryGradingSession(
+      files: [_file(0)],
+      scan: (_) async => fakeScanSuccess(),
+      record: (_) async => const CaptureUnsupported(),
+      loadSubmissions: () async => const [],
+      deleteSubmissions: (_) async {},
+    );
+    await session.run();
+    expect(session.view.items.single.outcome, isA<GalleryUnsupported>());
+    expect(session.view.succeeded, 0);
+  });
+
   test('a grading error fails one picture, not the batch', () async {
     final session = GalleryGradingSession(
       files: [_file(0), _file(1)],

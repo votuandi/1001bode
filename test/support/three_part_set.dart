@@ -11,6 +11,13 @@ import 'package:bode1001/domain/variant_parts.dart';
 
 const threePartPoints = PartPoints(part1: 0.25, part2: 1, part3: 0.5);
 
+/// Room for one more question in each part of [addThreePartSet].
+const threePartCounts = SheetPartCounts(
+  multipleChoice: 3,
+  trueFalse: 3,
+  shortAnswer: 3,
+);
+
 const mcqOptions = [
   OptionDraft(content: '1'),
   OptionDraft(content: '2', isCorrect: true),
@@ -103,6 +110,7 @@ Future<ExamSet> addThreePartSet(AppDatabase db) async {
     title: 'Đề 3 phần',
     kind: ExamSetKind.threeParts,
     partPoints: threePartPoints,
+    partCounts: threePartCounts,
   );
   for (final i in [1, 2]) {
     await repo.addQuestion(set.id, content: 'Câu I.$i', options: mcqOptions);
@@ -131,24 +139,28 @@ Future<ExamSet> addThreePartSet(AppDatabase db) async {
   return set;
 }
 
-/// [addThreePartSet] with variant 101 and one read sheet.
+/// [addThreePartSet] with variant 101 and one read sheet, written past the
+/// repository: it stores no sheet of such a set until US-62 grades them.
 Future<(ExamSet, Submission)> addGradedThreePartSet(AppDatabase db) async {
   final set = await addThreePartSet(db);
   final [variant] = await VariantRepository(db)
       .addVariants(set.id, [threePartDraft]);
-  final submission = await SubmissionRepository(db).addSubmission(
-    SubmissionDraft(
-      variantId: variant.id,
-      rawMarks: const [
-        [0, 0, 1, 0],
-        [1, 0, 0, 0],
-      ],
-      status: SubmissionStatus.needsReview,
-      scannedAt: DateTime(2026, 12, 24),
-      machineAnswers: const [SheetAnswer(choice: 2), SheetAnswer(choice: 0)],
-      partMarks: threePartMarks,
-      machinePartAnswers: threePartAnswers,
-    ),
+  final submission = Submission(
+    id: 'three-part-sheet',
+    variantId: variant.id,
+    rawMarks: const [
+      [0, 0, 1, 0],
+      [1, 0, 0, 0],
+    ],
+    status: SubmissionStatus.needsReview,
+    scannedAt: DateTime(2026, 12, 24),
+    machineAnswers: const [SheetAnswer(choice: 2), SheetAnswer(choice: 0)],
+    partMarks: threePartMarks,
+    machinePartAnswers: threePartAnswers,
+    machineStatus: SubmissionStatus.needsReview,
   );
+  await db
+      .into(db.submissions)
+      .insert(SubmissionRepository.companionOf(submission));
   return (set, submission);
 }

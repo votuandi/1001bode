@@ -76,6 +76,10 @@ class ExamSets extends Table {
   TextColumn get partPoints =>
       text().nullable().map(const PartPointsConverter())();
 
+  /// v21 (US-58): planned questions of each part; null unless "3 phần".
+  TextColumn get partCounts =>
+      text().nullable().map(const PartCountsConverter())();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -646,6 +650,26 @@ class PartPointsConverter extends TypeConverter<PartPoints, String> {
       jsonEncode([value.part1, value.part2, value.part3]);
 }
 
+/// Planned questions of Phần I, II, III: `[12,4,6]`.
+class PartCountsConverter extends TypeConverter<SheetPartCounts, String> {
+  const PartCountsConverter();
+
+  @override
+  SheetPartCounts fromSql(String fromDb) {
+    final [part1, part2, part3] = (jsonDecode(fromDb) as List<dynamic>)
+        .cast<int>();
+    return SheetPartCounts(
+      multipleChoice: part1,
+      trueFalse: part2,
+      shortAnswer: part3,
+    );
+  }
+
+  @override
+  String toSql(SheetPartCounts value) =>
+      jsonEncode([for (final part in SheetPart.values) value.of(part)]);
+}
+
 List<List<T>> _matrix<T>(Object? json) => [
   for (final row in json! as List<dynamic>)
     (row as List<dynamic>).cast<T>().toList(),
@@ -782,7 +806,7 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'bode1001';
 
   @override
-  int get schemaVersion => 20;
+  int get schemaVersion => 21;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -825,8 +849,8 @@ class AppDatabase extends _$AppDatabase {
             examSets,
             // The rebuild uses today's table, so it also brings the v5
             // exam_period, v6 published_at, v10 is_sample and v11
-            // variant_count, pdf_font_size and v18 kind, part_points columns
-            // (empty); the later steps then skip them.
+            // variant_count, pdf_font_size, v18 kind, part_points and v21
+            // part_counts columns (empty); the later steps then skip them.
             newColumns: [
               examSets.questionCount,
               examSets.updatedAt,
@@ -837,6 +861,7 @@ class AppDatabase extends _$AppDatabase {
               examSets.pdfFontSize,
               examSets.kind,
               examSets.partPoints,
+              examSets.partCounts,
             ],
             columnTransformer: {examSets.updatedAt: examSets.createdAt},
           ),
@@ -993,6 +1018,10 @@ class AppDatabase extends _$AppDatabase {
         if (from >= 13) {
           await m.addColumn(bankQuestions, bankQuestions.unfinishedAnswers);
         }
+      }
+      if (from < 21) {
+        // US-58: no screen made a "3 phần" set before, so none has a count.
+        if (from >= 3) await m.addColumn(examSets, examSets.partCounts);
       }
     },
     beforeOpen: (details) async {

@@ -246,6 +246,24 @@ void main() {
         'an unknown question type',
         "UPDATE question SET type = 'essay' WHERE type = 'short_answer'",
       ),
+      (
+        'other question types in a "4 đáp án" set (US-58)',
+        "UPDATE exam_set SET kind = 'mcq4', part_points = NULL, "
+            'part_counts = NULL',
+      ),
+      (
+        'a "3 phần" set without points',
+        'UPDATE exam_set SET part_points = NULL',
+      ),
+      (
+        'more questions in a part than the sheet holds',
+        "UPDATE exam_set SET part_counts = '[3,9,3]', question_count = 15, "
+            'max_score = 11.25',
+      ),
+      (
+        'a max score that is not the total of the parts',
+        'UPDATE exam_set SET max_score = 9',
+      ),
     ]) {
       test('US-54-AC2 a backup with $name is refused', () async {
         await addThreePartSet(source.db);

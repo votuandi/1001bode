@@ -46,6 +46,9 @@ class ExamSetCard extends StatelessWidget {
     };
     final planned = set.questionCount;
     final written = summary.questionTotal;
+    final progress = planned != null && planned > 0
+        ? l10n.examSetProgress(written, planned)
+        : l10n.examSetQuestionTotal(written);
     final when = formatEditedAgo(l10n, set.updatedAt, now);
 
     return AppCard(
@@ -98,9 +101,9 @@ class ExamSetCard extends StatelessWidget {
                 background: shuffled ? tokens.primaryTint : tokens.accentTint,
               ),
               Text(
-                planned != null && planned > 0
-                    ? l10n.examSetProgress(written, planned)
-                    : l10n.examSetQuestionTotal(written),
+                set.kind == ExamSetKind.threeParts
+                    ? l10n.examSetProgressThreeParts(progress)
+                    : progress,
                 style: theme.textTheme.labelSmall,
               ),
             ],

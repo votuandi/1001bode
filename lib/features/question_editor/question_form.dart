@@ -51,6 +51,7 @@ class QuestionForm extends StatelessWidget {
     this.onDismissLockHint,
     this.showKeepPosition = true,
     this.showType = false,
+    this.canChooseType,
   });
 
   final QuestionDraft draft;
@@ -90,6 +91,10 @@ class QuestionForm extends StatelessWidget {
   /// "4 đáp án" set (US-56-AC2).
   final bool showType;
 
+  /// Asked before a type is chosen; false keeps the present one (the caller
+  /// says why).
+  final bool Function(QuestionType type)? canChooseType;
+
   void _edit(QuestionDraft next) {
     if (!readOnly && next != draft) onChanged(next);
   }
@@ -97,6 +102,7 @@ class QuestionForm extends StatelessWidget {
   /// Changes the type, asking first when answers typed for the present one
   /// do not fit the new one.
   Future<void> _changeType(BuildContext context, QuestionType type) async {
+    if (!(canChooseType?.call(type) ?? true)) return;
     if (draft.losesAnswersAs(type)) {
       final l10n = AppLocalizations.of(context)!;
       final change = await showConfirmDialog(

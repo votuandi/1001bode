@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/answer_fix.dart';
+import '../../domain/exam_parts.dart';
 import '../../domain/exam_set.dart';
 import '../../domain/question.dart';
 import '../../domain/question_draft.dart';
@@ -158,8 +159,11 @@ class ExamSetRepository {
 
   Future<Roster> roster(String id) => RosterRepository(_db).roster(id);
 
-  /// Creates a draft set. [partPoints] is required for a "3 phần" set and
-  /// refused for a "4 đáp án" one ([ArgumentError]).
+  /// Creates a draft set. [partPoints] and [partCounts] are required for a
+  /// "3 phần" set and refused for a "4 đáp án" one ([ArgumentError]); a part
+  /// larger than the answer sheet throws [SheetLayoutException]. The
+  /// [maxScore] and [questionCount] of a "3 phần" set are the totals of its
+  /// parts, whatever is passed (US-58-AC1).
   Future<ExamSet> createExamSet({
     required String title,
     String? subject,
@@ -176,32 +180,35 @@ class ExamSetRepository {
     double? pdfFontSize,
     ExamSetKind kind = ExamSetKind.mcq4,
     PartPoints? partPoints,
+    SheetPartCounts? partCounts,
   }) => _db.transaction(() async {
-    if ((kind == ExamSetKind.threeParts) != (partPoints != null) ||
-        !(partPoints?.isValid ?? true)) {
-      throw ArgumentError.value(partPoints, 'partPoints', 'not for $kind');
+    if ((kind == ExamSetKind.threeParts) != (partCounts != null)) {
+      throw ArgumentError.value(partCounts, 'partCounts', 'not for $kind');
     }
     final shortId = await _unusedShortId();
     final now = _clock();
-    final row = ExamSet(
-      id: newId(),
-      shortId: shortId,
-      title: title,
-      subject: subject,
-      grade: grade,
-      durationMin: durationMin,
-      maxScore: maxScore,
-      roundingStep: roundingStep,
-      status: ExamSetStatus.draft,
-      createdAt: now,
-      questionCount: questionCount,
-      updatedAt: now,
-      examPeriod: examPeriod,
-      isSample: isSample,
-      variantCount: variantCount,
-      pdfFontSize: pdfFontSize,
-      kind: kind,
-      partPoints: partPoints,
+    final row = _withPartTotals(
+      ExamSet(
+        id: newId(),
+        shortId: shortId,
+        title: title,
+        subject: subject,
+        grade: grade,
+        durationMin: durationMin,
+        maxScore: maxScore,
+        roundingStep: roundingStep,
+        status: ExamSetStatus.draft,
+        createdAt: now,
+        questionCount: questionCount,
+        updatedAt: now,
+        examPeriod: examPeriod,
+        isSample: isSample,
+        variantCount: variantCount,
+        pdfFontSize: pdfFontSize,
+        kind: kind,
+        partPoints: partPoints,
+        partCounts: partCounts,
+      ),
     );
     await _db.into(_db.examSets).insert(_examSetCompanion(row));
     if (classIds.isNotEmpty) await RosterRepository(_db).link(row.id, classIds);
@@ -220,9 +227,49 @@ class ExamSetRepository {
         .write(ExamSetsCompanion(publishedAt: Value(_clock())));
   }
 
-  /// Saves the editable fields of [examSet] (not id, short id, created-at,
-  /// kind or points per part).
-  Future<void> updateExamSet(ExamSet examSet) => _db.transaction(() async {
+  /// [set] with the max score and question count its parts add up to, so the
+  /// two can never disagree. Throws [ArgumentError] when the parts do not fit
+  /// the kind and [SheetLayoutException] when one is too large.
+  static ExamSet _withPartTotals(ExamSet set) {
+    final points = set.partPoints;
+    final counts = set.partCounts;
+    if (set.kind != ExamSetKind.threeParts) {
+      if (points != null || counts != null) {
+        throw ArgumentError('A set of kind ${set.kind} has no parts');
+      }
+      return set;
+    }
+    if (points == null || !points.isValid) {
+      throw ArgumentError.value(points, 'partPoints');
+    }
+    if (counts == null) return set;
+    counts.check();
+    return set.copyWith(
+      questionCount: counts.total,
+      maxScore: points.maxScore(counts),
+    );
+  }
+
+  /// Saves the editable fields of [edited] (not id, short id or created-at).
+  ///
+  /// The kind changes only while the set has no question (US-58-AC4), and a
+  /// locked "3 phần" set keeps its counts: [StateError] otherwise. Parts are
+  /// checked and totalled as in [createExamSet].
+  Future<void> updateExamSet(ExamSet edited) => _db.transaction(() async {
+    final examSet = _withPartTotals(edited);
+    final stored = await getExamSet(examSet.id);
+    if (stored == null) throw StateError('Exam set ${examSet.id} not found');
+    final locked = stored.status == ExamSetStatus.locked;
+    if (examSet.kind != stored.kind &&
+        (locked || await _written(examSet.id) > 0)) {
+      throw StateError('Exam set ${examSet.id} keeps its kind');
+    }
+    if (examSet.kind == ExamSetKind.threeParts &&
+        examSet.kind == stored.kind &&
+        examSet.partCounts != stored.partCounts &&
+        (locked || examSet.partCounts == null)) {
+      throw StateError('Exam set ${examSet.id} keeps its question counts');
+    }
     final updated =
         await (_db.update(
           _db.examSets,
@@ -237,6 +284,9 @@ class ExamSetRepository {
             status: Value(examSet.status),
             questionCount: Value(examSet.questionCount),
             examPeriod: Value(examSet.examPeriod),
+            kind: Value(examSet.kind),
+            partPoints: Value(examSet.partPoints),
+            partCounts: Value(examSet.partCounts),
             updatedAt: Value(_clock()),
           ),
         );
@@ -246,8 +296,8 @@ class ExamSetRepository {
   /// Saves the form of an exam set (US-10) in one transaction.
   ///
   /// [trimQuestions] deletes the written questions past
-  /// [ExamSet.questionCount] (only for a draft; a locked set keeps its
-  /// questions). [rescore] recomputes the score of every graded sheet from
+  /// [ExamSet.questionCount], or past the count of their part in a "3 phần"
+  /// set (only for a draft; a locked set keeps its questions). [rescore] recomputes the score of every graded sheet from
   /// its correct count with the set's max score and rounding step.
   Future<void> saveExamSetInfo(
     ExamSet examSet, {
@@ -269,24 +319,28 @@ class ExamSetRepository {
         if (stored.status == ExamSetStatus.locked) {
           throw StateError('Exam set ${examSet.id} is locked');
         }
-        final keep = examSet.questionCount;
-        if (keep == null) throw ArgumentError('questionCount is required');
-        final trimmed =
-            await (_db.select(_db.questions)..where(
-                  (t) =>
-                      t.examSetId.equals(examSet.id) &
-                      t.position.isBiggerOrEqualValue(keep),
-                ))
-                .get();
-        removedImages.addAll(
-          await _imagePaths([for (final q in trimmed) q.id]),
-        );
-        await (_db.delete(_db.questions)..where(
-              (t) =>
-                  t.examSetId.equals(examSet.id) &
-                  t.position.isBiggerOrEqualValue(keep),
-            ))
-            .go();
+        final rows = await getQuestions(examSet.id);
+        final Iterable<QuestionWithOptions> trimmed;
+        if (examSet.kind == ExamSetKind.threeParts) {
+          final counts = examSet.partCounts;
+          if (counts == null) throw ArgumentError('partCounts is required');
+          trimmed = [
+            for (final part in SheetPart.values)
+              ...questionsOfPart(rows, part).skip(counts.of(part)),
+          ];
+        } else {
+          final keep = examSet.questionCount;
+          if (keep == null) throw ArgumentError('questionCount is required');
+          trimmed = rows.where((q) => q.question.position >= keep);
+        }
+        final ids = {for (final q in trimmed) q.question.id};
+        removedImages.addAll(await _imagePaths(ids.toList()));
+        await (_db.delete(_db.questions)..where((t) => t.id.isIn(ids))).go();
+        // Trimming Phần I leaves a gap before Phần II.
+        await _writeOrder([
+          for (final q in rows)
+            if (!ids.contains(q.question.id)) q,
+        ]);
       }
       await updateExamSet(examSet);
       if (classIds != null) {
@@ -476,6 +530,7 @@ class ExamSetRepository {
           pdfFontSize: source.pdfFontSize,
           kind: source.kind,
           partPoints: source.partPoints,
+          partCounts: source.partCounts,
         );
         await _db.into(_db.examSets).insert(_examSetCompanion(copy));
         final questions = _groupOptions(await _questionsQuery(id).get());
@@ -557,10 +612,12 @@ class ExamSetRepository {
     return byId.values.toList();
   }
 
-  /// Appends a question after the last one, with [options] as A, B, C, D.
+  /// Appends a question after the last one, with [options] as A, B, C, D. In
+  /// a "3 phần" set it goes to the end of the part of its [type].
   ///
   /// Throws [StateError] when the set is locked, already has its planned
-  /// number of questions ("Số câu", US-13-AC2) or does not take questions of
+  /// number of questions ("Số câu", US-13-AC2; that of the part in a "3 phần"
+  /// set), or does not take questions of
   /// [type], and [QuestionStructureException] when [options] or
   /// [shortAnswers] do not fit [type].
   Future<Question> addQuestion(
@@ -581,18 +638,13 @@ class ExamSetRepository {
   }) => _db.transaction(() async {
     final examSet = await _editableSet(examSetId);
     _checkQuestion(examSet, type, options, shortAnswers, unfinishedAnswers);
-    await _ensureRoom(examSet);
-    final maxPosition = _db.questions.position.max();
-    final last =
-        await (_db.selectOnly(_db.questions)
-              ..addColumns([maxPosition])
-              ..where(_db.questions.examSetId.equals(examSetId)))
-            .map((row) => row.read(maxPosition))
-            .getSingle();
+    await _ensureRoom(examSet, type);
+    final position = await _endOf(examSet, type);
+    await _shift(examSetId, from: position, by: 1);
     final question = Question(
       id: newId(),
       examSetId: examSetId,
-      position: last == null ? 0 : last + 1,
+      position: position,
       type: type,
       content: content,
       imagePath: imagePath,
@@ -624,8 +676,8 @@ class ExamSetRepository {
       throw ArgumentError('Invalid passage group');
     }
     final set = await _editableSet(examSetId);
-    final written = await _written(examSetId);
-    if (set.questionCount != null && written + count > set.questionCount!) {
+    final room = await _roomFor(set, QuestionType.mcq4);
+    if (room != null && count > room) {
       throw StateError('Group exceeds planned count');
     }
     final id = newId();
@@ -669,8 +721,10 @@ class ExamSetRepository {
   /// [questionCount], when given, first raises the planned "Số câu" of the
   /// set: the teacher chose to grow the set rather than add only what fits.
   /// Throws [StateError] when the set is gone or locked, or the questions do
-  /// not fit the planned count; [ArgumentError] when [questionCount] is below
-  /// what the set would then hold.
+  /// not fit the planned count (of Phần I in a "3 phần" set: these are
+  /// four-answer questions); [ArgumentError] when [questionCount] is below
+  /// what the set would then hold, or given for a "3 phần" set, whose max
+  /// score would change with it.
   Future<void> addQuestions(
     String examSetId,
     List<QuestionDraft> questions, {
@@ -680,6 +734,9 @@ class ExamSetRepository {
     final written = await _written(examSetId);
     final total = written + questions.length;
     if (questionCount != null) {
+      if (examSet.kind == ExamSetKind.threeParts) {
+        throw ArgumentError.value(questionCount, 'questionCount');
+      }
       if (questionCount < total) {
         throw ArgumentError.value(
           questionCount,
@@ -690,11 +747,9 @@ class ExamSetRepository {
       examSet = examSet.copyWith(questionCount: questionCount);
       await updateExamSet(examSet);
     }
-    final planned = examSet.questionCount;
-    if (planned != null && total > planned) {
-      throw StateError(
-        'Exam set $examSetId has room for ${planned - written} questions',
-      );
+    final room = await _roomFor(examSet, QuestionType.mcq4);
+    if (room != null && questions.length > room) {
+      throw StateError('Exam set $examSetId has room for $room questions');
     }
     for (final question in questions) {
       await addQuestion(
@@ -716,6 +771,10 @@ class ExamSetRepository {
   /// whatever [Question.examSetId] says) is locked: a shuffled set keeps its
   /// questions and answers (rule 5). Refuses data that does not fit the
   /// question's type as [addQuestion] does.
+  ///
+  /// Changing the type in a "3 phần" set moves the question to the end of the
+  /// part of its new type; [StateError] when that part is full or the
+  /// question belongs to a passage group.
   Future<void> updateQuestion(
     Question question,
     List<OptionDraft> options,
@@ -728,19 +787,34 @@ class ExamSetRepository {
       if (stored == null) {
         throw StateError('Question ${question.id} not found');
       }
+      final examSet = await _editableSet(stored.examSetId);
       _checkQuestion(
-        await _editableSet(stored.examSetId),
+        examSet,
         question.type,
         options,
         question.shortAnswers,
         question.unfinishedAnswers,
       );
+      var position = stored.position;
+      if (question.type != stored.type) {
+        if (stored.groupId != null) {
+          throw StateError('Question ${question.id} is part of a group');
+        }
+        await _ensureRoom(examSet, question.type);
+        final end = await _endOf(examSet, question.type);
+        await _shift(examSet.id, from: end, by: 1);
+        // Out of its old place, which closes up behind it.
+        final old = position < end ? position : position + 1;
+        await _shift(examSet.id, from: old + 1, by: -1);
+        position = old < end ? end - 1 : end;
+      }
       final updated =
           await (_db.update(
             _db.questions,
           )..where((t) => t.id.equals(question.id))).write(
             QuestionsCompanion(
               type: Value(question.type),
+              position: Value(position),
               content: Value(question.content),
               imagePath: Value(question.imagePath),
               lockOptionOrder: Value(question.lockOptionOrder),
@@ -816,9 +890,16 @@ class ExamSetRepository {
   Future<void> restoreQuestion(DeletedQuestion deleted) => _db.transaction(
     () async {
       final q = deleted.question;
-      final count = await _ensureRoom(await _editableSet(q.examSetId));
-      var position = q.position.clamp(0, count);
+      final examSet = await _editableSet(q.examSetId);
+      await _ensureRoom(examSet, q.type);
       final rows = await getQuestions(q.examSetId);
+      final count = rows.length;
+      final end = await _endOf(examSet, q.type);
+      // In a "3 phần" set not before the start of its part either.
+      final start = examSet.kind == ExamSetKind.threeParts
+          ? end - questionsOfPart(rows, q.type.part).length
+          : 0;
+      var position = q.position.clamp(start, end);
       Question? sibling;
       if (q.groupId != null) {
         final members = rows.where((row) => row.question.groupId == q.groupId);
@@ -890,7 +971,7 @@ class ExamSetRepository {
   /// (US-13-AC1).
   ///
   /// Throws [RangeError] for a place outside the list and [StateError] when
-  /// the set is locked.
+  /// the set is locked or [to] is in another part (US-58-AC3).
   Future<void> moveQuestion(
     String examSetId, {
     required int from,
@@ -901,15 +982,24 @@ class ExamSetRepository {
     RangeError.checkValidIndex(from, blocks, 'from');
     RangeError.checkValidIndex(to, blocks, 'to');
     if (from == to) return;
-    blocks.insert(to, blocks.removeAt(from));
-    final ids = blocks.expand((block) => block.map((row) => row.question.id));
-    for (final (position, id) in ids.indexed) {
-      await (_db.update(_db.questions)..where((t) => t.id.equals(id))).write(
-        QuestionsCompanion(position: Value(position)),
-      );
+    if (blocks[from].first.question.type.part !=
+        blocks[to].first.question.type.part) {
+      throw StateError('A question stays in its part');
     }
+    blocks.insert(to, blocks.removeAt(from));
+    await _writeOrder(blocks.expand((block) => block));
     await _touch(examSetId);
   });
+
+  /// Stores [rows] at positions 0, 1, 2…
+  Future<void> _writeOrder(Iterable<QuestionWithOptions> rows) async {
+    for (final (position, row) in rows.indexed) {
+      if (row.question.position == position) continue;
+      await (_db.update(_db.questions)
+            ..where((t) => t.id.equals(row.question.id)))
+          .write(QuestionsCompanion(position: Value(position)));
+    }
+  }
 
   /// The set [examSetId]; throws [StateError] when it is gone or locked.
   Future<ExamSet> _editableSet(String examSetId) async {
@@ -941,25 +1031,56 @@ class ExamSetRepository {
     );
   }
 
-  /// Number of questions of [examSet]; throws [StateError] when it already
-  /// has its planned count (US-13-AC2).
-  Future<int> _ensureRoom(ExamSet examSet) async {
-    final written = await _written(examSet.id);
-    final planned = examSet.questionCount;
-    if (planned != null && written >= planned) {
-      throw StateError('Exam set ${examSet.id} already has $planned questions');
+  /// Throws [StateError] when [examSet] already has its planned count, or
+  /// that of the part of [type] in a "3 phần" set (US-13-AC2, US-58-AC2).
+  Future<void> _ensureRoom(ExamSet examSet, QuestionType type) async {
+    if (await _roomFor(examSet, type) == 0) {
+      throw StateError('Exam set ${examSet.id} has no room for ${type.name}');
     }
-    return written;
   }
 
-  /// Number of questions written in [examSetId].
-  Future<int> _written(String examSetId) {
+  /// How many questions of [type] still fit; null when there is no limit.
+  Future<int?> _roomFor(ExamSet examSet, QuestionType type) async {
+    final int? limit;
+    final int written;
+    if (examSet.kind == ExamSetKind.threeParts) {
+      limit = examSet.partCounts?.of(type.part) ?? type.part.maxQuestions;
+      written = await _written(examSet.id, type: type);
+    } else {
+      limit = examSet.questionCount;
+      written = await _written(examSet.id);
+    }
+    if (limit == null) return null;
+    return written >= limit ? 0 : limit - written;
+  }
+
+  /// Number of questions written in [examSetId], or of its [type] ones.
+  Future<int> _written(String examSetId, {QuestionType? type}) {
     final count = _db.questions.id.count();
-    return (_db.selectOnly(_db.questions)
-          ..addColumns([count])
-          ..where(_db.questions.examSetId.equals(examSetId)))
-        .map((row) => row.read(count)!)
-        .getSingle();
+    final query = _db.selectOnly(_db.questions)
+      ..addColumns([count])
+      ..where(_db.questions.examSetId.equals(examSetId));
+    if (type != null) query.where(_db.questions.type.equalsValue(type));
+    return query.map((row) => row.read(count)!).getSingle();
+  }
+
+  /// The position right after the last question of [type]'s part; after every
+  /// question in a "4 đáp án" set. Parts are stored one after another.
+  Future<int> _endOf(ExamSet examSet, QuestionType type) async {
+    final maxPosition = _db.questions.position.max();
+    final query = _db.selectOnly(_db.questions)
+      ..addColumns([maxPosition])
+      ..where(_db.questions.examSetId.equals(examSet.id));
+    if (examSet.kind == ExamSetKind.threeParts) {
+      query.where(
+        _db.questions.type.isInValues([
+          for (final part in SheetPart.values.take(type.part.index + 1))
+            part.type,
+        ]),
+      );
+    }
+    final last = await query.map((row) => row.read(maxPosition)).getSingle();
+    return last == null ? 0 : last + 1;
   }
 
   /// Adds [by] to the position of every question of [examSetId] at or after
@@ -1054,6 +1175,7 @@ class ExamSetRepository {
         pdfFontSize: Value(e.pdfFontSize),
         kind: Value(e.kind),
         partPoints: Value(e.partPoints),
+        partCounts: Value(e.partCounts),
       );
 
   static QuestionsCompanion _questionCompanion(Question q) =>

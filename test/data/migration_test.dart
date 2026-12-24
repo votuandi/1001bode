@@ -32,14 +32,14 @@ void main() {
     final schema = await verifier.schemaAt(16);
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 20);
+    await verifier.migrateAndValidate(db, 21);
     expect(await db.select(db.pendingSheets).get(), isEmpty);
   });
   test("US-41 v15 gains empty classes", () async {
     final schema = await verifier.schemaAt(15);
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 20);
+    await verifier.migrateAndValidate(db, 21);
     expect(await db.select(db.schoolClasses).get(), isEmpty);
   });
 
@@ -53,7 +53,7 @@ void main() {
     );
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 20);
+    await verifier.migrateAndValidate(db, 21);
     final q = await db.select(db.questions).getSingle();
     expect(q.passage, isNull);
     expect(q.shuffleWithinGroup, isFalse);
@@ -61,10 +61,10 @@ void main() {
   });
 
   group('US-08-AC3 migration from an empty database', () {
-    test('schemaVersion is 20', () {
+    test('schemaVersion is 21', () {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      expect(db.schemaVersion, 20);
+      expect(db.schemaVersion, 21);
     });
 
     test(
@@ -74,7 +74,7 @@ void main() {
         addTearDown(db.close);
         // Opens the empty database (runs onCreate), then compares every table,
         // index and constraint with test/data/drift_schemas/drift_schema_v20.json.
-        await verifier.migrateAndValidate(db, 20);
+        await verifier.migrateAndValidate(db, 21);
       },
     );
 
@@ -101,7 +101,7 @@ void main() {
     final version = await second
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.data.values.single, 20);
+    expect(version.data.values.single, 21);
   });
 
   group('US-45-AC1 migration v1 → v20 on a database with data', () {
@@ -134,7 +134,7 @@ void main() {
         "'000001', '[[0.9,0.1,0.0,0.0]]', 10, 1, 'auto', 1765000000)",
       );
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 20);
+      await verifier.migrateAndValidate(db, 21);
       return db;
     }
 
@@ -217,7 +217,7 @@ void main() {
         "INSERT INTO exam_set_tag (exam_set_id, tag_id) VALUES ('e1', 't1')",
       );
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 20);
+      await verifier.migrateAndValidate(db, 21);
       return db;
     }
 
@@ -269,7 +269,7 @@ void main() {
         "lock_option_order) VALUES ('q1', 'e1', 0, 'mcq4', 'Câu cũ', 1)",
       );
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 20);
+      await verifier.migrateAndValidate(db, 21);
       return db;
     }
 
@@ -295,7 +295,7 @@ void main() {
         "0.25, 'locked', 1765000000, 1765000000)",
       );
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 20);
+      await verifier.migrateAndValidate(db, 21);
       return db;
     }
 
@@ -330,7 +330,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 20);
+      await verifier.migrateAndValidate(db, 21);
       final repo = ExamSetRepository(db);
       final set = (await repo.getExamSet('e1'))!;
       expect(set.title, 'Đề cũ');
@@ -350,7 +350,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 20);
+      await verifier.migrateAndValidate(db, 21);
       expect((await ExamSetRepository(db).getExamSet('e1'))!.title, 'Đề cũ');
       final settings = SettingsRepository(db);
       expect(
@@ -390,7 +390,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 20);
+      await verifier.migrateAndValidate(db, 21);
       final sheet = (await SubmissionRepository(db).getForReview('s1'))!;
       final s = sheet.submission;
       expect(s.rawMarks.first, [0.92, 0.05, 0.04, 0.06]);
@@ -434,7 +434,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 20);
+      await verifier.migrateAndValidate(db, 21);
       return (await SubmissionRepository(db).getForReview('s1'))!.submission;
     }
 
@@ -505,7 +505,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 20);
+      await verifier.migrateAndValidate(db, 21);
       final questions = await ExamSetRepository(db).getQuestions('e1');
       expect(questions.single.question.content, 'Câu 1');
       expect(questions.single.question.scoreAll, isFalse);
@@ -528,7 +528,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 20);
+      await verifier.migrateAndValidate(db, 21);
       final repo = ExamSetRepository(db);
       expect((await repo.getExamSet('e1'))!.isSample, isFalse);
       expect(await repo.countOwnExamSets(), 1);
@@ -544,7 +544,7 @@ void main() {
       final schema = await verifier.schemaAt(6);
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 20);
+      await verifier.migrateAndValidate(db, 21);
       final settings = SettingsRepository(db);
       expect(await settings.isOnboardingDone(), isTrue);
       expect(
@@ -569,7 +569,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 20);
+      await verifier.migrateAndValidate(db, 21);
       final set = (await ExamSetRepository(db).getExamSet('e1'))!;
       expect(set.maxScore, 20);
       expect(set.roundingStep, 0.1);
@@ -598,7 +598,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 20);
+      await verifier.migrateAndValidate(db, 21);
       final settings = SettingsRepository(db);
       expect(await settings.getCrashReportsEnabled(), isTrue);
       expect(
@@ -640,7 +640,7 @@ void main() {
         'VALUES (1, 0, 0)',
       );
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 20);
+      await verifier.migrateAndValidate(db, 21);
       return db;
     }
 
@@ -678,7 +678,7 @@ void main() {
       );
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 20);
+      await verifier.migrateAndValidate(db, 21);
       final settings = SettingsRepository(db);
       expect((await settings.watchExamListPrefs().first).tagIds, isEmpty);
       await settings.saveExamListPrefs(
@@ -749,7 +749,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 20);
+      await verifier.migrateAndValidate(db, 21);
 
       for (final t in tables) {
         final rows = await db
@@ -841,7 +841,7 @@ void main() {
     }
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 20);
+    await verifier.migrateAndValidate(db, 21);
     final [row] = await ExamSetRepository(db).getQuestions('e1');
     expect(row.options.map((o) => o.isCorrect), [true, false, false, true]);
     expect(row.options.any((o) => o.undecided), isFalse);
@@ -875,7 +875,7 @@ void main() {
     }
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 20);
+    await verifier.migrateAndValidate(db, 21);
     final [row] = await ExamSetRepository(db).getQuestions('e1');
     expect(row.question.shortAnswers, ['0,5', '0,50']);
     expect(row.question.unfinishedAnswers, isEmpty);
@@ -886,5 +886,39 @@ void main() {
     final kept = (await bank.getDraft(null))!.question;
     expect(kept.content, 'Đang gõ');
     expect(kept.shortAnswers, isEmpty);
+  });
+
+  test('US-58 migration v20 → v21 keeps a "3 phần" set without counts '
+      'readable and leaves "4 đáp án" sets alone', () async {
+    final schema = await verifier.schemaAt(20);
+    for (final sql in [
+      "INSERT INTO exam_set (id, short_id, title, max_score, rounding_step, "
+          "status, created_at, updated_at, kind, part_points, question_count) "
+          "VALUES ('e1', 'ABCDEF', 'Đề', 10, 0.25, 'draft', 1765000000, "
+          "1765000000, 'threeParts', '[0.25,1.0,0.5]', NULL), "
+          "('e2', 'ABCDEG', 'Cũ', 8, 0.25, 'draft', 1765000000, 1765000000, "
+          "'mcq4', NULL, 20)",
+      "INSERT INTO question (id, exam_set_id, position, type, content) "
+          "VALUES ('q1', 'e1', 0, 'short_answer', 'Câu 1')",
+    ]) {
+      schema.rawDatabase.execute(sql);
+    }
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, 21);
+    final sets = ExamSetRepository(db);
+    final three = (await sets.getExamSet('e1'))!;
+    expect(three.partCounts, isNull);
+    expect(three.partPoints!.part2, 1);
+    // Still writable: the sheet's own limits apply, in part order.
+    await sets.addQuestion('e1', content: 'Câu I', options: const []);
+    expect((await sets.getQuestions('e1')).map((q) => q.question.content), [
+      'Câu I',
+      'Câu 1',
+    ]);
+    final old = (await sets.getExamSet('e2'))!;
+    expect(old.kind, ExamSetKind.mcq4);
+    expect(old.partCounts, isNull);
+    expect((old.questionCount, old.maxScore), (20, 8));
   });
 }

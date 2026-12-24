@@ -158,3 +158,11 @@ class RepeatSheetGuard {
 
   void remember(SheetFingerprint sheet, Duration now) => _savedAt[sheet] = now;
 }
+
+/// A sheet of a "3 phần" set cannot be graded yet: only Phần I has a grading
+/// rule, and a score without the other parts would be wrong. US-62 grades all
+/// three and removes this.
+class ThreePartGradingUnsupported extends StateError {
+  ThreePartGradingUnsupported(String examSetId)
+    : super('Exam set $examSetId has three parts, which are not graded yet');
+}
