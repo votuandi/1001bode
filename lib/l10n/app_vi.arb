@@ -141,6 +141,50 @@
       }
     }
   },
+  "sheetKindFourOptions": "4 đáp án",
+  "@sheetKindFourOptions": {
+    "description": "Màn dev xem layout, in phiếu mẫu: phiếu chỉ có câu A–D"
+  },
+  "sheetKindThreeParts": "3 phần",
+  "@sheetKindThreeParts": {
+    "description": "Màn dev xem layout, in phiếu mẫu: phiếu phần I, II, III"
+  },
+  "sheetPartCountLabel": "Phần {numeral}",
+  "@sheetPartCountLabel": {
+    "description": "Nhãn ô nhập số câu của một phần trên phiếu 3 phần",
+    "placeholders": {
+      "numeral": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetPartTooManyQuestions": "Phần {numeral} tối đa {max} câu",
+  "@sheetPartTooManyQuestions": {
+    "description": "Lỗi khi một phần của phiếu 3 phần vượt giới hạn",
+    "placeholders": {
+      "numeral": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetPartsSummary": "Phiên bản {version} · {parts} phần · {bubbles} ô tròn",
+  "@sheetPartsSummary": {
+    "description": "Tóm tắt layout 3 phần đang xem",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      },
+      "parts": {
+        "type": "int"
+      },
+      "bubbles": {
+        "type": "int"
+      }
+    }
+  },
   "sampleSheetTitle": "In phiếu mẫu",
   "@sampleSheetTitle": {
     "description": "Tiêu đề màn hình dev tạo PDF phiếu trả lời mẫu và mục trong menu dev"
@@ -216,6 +260,30 @@
   "sheetPdfInstructions": "Dùng bút chì 2B hoặc bút bi đen tô kín ô tròn.\nKhông gạch chéo, không tô ra ngoài ô; tẩy sạch nếu đổi ý.\nKhông viết, gấp hay làm bẩn 4 ô vuông đen ở góc phiếu.",
   "@sheetPdfInstructions": {
     "description": "Hướng dẫn tô in trên phiếu trả lời (PDF), mỗi dòng một ý"
+  },
+  "sheetPdfPartOne": "PHẦN I. Mỗi câu tô một ô A, B, C hoặc D",
+  "@sheetPdfPartOne": {
+    "description": "Tiêu đề phần I in trên phiếu 3 phần (PDF)"
+  },
+  "sheetPdfPartTwo": "PHẦN II. Đúng/Sai: mỗi ý a, b, c, d tô một ô Đúng hoặc Sai",
+  "@sheetPdfPartTwo": {
+    "description": "Tiêu đề phần II in trên phiếu 3 phần (PDF)"
+  },
+  "sheetPdfPartThree": "PHẦN III. Trả lời ngắn: tô từ trái sang phải, bỏ trống cột không dùng",
+  "@sheetPdfPartThree": {
+    "description": "Tiêu đề phần III in trên phiếu 3 phần (PDF)"
+  },
+  "sheetPdfQuestion": "Câu",
+  "@sheetPdfQuestion": {
+    "description": "Chữ đứng trước số câu ở phần II, III trên phiếu (PDF)"
+  },
+  "sheetPdfTrue": "Đúng",
+  "@sheetPdfTrue": {
+    "description": "Nhãn cột Đúng của phần II trên phiếu (PDF)"
+  },
+  "sheetPdfFalse": "Sai",
+  "@sheetPdfFalse": {
+    "description": "Nhãn cột Sai của phần II trên phiếu (PDF)"
   },
   "sheetPdfFileName": "phieu-tra-loi-{shortId}-{variantCode}.pdf",
   "@sheetPdfFileName": {

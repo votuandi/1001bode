@@ -4,14 +4,26 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../core/sheet_layout/sheet_layout.dart';
 import '../../l10n/app_localizations.dart';
+import 'sheet_kind_fields.dart';
 import 'sheet_layout_painter.dart';
 
-/// Màn hình dev (chỉ bản debug): nhập số câu, vẽ SheetLayout tương ứng.
+/// Màn hình dev (chỉ bản debug): chọn loại phiếu, nhập số câu, vẽ SheetLayout
+/// tương ứng.
 class SheetLayoutPreviewScreen extends StatefulWidget {
   const SheetLayoutPreviewScreen({super.key});
 
   static const initialQuestionCount = 10;
   static const quickPicks = [10, 40, 60];
+  static const initialPartCounts = SheetPartCounts(
+    multipleChoice: 12,
+    trueFalse: 4,
+    shortAnswer: 6,
+  );
+  static const partQuickPicks = [
+    initialPartCounts,
+    SheetPartCounts(multipleChoice: 18, trueFalse: 4, shortAnswer: 6),
+    SheetPartCounts(multipleChoice: 40, trueFalse: 8, shortAnswer: 6),
+  ];
 
   @override
   State<SheetLayoutPreviewScreen> createState() =>
@@ -23,26 +35,36 @@ class _SheetLayoutPreviewScreenState extends State<SheetLayoutPreviewScreen> {
     text: '${SheetLayoutPreviewScreen.initialQuestionCount}',
   );
 
+  final _parts = SheetPartControllers(
+    SheetLayoutPreviewScreen.initialPartCounts,
+  );
+
+  SheetKind _kind = SheetKind.fourOptions;
   SheetLayout? _layout;
   SheetLayoutException? _error;
 
   @override
   void initState() {
     super.initState();
-    _apply(_controller.text);
+    _apply();
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _parts.dispose();
     super.dispose();
   }
 
-  void _apply(String text) {
-    final count = int.tryParse(text.trim()) ?? 0;
+  void _apply() {
     setState(() {
       try {
-        _layout = layoutFor(questionCount: count);
+        _layout = switch (_kind) {
+          SheetKind.fourOptions => layoutFor(
+            questionCount: int.tryParse(_controller.text.trim()) ?? 0,
+          ),
+          SheetKind.threeParts => layoutForParts(_parts.counts),
+        };
         _error = null;
       } on SheetLayoutException catch (e) {
         _layout = null;
@@ -53,19 +75,26 @@ class _SheetLayoutPreviewScreenState extends State<SheetLayoutPreviewScreen> {
 
   void _pick(int count) {
     _controller.text = '$count';
-    _apply(_controller.text);
+    _apply();
   }
 
-  String _errorText(AppLocalizations l10n, SheetLayoutException e) =>
-      switch (e.kind) {
-        SheetLayoutErrorKind.tooManyQuestions =>
-          l10n.sheetLayoutTooManyQuestions(SheetV1.maxQuestions),
-        SheetLayoutErrorKind.tooFewQuestions => l10n.sheetLayoutTooFewQuestions(
-          SheetV1.minQuestions,
-        ),
-        SheetLayoutErrorKind.unsupportedVersion =>
-          l10n.sheetLayoutUnsupportedVersion(e.value),
-      };
+  void _pickParts(SheetPartCounts counts) {
+    _parts.counts = counts;
+    _apply();
+  }
+
+  String _summary(AppLocalizations l10n, SheetLayout layout) =>
+      layout.partCounts == null
+      ? l10n.sheetLayoutSummary(
+          layout.version,
+          layout.answerBlocks.length,
+          layout.allBubbles.length,
+        )
+      : l10n.sheetPartsSummary(
+          layout.version,
+          layout.partTitles.length,
+          layout.allBubbles.length,
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +105,8 @@ class _SheetLayoutPreviewScreenState extends State<SheetLayoutPreviewScreen> {
     final error = _error;
 
     return Scaffold(
+      // Bàn phím phủ lên bản xem trước thay vì ép phần nhập tràn khung.
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(title: Text(l10n.sheetLayoutPreviewTitle)),
       body: SafeArea(
         child: Padding(
@@ -83,33 +114,53 @@ class _SheetLayoutPreviewScreenState extends State<SheetLayoutPreviewScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextField(
-                key: const Key('sheetLayoutQuestionCount'),
-                controller: _controller,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(
-                  labelText: l10n.sheetLayoutQuestionCountLabel,
-                  errorText: error == null ? null : _errorText(l10n, error),
-                ),
-                onChanged: _apply,
+              SheetKindSelector(
+                value: _kind,
+                onChanged: (kind) {
+                  _kind = kind;
+                  _apply();
+                },
               ),
+              const SizedBox(height: 12),
+              if (_kind == SheetKind.fourOptions)
+                TextField(
+                  key: const Key('sheetLayoutQuestionCount'),
+                  controller: _controller,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(
+                    labelText: l10n.sheetLayoutQuestionCountLabel,
+                    errorText: error == null
+                        ? null
+                        : sheetLayoutErrorText(l10n, error),
+                  ),
+                  onChanged: (_) => _apply(),
+                )
+              else
+                SheetPartCountFields(
+                  controllers: _parts,
+                  error: error,
+                  onChanged: _apply,
+                ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 children: [
-                  for (final n in SheetLayoutPreviewScreen.quickPicks)
-                    ActionChip(label: Text('$n'), onPressed: () => _pick(n)),
+                  if (_kind == SheetKind.fourOptions)
+                    for (final n in SheetLayoutPreviewScreen.quickPicks)
+                      ActionChip(label: Text('$n'), onPressed: () => _pick(n))
+                  else
+                    for (final c in SheetLayoutPreviewScreen.partQuickPicks)
+                      ActionChip(
+                        label: Text('$c'),
+                        onPressed: () => _pickParts(c),
+                      ),
                 ],
               ),
               const SizedBox(height: 8),
               if (layout != null) ...[
                 Text(
-                  l10n.sheetLayoutSummary(
-                    layout.version,
-                    layout.answerBlocks.length,
-                    layout.allBubbles.length,
-                  ),
+                  _summary(l10n, layout),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: tokens.textMuted,
                   ),

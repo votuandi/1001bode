@@ -1,5 +1,7 @@
 import 'package:bode1001/app/app.dart';
 import 'package:bode1001/app/theme.dart';
+import 'package:bode1001/core/sheet_layout/sheet_layout.dart';
+import 'package:bode1001/features/sheet_layout_preview/sheet_kind_fields.dart';
 import 'package:bode1001/features/sheet_layout_preview/sheet_layout_painter.dart';
 import 'package:bode1001/features/sheet_layout_preview/sheet_layout_preview_screen.dart';
 import 'package:bode1001/l10n/app_localizations.dart';
@@ -79,6 +81,55 @@ void main() {
 
     await tester.enterText(_field, '0');
     await tester.pump();
+    expect(find.text('Phiếu cần ít nhất 1 câu'), findsOneWidget);
+  });
+
+  testWidgets('US-55: chọn 3 phần vẽ 12/4/6, chip 40/8/6 vẽ phiếu đầy', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('3 phần'));
+    await tester.pumpAndSettle();
+    expect(find.text('Phiên bản 2 · 3 phần · 428 ô tròn'), findsOneWidget);
+    expect(
+      _painter(tester).layout.partCounts,
+      const SheetPartCounts(multipleChoice: 12, trueFalse: 4, shortAnswer: 6),
+    );
+
+    await tester.tap(find.widgetWithText(ActionChip, '40/8/6'));
+    await tester.pump();
+    expect(find.text('Phiên bản 2 · 3 phần · 572 ô tròn'), findsOneWidget);
+    expect(
+      _painter(tester).layout.partCounts,
+      const SheetPartCounts(multipleChoice: 40, trueFalse: 8, shortAnswer: 6),
+    );
+  });
+
+  testWidgets('US-55: phần vượt giới hạn báo lỗi nêu tên phần', (tester) async {
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('3 phần'));
+    await tester.pumpAndSettle();
+
+    Future<void> enter(SheetPart part, String text) async {
+      await tester.enterText(
+        find.byKey(SheetPartCountFields.fieldKey(part)),
+        text,
+      );
+      await tester.pump();
+    }
+
+    await enter(SheetPart.trueFalse, '9');
+    expect(find.text('Phần II tối đa 8 câu'), findsOneWidget);
+    expect(_canvas, findsNothing);
+
+    await enter(SheetPart.trueFalse, '0');
+    expect(find.text('Phiên bản 2 · 2 phần · 396 ô tròn'), findsOneWidget);
+
+    await enter(SheetPart.multipleChoice, '0');
+    await enter(SheetPart.shortAnswer, '');
     expect(find.text('Phiếu cần ít nhất 1 câu'), findsOneWidget);
   });
 

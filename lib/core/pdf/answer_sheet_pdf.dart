@@ -7,7 +7,7 @@ import '../sheet_layout/sheet_layout.dart';
 import 'answer_sheet_ops.dart';
 import 'sheet_pdf_style.dart';
 
-export 'answer_sheet_ops.dart' show AnswerSheetTexts, SheetFill;
+export 'answer_sheet_ops.dart' show AnswerSheetTexts, SheetFill, SheetPartTexts;
 
 /// Font nhúng vào PDF phiếu. Font mặc định của `pdf` (Helvetica) không có
 /// dấu tiếng Việt nên mọi chữ phải dùng font này.

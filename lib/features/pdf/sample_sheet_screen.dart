@@ -6,14 +6,20 @@ import '../../app/theme.dart';
 import '../../core/pdf/answer_sheet_pdf.dart';
 import '../../core/sheet_layout/sheet_layout.dart';
 import '../../l10n/app_localizations.dart';
+import '../sheet_layout_preview/sheet_kind_fields.dart';
 import 'sample_sheet_providers.dart';
 
-/// Màn hình dev (chỉ bản debug): nhập số câu, mã đề, short_id rồi tạo PDF
-/// phiếu trả lời mẫu để in thử (US-05, US-06).
+/// Màn hình dev (chỉ bản debug): chọn loại phiếu, nhập số câu, mã đề, short_id
+/// rồi tạo PDF phiếu trả lời mẫu để in thử (US-05, US-06, US-55).
 class SampleSheetScreen extends ConsumerStatefulWidget {
   const SampleSheetScreen({super.key});
 
   static const initialQuestionCount = '40';
+  static const initialPartCounts = SheetPartCounts(
+    multipleChoice: 12,
+    trueFalse: 4,
+    shortAnswer: 6,
+  );
   static const initialVariantCode = '101';
   static const initialShortId = 'ABC123';
 
@@ -32,7 +38,10 @@ class _SampleSheetScreenState extends ConsumerState<SampleSheetScreen> {
     text: SampleSheetScreen.initialShortId,
   );
 
-  String? _countError;
+  final _parts = SheetPartControllers(SampleSheetScreen.initialPartCounts);
+
+  SheetKind _kind = SheetKind.fourOptions;
+  SheetLayoutException? _countError;
   String? _codeError;
   String? _shortIdError;
   bool _busy = false;
@@ -45,29 +54,26 @@ class _SampleSheetScreenState extends ConsumerState<SampleSheetScreen> {
     _count.dispose();
     _code.dispose();
     _shortId.dispose();
+    _parts.dispose();
     super.dispose();
   }
 
   Future<void> _generate() async {
     final l10n = AppLocalizations.of(context)!;
-    final count = int.tryParse(_count.text.trim()) ?? 0;
     final code = _code.text.trim();
     final shortId = _shortId.text.trim();
 
     SheetLayout? layout;
-    String? countError;
+    SheetLayoutException? countError;
     try {
-      layout = layoutFor(questionCount: count);
-    } on SheetLayoutException catch (e) {
-      countError = switch (e.kind) {
-        SheetLayoutErrorKind.tooManyQuestions =>
-          l10n.sheetLayoutTooManyQuestions(SheetV1.maxQuestions),
-        SheetLayoutErrorKind.tooFewQuestions => l10n.sheetLayoutTooFewQuestions(
-          SheetV1.minQuestions,
+      layout = switch (_kind) {
+        SheetKind.fourOptions => layoutFor(
+          questionCount: int.tryParse(_count.text.trim()) ?? 0,
         ),
-        SheetLayoutErrorKind.unsupportedVersion =>
-          l10n.sheetLayoutUnsupportedVersion(e.value),
+        SheetKind.threeParts => layoutForParts(_parts.counts),
       };
+    } on SheetLayoutException catch (e) {
+      countError = e;
     }
 
     final shortIdError = SheetQrPayload.isValidShortId(shortId)
@@ -78,11 +84,18 @@ class _SampleSheetScreenState extends ConsumerState<SampleSheetScreen> {
         : l10n.sampleSheetVariantCodeError(SheetV1.variantCodeColumns);
     final payload = layout == null || shortIdError != null || codeError != null
         ? null
-        : SheetQrPayload(
-            shortId: shortId,
-            variantCode: code,
-            questionCount: layout.questionCount,
-          );
+        : switch (layout.partCounts) {
+            null => SheetQrPayload(
+              shortId: shortId,
+              variantCode: code,
+              questionCount: layout.questionCount,
+            ),
+            final counts => SheetQrPayload.threeParts(
+              shortId: shortId,
+              variantCode: code,
+              partCounts: counts,
+            ),
+          };
 
     setState(() {
       _countError = countError;
@@ -110,6 +123,14 @@ class _SampleSheetScreenState extends ConsumerState<SampleSheetScreen> {
           studentId: l10n.sheetPdfStudentId,
           variantCode: l10n.sheetPdfVariantCode,
           instructions: l10n.sheetPdfInstructions,
+          parts: SheetPartTexts(
+            multipleChoice: l10n.sheetPdfPartOne,
+            trueFalse: l10n.sheetPdfPartTwo,
+            shortAnswer: l10n.sheetPdfPartThree,
+            question: l10n.sheetPdfQuestion,
+            trueLabel: l10n.sheetPdfTrue,
+            falseLabel: l10n.sheetPdfFalse,
+          ),
         ),
         fonts: fonts,
       );
@@ -129,6 +150,15 @@ class _SampleSheetScreenState extends ConsumerState<SampleSheetScreen> {
     }
   }
 
+  /// Đổi loại phiếu bỏ PDF đang xem để không chia sẻ nhầm loại cũ.
+  void _setKind(SheetKind kind) => setState(() {
+    _kind = kind;
+    _countError = null;
+    _failed = false;
+    _pdf = null;
+    _payload = null;
+  });
+
   Future<void> _share() async {
     final pdf = _pdf;
     final payload = _payload;
@@ -146,8 +176,11 @@ class _SampleSheetScreenState extends ConsumerState<SampleSheetScreen> {
     final theme = Theme.of(context);
     final tokens = theme.extension<BodeColorTokens>() ?? BodeColorTokens.light;
     final pdf = _pdf;
+    final countError = _countError;
 
     return Scaffold(
+      // Bàn phím phủ lên bản xem trước thay vì ép phần nhập tràn khung.
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(title: Text(l10n.sampleSheetTitle)),
       body: SafeArea(
         child: Padding(
@@ -155,23 +188,31 @@ class _SampleSheetScreenState extends ConsumerState<SampleSheetScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              SheetKindSelector(
+                value: _kind,
+                onChanged: _busy ? null : _setKind,
+              ),
+              const SizedBox(height: 12),
+              if (_kind == SheetKind.fourOptions)
+                TextField(
+                  key: const Key('sampleSheetQuestionCount'),
+                  controller: _count,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(
+                    labelText: l10n.sheetLayoutQuestionCountLabel,
+                    errorText: countError == null
+                        ? null
+                        : sheetLayoutErrorText(l10n, countError),
+                    errorMaxLines: 2,
+                  ),
+                )
+              else
+                SheetPartCountFields(controllers: _parts, error: countError),
+              const SizedBox(height: 12),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: TextField(
-                      key: const Key('sampleSheetQuestionCount'),
-                      controller: _count,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: InputDecoration(
-                        labelText: l10n.sheetLayoutQuestionCountLabel,
-                        errorText: _countError,
-                        errorMaxLines: 2,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
                   Expanded(
                     child: TextField(
                       key: const Key('sampleSheetVariantCode'),
@@ -185,18 +226,21 @@ class _SampleSheetScreenState extends ConsumerState<SampleSheetScreen> {
                       ),
                     ),
                   ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextField(
+                      key: const Key('sampleSheetShortId'),
+                      controller: _shortId,
+                      textCapitalization: TextCapitalization.characters,
+                      inputFormatters: [_UpperCaseFormatter()],
+                      decoration: InputDecoration(
+                        labelText: l10n.sampleSheetShortIdLabel,
+                        errorText: _shortIdError,
+                        errorMaxLines: 2,
+                      ),
+                    ),
+                  ),
                 ],
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                key: const Key('sampleSheetShortId'),
-                controller: _shortId,
-                textCapitalization: TextCapitalization.characters,
-                inputFormatters: [_UpperCaseFormatter()],
-                decoration: InputDecoration(
-                  labelText: l10n.sampleSheetShortIdLabel,
-                  errorText: _shortIdError,
-                ),
               ),
               const SizedBox(height: 12),
               Row(

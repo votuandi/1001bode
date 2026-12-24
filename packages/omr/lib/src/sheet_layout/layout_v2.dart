@@ -138,11 +138,10 @@ TrueFalseBlock _trueFalseBlock(int index) {
   const columns = [true, false];
   return TrueFalseBlock(
     question: index + 1,
-    questionLabel: MmRect(
-      left: left,
-      top: SheetV2.trueFalseTop,
-      width: SheetV2.trueFalseGroupWidth,
-      height: SheetV2.labelHeight,
+    questionLabel: _questionLabel(
+      columnX(0),
+      columnX(columns.length - 1),
+      SheetV2.trueFalseTop,
     ),
     choiceLabels: [
       for (var c = 0; c < columns.length; c++)
@@ -188,11 +187,10 @@ ShortAnswerBlock _shortAnswerBlock(int index) {
 
   return ShortAnswerBlock(
     question: index + 1,
-    questionLabel: MmRect(
-      left: left,
-      top: SheetV2.shortAnswerTop,
-      width: SheetV2.shortAnswerGroupWidth,
-      height: SheetV2.labelHeight,
+    questionLabel: _questionLabel(
+      columnX(0),
+      columnX(SheetV2.shortAnswerColumns - 1),
+      SheetV2.shortAnswerTop,
     ),
     writeInBoxes: [
       for (var c = 0; c < SheetV2.shortAnswerColumns; c++)
@@ -221,6 +219,15 @@ ShortAnswerBlock _shortAnswerBlock(int index) {
     ],
   );
 }
+
+/// Nhãn "Câu n" nằm giữa phía trên các cột ô tròn của câu.
+MmRect _questionLabel(double firstX, double lastX, double top) =>
+    MmRect.fromLTRB(
+      firstX - _radius,
+      top,
+      lastX + _radius,
+      top + SheetV2.labelHeight,
+    );
 
 MmRect _rowLabel(double groupLeft, double centerY) => MmRect(
   left: groupLeft,

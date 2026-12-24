@@ -154,6 +154,27 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get sheetKindFourOptions => '4 đáp án';
+
+  @override
+  String get sheetKindThreeParts => '3 phần';
+
+  @override
+  String sheetPartCountLabel(String numeral) {
+    return 'Phần $numeral';
+  }
+
+  @override
+  String sheetPartTooManyQuestions(String numeral, int max) {
+    return 'Phần $numeral tối đa $max câu';
+  }
+
+  @override
+  String sheetPartsSummary(int version, int parts, int bubbles) {
+    return 'Phiên bản $version · $parts phần · $bubbles ô tròn';
+  }
+
+  @override
   String get sampleSheetTitle => 'In phiếu mẫu';
 
   @override
@@ -225,6 +246,26 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get sheetPdfInstructions =>
       'Dùng bút chì 2B hoặc bút bi đen tô kín ô tròn.\nKhông gạch chéo, không tô ra ngoài ô; tẩy sạch nếu đổi ý.\nKhông viết, gấp hay làm bẩn 4 ô vuông đen ở góc phiếu.';
+
+  @override
+  String get sheetPdfPartOne => 'PHẦN I. Mỗi câu tô một ô A, B, C hoặc D';
+
+  @override
+  String get sheetPdfPartTwo =>
+      'PHẦN II. Đúng/Sai: mỗi ý a, b, c, d tô một ô Đúng hoặc Sai';
+
+  @override
+  String get sheetPdfPartThree =>
+      'PHẦN III. Trả lời ngắn: tô từ trái sang phải, bỏ trống cột không dùng';
+
+  @override
+  String get sheetPdfQuestion => 'Câu';
+
+  @override
+  String get sheetPdfTrue => 'Đúng';
+
+  @override
+  String get sheetPdfFalse => 'Sai';
 
   @override
   String sheetPdfFileName(String shortId, String variantCode) {

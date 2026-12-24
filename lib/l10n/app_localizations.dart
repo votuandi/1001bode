@@ -337,6 +337,36 @@ abstract class AppLocalizations {
   /// **'Phiên bản {version} · {blocks} khối trả lời · {bubbles} ô tròn'**
   String sheetLayoutSummary(int version, int blocks, int bubbles);
 
+  /// Màn dev xem layout, in phiếu mẫu: phiếu chỉ có câu A–D
+  ///
+  /// In vi, this message translates to:
+  /// **'4 đáp án'**
+  String get sheetKindFourOptions;
+
+  /// Màn dev xem layout, in phiếu mẫu: phiếu phần I, II, III
+  ///
+  /// In vi, this message translates to:
+  /// **'3 phần'**
+  String get sheetKindThreeParts;
+
+  /// Nhãn ô nhập số câu của một phần trên phiếu 3 phần
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần {numeral}'**
+  String sheetPartCountLabel(String numeral);
+
+  /// Lỗi khi một phần của phiếu 3 phần vượt giới hạn
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần {numeral} tối đa {max} câu'**
+  String sheetPartTooManyQuestions(String numeral, int max);
+
+  /// Tóm tắt layout 3 phần đang xem
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên bản {version} · {parts} phần · {bubbles} ô tròn'**
+  String sheetPartsSummary(int version, int parts, int bubbles);
+
   /// Tiêu đề màn hình dev tạo PDF phiếu trả lời mẫu và mục trong menu dev
   ///
   /// In vi, this message translates to:
@@ -474,6 +504,42 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Dùng bút chì 2B hoặc bút bi đen tô kín ô tròn.\nKhông gạch chéo, không tô ra ngoài ô; tẩy sạch nếu đổi ý.\nKhông viết, gấp hay làm bẩn 4 ô vuông đen ở góc phiếu.'**
   String get sheetPdfInstructions;
+
+  /// Tiêu đề phần I in trên phiếu 3 phần (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'PHẦN I. Mỗi câu tô một ô A, B, C hoặc D'**
+  String get sheetPdfPartOne;
+
+  /// Tiêu đề phần II in trên phiếu 3 phần (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'PHẦN II. Đúng/Sai: mỗi ý a, b, c, d tô một ô Đúng hoặc Sai'**
+  String get sheetPdfPartTwo;
+
+  /// Tiêu đề phần III in trên phiếu 3 phần (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'PHẦN III. Trả lời ngắn: tô từ trái sang phải, bỏ trống cột không dùng'**
+  String get sheetPdfPartThree;
+
+  /// Chữ đứng trước số câu ở phần II, III trên phiếu (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu'**
+  String get sheetPdfQuestion;
+
+  /// Nhãn cột Đúng của phần II trên phiếu (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đúng'**
+  String get sheetPdfTrue;
+
+  /// Nhãn cột Sai của phần II trên phiếu (PDF)
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai'**
+  String get sheetPdfFalse;
 
   /// Tên tệp PDF phiếu mẫu khi chia sẻ
   ///

@@ -50,23 +50,48 @@ Object _op(SheetOp op) => switch (op) {
   QrOp(:final rect, :final data) => {'qr': data, 'rect': _rect(rect)},
 };
 
+void _expectGolden(
+  String fileName,
+  SheetLayout layout,
+  SheetQrPayload payload,
+) {
+  final ops = answerSheetOps(
+    layout: layout,
+    payload: payload,
+    texts: viTexts(),
+  );
+  final actual =
+      '${const JsonEncoder.withIndent('  ').convert([for (final op in ops) _op(op)])}\n';
+  final file = File('test/golden/$fileName');
+  if (autoUpdateGoldenFiles) {
+    file.writeAsStringSync(actual);
+  }
+  expect(actual, file.readAsStringSync());
+}
+
 void main() {
   test('phiếu mẫu 40 câu / mã đề 101 / ABC123 khớp golden', () {
-    final ops = answerSheetOps(
-      layout: layoutFor(questionCount: 40),
-      payload: SheetQrPayload(
-        shortId: 'ABC123',
-        variantCode: '101',
-        questionCount: 40,
-      ),
-      texts: viTexts(),
+    _expectGolden(
+      'answer_sheet_v1_q40.json',
+      layoutFor(questionCount: 40),
+      SheetQrPayload(shortId: 'ABC123', variantCode: '101', questionCount: 40),
     );
-    final actual =
-        '${const JsonEncoder.withIndent('  ').convert([for (final op in ops) _op(op)])}\n';
-    final file = File('test/golden/answer_sheet_v1_q40.json');
-    if (autoUpdateGoldenFiles) {
-      file.writeAsStringSync(actual);
-    }
-    expect(actual, file.readAsStringSync());
   });
+
+  for (final counts in const [
+    SheetPartCounts(multipleChoice: 12, trueFalse: 4, shortAnswer: 6),
+    SheetPartCounts(multipleChoice: 40, trueFalse: 8, shortAnswer: 6),
+  ]) {
+    test('US-55-AC5: phiếu 3 phần $counts khớp golden', () {
+      _expectGolden(
+        'answer_sheet_v2_${'$counts'.replaceAll('/', '_')}.json',
+        layoutForParts(counts),
+        SheetQrPayload.threeParts(
+          shortId: 'ABC123',
+          variantCode: '101',
+          partCounts: counts,
+        ),
+      );
+    });
+  }
 }

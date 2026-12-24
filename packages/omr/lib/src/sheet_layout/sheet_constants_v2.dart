@@ -48,7 +48,7 @@ abstract final class SheetV2 {
   static const double variantLabelHeight = 18;
 
   // Ô ghi họ tên, lớp và dòng hướng dẫn (cột phải, dưới QR).
-  static const double infoLeft = 104;
+  static const double infoLeft = 101;
   static const double nameFieldTop = 36;
   static const double fieldHeight = 8;
   static const double fieldGap = 2;
@@ -92,8 +92,7 @@ abstract final class SheetV2 {
   static const int statementsPerQuestion = 4;
   static const double trueFalseTitleTop = 155.5;
   static const double trueFalseTop = 161;
-  static const double trueFalseGroupPitch = 20.6;
-  static const double trueFalseGroupWidth = 17.3;
+  static const double trueFalseGroupPitch = 20.7;
   static const double trueFalseColumnPitch = 7;
   static const double trueFalseChoiceLabelTop = 165.5;
   static const double trueFalseChoiceLabelWidth = 6.8;
@@ -103,9 +102,8 @@ abstract final class SheetV2 {
   static const int shortAnswerColumns = 4;
   static const double shortAnswerTitleTop = 195.5;
   static const double shortAnswerTop = 201;
-  static const double shortAnswerGroupPitch = 27.2;
-  static const double shortAnswerGroupWidth = 25.9;
-  static const double shortAnswerColumnPitch = 5.6;
+  static const double shortAnswerGroupPitch = 27.35;
+  static const double shortAnswerColumnPitch = 5.5;
   static const double shortAnswerWriteInTop = 206;
   static const double shortAnswerWriteInHeight = 5.5;
   static const double shortAnswerWriteInWidth = 5;
@@ -133,7 +131,8 @@ abstract final class SheetV2 {
   static const List<int> commaColumns = [1, 2];
 
   // Phần II và III: cột nhãn hàng (a–d, ký tự) bên trái mỗi nhóm, và khoảng
-  // từ mép trái nhóm tới tâm cột ô tròn đầu tiên.
-  static const double rowLabelWidth = 4;
-  static const double groupFirstColumnCenter = 6.85;
+  // từ mép trái nhóm tới tâm cột ô tròn đầu tiên. Nhãn sát nhóm của nó hơn
+  // nhóm bên cạnh để không đọc nhầm hàng.
+  static const double rowLabelWidth = 3.4;
+  static const double groupFirstColumnCenter = 6.05;
 }

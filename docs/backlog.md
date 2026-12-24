@@ -161,6 +161,7 @@ Chủ dự án mở Phase 3 ngày 2026-12-24 và chốt: đồng bộ qua Google
 - [ ] [US-54](stories/US-54.md) Dữ liệu câu Đúng/Sai, trả lời ngắn và cấu trúc 3 phần (Must)
   - Ghi chú (agent/us-54): schema v18 chỉ thêm cột, dữ liệu cũ không ghi lại. Đề 3 phần chưa có giao diện; trộn, chọn mã cho phiếu chờ, đổi đáp án và tính lại điểm từ chối loại đề này cho tới US-59 và US-62.
 - [ ] [US-55](stories/US-55.md) SheetLayout v2 và phiếu trả lời 3 phần (Must)
+  - Ghi chú (agent/us-55): layout, QR và PDF phiếu v2 có trên hai màn dev "Xem layout phiếu" và "In phiếu mẫu". Bộ chấm từ chối QR v2 (LAYOUT_UNKNOWN) cho tới US-61; xuất đề kèm phiếu v2 là US-60. Chưa in thử trên giấy.
 - [ ] [US-56](stories/US-56.md) Soạn câu Đúng/Sai 4 ý (Must)
 - [ ] [US-57](stories/US-57.md) Soạn câu trả lời ngắn (Must)
 - [ ] [US-58](stories/US-58.md) Bộ đề 3 phần: cấu trúc và điểm từng phần (Must)
