@@ -6884,6 +6884,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'3 phần · {progress}'**
   String examSetProgressThreeParts(String progress);
+
+  /// Chạm chọn thêm câu từ kho khi phần của nó đã đủ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần {numeral} chỉ còn {count} chỗ. Tăng số câu trong Sửa thông tin nếu cần thêm.'**
+  String pickPartFull(String numeral, int count);
 }
 
 class _AppLocalizationsDelegate

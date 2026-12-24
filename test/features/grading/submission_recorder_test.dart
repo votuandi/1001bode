@@ -172,6 +172,30 @@ class _Harness {
 void main() {
   late Directory dir;
   late _Harness h;
+  test('US-58 a "3 phần" set is refused and nothing is stored', () async {
+    final set = await h.examSets.createExamSet(
+      title: 'Đề 3 phần',
+      kind: ExamSetKind.threeParts,
+      partPoints: const PartPoints(part1: 0.25, part2: 1, part3: 0.5),
+      partCounts: const SheetPartCounts(multipleChoice: 4, trueFalse: 1),
+    );
+    for (final code in ['102', '']) {
+      final outcome = await h.recorder.record(
+        set.id,
+        _read(
+          code: code,
+          sharedId: set.shortId,
+          questions: [for (var i = 0; i < 4; i++) _marked(i + 1, i)],
+          picture: _bigSheetJpeg(),
+        ),
+      );
+      expect(outcome, isA<CaptureUnsupported>());
+    }
+    expect(await h.saved(set.id), isEmpty);
+    expect(await h.submissions.watchPending(set.id).first, isEmpty);
+    expect(dir.listSync(recursive: true).whereType<File>(), isEmpty);
+  });
+
   test('US-44-AC2 retain ungraded marks until manual choice', () async {
     final set = await h.set();
     final read = _read(

@@ -93,7 +93,7 @@ void main() {
       title: 'Đề 3 phần',
       kind: ExamSetKind.threeParts,
       partPoints: threePartPoints,
-      questionCount: 3,
+      partCounts: threePartCounts,
     ),
   );
 

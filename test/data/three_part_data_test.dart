@@ -5,10 +5,12 @@ import 'package:bode1001/data/repositories/question_bank_repository.dart';
 import 'package:bode1001/data/repositories/submission_repository.dart';
 import 'package:bode1001/data/repositories/variant_repository.dart';
 import 'package:bode1001/domain/exam_set.dart';
+import 'package:bode1001/domain/grading.dart';
 import 'package:bode1001/domain/question.dart';
 import 'package:bode1001/domain/question_bank.dart';
 import 'package:bode1001/domain/question_draft.dart';
 import 'package:bode1001/domain/question_structure.dart';
+import 'package:bode1001/domain/sheet_review.dart';
 import 'package:bode1001/domain/submission.dart';
 import 'package:bode1001/domain/variant.dart';
 import 'package:bode1001/domain/variant_parts.dart';
@@ -102,21 +104,27 @@ void main() {
       expect(questions.every(isQuestionComplete), isTrue);
     });
 
-    test('saving the set form keeps kind and points', () async {
+    test('a set with questions keeps its kind, and nothing is dropped by '
+        'saving it as "4 đáp án"', () async {
       final set = await addThreePartSet(db);
-      // The form builds the set anew and does not know about parts yet.
-      await sets.updateExamSet(
-        ExamSet(
-          id: set.id,
-          shortId: set.shortId,
-          title: 'Tên mới',
-          maxScore: 10,
-          roundingStep: 0.25,
-          status: ExamSetStatus.draft,
-          createdAt: set.createdAt,
-          updatedAt: set.updatedAt,
+      final before = await dump();
+      await expectLater(
+        sets.updateExamSet(
+          ExamSet(
+            id: set.id,
+            shortId: set.shortId,
+            title: 'Tên mới',
+            maxScore: 10,
+            roundingStep: 0.25,
+            status: ExamSetStatus.draft,
+            createdAt: set.createdAt,
+            updatedAt: set.updatedAt,
+          ),
         ),
+        throwsStateError,
       );
+      expect(await dump(), before);
+      await sets.updateExamSet(set.copyWith(title: 'Tên mới'));
       final stored = (await sets.getExamSet(set.id))!;
       expect(stored.title, 'Tên mới');
       expect(stored.kind, ExamSetKind.threeParts);
@@ -137,7 +145,12 @@ void main() {
         ),
       ]) {
         await expectLater(
-          sets.createExamSet(title: 'Sai', kind: kind, partPoints: points),
+          sets.createExamSet(
+            title: 'Sai',
+            kind: kind,
+            partPoints: points,
+            partCounts: kind == ExamSetKind.threeParts ? threePartCounts : null,
+          ),
           throwsArgumentError,
         );
       }
@@ -310,7 +323,11 @@ void main() {
         options: const [],
       );
       final written = await sets.getQuestions(set.id);
-      expect(written.skip(6).map(isQuestionComplete), [false, false]);
+      // Each at the end of its part.
+      expect(written.indexed.where((e) => !isQuestionComplete(e.$2)), [
+        (4, written[4]),
+        (7, written[7]),
+      ]);
     });
   });
 
@@ -328,6 +345,7 @@ void main() {
         title: 'Khác',
         kind: ExamSetKind.threeParts,
         partPoints: threePartPoints,
+        partCounts: threePartCounts,
       );
       await bank.appendFromBank(other.id, saved);
       final copied = await sets.getQuestions(other.id);
@@ -581,6 +599,37 @@ void main() {
     await db.customStatement("UPDATE exam_set SET status = 'draft'");
     expect(await dump(), before);
     expect((await submissions.getForReview(sheet.id))!.submission.score, null);
+
+    // US-58: neither a new sheet nor a review stores a Phần I-only score.
+    final counts = await rows(db.submissions);
+    await expectLater(
+      submissions.addSubmission(
+        SubmissionDraft(
+          variantId: sheet.variantId,
+          rawMarks: const [],
+          score: 5,
+          correctCount: 1,
+          status: SubmissionStatus.auto,
+          scannedAt: DateTime(2026),
+        ),
+      ),
+      throwsA(isA<ThreePartGradingUnsupported>()),
+    );
+    await expectLater(
+      submissions.saveReview(
+        sheet.id,
+        const SheetReviewSave(
+          studentCode: '000001',
+          manualAnswers: null,
+          score: 5,
+          correctCount: 1,
+          status: SubmissionStatus.edited,
+        ),
+      ),
+      throwsA(isA<ThreePartGradingUnsupported>()),
+    );
+    expect(await rows(db.submissions), counts);
+    expect(await dump(), before);
   });
 
   test('the content hash of a set covers the new types', () async {

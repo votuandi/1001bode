@@ -7,8 +7,11 @@ import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../data/providers.dart';
 import '../../domain/bank_list.dart';
+import '../../domain/exam_parts.dart' show QuestionTypePart;
 import '../../domain/exam_set.dart';
+import '../../domain/question.dart';
 import '../../domain/question_bank.dart';
+import '../../domain/question_list.dart';
 import '../../domain/tag.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
@@ -21,6 +24,42 @@ import 'bank_question_card.dart';
 final _examTags = StreamProvider.autoDispose.family<Set<String>, String>(
   (ref, id) => ref.watch(tagRepositoryProvider).watchExamSetTagIds(id),
 );
+
+/// How many more questions the exam set takes: one number for a "4 đáp án"
+/// set (null: no limit), one per part for a "3 phần" set (US-58).
+class _Rooms {
+  _Rooms(ExamSet exam, List<QuestionWithOptions> written)
+    : _byPart = {
+        for (final p in QuestionListStatus.ofSet(exam, written).parts)
+          p.part: p.room,
+      },
+      _whole = switch (exam.questionCount) {
+        null => null,
+        final planned => (planned - written.length).clamp(0, planned),
+      };
+
+  final Map<SheetPart, int> _byPart;
+  final int? _whole;
+
+  Iterable<MapEntry<SheetPart, int>> get parts => _byPart.entries;
+
+  int? get total => _byPart.isEmpty
+      ? _whole
+      : _byPart.values.fold<int>(0, (sum, room) => sum + room);
+
+  /// Room left for [q] once [chosen] are added; null without a limit.
+  int? left(BankQuestion q, Iterable<BankQuestion> chosen) {
+    if (_byPart.isEmpty) {
+      final whole = _whole;
+      return whole == null ? null : whole - chosen.length;
+    }
+    final part = q.type.part;
+    return _byPart[part]! - chosen.where((c) => c.type.part == part).length;
+  }
+
+  bool takes(BankQuestion q, Iterable<BankQuestion> chosen) =>
+      (left(q, chosen) ?? 1) > 0;
+}
 
 /// K05. Filters and selection belong to this route only, independently of K01.
 class BankPickerScreen extends ConsumerStatefulWidget {
@@ -93,12 +132,7 @@ class _BankPickerState extends ConsumerState<BankPickerScreen> {
       final exam = set.value!;
       final written = rows.requireValue;
       final all = bank.requireValue;
-      final capacity = exam.questionCount == null
-          ? null
-          : (exam.questionCount! - written.length).clamp(
-              0,
-              exam.questionCount!,
-            );
+      final rooms = _Rooms(exam, written);
       final index = ExamBankIndex(written);
       final available = {
         for (final row in all)
@@ -106,24 +140,29 @@ class _BankPickerState extends ConsumerState<BankPickerScreen> {
             row.question.id: row.question,
       };
       final selectedHashes = <String>{};
+      final kept = <BankQuestion>[];
       _selected.retainWhere((id) {
         final q = available[id];
-        return q != null &&
-            (capacity == null || selectedHashes.length < capacity) &&
-            selectedHashes.add(q.contentHash);
+        if (q == null ||
+            !rooms.takes(q, kept) ||
+            !selectedHashes.add(q.contentHash)) {
+          return false;
+        }
+        kept.add(q);
+        return true;
       });
       final prefs = (_filters ?? BankListPrefs(tagIds: tags.requireValue))
           .pruned(groups.requireValue);
       body = _list(
         exam,
-        capacity,
+        rooms,
         prefs,
         all,
         groups.requireValue.where((g) => g.group.forQuestions).toList(),
         available,
         selectedHashes,
       );
-      bottom = _footer(capacity);
+      bottom = _footer(rooms, kept);
     }
     return PopScope(
       canPop: !_saving,
@@ -139,7 +178,7 @@ class _BankPickerState extends ConsumerState<BankPickerScreen> {
 
   Widget _list(
     ExamSet exam,
-    int? capacity,
+    _Rooms rooms,
     BankListPrefs prefs,
     List<BankQuestionSummary> all,
     List<TagGroupWithTags> groups,
@@ -165,7 +204,8 @@ class _BankPickerState extends ConsumerState<BankPickerScreen> {
               !selectedHashes.contains(item.question.contentHash))
             item.question.id: item.question,
     };
-    final space = capacity == null ? null : capacity - _selected.length;
+    final capacity = rooms.total;
+    final chosen = [for (final id in _selected) available[id]!];
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
@@ -253,17 +293,22 @@ class _BankPickerState extends ConsumerState<BankPickerScreen> {
                       icon: const Icon(Icons.shuffle),
                       label: Text(l.pickRandom),
                       onPressed:
-                          candidates.isEmpty || (space != null && space <= 0)
+                          !candidates.values.any((q) => rooms.takes(q, chosen))
                           ? null
                           : () => setState(() {
                               final shuffled = candidates.values.toList()
                                 ..shuffle();
                               final hashes = <String>{};
-                              for (final q
-                                  in shuffled
-                                      .where((q) => hashes.add(q.contentHash))
-                                      .take(space ?? 1)) {
+                              final picked = [...chosen];
+                              for (final q in shuffled) {
+                                if (!rooms.takes(q, picked) ||
+                                    !hashes.add(q.contentHash)) {
+                                  continue;
+                                }
+                                picked.add(q);
                                 _selected.add(q.id);
+                                // Without a limit, one at a time.
+                                if (capacity == null) break;
                               }
                             }),
                     ),
@@ -320,7 +365,7 @@ class _BankPickerState extends ConsumerState<BankPickerScreen> {
                       alreadyAdded: added,
                       wrongType: !exam.accepts(q.type),
                       picking: true,
-                      onTap: disabled ? null : () => _toggle(q.id, capacity),
+                      onTap: disabled ? null : () => _toggle(q, rooms, chosen),
                     ),
                   ),
                 );
@@ -332,15 +377,19 @@ class _BankPickerState extends ConsumerState<BankPickerScreen> {
     );
   }
 
-  void _toggle(String id, int? capacity) {
-    if (!_selected.contains(id) &&
-        capacity != null &&
-        _selected.length >= capacity) {
+  void _toggle(BankQuestion q, _Rooms rooms, List<BankQuestion> chosen) {
+    final id = q.id;
+    if (!_selected.contains(id) && !rooms.takes(q, chosen)) {
       HapticFeedback.lightImpact();
-      showInfoSnackBar(
-        context,
-        AppLocalizations.of(context)!.pickFull(capacity),
-      );
+      final l = AppLocalizations.of(context)!;
+      final part = q.type.part;
+      showInfoSnackBar(context, switch (rooms.parts
+          .where((p) => p.key == part)
+          .firstOrNull
+          ?.value) {
+        null => l.pickFull(rooms.total ?? 0),
+        final room => l.pickPartFull(part.numeral, room),
+      });
       return;
     }
     setState(() {
@@ -348,7 +397,8 @@ class _BankPickerState extends ConsumerState<BankPickerScreen> {
     });
   }
 
-  Widget _footer(int? capacity) {
+  Widget _footer(_Rooms rooms, List<BankQuestion> chosen) {
+    final capacity = rooms.total;
     final l = AppLocalizations.of(context)!;
     final s = BodeSpacing.of(context);
     final count = _selected.length;
@@ -370,7 +420,21 @@ class _BankPickerState extends ConsumerState<BankPickerScreen> {
                   l.pickSelected(count),
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
-                if (capacity != null) Text(l.pickRemaining(capacity - count)),
+                if (rooms.parts.isNotEmpty)
+                  Text(
+                    key: const Key('pickPartRooms'),
+                    [
+                      for (final MapEntry(key: part, value: room)
+                          in rooms.parts)
+                        l.examPartRoom(
+                          part.numeral,
+                          room -
+                              chosen.where((q) => q.type.part == part).length,
+                        ),
+                    ].join(' · '),
+                  )
+                else if (capacity != null)
+                  Text(l.pickRemaining(capacity - count)),
               ],
             ),
             SizedBox(height: s.xs),

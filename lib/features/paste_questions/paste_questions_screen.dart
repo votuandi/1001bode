@@ -8,7 +8,9 @@ import '../../app/theme.dart';
 import '../../data/providers.dart';
 import '../../domain/paste_parser.dart';
 import '../../domain/docx_parser.dart';
+import '../../domain/exam_set.dart';
 import '../../domain/question_draft.dart';
+import '../../domain/question_list.dart';
 import '../../data/question_images.dart';
 import '../question_editor/illustration_widgets.dart';
 import '../word_import/word_import_service.dart';
@@ -401,12 +403,30 @@ class _PasteQuestionsScreenState extends ConsumerState<PasteQuestionsScreen> {
     setState(() => _adding = true);
     try {
       final set = await repo.getExamSet(widget.examSetId);
-      final written = (await repo.getQuestions(widget.examSetId)).length;
+      final rows = await repo.getQuestions(widget.examSetId);
+      final written = rows.length;
       if (!mounted) return;
       if (set == null) throw StateError('Exam set gone');
+      // Pasted questions have four answers: they go to Phần I, whose count
+      // also sets the max score, so it is not raised from here.
+      final part = QuestionListStatus.ofSet(
+        set,
+        rows,
+      ).partStatus(SheetPart.multipleChoice);
+      if (part != null && drafts.length > part.room) {
+        final first = await _askPartRoom(part.room);
+        if (!mounted) return;
+        if (!first) {
+          setState(() => _adding = false);
+          return;
+        }
+        drafts = drafts.take(part.room).toList();
+      }
       int? grow;
       final planned = set.questionCount;
-      if (planned != null && written + drafts.length > planned) {
+      if (part == null &&
+          planned != null &&
+          written + drafts.length > planned) {
         final room = planned > written ? planned - written : 0;
         final total = written + drafts.length;
         final choice = await _askRoom(
@@ -438,6 +458,38 @@ class _PasteQuestionsScreenState extends ConsumerState<PasteQuestionsScreen> {
       if (!mounted) await _cleanupImages();
     }
   }
+
+  /// More valid questions than Phần I of a "3 phần" set has room for: true to
+  /// add the first [room] only.
+  Future<bool> _askPartRoom(int room) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) {
+          final l10n = AppLocalizations.of(context)!;
+          return AlertDialog(
+            icon: const Icon(Icons.info_outline),
+            title: Text(l10n.pasteNoRoomTitle),
+            content: Text(
+              room == 0
+                  ? l10n.pastePartFullMessage
+                  : l10n.pastePartNoRoomMessage(room),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(l10n.actionCancel),
+              ),
+              if (room > 0)
+                FilledButton(
+                  key: const Key('pasteAddFirst'),
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: Text(l10n.pasteAddFirst(room)),
+                ),
+            ],
+          );
+        },
+      ) ??
+      false;
 
   /// Journey step 5: more valid questions than the set has room for.
   Future<_RoomChoice?> _askRoom({

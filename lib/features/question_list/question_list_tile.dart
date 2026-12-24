@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import '../../domain/exam_parts.dart' show SheetPart;
 import '../../domain/question.dart';
 import '../../domain/question_draft.dart';
 import '../../domain/question_list.dart';
@@ -17,6 +18,7 @@ class QuestionListTile extends StatelessWidget {
     required this.question,
     required this.number,
     required this.onTap,
+    this.part,
     this.dragIndex,
     this.onLongPress,
     this.selected,
@@ -24,8 +26,9 @@ class QuestionListTile extends StatelessWidget {
 
   final QuestionWithOptions question;
 
-  /// 1-based number shown in the badge.
+  /// 1-based number shown in the badge; within [part] in a "3 phần" set.
   final int number;
+  final SheetPart? part;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
   final bool? selected;
@@ -57,7 +60,10 @@ class QuestionListTile extends StatelessWidget {
         onLongPress: onLongPress,
         child: Semantics(
           button: true,
-          label: l10n.questionListOpen(number),
+          label: switch (part) {
+            null => l10n.questionListOpen(number),
+            final part => l10n.examPartQuestion(part.numeral, number),
+          },
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
               drag == null ? spacing.sm : 0,
@@ -72,10 +78,16 @@ class QuestionListTile extends StatelessWidget {
                   Checkbox(value: selected, onChanged: (_) => onTap()),
                 if (drag != null)
                   ReorderableDragStartListener(
-                    key: Key('questionDragHandle$number'),
+                    key: Key('questionDragHandle${part?.numeral ?? ''}$number'),
                     index: drag,
                     child: Semantics(
-                      label: l10n.questionListDragHandle(number),
+                      label: switch (part) {
+                        null => l10n.questionListDragHandle(number),
+                        final part => l10n.examPartDragHandle(
+                          part.numeral,
+                          number,
+                        ),
+                      },
                       child: SizedBox(
                         width: spacing.xl + spacing.xs,
                         height: spacing.touchMin,

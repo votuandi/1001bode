@@ -142,6 +142,21 @@ Future<void> _enter(WidgetTester tester, String key, String text) async {
   await tester.pump();
 }
 
+/// Scrolls the form down to [finder]; what is below the screen is not built.
+Future<void> _reveal(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    150,
+    scrollable: find
+        .descendant(
+          of: find.byKey(const Key('examSetForm')),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await settle(tester);
+}
+
 Future<void> _save(WidgetTester tester) async {
   await tester.ensureVisible(find.byKey(const Key('examSetSave')));
   await tester.tap(find.byKey(const Key('examSetSave')));
@@ -280,8 +295,7 @@ void main() {
     await _enter(tester, 'examSetDurationField', '15');
     await _enter(tester, 'examSetQuestionCountField', '20');
     final suggest = find.text('Gắn tag Toán?');
-    await tester.ensureVisible(suggest);
-    await tester.pump();
+    await _reveal(tester, suggest);
     await tester.tap(suggest);
     await settle(tester);
     expect(suggest, findsNothing);
@@ -523,6 +537,7 @@ void main() {
     await h.locked();
     await h.pump(tester);
     await _openEdit(tester, 'Đề đã trộn');
+    await _reveal(tester, find.text('0,1'));
     await tester.tap(find.text('0,1'));
     await tester.pump();
     await _save(tester);

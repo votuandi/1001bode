@@ -112,7 +112,11 @@ void main() {
       title: 'Đề 3 phần',
       kind: ExamSetKind.threeParts,
       partPoints: const PartPoints(part1: 0.25, part2: 1, part3: 0.5),
-      questionCount: 3,
+      partCounts: const SheetPartCounts(
+        multipleChoice: 1,
+        trueFalse: 1,
+        shortAnswer: 1,
+      ),
     );
     await _go(tester, AppRoutes.questionEditor(set.id));
     await _chooseTrueFalse(tester);

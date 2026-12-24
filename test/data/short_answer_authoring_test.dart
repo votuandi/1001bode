@@ -32,6 +32,7 @@ void main() {
     title: 'Đề 3 phần',
     kind: ExamSetKind.threeParts,
     partPoints: threePartPoints,
+    partCounts: threePartCounts,
   );
 
   Future<Question> add(String setId) => exams.addQuestion(

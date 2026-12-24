@@ -30,7 +30,8 @@ AnswerSheetTexts answerSheetTexts(AppLocalizations l10n) => AnswerSheetTexts(
 /// the question count (US-21-AC1), and the answer key from the stored keys.
 ///
 /// Throws [VariantMismatch] when a picked code is missing or does not fit
-/// [questions] or the set has three parts, and [MissingPaperImage] when a picture is missing.
+/// [questions] or the set has three parts, and [MissingPaperImage] when a
+/// picture is missing.
 ExamPackageRequest examPackageRequest({
   required ExamSet examSet,
   required PrintHeader printHeader,

@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart' show XFile;
 
 import '../data/providers.dart';
 
+import '../domain/exam_parts.dart' show SheetPart;
 import '../features/answer_fix/answer_fix_screen.dart';
 import '../features/dev/component_gallery_screen.dart';
 import '../features/dev/dev_tools.dart';
@@ -85,9 +86,11 @@ abstract final class AppRoutes {
   /// library (US-30).
   static String examSetResults(String id) => '$examSets/$id?tab=results';
 
-  /// Question editor of one exam set (S04, US-11), at 0-based [index].
-  static String questionEditor(String id, {int index = 0}) =>
-      '$examSets/$id/compose?q=$index';
+  /// Question editor of one exam set (S04, US-11), at 0-based [index]
+  /// within [part] when given, else within the whole set.
+  static String questionEditor(String id, {int index = 0, SheetPart? part}) =>
+      '$examSets/$id/compose?q=$index'
+      '${part == null ? '' : '&part=${part.name}'}';
 
   /// Review and fix one graded sheet of an exam set (C05, US-27).
   static String sheetReview(String id, String submissionId) =>
@@ -213,6 +216,8 @@ GoRouter createAppRouter({bool onboarding = false, bool devTools = false}) {
                                 state.uri.queryParameters['q'] ?? '',
                               ) ??
                               0,
+                          initialPart: SheetPart.values
+                              .asNameMap()[state.uri.queryParameters['part']],
                         ),
                       ),
                       GoRoute(

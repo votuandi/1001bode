@@ -4228,4 +4228,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String examSetProgressThreeParts(String progress) {
     return '3 phần · $progress';
   }
+
+  @override
+  String pickPartFull(String numeral, int count) {
+    return 'Phần $numeral chỉ còn $count chỗ. Tăng số câu trong Sửa thông tin nếu cần thêm.';
+  }
 }

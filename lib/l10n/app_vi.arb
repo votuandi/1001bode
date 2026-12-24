@@ -6416,5 +6416,18 @@
         "example": "5/22 câu"
       }
     }
+  },
+  "pickPartFull": "Phần {numeral} chỉ còn {count} chỗ. Tăng số câu trong Sửa thông tin nếu cần thêm.",
+  "@pickPartFull": {
+    "description": "Chạm chọn thêm câu từ kho khi phần của nó đã đủ.",
+    "placeholders": {
+      "numeral": {
+        "type": "String",
+        "example": "II"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

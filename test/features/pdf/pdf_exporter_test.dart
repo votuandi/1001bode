@@ -22,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../core/pdf/exam_paper_test_support.dart';
 import '../../core/pdf/pdf_text.dart';
 import '../../support/test_database.dart';
+import '../../support/three_part_set.dart';
 
 const _questions = 12;
 
@@ -124,6 +125,24 @@ void main() {
     );
     expect((await examSets.getExamSet(set.id))!.publishedAt, published);
   });
+
+  test(
+    'US-58 a "3 phần" set is not exported: only Phần I would print',
+    () async {
+      final (three, _) = await addGradedThreePartSet(db);
+      for (final kind in ExamPackageKind.values) {
+        await expectLater(
+          exporter().export(
+            three.id,
+            ExportOptions(codes: const [101], kind: kind),
+            examL10n,
+          ),
+          throwsA(isA<VariantMismatch>()),
+        );
+      }
+      expect((await examSets.getExamSet(three.id))!.published, isFalse);
+    },
+  );
 
   test('US-28-AC4: the answer key exported after a change uses the new '
       'answers', () async {

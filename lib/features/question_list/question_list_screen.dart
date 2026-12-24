@@ -19,6 +19,7 @@ import '../../ui/empty_state.dart';
 import '../../ui/undo_snack_bar.dart';
 import '../answer_fix/answer_change_log.dart';
 import '../exam_set/exam_set_actions_sheet.dart';
+import '../exam_set/exam_set_part_fields.dart' show examPartTitle;
 import '../question_bank/save_to_bank_sheet.dart';
 import '../results/results_tab.dart';
 import '../variant/shuffle_flow.dart';
@@ -159,7 +160,9 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
     _selected.retainAll(ids);
     final selecting = _selected.isNotEmpty;
     final spacing = BodeSpacing.of(context);
-    final status = QuestionListStatus.of(shown, planned: set.questionCount);
+    final status = QuestionListStatus.ofSet(set, shown);
+    final threeParts = set.kind == ExamSetKind.threeParts;
+    final places = _places(set, shown);
     final planned = set.questionCount;
     final locked = set.status == ExamSetStatus.locked;
     // Its own messenger: snackbars of this screen sit above its action bar,
@@ -231,6 +234,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
                 )
               : switch (_tab) {
                   0 => _BottomBar(
+                    threeParts: threeParts,
                     locked: locked,
                     status: status,
                     duplicating: _duplicating,
@@ -242,14 +246,15 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
                     onExplain: _explain,
                   ),
                   2
-                      when graded > 0 ||
-                          (variants.isNotEmpty &&
-                              ref
-                                      .watch(rosterProvider(set.id))
-                                      .value
-                                      ?.names
-                                      .isNotEmpty ==
-                                  true) =>
+                      when !threeParts &&
+                          (graded > 0 ||
+                              (variants.isNotEmpty &&
+                                  ref
+                                          .watch(rosterProvider(set.id))
+                                          .value
+                                          ?.names
+                                          .isNotEmpty ==
+                                      true)) =>
                     ResultsBottomBar(
                       set: set,
                       onGrade: () => unawaited(
@@ -265,36 +270,63 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
                   separatorBuilder: (_, _) => SizedBox(height: spacing.xs),
                   itemBuilder: (_, i) {
                     final row = shown[i];
-                    return QuestionListTile(
+                    final (:part, :index) = places[row.question.id]!;
+                    final tile = QuestionListTile(
                       question: row,
-                      number: i + 1,
+                      number: index + 1,
+                      part: part,
                       selected: _selected.contains(row.question.id),
                       onTap: () => _toggle(row.question.id),
+                    );
+                    if (part == null || index > 0) return tile;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _PartHeader(
+                          status: status.partStatus(part)!,
+                          points: set.partPoints?.of(part),
+                        ),
+                        tile,
+                      ],
                     );
                   },
                 )
               : TabBarView(
                   controller: _tabs,
                   children: [
-                    _questionsTab(l10n, set, shown, status),
-                    VariantListTab(
-                      examSetId: widget.examSetId,
-                      onAddVariants: () => unawaited(
-                        _shuffle(set, status, ShuffleSheetMode.addMore, codes),
+                    if (threeParts)
+                      _partsTab(l10n, set, shown, status, places)
+                    else
+                      _questionsTab(l10n, set, shown, status, places),
+                    if (threeParts)
+                      const _NotYetTab()
+                    else
+                      VariantListTab(
+                        examSetId: widget.examSetId,
+                        onAddVariants: () => unawaited(
+                          _shuffle(
+                            set,
+                            status,
+                            ShuffleSheetMode.addMore,
+                            codes,
+                          ),
+                        ),
+                        onDuplicate: _duplicating
+                            ? null
+                            : () => unawaited(_duplicateToEdit(set)),
                       ),
-                      onDuplicate: _duplicating
-                          ? null
-                          : () => unawaited(_duplicateToEdit(set)),
-                    ),
-                    ResultsTab(
-                      examSetId: widget.examSetId,
-                      maxScore: set.maxScore,
-                      onStartGrading: codes.isEmpty
-                          ? null
-                          : () => unawaited(
-                              context.push(AppRoutes.gradingCamera(set.id)),
-                            ),
-                    ),
+                    if (threeParts)
+                      const _NotYetTab()
+                    else
+                      ResultsTab(
+                        examSetId: widget.examSetId,
+                        maxScore: set.maxScore,
+                        onStartGrading: codes.isEmpty
+                            ? null
+                            : () => unawaited(
+                                context.push(AppRoutes.gradingCamera(set.id)),
+                              ),
+                      ),
                   ],
                 ),
         ),
@@ -314,11 +346,166 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
     return ordered.length == visible.length ? ordered : visible;
   }
 
+  /// Where each question is shown and numbered: within its part in a
+  /// "3 phần" set, within the whole set otherwise.
+  static Map<String, QuestionPlace> _places(
+    ExamSet set,
+    List<QuestionWithOptions> questions,
+  ) => {
+    for (final part
+        in set.kind == ExamSetKind.threeParts ? SheetPart.values : const [null])
+      for (final (i, q) in questionsOfPart(questions, part).indexed)
+        q.question.id: (part: part, index: i),
+  };
+
+  /// One question, or a passage with its questions; [dragIndex] is its place
+  /// in the list it can be dragged in, null when it cannot.
+  Widget _block(
+    AppLocalizations l10n,
+    ExamSet set,
+    QuestionListStatus status,
+    Map<String, QuestionPlace> places,
+    List<QuestionWithOptions> block,
+    int? dragIndex,
+  ) {
+    final locked = set.status == ExamSetStatus.locked;
+    final first = block.first.question;
+    Widget rowAt(int offset) {
+      final q = block[offset];
+      final place = places[q.question.id]!;
+      final tile = QuestionListTile(
+        question: q,
+        number: place.index + 1,
+        part: place.part,
+        dragIndex: offset == 0 ? dragIndex : null,
+        onLongPress: () => _toggle(q.question.id),
+        onTap: () => _openQuestion(place),
+      );
+      return locked ? tile : _dismissible(l10n, q, place, tile);
+    }
+
+    if (first.groupId == null) return rowAt(0);
+    final theme = Theme.of(context);
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            title: Text(first.passage ?? '', style: theme.textTheme.bodyLarge),
+            trailing: locked
+                ? null
+                : IconButton(
+                    tooltip: l10n.questionPassage,
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: () => _group(set, status, first),
+                  ),
+          ),
+          for (var j = 0; j < block.length; j++) rowAt(j),
+        ],
+      ),
+    );
+  }
+
+  /// The questions of a "3 phần" set (US-58): one list per part, so a
+  /// question can only be dragged within its own.
+  Widget _partsTab(
+    AppLocalizations l10n,
+    ExamSet set,
+    List<QuestionWithOptions> questions,
+    QuestionListStatus status,
+    Map<String, QuestionPlace> places,
+  ) {
+    final spacing = BodeSpacing.of(context);
+    final locked = set.status == ExamSetStatus.locked;
+    final side = EdgeInsets.symmetric(horizontal: spacing.screenPaddingX);
+    final all = questionBlocks(questions);
+    final blocks = {
+      for (final part in SheetPart.values)
+        part: questionBlocks(questionsOfPart(questions, part)),
+    };
+    // Place of a block of a part among all blocks, to store the move.
+    int inAll(SheetPart part, int i) {
+      final id = blocks[part]![i].first.question.id;
+      return all.indexWhere((b) => b.first.question.id == id);
+    }
+
+    Widget item(SheetPart part, int i, {required bool drag}) => Padding(
+      key: ValueKey(blocks[part]![i].first.question.id),
+      padding: EdgeInsets.only(bottom: spacing.xs),
+      child: _block(
+        l10n,
+        set,
+        status,
+        places,
+        blocks[part]![i],
+        drag ? i : null,
+      ),
+    );
+
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.all(spacing.screenPaddingX),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (locked)
+                  const _LockedBanner()
+                else if (!status.readyToShuffle && status.written > 0)
+                  _NotReadyBanner(status: status, onGoTo: _openQuestion),
+                if (locked || !status.readyToShuffle && status.written > 0)
+                  SizedBox(height: spacing.sm),
+                Text(
+                  l10n.threePartsNotYetMessage,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ),
+        for (final part in status.parts) ...[
+          SliverPadding(
+            padding: side,
+            sliver: SliverToBoxAdapter(
+              child: _PartHeader(
+                status: part,
+                points: set.partPoints?.of(part.part),
+                onAdd: locked || part.room == 0
+                    ? null
+                    : () => unawaited(_chooseSource(set, status, part.part)),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: side.copyWith(bottom: spacing.md),
+            sliver: locked
+                ? SliverList.builder(
+                    itemCount: blocks[part.part]!.length,
+                    itemBuilder: (_, i) => item(part.part, i, drag: false),
+                  )
+                : SliverReorderableList(
+                    itemCount: blocks[part.part]!.length,
+                    itemBuilder: (_, i) => item(part.part, i, drag: true),
+                    proxyDecorator: (child, _, _) =>
+                        Material(elevation: 6, child: child),
+                    onReorderItem: (from, to) => unawaited(
+                      _move(all, inAll(part.part, from), inAll(part.part, to)),
+                    ),
+                  ),
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _questionsTab(
     AppLocalizations l10n,
     ExamSet set,
     List<QuestionWithOptions> questions,
     QuestionListStatus status,
+    Map<String, QuestionPlace> places,
   ) {
     final spacing = BodeSpacing.of(context);
     final locked = set.status == ExamSetStatus.locked;
@@ -358,49 +545,8 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
     } else {
       final padding = EdgeInsets.all(spacing.screenPaddingX);
       final blocks = questionBlocks(questions);
-      final starts = {for (final (i, q) in questions.indexed) q.question.id: i};
-      Widget blockAt(int index) {
-        final block = blocks[index];
-        final first = block.first.question;
-        final start = starts[first.id]!;
-        Widget rowAt(int offset) {
-          final q = block[offset];
-          final i = start + offset;
-          final tile = QuestionListTile(
-            question: q,
-            number: i + 1,
-            dragIndex: locked || offset != 0 ? null : index,
-            onLongPress: () => _toggle(q.question.id),
-            onTap: () => _openQuestion(i),
-          );
-          return locked ? tile : _dismissible(l10n, q, i, tile);
-        }
-
-        if (first.groupId == null) return rowAt(0);
-        final theme = Theme.of(context);
-        return Card.outlined(
-          margin: EdgeInsets.zero,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ListTile(
-                title: Text(
-                  first.passage ?? '',
-                  style: theme.textTheme.bodyLarge,
-                ),
-                trailing: locked
-                    ? null
-                    : IconButton(
-                        tooltip: l10n.questionPassage,
-                        icon: const Icon(Icons.edit_outlined),
-                        onPressed: () => _group(set, status, first),
-                      ),
-              ),
-              for (var j = 0; j < block.length; j++) rowAt(j),
-            ],
-          ),
-        );
-      }
+      Widget blockAt(int i) =>
+          _block(l10n, set, status, places, blocks[i], locked ? null : i);
 
       list = locked
           ? ListView.separated(
@@ -430,18 +576,21 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
   Widget _dismissible(
     AppLocalizations l10n,
     QuestionWithOptions question,
-    int index,
+    QuestionPlace place,
     Widget child,
   ) {
     final theme = Theme.of(context);
     final spacing = BodeSpacing.of(context);
-    final number = index + 1;
+    final number = place.index + 1;
     return Semantics(
       customSemanticsActions: {
         CustomSemanticsAction(
-          label: l10n.questionListDeleteAction(number),
+          label: switch (place.part) {
+            null => l10n.questionListDeleteAction(number),
+            final part => l10n.examPartDeleteAction(part.numeral, number),
+          },
         ): () =>
-            unawaited(_delete(question, number)),
+            unawaited(_delete(question, place)),
       },
       child: Dismissible(
         key: ValueKey('dismiss-${question.question.id}'),
@@ -471,11 +620,17 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
             ),
           ),
         ),
-        onDismissed: (_) => unawaited(_delete(question, number)),
+        onDismissed: (_) => unawaited(_delete(question, place)),
         child: child,
       ),
     );
   }
+
+  /// Four-answer questions that still fit: all of a "4 đáp án" set, Phần I
+  /// of a "3 phần" one.
+  static int _mcqRoom(QuestionListStatus status) =>
+      status.partStatus(SheetPart.multipleChoice)?.room ??
+      (status.planned ?? maxQuestionCount) - status.written;
 
   Future<void> _group(
     ExamSet set,
@@ -484,10 +639,8 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
   ]) async {
     final result = await showDialog<GroupInput>(
       context: context,
-      builder: (_) => QuestionGroupDialog(
-        limit: (status.planned ?? maxQuestionCount) - status.written,
-        group: group,
-      ),
+      builder: (_) =>
+          QuestionGroupDialog(limit: _mcqRoom(status), group: group),
     );
     if (result == null || !mounted) return;
     final repo = ref.read(examSetRepositoryProvider);
@@ -517,7 +670,16 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
     }
   }
 
-  Future<void> _chooseSource(ExamSet set, QuestionListStatus status) async {
+  /// Asks how to add questions, to [part] or, when null, to the first part
+  /// with room. Passages and pasted questions have four answers, so they are
+  /// offered for Phần I only.
+  Future<void> _chooseSource(
+    ExamSet set,
+    QuestionListStatus status, [
+    SheetPart? part,
+  ]) async {
+    final target = part ?? status.firstPartWithRoom?.part;
+    final mcq = target == null || target == SheetPart.multipleChoice;
     final l10n = AppLocalizations.of(context)!;
     final source = await showModalBottomSheet<_Source>(
       context: context,
@@ -536,14 +698,14 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
               ),
               for (final (source, icon, title) in [
                 (_Source.write, Icons.edit_outlined, l10n.pickWrite),
-                if ((status.planned ?? maxQuestionCount) - status.written >= 2)
+                if (mcq && _mcqRoom(status) >= 2)
                   (
                     _Source.group,
                     Icons.library_books_outlined,
                     l10n.addQuestionGroup,
                   ),
                 (_Source.bank, Icons.inventory_2_outlined, l10n.pickTitle),
-                (_Source.paste, Icons.content_paste, l10n.pickPaste),
+                if (mcq) (_Source.paste, Icons.content_paste, l10n.pickPaste),
               ])
                 ListTile(
                   leading: Icon(icon),
@@ -560,7 +722,12 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
       case _Source.group:
         await _group(set, status);
       case _Source.write:
-        _openQuestion(status.written);
+        _openQuestion((
+          part: target,
+          index: target == null
+              ? status.written
+              : status.partStatus(target)!.written,
+        ));
       case _Source.bank:
         final added = await context.push<int>(AppRoutes.pickQuestions(set.id));
         if (added != null && mounted) {
@@ -580,8 +747,14 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
     }
   }
 
-  void _openQuestion(int index) => unawaited(
-    context.push(AppRoutes.questionEditor(widget.examSetId, index: index)),
+  void _openQuestion(QuestionPlace place) => unawaited(
+    context.push(
+      AppRoutes.questionEditor(
+        widget.examSetId,
+        index: place.index,
+        part: place.part,
+      ),
+    ),
   );
 
   Future<void> _move(
@@ -611,7 +784,10 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
     }
   }
 
-  Future<void> _delete(QuestionWithOptions question, int number) async {
+  Future<void> _delete(
+    QuestionWithOptions question,
+    QuestionPlace place,
+  ) async {
     final l10n = AppLocalizations.of(context)!;
     final repo = ref.read(examSetRepositoryProvider);
     final messenger = ScaffoldMessenger.of(_snack);
@@ -632,7 +808,10 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
     if (deleted == null || !mounted) return;
     showUndoSnackBar(
       _snack,
-      message: l10n.questionListDeleted(number),
+      message: switch (place.part) {
+        null => l10n.questionListDeleted(place.index + 1),
+        final part => l10n.examPartDeleted(part.numeral, place.index + 1),
+      },
       onUndo: () async {
         try {
           await repo.restoreQuestion(deleted!);
@@ -681,7 +860,7 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
   }
 
   /// "Trộn đề" or "Thêm câu" tapped while off: say why.
-  void _explain(String message, int? goTo) {
+  void _explain(String message, QuestionPlace? goTo) {
     final l10n = AppLocalizations.of(context)!;
     ScaffoldMessenger.of(_snack)
       ..hideCurrentSnackBar()
@@ -691,7 +870,13 @@ class _QuestionListScreenState extends ConsumerState<QuestionListScreen>
           action: goTo == null
               ? null
               : SnackBarAction(
-                  label: l10n.questionListGoToQuestion(goTo + 1),
+                  label: switch (goTo.part) {
+                    null => l10n.questionListGoToQuestion(goTo.index + 1),
+                    final part => l10n.examPartGoToQuestion(
+                      part.numeral,
+                      goTo.index + 1,
+                    ),
+                  },
                   onPressed: () => _openQuestion(goTo),
                 ),
         ),
@@ -835,6 +1020,14 @@ class _Title extends StatelessWidget {
 String notReadyMessage(AppLocalizations l10n, QuestionListStatus status) {
   final incomplete = status.incomplete.length;
   final unwritten = status.unwritten;
+  final over = status.parts.where((p) => p.overPlanned).firstOrNull;
+  if (over != null) {
+    return l10n.examPartOverPlanned(
+      over.part.numeral,
+      over.written,
+      over.planned ?? over.part.maxQuestions,
+    );
+  }
   if (status.overPlanned) {
     return l10n.questionListOverPlanned(status.written, status.planned!);
   }
@@ -850,7 +1043,7 @@ class _NotReadyBanner extends StatelessWidget {
   const _NotReadyBanner({required this.status, required this.onGoTo});
 
   final QuestionListStatus status;
-  final ValueChanged<int> onGoTo;
+  final ValueChanged<QuestionPlace> onGoTo;
 
   @override
   Widget build(BuildContext context) {
@@ -858,7 +1051,7 @@ class _NotReadyBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final tokens = BodeColorTokens.of(context);
     final spacing = BodeSpacing.of(context);
-    final target = status.nextToFix;
+    final target = status.nextPlaceToFix;
     return Semantics(
       container: true,
       liveRegion: true,
@@ -894,12 +1087,96 @@ class _NotReadyBanner extends StatelessWidget {
                     foregroundColor: tokens.onAccentTint,
                   ),
                   onPressed: () => onGoTo(target),
-                  child: Text(l10n.questionListGoTo(target + 1)),
+                  child: Text(switch (target.part) {
+                    null => l10n.questionListGoTo(target.index + 1),
+                    final part => l10n.examPartQuestion(
+                      part.numeral,
+                      target.index + 1,
+                    ),
+                  }),
                 ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "Phần II · Đúng/Sai", how much of it is written and what it is worth.
+class _PartHeader extends StatelessWidget {
+  const _PartHeader({required this.status, required this.points, this.onAdd});
+
+  final PartStatus status;
+  final double? points;
+
+  /// Null while nothing can be added.
+  final VoidCallback? onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final spacing = BodeSpacing.of(context);
+    final part = status.part;
+    final worth = formatScore(points ?? 0);
+    return Padding(
+      padding: EdgeInsets.only(bottom: spacing.xs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    examPartTitle(l10n, part),
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                Text(
+                  key: Key('partProgress.${part.name}'),
+                  switch (status.planned) {
+                    null => l10n.examPartWritten(status.written),
+                    0 when status.written == 0 => l10n.examPartUnused,
+                    final planned when part == SheetPart.trueFalse =>
+                      l10n.examPartProgressMax(status.written, planned, worth),
+                    final planned => l10n.examPartProgress(
+                      status.written,
+                      planned,
+                      worth,
+                    ),
+                  },
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          if (onAdd != null)
+            IconButton(
+              key: Key('partAdd.${part.name}'),
+              tooltip: l10n.examPartAdd(part.numeral),
+              icon: const Icon(Icons.add),
+              onPressed: onAdd,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Variants and results of a "3 phần" set, which later stories bring.
+class _NotYetTab extends StatelessWidget {
+  const _NotYetTab();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return EmptyState(
+      icon: Icons.hourglass_empty,
+      title: l10n.threePartsNotYetTitle,
+      message: l10n.threePartsNotYetMessage,
     );
   }
 }
@@ -953,6 +1230,7 @@ class _LockedBanner extends StatelessWidget {
 /// "Thêm câu" and "Trộn đề", or "Nhân bản để sửa" for a locked set.
 class _BottomBar extends StatelessWidget {
   const _BottomBar({
+    required this.threeParts,
     required this.locked,
     required this.status,
     required this.duplicating,
@@ -962,13 +1240,15 @@ class _BottomBar extends StatelessWidget {
     required this.onExplain,
   });
 
+  /// Shuffling a "3 phần" set comes with US-59.
+  final bool threeParts;
   final bool locked;
   final QuestionListStatus status;
   final bool duplicating;
   final VoidCallback onAdd;
   final VoidCallback onDuplicate;
   final VoidCallback onShuffle;
-  final void Function(String message, int? goTo) onExplain;
+  final void Function(String message, QuestionPlace? goTo) onExplain;
 
   @override
   Widget build(BuildContext context) {
@@ -986,7 +1266,7 @@ class _BottomBar extends StatelessWidget {
         onPressed: onDuplicate,
       );
     } else {
-      final ready = status.readyToShuffle;
+      final ready = status.readyToShuffle && !threeParts;
       content = Row(
         children: [
           Expanded(
@@ -1008,8 +1288,12 @@ class _BottomBar extends StatelessWidget {
           Expanded(
             child: _Explained(
               enabled: ready,
-              onDisabledTap: () =>
-                  onExplain(notReadyMessage(l10n, status), status.nextToFix),
+              onDisabledTap: () => threeParts
+                  ? onExplain(l10n.threePartsNotYetMessage, null)
+                  : onExplain(
+                      notReadyMessage(l10n, status),
+                      status.nextPlaceToFix,
+                    ),
               child: AppButton(
                 key: const Key('questionListShuffle'),
                 label: l10n.questionListShuffle,

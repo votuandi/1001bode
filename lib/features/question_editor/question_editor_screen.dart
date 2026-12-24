@@ -8,12 +8,16 @@ import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/exam_set_repository.dart';
+import '../../domain/exam_parts.dart';
 import '../../domain/exam_set.dart';
 import '../../domain/question.dart';
 import '../../domain/question_draft.dart';
+import '../../domain/question_list.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_button.dart';
 import '../../ui/empty_state.dart';
+import '../../ui/undo_snack_bar.dart';
+import '../exam_set/exam_set_part_fields.dart' show examPartTitle;
 import 'autosaver.dart';
 import 'question_form.dart';
 import 'question_image_editing.dart';
@@ -24,17 +28,24 @@ import 'short_answer_fields.dart';
 /// There is no save button: every change is written 500 ms after typing stops
 /// and right away when the app goes to the background or the screen moves to
 /// another question, so at most about a second of typing can be lost.
+///
+/// In a "3 phần" set questions are counted within their part, and "Câu tiếp"
+/// goes from the end of one part to the next (US-58).
 class QuestionEditorScreen extends ConsumerStatefulWidget {
   const QuestionEditorScreen({
     super.key,
     required this.examSetId,
     this.initialIndex = 0,
+    this.initialPart,
   });
 
   final String examSetId;
 
   /// 0-based question to open; past the end opens the next new question.
   final int initialIndex;
+
+  /// The part [initialIndex] counts in; null counts in the whole set.
+  final SheetPart? initialPart;
 
   @override
   ConsumerState<QuestionEditorScreen> createState() =>
@@ -55,8 +66,14 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
   late final Autosaver _saver;
   late final AppLifecycleListener _lifecycle;
 
-  /// 0-based position of the open question.
+  /// 0-based position of the open question, within [_part] when there is one.
   var _index = 0;
+
+  /// The open part of a "3 phần" set; null in a "4 đáp án" set.
+  SheetPart? _part;
+
+  /// The type was changed: saving moves the question to another part.
+  var _relocated = false;
 
   /// The stored row of the open question; null until its first save.
   Question? _stored;
@@ -109,7 +126,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
       onPause: _flush,
       onDetach: _flush,
     );
-    unawaited(_open(widget.initialIndex));
+    unawaited(_open((part: widget.initialPart, index: widget.initialIndex)));
   }
 
   @override
@@ -168,10 +185,61 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
       _stored = next;
     }
     await deleteDroppedImages(dropped, keep: draft.imagePaths);
+    if (_relocated) await _findPlace();
   }
 
-  /// Loads question [index] (or a new one when it is past the end).
-  Future<void> _open(int index) async {
+  /// Where the open question is stored after its type changed.
+  Future<void> _findPlace() async {
+    _relocated = false;
+    final rows = await _repo.getQuestions(widget.examSetId);
+    final id = _stored?.id;
+    final row = rows.where((q) => q.question.id == id).firstOrNull;
+    if (!mounted || row == null || _relocated) return;
+    final part = row.question.type.part;
+    setState(() {
+      _part = part;
+      _index = questionsOfPart(
+        rows,
+        part,
+      ).indexWhere((q) => q.question.id == id);
+    });
+  }
+
+  /// The place [wanted] stands for in a "3 phần" [set]: a question that is
+  /// there, or the next one to write in a part with room for it.
+  static QuestionPlace _placeInParts(
+    ExamSet set,
+    List<QuestionWithOptions> questions,
+    QuestionPlace wanted,
+  ) {
+    final status = QuestionListStatus.ofSet(set, questions);
+    var (:part, :index) = wanted;
+    if (part == null) {
+      if (index < questions.length) {
+        final row = questions[index];
+        part = row.question.type.part;
+        return (
+          part: part,
+          index: questionsOfPart(questions, part).indexOf(row),
+        );
+      }
+      part = status.firstPartWithRoom?.part;
+    } else {
+      final open = status.partStatus(part)!;
+      if (index < open.written) return wanted;
+      // Nothing can be written there: go where something can.
+      if (open.room == 0) part = status.firstPartWithRoom?.part;
+    }
+    if (part != null) {
+      return (part: part, index: status.partStatus(part)!.written);
+    }
+    // Every part is full: the last question.
+    final last = questions.last.question.type.part;
+    return (part: last, index: status.partStatus(last)!.written - 1);
+  }
+
+  /// Loads the question at [place] (or a new one when it is past the end).
+  Future<void> _open(QuestionPlace place) async {
     try {
       final set = await _repo.getExamSet(widget.examSetId);
       final questions = await _repo.getQuestions(widget.examSetId);
@@ -180,14 +248,20 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
         setState(() => _loadFailed = true);
         return;
       }
-      final i = index.clamp(0, questions.length);
-      final stored = i < questions.length ? questions[i] : null;
+      final (:part, :index) = set.kind == ExamSetKind.threeParts
+          ? _placeInParts(set, questions, place)
+          : (part: null, index: place.index);
+      final rows = questionsOfPart(questions, part);
+      final i = index.clamp(0, rows.length);
+      final stored = i < rows.length ? rows[i] : null;
       final draft = stored == null
-          ? QuestionDraft(type: _typeOfNext(set, questions))
+          ? QuestionDraft(type: part?.type ?? QuestionType.mcq4)
           : QuestionDraft.fromQuestion(stored);
       _fill(draft);
       setState(() {
         _set = set;
+        _part = part;
+        _relocated = false;
         _index = i;
         _stored = stored?.question;
         _draft = draft;
@@ -210,20 +284,43 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
     _shortAnswers.fill(draft.shortAnswers);
   }
 
-  /// A new question of a "3 phần" set starts with the type of the last one:
-  /// questions of a part are written in a row.
-  static QuestionType _typeOfNext(
-    ExamSet set,
-    List<QuestionWithOptions> questions,
-  ) {
-    final last = questions.lastOrNull?.question.type;
-    return last != null && set.accepts(last) ? last : QuestionType.mcq4;
+  List<QuestionWithOptions> get _questions =>
+      ref.read(examSetQuestionsProvider(widget.examSetId)).value ?? const [];
+
+  /// A type can be chosen while its part has room for this question; says so
+  /// otherwise.
+  bool _canChooseType(QuestionType type) {
+    if (_part == null || type.part == _part) return true;
+    final part = QuestionListStatus.ofSet(
+      ref.read(examSetProvider(widget.examSetId)).value ?? _set!,
+      _questions,
+    ).partStatus(type.part)!;
+    if (part.room > 0) return true;
+    final l10n = AppLocalizations.of(context)!;
+    showInfoSnackBar(
+      context,
+      part.planned == 0
+          ? l10n.examPartNotUsed(part.part.numeral)
+          : l10n.examPartFull(part.part.numeral, part.written),
+    );
+    return false;
   }
 
   void _edit(QuestionDraft next) {
     if (_locked || next == _draft) return;
     // The answers of the old type may be gone.
-    if (next.type != _draft.type) _fill(next);
+    if (next.type != _draft.type) {
+      _fill(next);
+      if (_part != null) {
+        // It goes to the end of the part of its new type.
+        _part = next.type.part;
+        _index = questionsOfPart(
+          _questions,
+          _part,
+        ).where((q) => q.question.id != _stored?.id).length;
+        _relocated = _stored != null;
+      }
+    }
     _touched = _touched || next != _draft.withType(next.type);
     if (_stored == null && !_touched) {
       // Choosing the type of a new question alone does not add a blank one.
@@ -248,17 +345,53 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
 
   void _dismissLockHint() => setState(() => _lockHintOption = null);
 
-  /// Saves the open question, then opens [index]. With [keepBlank] a new
+  /// The question after the open one, or before it with [step] -1: within the
+  /// part, then in the next part in use. Null at either end.
+  QuestionPlace? _neighbour(
+    ExamSet set,
+    List<QuestionWithOptions> questions,
+    int step,
+  ) {
+    final part = _part;
+    if (part == null) {
+      final planned = set.questionCount ?? 0;
+      final end = step < 0 ? _index == 0 : planned > 0 && _index >= planned - 1;
+      return end ? null : (part: null, index: _index + step);
+    }
+    final status = QuestionListStatus.ofSet(set, questions);
+    final open = status.partStatus(part)!;
+    final next = _index + step;
+    if (next >= 0 && step < 0) return (part: part, index: next);
+    // The open question may not be stored yet; "Câu tiếp" stores it.
+    final most = open.planned ?? part.maxQuestions;
+    if (step > 0 && (next < most || next < open.written)) {
+      return (part: part, index: next);
+    }
+    final others = step > 0
+        ? status.parts.where((p) => p.part.index > part.index)
+        : status.parts.reversed.where((p) => p.part.index < part.index);
+    for (final other in others) {
+      if (step < 0 && other.written > 0) {
+        return (part: other.part, index: other.written - 1);
+      }
+      if (step > 0 && (other.written > 0 || other.room > 0)) {
+        return (part: other.part, index: 0);
+      }
+    }
+    return null;
+  }
+
+  /// Saves the open question, then opens [place]. With [keepBlank] a new
   /// question nothing was typed into is still stored, so it keeps its place
   /// ("Câu tiếp" on an empty question leaves an incomplete one behind).
-  Future<void> _moveTo(int index, {bool keepBlank = false}) async {
+  Future<void> _moveTo(QuestionPlace place, {bool keepBlank = false}) async {
     if (_moving) return;
     _moving = true;
     try {
       if (keepBlank && _stored == null && !_locked) _saver.schedule();
       await _saver.flush();
       if (_saver.isDirty || !mounted) return;
-      await _open(index);
+      await _open(place);
       if (!mounted) return;
       if (_scroll.hasClients) _scroll.jumpTo(0);
       if (_draft.isBlank && !_locked) _contentFocus.requestFocus();
@@ -301,13 +434,16 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
     final questions =
         ref.watch(examSetQuestionsProvider(widget.examSetId)).value ??
         const <QuestionWithOptions>[];
-    final planned = set.questionCount ?? 0;
+    final part = _part;
+    final rows = questionsOfPart(questions, part);
+    final planned = part == null
+        ? set.questionCount ?? 0
+        : set.partCounts?.of(part) ?? 0;
     final total = [
       planned,
-      questions.length,
+      rows.length,
       _index + 1,
     ].reduce((a, b) => a > b ? a : b);
-    final isLast = planned > 0 && _index >= planned - 1;
 
     return Scaffold(
       appBar: _appBar(l10n, set, total),
@@ -316,13 +452,17 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
           _ProgressBar(
             total: total,
             current: _index,
-            stored: questions,
-            onTap: (i) => _moveTo(i),
+            stored: rows,
+            onTap: (i) => _moveTo((part: part, index: i)),
           ),
           Expanded(child: _form(l10n)),
         ],
       ),
-      bottomNavigationBar: _navBar(l10n, isLast),
+      bottomNavigationBar: _navBar(
+        l10n,
+        previous: _neighbour(set, questions, -1),
+        next: _neighbour(set, questions, 1),
+      ),
     );
   }
 
@@ -339,7 +479,10 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
             style: theme.textTheme.titleLarge,
           ),
           Text(
-            set.title,
+            switch (_part) {
+              null => set.title,
+              final part => '${examPartTitle(l10n, part)} · ${set.title}',
+            },
             style: theme.textTheme.bodySmall,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -380,7 +523,9 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
             contentFocus: _contentFocus,
             optionFocus: _optionFocus,
             readOnly: _locked,
-            showType: _set!.kind == ExamSetKind.threeParts,
+            // The questions of a passage stay together in Phần I.
+            showType: _part != null && _stored?.groupId == null,
+            canChooseType: _canChooseType,
             showMissing: _showMissing,
             imageBusy: imageBusy,
             onChanged: _edit,
@@ -395,7 +540,11 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
     );
   }
 
-  Widget _navBar(AppLocalizations l10n, bool isLast) {
+  Widget _navBar(
+    AppLocalizations l10n, {
+    required QuestionPlace? previous,
+    required QuestionPlace? next,
+  }) {
     final spacing = BodeSpacing.of(context);
     final tokens = BodeColorTokens.of(context);
     return Material(
@@ -421,12 +570,12 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
                   icon: Icons.chevron_left,
                   variant: AppButtonVariant.secondary,
                   expand: true,
-                  onPressed: _index == 0 ? null : () => _moveTo(_index - 1),
+                  onPressed: previous == null ? null : () => _moveTo(previous),
                 ),
               ),
               SizedBox(width: spacing.sm),
               Expanded(
-                child: isLast
+                child: next == null
                     ? AppButton(
                         key: const Key('questionFinish'),
                         label: l10n.questionEditorFinish,
@@ -439,7 +588,7 @@ class _QuestionEditorScreenState extends ConsumerState<QuestionEditorScreen>
                         label: l10n.questionEditorNext,
                         icon: Icons.chevron_right,
                         expand: true,
-                        onPressed: () => _moveTo(_index + 1, keepBlank: true),
+                        onPressed: () => _moveTo(next, keepBlank: true),
                       ),
               ),
             ],
